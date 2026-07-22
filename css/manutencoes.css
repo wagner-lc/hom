@@ -1,0 +1,1058 @@
+
+/* --------------------------
+    Tabelas
+-------------------------- */
+body {
+  font-family: "Segoe UI", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+}
+
+/* Tabela dentro do container */
+table {
+  background: var(--cor-form);
+  border-radius: 10px;
+    box-shadow: 0 0 10px var(--cor-preto);
+  font-family: "Segoe UI", sans-serif;
+  font-weight: 600;
+    width: calc(100% - 2rem); /* compensa as margens laterais */
+  margin: 1rem;
+	padding: 0.5rem;
+  box-sizing: border-box;
+  border-collapse: separate; /* allow pseudo separators */
+  border-spacing: 0;         /* no gaps between cells themselves */
+    border-color: red;
+    
+    
+}
+#manutencoes-pendentes, #manutencoes-finalizadas{
+    table-layout: fixed;
+    word-break: break-word;
+    width: auto;
+}
+/* Cabeçalho sticky*/
+#manutencoes-finalizadas thead tr, #manutencoes-pendentes thead tr {
+    position: sticky;
+    top: 2.4rem;
+    z-index: 10;
+    background-color: var(--cor-form2);
+}
+
+#manutencoes-finalizadas thead th,
+#manutencoes-pendentes thead th, #formularioFast thead th {
+  z-index: 10;    
+  border-color: var(--cor-cinza);
+  padding: 0.5rem;      /* mais espaço horizontal */
+  text-align: center;
+  color:#009e60;
+  font-weight: 700;
+  position: relative;         /* para pseudo separador */
+    border-bottom: 2px solid var(--cor-preto);
+}
+
+#manutencoes-finalizadas tbody td,
+#manutencoes-pendentes tbody td, #formularioFast tbody td{
+    padding: 0;
+}
+#manutencoes-finalizadas thead th:first-child, #manutencoes-pendentes thead th:first-child, #formularioFast thead th:first-child{
+     border-top-left-radius: 10px;
+}
+
+#manutencoes-finalizadas thead th:last-child, #manutencoes-pendentes thead th:last-child, #formularioFast thead th:last-child{
+    border-top-right-radius: 10px;
+
+}
+#manutencoes-finalizadas tbody tr:last-child td:first-child, #manutencoes-pendentes tbody tr:last-child td:first-child, #formularioFast tbody tr:last-child td:first-child{
+  border-bottom-left-radius: 10px;
+    box-shadow: 0 0 10px var(--cor-cinza);
+}
+
+#manutencoes-finalizadas tbody tr:nth-child(7) td:nth-child(7), #manutencoes-pendentes tbody tr:nth-child(7) td:nth-child(7){
+  border-bottom-right-radius: 10px;
+    box-shadow: 0 0 10px var(--cor-cinza);
+}
+#manutencoes-finalizadas tbody tr:nth-child(even), #manutencoes-pendentes tbody tr:nth-child(even), #formularioFast tbody tr:nth-child(even){
+  background: var(--cor-form2);
+}
+#manutencoes-finalizadas tbody tr, #manutencoes-pendentes tbody tr{
+	border-bottom: none;
+}
+
+/* células — removendo bordas normais e usando separadores via pseudo */
+#manutencoes-finalizadas th,
+#manutencoes-finalizadas td, #manutencoes-pendentes td, #manutencoes-pendentes th, #formularioFast td, #formularioFastth{
+  padding: 0.3rem;     /* respiração lateral */
+  vertical-align: middle;
+  text-align: center;
+  position: relative;         /* para ::after */
+  border: none;               /* remove bordas em colapso padrão */
+  font-weight: 600;  
+    
+}
+#manutencoes-finalizadas th:not(:last-child)::after,
+#manutencoes-finalizadas td:not(:last-child)::after, #manutencoes-pendentes th:not(:last-child)::after, #manutencoes-pendentes td:not(:last-child)::after, #formularioFast th:not(:last-child)::after, #formularioFast td:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 18%;           /* corta 18% do topo */
+  bottom: 18%;        /* corta 18% do fim — ajusta visual aqui se quiser */
+  right: 0;
+  width: 1px;
+  background: rgba(0,0,0,0.12); /* suave; troque para #ddd ou #000 conforme gosto */
+  pointer-events: none;
+  transform: translateX(0.5px); /* subpixel para aparência consistente */
+    
+}
+
+
+@media (min-width: 770px) {
+/* Definição das larguras em porcentagem */
+#manutencoes-finalizadas th:nth-child(1),
+#manutencoes-finalizadas td:nth-child(1),
+#manutencoes-pendentes th:nth-child(1),
+#manutencoes-pendentes td:nth-child(1) {
+  width: 7%;
+}
+/*Checkout*/
+#manutencoes-finalizadas th:nth-child(2),
+#manutencoes-finalizadas td:nth-child(2),
+#manutencoes-pendentes th:nth-child(2),
+#manutencoes-pendentes td:nth-child(2) {
+  width: 7%;
+}
+/*Local*/
+#manutencoes-finalizadas th:nth-child(3),
+#manutencoes-finalizadas td:nth-child(3),
+#manutencoes-pendentes th:nth-child(3),
+#manutencoes-pendentes td:nth-child(3) {
+  width: 15%;
+}
+/*Problema*/
+#manutencoes-finalizadas th:nth-child(4),
+#manutencoes-finalizadas td:nth-child(4),
+#manutencoes-pendentes th:nth-child(4),
+#manutencoes-pendentes td:nth-child(4) {
+  width: 14% ;
+}
+/*Manutenção*/
+#manutencoes-finalizadas th:nth-child(5),
+#manutencoes-finalizadas td:nth-child(5),
+#manutencoes-pendentes th:nth-child(5),
+#manutencoes-pendentes td:nth-child(5) {
+  width: 16%;
+}
+/*Observações*/
+#manutencoes-finalizadas th:nth-child(6),
+#manutencoes-finalizadas td:nth-child(6),
+#manutencoes-pendentes th:nth-child(6),
+#manutencoes-pendentes td:nth-child(6) {
+  width: 7%;
+}
+/*Anexo*/
+#manutencoes-finalizadas th:nth-child(7),
+#manutencoes-finalizadas td:nth-child(7),
+#manutencoes-pendentes th:nth-child(7),
+#manutencoes-pendentes td:nth-child(7) {
+  width: 9%;
+}
+/*Usuário*/
+#manutencoes-finalizadas th:nth-child(8),
+#manutencoes-finalizadas td:nth-child(8),
+#manutencoes-pendentes th:nth-child(8),
+#manutencoes-pendentes td:nth-child(8) {
+  width: 25%;
+}
+/*Ações
+#manutencoes-finalizadas th:nth-child(9),
+#manutencoes-finalizadas td:nth-child(9),
+#manutencoes-pendentes th:nth-child(9),
+#manutencoes-pendentes td:nth-child(9) {
+  width: 20%;
+}*/
+/* imagens centralizadas */
+#manutencoes-finalizadas td img,
+#manutencoes-pendentes td img {
+  max-width: 100px;
+  max-height: 45px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+  margin: auto;
+  cursor: pointer;
+}
+
+}
+
+/* --------------------------
+    Forms
+-------------------------- */
+#formularioManutencao, #formularioTarefas {
+  background-color: var(--cor-form2);
+  padding: 20px;
+  border-radius: 10px;
+  max-width: 600px;
+  margin: 0 auto 40px auto;
+  box-shadow: 0 0 10px var(--cor-preto);
+  height: 100%;
+}
+
+#formularioManutencao, #formularioTarefas form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Campo com label e input lado a lado */
+.campo-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Labels com ícone */
+.campo-form label {
+  color: var(--cor-preto);
+  font-weight: bold;
+  min-width: 140px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Inputs, selects, textareas */
+  .campo-form input,
+  .campo-form select,
+  .campo-form textarea {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--cor-preto);
+    border-radius: 6px;
+    background-color: var(--cor-branco);
+    color: var(--cor-preto);
+    font-size: 1rem;
+    transition: border-color 0.3s;
+    width: 80%;
+  }
+
+  .campo-form input:focus,
+  .campo-form select:focus,
+  .campo-form textarea:focus {
+    outline: none;
+    border-color: var(--cor-verde);
+  }
+
+/*Dropdown*/
+.dropdown-container {
+  position: relative;
+  flex: 1;
+  width: 80%;
+  min-width: 200px;
+}
+
+.dropdown-selected {
+  padding: 10px;
+  border: 1px solid var(--cor-preto);
+  border-radius: 6px;
+  background-color: var(--cor-branco);
+  color: var(--cor-preto);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.dropdown-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  background-color: var(--cor-branco);
+  border: 1px solid var(--cor-preto);
+  border-radius: 6px;
+  margin-top: 4px;
+  max-height: 250px;
+  overflow-y: auto;
+  display: none;
+  z-index: 999;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.dropdown-options.show {
+  display: block;
+}
+
+.dropdown-options.columns {
+  display: flex;
+  flex-direction: column;
+}
+
+.optgroup {
+  font-weight: bold;
+  padding: 10px;
+  color: var(--cor-verde);
+  background-color: #f0f0f0;
+  border-top: 1px solid #ccc;
+}
+
+.option {
+  padding: 10px;
+  cursor: pointer;
+  color: var(--cor-preto);
+  transition: background 0.2s;
+}
+
+.option:hover {
+  background-color: var(--cor-verde);
+  color: var(--cor-branco);
+}
+
+.option.selected {
+  background-color: var(--cor-verde);
+  color: var(--cor-branco);
+}
+/*+*/
+#extras-container, #editExtrasContainer {
+    display: flex;
+    flex-direction: column!important;
+    align-items: center!important;   /* centraliza os filhos */
+    gap: 10px!important;
+    margin-top: 15px!important;
+    width: 100%!important;           /* ocupa toda a largura do form */
+}
+
+.extra-item {
+    display: flex!important;
+    align-items: center;
+    justify-content: space-between;
+    width: 220px;          /* largura fixa para alinhar texto + toggle */
+    padding: 6px 10px;
+    border-radius: 6px;
+    min-width: 220px;      /* largura mínima pra alinhar bem texto e toggle */
+    max-width: 280px;      /* não deixa exagerado */
+    background: #fafafa;   /* opcional: destaquezinho */
+    border: solid red;
+}
+
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .3s;
+    border-radius: 26px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+}
+
+/* quando marcado */
+.toggle-switch input:checked + .slider {
+    background-color: #4caf50;
+}
+
+.toggle-switch input:checked + .slider:before {
+    transform: translateX(24px);
+}
+input[type="date"],
+input[type="time"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    padding: 10px 14px;
+    border: 2px solid var(--cor-preto);
+    border-radius: 12px;   /* cantos arredondados */
+    font-size: 15px;
+    font-family: "Segoe UI", sans-serif;
+
+    background-color: var(--cor-branco);
+    color: var(--cor-preto);
+
+    transition: all 0.25s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+input[type="date"]:focus,
+input[type="time"]:focus {
+    outline: none;
+    border-color: #4caf50;     /* verde no foco */
+    box-shadow: 0 0 6px rgba(76, 175, 80, 0.5);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(40%) sepia(60%) saturate(300%) hue-rotate(90deg); /* verdinho */
+    transition: 0.3s;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover {
+    transform: scale(1.15);
+}
+/*Cor prioridade*/
+  .linha-prioridade {
+    color: #007bff; /* texto vermelho escuro */
+    font-weight: bold;
+  }
+/* --------------------------
+    Modal de edição
+-------------------------- */
+#modalEdicaoManutencao, #modalEdicao {
+    display: none; 
+    position: fixed; 
+    top: 5%; 
+    left: 50%; 
+    bottom: 5%;
+    transform: translateX(-50%);
+    background: var(--cor-form2); 
+    padding: 25px; 
+    border-radius: 10px; 
+    border: 1px solid #ccc; 
+    z-index: 1000;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    max-width: 400px;
+    width: 80%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+#modalEdicaoManutencao, #modalEdicao label {
+    font-weight: bold;
+}
+
+#modalEdicaoManutencao-conteudo {
+  background: var(--cor-branco);
+  border-radius: 10px;
+  padding: 20px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 0 10px var(--cor-preto);
+  border: solid var(--cor-verde);
+}
+
+#modalEdicaoManutencao h2 {
+  margin-top: 0;
+  text-align: center;
+  border: solid var(--cor-amarelo);
+}
+
+.modal-conteudo label {
+  display: block;
+  margin-top: 15px;
+  border: solid var(--cor-vermelho);
+}
+
+#modalEdicaoManutencao input, #modalEdicao input[type="text"],
+#modalEdicaoManutencao input, #modalEdicao input[type="date"],
+#modalEdicaoManutencao input, #modalEdicao input[type="file"],
+#modalEdicaoManutencao select, #modalEdicao select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border-radius: 5px;
+    background: var(--cor-branco);
+    color: var(--cor-preto);
+}
+
+#modalEdicaoManutencao img,
+#modalEdicao img {
+  width: 100%;
+  max-width: 100px;
+  height: auto;
+  object-fit: cover;
+  display: block;
+  margin: 10px auto;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+/*---------------------Modal Histórico---------------------------------------------------------------------------------------------------------------------------*/
+
+.modal {
+  position: fixed;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--cor-branco);
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  z-index: 10000;
+  padding: 20px;
+  width: 90%;
+  max-width: 500px;
+}
+
+.modal-conteudo h3 {
+  margin-top: 0;
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+#listaHistorico {
+  position: relative;
+  margin: 0;
+  padding-left: 30px;
+  border-left: 2px solid #ccc;
+  font-size: 14px;
+  line-height: 1.8;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: 15px;
+  margin-bottom: 15px;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  background-color: var(--cor-verde);
+  border: 2px solid var(--cor-branco);
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.timeline-item.nao::before {
+  background-color: var(--cor-vermelho);
+}
+
+.timeline-item span {
+  display: block;
+}
+/* --------------------------
+   Botões
+-------------------------- */
+
+.botoes-form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.botoes-form button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  color: var(--cor-preto);
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.3s;
+}
+
+.botao-pendente {
+  background-color: var(--cor-vermelho);
+}
+
+.botao-pendente:hover {
+  background-color: #990000;
+}
+
+.botao-finalizada {
+  background-color: var(--cor-verde);
+  color: var(--cor-preto);
+}
+
+.botao-finalizada:hover {
+  background-color: #009900;
+}
+
+/*Modal*/
+.botoes-modal {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.botao-verde, fieldset button  {
+    background-color: var(--cor-verde);
+    color: var(--cor-branco);
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.botao-vermelho {
+    background-color: var(--cor-vermelho);
+    color: var(--cor-branco);
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.botao-verde:hover, .botao-vermelho:hover, fieldset button:hover {
+    opacity: 0.9;
+}
+
+
+
+/****************************************Históricos*****************************************************/
+
+/* Linhas da tabela */
+#manutencoesFinalizadas td,
+#tarefasFinalizadas td,
+#inspecoesRealizadas td {
+  padding: 10px;
+  background: var(--cor-branco);
+  border-bottom: 1px solid var(--cor-preto);
+  border-right: 1px solid var(--cor-preto);
+}
+
+/* Zebra striping 
+tbody tr:nth-child(even) {
+  background-color: var(--cor-cinza);
+  color: var(--cor-branco) !important; 
+}
+tbody tr:nth-child(odd) {
+  background-color: var(--cor-form);
+  color: var(--cor-preto) !important;  
+}*/
+
+/* Arredondamento */
+thead th:first-child {
+  border-top-left-radius: 12px;
+}
+thead th:last-child {
+  border-top-right-radius: 12px;
+}
+tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 12px;
+}
+tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 12px;
+}
+
+/* Estilo padrão (desktop) */
+.table-wrapper table {
+  min-width: 900px;
+  width: max-content;
+}
+
+/* --------------------------
+   Fast
+-------------------------- */
+
+#formularioFast{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  top: 20%;
+  height: 70%;
+  position: absolute;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 0 10px var(--cor-preto);
+  margin: 1rem;
+  background-color: var(--cor-branco);
+  padding: 1rem;
+  
+}
+
+#formularioFast p{
+  display: flex;
+  color: var(--cor-form);
+  
+}
+
+#cadastroFast{
+  display: flex;  
+  gap: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 0 10px var(--cor-preto);
+  padding: 1rem;
+  background-color: var(--cor-form2);
+}
+
+
+/* --------------------------
+   Responsividade básica
+-------------------------- */
+@media (max-width: 768px) {
+
+  /* ================= CONTAINERS ================= */
+  .table-wrapper {
+    position: relative;
+    overflow-x: auto;
+    padding-top: 0;
+    width: 100%;
+    max-width: 100vw;
+    box-sizing: border-box;
+    top: 0 !important;
+  }
+
+  /* ==================== MANUTENÇÕES PENDENTES + TAREFAS ANDAMENTO (CARD) ==================== */
+  #tarefasAndamento table,
+  #tarefasAndamento thead,
+  #tarefasAndamento tbody,
+  #tarefasAndamento tr,
+  #manutencoes-pendentes td,
+  #tarefasAndamento td {
+    display: block;
+    border: none;
+    width: 100% !important;
+    max-width: 100%;
+    word-wrap: break-word;
+  }
+/* ==================== AJUSTE DEFINITIVO: MANUTENÇÕES PENDENTES COMO CARD ==================== */
+
+#manutencoes-pendentes {
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+#manutencoes-pendentes table {
+  width: 100% !important;
+  min-width: unset !important;   /* 🔑 remove min-width que estoura */
+  max-width: 100% !important;
+}
+#manutencoes-pendentes tr {
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+
+#manutencoes-pendentes td::before {
+  content: attr(data-label);
+  font-weight: bold;
+  display: block;
+  margin-bottom: 4px;
+  color: #000;
+}
+
+#manutencoes-pendentes td {
+  white-space: normal !important;  /* 🔑 quebra linhas longas */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* 🔑 imagens controladas */
+#manutencoes-pendentes img {
+  display: block;
+  margin: 8px auto;
+  max-width: 80px;   /* controla largura */
+  height: auto;
+}
+
+  /* Cada linha como card */
+  #manutencoes-pendentes tr,
+  #tarefasAndamento tr {
+    margin-bottom: 20px;
+    border: 2px solid var(--cor-preto);
+    border-radius: 10px;
+    padding: 10px;
+    background: #f9f9f9;
+  }
+
+  /* Rótulos */
+  #manutencoes-pendentes td::before,
+  #tarefasAndamento td::before {
+    content: attr(data-label);
+    font-weight: bold;
+    display: block;
+    margin-bottom: 4px;
+    color: #000;
+  }
+
+  /* Esconde cabeçalho */
+  #manutencoes-pendentes th,
+  #tarefasAndamento th {
+    display: none;
+  }
+
+/*Dropdown de cards */
+ /* Esconde tudo por padrão (mobile) */
+  #manutencoes-pendentes tr td {
+    display: none !important;
+  }
+
+  /* Mostra apenas Data e Problema */
+  #manutencoes-pendentes tr td[data-label="Data"],
+  #manutencoes-pendentes tr td[data-label="Problema"] {
+    display: block !important;
+  }
+
+  /* Quando o card tem .open, mostra tudo */
+  #manutencoes-pendentes tr.open td {
+    display: block !important;
+  }
+
+  /* Estética do card (mantém seu estilo) */
+  #manutencoes-pendentes tr {
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  /* Indicador (+ / −) no canto direito */
+  #manutencoes-pendentes tr::after {
+    content: "+";
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    font-size: 18px;
+    line-height: 1;
+    background: rgba(0,0,0,0.06);
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: #222;
+    font-weight: 600;
+    pointer-events: none; /* clique passa para o tr */
+  }
+
+  /* Indicador quando aberto */
+  #manutencoes-pendentes tr.open::after {
+    content: "−";
+  }
+
+  /* evita que botões internos provoquem toggle (visual) */
+  #manutencoes-pendentes tr button,
+  #manutencoes-pendentes tr a {
+    pointer-events: auto;
+  }
+
+  /* Um toque mais suave (opcional) */
+  #manutencoes-pendentes tr td {
+    transition: all 0.18s ease;
+  }
+
+  /* ==================== ELEMENTOS GERAIS ==================== */
+  .table-wrapper table {
+    min-width: unset !important;
+    width: 100% !important;
+  }
+
+  /* ===================== PENDENTES COMO CARD ===================== */
+
+  #manutencoes-pendentes{
+    margin-bottom: 2rem;
+
+  }
+  /* Transforma em card */
+  #manutencoes-pendentes,
+  #manutencoes-pendentes thead,
+  #manutencoes-pendentes tbody,
+  #manutencoes-pendentes tr,
+  #manutencoes-pendentes th,
+  #manutencoes-pendentes td {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  #manutencoes-pendentes thead { 
+    display: none !important; 
+  }
+
+  #manutencoes-pendentes tr {
+    margin: 12px 0;
+    border: 2px solid var(--cor-preto);
+    border-radius: 10px;
+    padding: 10px;
+    background: var(--cor-branco) !important;
+  }
+
+  /* Rótulo (usa data-label que você já está inserindo) */
+  #manutencoes-pendentes td::before {
+    content: attr(data-label);
+    font-weight: bold;
+    display: block;
+    margin-bottom: 4px;
+    color: var(--cor-preto);
+  }
+
+  /* Quebra de texto e impede overflow horizontal */
+  #manutencoes-pendentes td {
+    white-space: normal !important;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  /* Imagens dentro do card, nunca estouram o card */
+  #manutencoes-pendentes img,
+  #manutencoes-pendentes .thumb-img {
+    max-width: 100% !important;
+    height: auto !important;
+    display: block;
+    margin: 6px auto;
+  }
+
+  /* Botões no card: empilhados (se quiser dois por linha, veja bloco opcional abaixo) */
+  #manutencoes-pendentes td:last-child {
+    display: block;
+  }
+  #manutencoes-pendentes td:last-child button {
+    width: 100% !important;
+    margin-bottom: 8px;
+    box-sizing: border-box;
+  }
+
+  /* ===================== FINALIZADAS COM SCROLL X ===================== */
+  
+  #manutencoes-pendentes td:last-child {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #manutencoes-pendentes td:last-child button {
+    flex: 1 1 48%;
+    margin-bottom: 8px;
+  }
+  /* Ajuste de células comuns */
+  #manutencoes-pendentes td,
+  #tarefasAndamento td {
+    text-align: left;
+    padding: 8px;
+    border: none;
+    border-bottom: 1px solid #ddd;
+  }
+
+  /* Formulário */
+  .botoes-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .botoes-form button {
+    width: 100%;
+  }
+
+  #formularioManutencao,
+  #formularioTarefas {
+      margin: 1rem 1rem 11rem 1rem;
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 10px 20px #1c1919;
+  }
+
+  /* Botão subir */
+  .btn-topo {
+    right: 15px;
+    bottom: 15px;
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+
+  /* Modal */
+  .modal-conteudo {
+    padding: 15px;
+    max-width: 95vw;
+  }
+
+  form {
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+      
+  }
+
+  .modal .fechar {
+    top: 10px;
+    right: 15px;
+  }
+
+
+  /* 📌 Somente tabela MANUTENÇÕES FINALIZADAS */
+
+/* 📌 Imagens centralizadas */
+#manutencoes-finalizadas td img {
+  max-width: 60px;
+  max-height: 45px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+  margin: auto;
+}
+
+#modalEdicaoManutencao{
+  margin-bottom: 4.5rem;
+  padding-bottom: 1rem;
+}
+
+.top-bar button{
+  padding: 0.3rem !important;
+}
+
+#manutencoes-finalizadas{
+  table-layout: auto;
+  word-break: normal;
+  width: auto;
+}
+
+/* Cabeçalho sticky*/
+#manutencoes-pendentes thead tr {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/*Fast*/
+#formularioFast{
+  width: auto;
+  top: 0;
+  height: 100%;
+}
+#formularioFast table{
+  top: 0;
+  position: relative;
+}
+#cadastroFast{
+  height: auto;
+}
+
+#buttonFast{
+  position: fixed;
+  right: 1rem;
+  bottom: 10rem;
+  width: 30px;
+  height: 35px;
+  background: var(--cor-preto) !important;
+  color: var(--cor-branco);
+  border: none;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 12;
+  opacity: 0.3;
+
+}
+        
+}

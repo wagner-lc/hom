@@ -1,0 +1,43 @@
+/* ====== CSS DE IMPRESSÃO ESPECÍFICO PARA AS TABELAS ====== */
+
+@page {
+  size: A4 portrait; /* Pode trocar para landscape se quiser horizontal */
+  margin: 15mm;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  background: none;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  page-break-inside: avoid; /* Evita cortar tabela no meio */
+}
+
+table, th, td {
+  border: 1px solid #ccc;
+}
+
+th, td {
+  padding: 8px;
+  text-align: left;
+}
+
+/* Remove qualquer elemento que não seja tabela */
+body * {
+  visibility: hidden;
+}
+
+table, table * {
+  visibility: visible;
+}
+
+/* Força a tabela a começar no topo */
+table:first-child {
+  margin-top: 0 !important;
+}

@@ -1,0 +1,361 @@
+
+/* container / título */
+.main-form{
+    display:flex;
+    margin-bottom: 0.5rem;
+    padding: 1rem;
+    gap: 0.5rem;
+    align-items: center;
+    background: transparent;
+    border-radius: 8px;
+    box-shadow: 0 0 10px var(--cor-preto);
+    justify-content: center;
+    position: sticky;
+    z-index: 11;
+}
+    #salvarInspecaoBtn {
+        order: 1;
+  }
+
+/* Esconde o radio padrão */
+.main-form input[type="radio"] {
+  display: none;
+}
+.main-form select{
+    padding: 6px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 0.95rem;
+    background: var(--cor-form);
+    color: var(--cor-font);
+}
+/* Estilo base do "botão" */
+.radio-btn {
+  display: inline-block;
+  background: #f0f0f0;
+  border: 1px solid #ccc;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: 6px;
+  transition: all 0.2s ease-in-out;
+  user-select: none;
+    font-weight: bold;
+    
+}
+
+/* Hover bonito */
+.radio-btn:hover {
+  background: #e6e6e6;
+}
+
+/* Quando o radio está selecionado */
+.radio-group input[type="radio"]:checked + .radio-btn {
+  background: #007bff;
+  color: white;
+  border-color: #007bff;
+  box-shadow: 0 0 5px rgba(0,123,255,0.5);
+}
+
+/* tabela principal*/
+.tabela-inspecao, #inspecoesRealizadas {
+  background: var(--cor-form);
+  border-radius: 10px;
+    box-shadow: 0 0 10px var(--cor-preto);
+  font-family: "Segoe UI", sans-serif;
+  font-weight: 600;
+    width: calc(100% - 2rem); /* compensa as margens laterais */
+  margin: 1rem;
+    padding: 1rem;
+  box-sizing: border-box;
+
+  /* important: keep rounded corners while using custom separators */
+  border-collapse: separate; /* allow pseudo separators */
+  border-spacing: 0;         /* no gaps between cells themselves */
+  overflow: hidden;          /* ensure header corners clip */
+}
+.file-btn img.preview-img {
+    width: 32px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.file-btn img {
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+    display: inline;
+}    
+/* cabeçalho */
+.tabela-inspecao thead th, #inspecoesRealizadas thead th {
+  background: var(--cor-form2) ;
+  padding: 0.5rem 0.9rem;      /* mais espaço horizontal */
+  text-align: center;
+  color: var(--cor-preto);
+  font-weight: 700;
+  position: relative;         /* para pseudo separador */
+    border-bottom: 2px solid black;
+
+}
+
+/* arredondar cantos do thead (visível graças ao overflow:hidden no table) */
+.tabela-inspecao thead th:first-child, #inspecoesRealizadas thead th:first-child {
+  text-align: left;
+  color: #009e60;             /* destaque no nome da área (ex: Porta) */
+  padding-left: 0.8rem;
+  border-top-left-radius: 10px;
+}
+.tabela-inspecao thead th:last-child, #inspecoesRealizadas thead th:last-child{
+  border-top-right-radius: 10px;
+}
+.tabela-inspecao tbody tr:last-child td:first-child, #inspecoesRealizadas tbody tr:last-child td:first-child{
+  border-bottom-left-radius: 10px;
+    box-shadow: 0 0 10px var(--cor-cinza);
+}
+
+.tabela-inspecao tbody tr:last-child td:last-child, #inspecoesRealizadas tbody tr:last-child td:last-child{
+  border-bottom-right-radius: 10px;
+    box-shadow: 0 0 10px var(--cor-cinza);
+}
+/* corpo das linhas */
+.tabela-inspecao tbody tr {
+  background: transparent;    
+}
+
+/* zebra suave */
+.tabela-inspecao tbody tr:nth-child(even), #inspecoesRealizadas tbody tr:nth-child(even){
+  background: var(--cor-form2);
+}
+
+/* células — removendo bordas normais e usando separadores via pseudo */
+.tabela-inspecao th,
+.tabela-inspecao td, #inspecoesRealizadas th, #inspecoesRealizadas td {
+  padding: 0.45rem 0.9rem;     /* respiração lateral */
+  vertical-align: middle;
+  text-align: center;
+  position: relative;         /* para ::after */
+  border: none;               /* remove bordas em colapso padrão */
+  font-weight: 600;
+  color: var(--cor-preto);
+}
+
+/* primeira coluna: alinhamento à esquerda e padding maior à esquerda */
+.tabela-inspecao th:first-child,
+.tabela-inspecao td:first-child, #inspecoesRealizadas th:first-child, #inspecoesRealizadas td:first-child{
+  text-align: left;
+  padding-left: 1rem;
+  padding-right: 0.9rem;      /* mantém distancia da linha vertical */
+  font-weight: 700;
+}
+
+/* última coluna: evita separador à direita */
+.tabela-inspecao th:last-child,
+.tabela-inspecao td:last-child, #inspecoesRealizadas th:last-child, #inspecoesRealizadas td:last-child{
+  padding-right: 1rem;
+}
+
+/* separador vertical "flutuante" — desenhado com ::after, não encosta topo/base */
+.tabela-inspecao th:not(:last-child)::after,
+.tabela-inspecao td:not(:last-child)::after, #inspecoesRealizadas th:not(:last-child)::after, #inspecoesRealizadas td:not(:last-child)::after{
+  content: "";
+  position: absolute;
+  top: 18%;           /* corta 18% do topo */
+  bottom: 18%;        /* corta 18% do fim — ajusta visual aqui se quiser */
+  right: 0;
+  width: 1px;
+  background: rgba(0,0,0,0.12); /* suave; troque para #ddd ou #000 conforme gosto */
+  pointer-events: none;
+  transform: translateX(0.5px); /* subpixel para aparência consistente */
+}
+
+/* ícone de foto (coluna 2) */
+.tabela-inspecao td:nth-child(2) {
+  color: #009e60;
+  font-size: 1.2rem;
+  cursor: pointer;
+  text-align: center;
+}
+.tabela-inspecao td:nth-child(2):hover { color: #007a4d; }
+
+/* inputs: radios e texto */
+.tabela-inspecao input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  margin: 0;
+}
+
+/* cores dos radios (colunas 3..6) */
+.tabela-inspecao td:nth-child(3) input[type="radio"] { accent-color: #007bff; } /* Novo */
+.tabela-inspecao td:nth-child(4) input[type="radio"] { accent-color: #28a745; } /* Bom */
+.tabela-inspecao td:nth-child(5) input[type="radio"] { accent-color: #ffc107; } /* Ruim */
+.tabela-inspecao td:nth-child(6) input[type="radio"] { accent-color: #dc3545; } /* Atenção */
+
+/* campo observação */
+.tabela-inspecao input[type="text"] {
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.95rem;
+  transition: 0.16s;
+    background: var(--cor-form2)
+}
+.tabela-inspecao input[type="text"]:focus {
+  border-color: #009e60;
+  outline: none;
+  box-shadow: 0 0 4px #009e6022;
+}
+
+/* linhas: separador superior mais sutil (parece "flutuante") */
+.tabela-inspecao tbody tr + tr { /* aplica entre linhas */
+  /* opcional: deixar uma linha suave entre linhas (já tem zebra) */
+}
+@media (min-width: 770px) {
+h3 {
+  padding: 0.5rem 0 0 0.5rem;
+  color: #009e60;
+  border-bottom: 2px solid black;
+  font-size: 1.1rem;
+  font-family: "Segoe UI", sans-serif;
+    z-index: 10;
+    background-color: var(--cor-form);
+    position: sticky;
+    top: 2.4rem;
+    height: 3rem;
+}
+    .main-form{
+        top: 2.4rem;
+		height: 3rem;
+    }
+}
+/* responsivo */
+
+/* telas menores que tablets (até 700px) */
+@media (max-width: 768px) {
+h3 {
+      padding: 0.5rem 0 0 0.5rem;
+  color: #009e60;
+  border-bottom: 2px solid black;
+  font-size: 1.1rem;
+  font-family: "Segoe UI", sans-serif;
+    z-index: 6;
+    background-color: var(--cor-form2);
+    position: sticky;
+    top: 0;
+    
+}
+    .main-form{
+        display: block;
+        gap: 0.5rem;
+        align-items: center;
+        background: var(--cor-branco);
+        padding: 0.4rem;
+        border-radius: 8px;
+        box-shadow: 0 0 10px var(--cor-preto);
+        justify-content: center;
+        bottom: 7.4rem !important;
+        position: fixed;
+        z-index: 8;
+        width: 100%;
+    }
+    .main-form select, #salvarInspecaoBtn {
+        margin-right: 2rem;
+        margin-bottom: 0.5rem;
+    }
+  .tabela-inspecao {
+    width: 100%;
+    margin: 0.5rem 0;
+    padding: 0.6rem;
+  }
+
+  .tabela-inspecao th,
+  .tabela-inspecao td {
+    padding: 0.3rem 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  .tabela-inspecao th:first-child,
+  .tabela-inspecao td:first-child {
+    padding-left: 0.6rem;
+  }
+
+  .tabela-inspecao input[type="text"] {
+    font-size: 0.8rem;
+    padding: 4px 6px;
+  }
+
+  .tabela-inspecao input[type="radio"] {
+    width: 16px;
+    height: 16px;
+  }
+}
+html, body {
+  max-width: 100%;
+  overflow-x: hidden; /* evita scroll X da página */
+}
+:root {
+  --topbar-height: 4rem;     /* altura da top-bar (ajusta se usar outro valor) */
+  --mobile-nav-margim-bottom: 7.9rem ; /* altura do mobile-nav / bottom bar */
+}
+
+	main > section {
+        margin-bottom: 15rem !important;
+        transition: margin-bottom 0.3s 
+ease;
+    }
+    body.menu-oculto main > section {
+        margin-bottom: 0.5rem !important;
+	}
+
+/* telas bem pequenas (até 500px) */
+@media (max-width: 500px) {
+  .tabela-inspecao {
+    box-shadow: none;
+    padding: 0.4rem;
+  }
+
+  .tabela-inspecao thead th {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.35rem;
+  }
+
+  .tabela-inspecao th,
+  .tabela-inspecao td {
+    padding: 0.25rem 0.35rem;
+    font-size: 0.75rem;
+  }
+
+  /* deixa a coluna de observações ocupar o máximo possível */
+  .tabela-inspecao input[type="text"] {
+    font-size: 0.75rem;
+    min-width: 60px;
+  }
+
+  /* reduz o ícone de foto */
+  .tabela-inspecao td:nth-child(2) {
+    font-size: 1rem;
+  }
+}
+
+/* telas muito pequenas (até 380px): última adaptação para caber tudo */
+@media (max-width: 380px) {
+  .tabela-inspecao {
+    font-size: 0.7rem;
+    padding: 0.3rem;
+  }
+
+  .tabela-inspecao th,
+  .tabela-inspecao td {
+    padding: 0.2rem 0.3rem;
+  }
+
+  .tabela-inspecao input[type="radio"] {
+    width: 14px;
+    height: 14px;
+  }
+
+  .tabela-inspecao input[type="text"] {
+    font-size: 0.7rem;
+    padding: 3px 4px;
+  }
+}

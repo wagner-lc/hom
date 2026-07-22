@@ -1,0 +1,642 @@
+	
+/*Padrões:
+box-shadow: 0 10px 20px #1c1919;
+*/
+
+filtros{
+    background: var(--cor-branco)
+}
+
+.form-container {
+    position: sticky;
+    top: 4.5rem;
+    background-color: var(--cor-form2);
+  justify-content: center;
+  gap: 1rem;
+  margin: 1rem;
+      box-shadow: 0 0 10px var(--cor-preto);
+    display: grid;
+    border-radius: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  
+}
+
+
+.form-container button button {
+  padding: 0.4rem 1rem;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  margin-top: 0.2rem;
+
+}
+.form-container button:hover button:hover {
+  transform: scale(1.05);
+}
+.main-data{
+    display:flex;
+    flex-direction: column;
+}
+/* Botão Feito */
+.modo-feito, .salvar-btn{
+  background-color: var(--cor-verde);
+  color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+.modo-feito:hover {
+  background-color: #2e9b1c;
+}
+.modo-feito.ativo {
+  background-color: var(--cor-preto);
+}
+/* Botão DND */
+.modo-dnd {
+  background-color: var(--cor-vermelho);
+  color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+.modo-dnd:hover {
+  background-color: #b02a37;
+}
+.modo-dnd.ativo {
+  background-color: var(--cor-preto);
+}
+
+.linha-form, .linha-form-top {
+display: flex;
+gap: 1rem;
+flex: 1;
+    margin: 1rem;
+}
+/*Mini form (data/obs)*/
+.mini-form, .main-form {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  background: var(--cor-branco);
+  padding: 0.4rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  justify-content: center;
+	font-weight: bold;
+}
+
+.mini-form button, .main-form button {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+.form-alarme {
+    top: 4.5rem;
+    background-color: var(--cor-form2);
+    justify-content: center;
+    gap: 1rem;
+    margin: 1rem;
+    box-shadow: 0 0 10px var(--cor-preto);
+    display: grid;
+    border-radius: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-weight: bold;
+}
+
+.main-form{
+    margin: 1rem;
+}
+
+.form-container label{
+  display: flex;
+  align-items: center;
+  font-weight: bold;
+  margin-right: 0.3rem;
+  white-space: nowrap;
+}
+/* Campos data, obs, etc...*/
+.campo-form input, .main-form input, .campo-form select {
+  padding: 6px;
+    border: 1px solid var(--cor-preto);
+    border-radius: 6px;
+    background-color: var(--cor-branco);
+  font-size: 0.95rem;
+    color: var(--cor-font);
+}
+
+.form-container input[type="date"] {
+  width: 140px;
+}
+
+.form-container textarea {
+  resize: vertical;
+  min-width: 200px;
+  max-width: 300px;
+  height: 38px;
+}
+
+.form-container .salvar-btn {
+  background-color: var(--cor-verde, #28a745);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.2s;
+}
+    .salvar-btn:hover {
+      background-color: #155825;
+    }
+
+.form-container .salvar-btn:hover {
+  opacity: 0.9;
+}
+
+.andar-container {
+  margin-bottom: 1.5rem;
+}
+
+.andar-titulo {
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+  color: var(--cor-preto);
+}
+
+.quartos-container {
+  display: grid;
+  flex-wrap: wrap;
+  gap: 10px;
+  background-color: var(--cor-branco);
+    margin: 1rem;
+    padding: 0.5rem;
+    border-radius: 10px
+}
+
+.quarto-btn {
+  padding: 0.6rem 1rem;
+  background-color: var(--cor-preto);
+  border: solid 1px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s;
+  margin: 1px;
+}
+
+.quarto-btn.verde {
+  background-color: var(--cor-verde);
+  color: white;
+}
+
+.quarto-btn.vermelho {
+  background-color: var(--cor-vermelho);
+  color: white;
+}
+.tabela-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Container que cuida do scroll vertical + horizontal */
+.tabela-wrapper {
+    position: sticky;
+  max-height: calc(44rem - 1rem); /* ajusta conforme seu layout */
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--cor-cinza);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  width: 100%;
+}
+
+
+/* ----------------------------------Histórico*/
+/* Container com scroll vertical */
+.tabela-scroll {
+  max-height: calc(100vh - 10rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* -------------------Novas cores----------------*/
+
+.tipos-tabela{
+    border-collapse: collapse;
+    width: 80%;
+    min-width: 400px;
+    margin-left: auto;
+    margin-right: auto;    
+}
+
+.historico-tabela, .tipos-tabela, .tabela-gas, .tabela-legionella, .tabela-pragas, .tabela-elevadores, .tabela-extintores, .tabela-maquinas, .tabela-alarmes {
+  background: var(--cor-form2);
+  border-radius: 10px;
+    box-shadow: 0 0 10px var(--cor-preto);
+  font-family: "Segoe UI", sans-serif;
+  font-weight: 600;
+    width: calc(100% - 2rem); /* compensa as margens laterais */
+  margin: 1rem;
+    padding: 1rem;
+  box-sizing: border-box;
+  /* important: keep rounded corners while using custom separators */
+  border-collapse: separate; /* allow pseudo separators */
+  border-spacing: 0;         /* no gaps between cells themselves */
+}
+.historico-tabela thead tr, .tipos-tabela thead tr, .tabela-gas thead tr, .tabela-elevadores thead tr, .tabela-extintores thead tr, .tabela-maquinas thead tr, .tabela-alarmes thead tr{
+    position: sticky;
+    top: 2.4rem;
+    z-index: 10;
+}
+
+/* Thead fixo + cor da fonte thead*/
+.historico-tabela thead th, .tipos-tabela thead th, .tabela-gas thead th, .tabela-legionella thead th, .tabela-pragas thead th, .tabela-elevadores thead th, .tabela-extintores thead th, .tabela-maquinas thead th, .tabela-alarmes thead th {
+  background: var(--cor-form);
+  padding: 0.5rem 0.9rem;
+  text-align: center;
+  color:#009e60;
+  font-weight: 700;
+  position: relative;
+  border-bottom: 2px solid black;
+}
+
+.historico-tabela thead th:first-child, .tipos-tabela thead th:first-child, .tabela-gas thead th:first-child, .tabela-legionella thead th:first-child, .tabela-pragas thead th:first-child, .tabela-elevadores thead th:first-child, .tabela-extintores thead th:first-child, .tabela-maquinas thead th:first-child, .tabela-alarmes thead th:first-child{
+     border-top-left-radius: 10px;
+}
+
+.historico-tabela thead th:last-child, .tipos-tabela thead th:last-child, .tabela-gas thead th:last-child, .tabela-legionella thead th:last-child, .tabela-pragas thead th:last-child, .tabela-elevadores thead th:last-child, .tabela-extintores thead th:last-child, .tabela-maquinas thead th:last-child, .tabela-alarmes thead th:last-child{
+  border-top-right-radius: 10px;
+}
+
+.historico-tabela tbody tr:last-child td:first-child, .tipos-tabela tbody tr:last-child td:first-child, .tabela-gas tbody tr:last-child td:first-child, .tabela-legionella tbody tr:last-child td:first-child, .tabela-pragas tbody tr:last-child td:first-child, .tabela-elevadores tbody tr:last-child td:first-child, .tabela-extintores tbody tr:last-child td:first-child, .tabela-maquinas tbody tr:last-child td:first-child, .tabela-alarmes tbody tr:last-child td:first-child{
+  border-bottom-left-radius: 10px;
+  box-shadow: 0 0 10px var(--cor-cinza);
+}
+
+.historico-tabela tbody tr:last-child td:last-child, .tipos-tabela tbody tr:last-child td:last-child, .tabela-gas tbody tr:last-child td:last-child, .tabela-legionella tbody tr:last-child td:last-child, .tabela-pragas tbody tr:last-child td:last-child, .tabela-elevadores tbody tr:last-child td:last-child, .tabela-extintores tbody tr:last-child td:last-child, .tabela-maquinas tbody tr:last-child td:last-child, .tabela-alarmes tbody tr:last-child td:last-child{
+  border-bottom-right-radius: 10px;
+  box-shadow: 0 0 10px var(--cor-cinza);
+}
+
+.historico-tabela tbody tr:nth-child(even), .tabela-maquinas tbody tr:nth-child(even), .tabela-alarmes tbody tr:nth-child(even) {
+  background: #f0f0f0;
+}
+
+.historico-tabela tbody tr, .tipos-tabela tbody tr, .tabela-gas tbody tr, .tabela-legionella tbody tr, .tabela-pragas tbody tr, .tabela-elevadores tbody tr, .tabela-extintores tbody tr, .tabela-maquinas tbody tr, .tabela-alarmes tbody tr{
+	border-bottom: none;
+}
+
+/* células */
+.historico-tabela th,
+.historico-tabela td, 
+.tipos-tabela th, .tipos-tabela td, 
+.tabela-gas th, .tabela-gas td, 
+.tabela-legionella td, .tabela-legionella th, 
+.tabela-pragas td, .tabela-pragas th, 
+.tabela-elevadores th, .tabela-elevadores td, 
+.tabela-extintores td, 
+.tabela-maquinas td,
+.tabela-alarmes th, .tabela-alarmes td{
+  padding: 0.45rem 0.9rem;
+  vertical-align: middle;
+  text-align: center;
+  position: relative;
+  border: none;
+  font-weight: 600;
+  color: var(--cor-font);
+}
+
+.historico-tabela th:not(:last-child)::after,
+.historico-tabela td:not(:last-child)::after, 
+.tipos-tabela th:not(:last-child)::after, .tipos-tabela td:not(:last-child)::after, 
+.tabela-gas th:not(:last-child)::after, .tabela-gas td:not(:last-child)::after, 
+.tabela-legionella th:not(:last-child)::after, .tabela-legionella td:not(:last-child)::after, 
+.tabela-pragas th:not(:last-child)::after, .tabela-pragas td:not(:last-child)::after, 
+.tabela-elevadores th:not(:last-child)::after, .tabela-elevadores td:not(:last-child)::after, 
+.tabela-extintores td:not(:last-child)::after, 
+.tabela-maquinas th:not(:last-child)::after, .tabela-maquinas td:not(:last-child)::after,
+.tabela-alarmes th:not(:last-child)::after, .tabela-alarmes td:not(:last-child)::after{
+  content: "";
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  right: 0;
+  width: 1px;
+  background: rgba(0,0,0,0.12);
+  pointer-events: none;
+  transform: translateX(0.5px);
+}
+
+/* Linhas alternadas */
+.historico-tabela tbody tr:nth-child(even), 
+.tabela-legionella tbody tr:nth-child(even), 
+.tipos-tabela tbody tr:nth-child(even), 
+.tabela-gas tbody tr:nth-child(even), 
+.tabela-pragas tbody tr:nth-child(even), 
+.tabela-elevadores tbody tr:nth-child(even), 
+.tabela-extintores tbody tr:nth-child(even), 
+.tabela-maquinas tbody tr:nth-child(even),
+.tabela-alarmes tbody tr:nth-child(even){
+  background-color: var(--cor-cinza);
+}
+
+/* Bordas arredondadas topo */
+.historico-tabela thead th:first-child, 
+.tabela-legionella thead th:first-child, 
+.tipos-tabela thead th:first-child, 
+.tabela-pragas thead th:first-child, 
+.tabela-elevadores thead th:first-child, 
+.tabela-extintores thead th:first-child, 
+.tabela-maquinas thead th:first-child,
+.tabela-alarmes thead th:first-child{
+  border-top-left-radius: 0.5rem;
+}
+
+.historico-tabela thead th:last-child, 
+.tipos-tabela thead th:last-child,
+.tabela-alarmes thead th:last-child {
+  border-top-right-radius: 0.5rem;
+}
+
+/* Bordas arredondadas bottom */
+.historico-tabela tbody tr:last-child td:first-child, 
+.tabela-gas tbody tr:last-child td:first-child, 
+.tipos-tabela tbody tr:last-child td:first-child, 
+.tabela-pragas tbody tr:last-child, 
+.tabela-elevadores tbody tr:last-child td:first-child, 
+.tabela-extintores tbody tr:last-child td:first-child, 
+.tabela-maquinas tbody tr:last-child td:first-child,
+.tabela-alarmes tbody tr:last-child td:first-child{
+  border-bottom-left-radius: 0.5rem;
+}
+
+.historico-tabela tbody tr:last-child td:last-child, 
+.tabela-gas tbody tr:last-child td:last-child, 
+.tipos-tabela tbody tr:last-child td:last-child, 
+.tabela-pragas tbody tr:last-child td:last-child, 
+.tabela-elevadores tbody tr:last-child td:last-child, 
+.tabela-extintores tbody tr:last-child td:last-child, 
+.tabela-maquinas tbody tr:last-child td:last-child,
+.tabela-alarmes tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 0.5rem;
+}
+
+.mini-form, #camposExtras{
+  display: none;
+}
+@media (max-width: 768px) {
+    
+	.historico-tabela thead tr, .tipos-tabela thead tr, .tabela-gas thead tr, .tabela-pragas thead tr, .tabela-extintores thead tr, .tabela-maquinas thead tr, .tabela-alarmes thead tr  {
+        position: sticky;
+        top: 0.1rem;
+	}
+  .main-form{
+    display: none;
+  }
+  .tabela-wrapper {
+      width: 100%;
+  }
+  .tabela-base {
+    font-size: 0.85rem;
+    min-width: 500px; /* menos largura mínima */
+      margin-bottom: 3rem;
+  }
+  .tabela-base thead th, 
+  .tabela-base td {
+    padding: 0.5rem;
+  }
+    #divisorH2 {
+    position: sticky;
+    top: 3.7rem;
+    height: 2rem;
+    z-index: 9;
+    }
+
+    #divisorH3{
+        display: none;
+    }
+    .tabela-gas{
+        margin-bottom: 10rem;
+    }
+  .form-container {
+    display: flex !important;
+    flex-direction: column;
+    padding: 0.4rem;
+    gap: 1rem;
+    margin-bottom: 11rem !important;
+    z-index: 8;
+    box-shadow: 0 10px 20px #1c1919;
+  }
+    
+  .mini-form {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    background: var(--cor-branco);
+    padding: 0.4rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    justify-content: center;
+    bottom: 7.9rem !important;
+    position: fixed;
+    z-index: 8;
+    width: 100%;
+  }
+
+  .mini-form button.toggle-data {
+    background-color: rgb(92, 123, 163);
+  }
+
+/* ---------- aparência padrão (escondido) ---------- */
+/* ===== CAMPOS EXTRAS (fixo, acima de tudo) ===== */
+#camposExtras {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 11rem; /* fica logo acima do mobile-nav */
+  margin: 0 .6rem;
+  max-width: calc(100% - 1.2rem);
+  border-radius: 10px;
+  background: var(--cor-branco, #fff);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+  z-index: 999999; /* força ficar acima de tudo */
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: .6rem;
+  box-sizing: border-box;
+  min-height: 120px;
+  max-height: 70vh;
+  overflow-y: auto;
+
+  /* estado inicial */
+  transform: translateY(120%);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform .4s ease, opacity .4s ease, visibility .4s;
+}
+
+/* visível */
+#camposExtras.ativo {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+/* se o menu estiver oculto, ele desce um pouco */
+body.menu-oculto #camposExtras {
+  bottom: 2rem;
+}
+
+/* campos internos */
+#camposExtras input,
+#camposExtras textarea {
+  width: 100%;
+  padding: .5rem .7rem;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: .95rem;
+  resize: vertical;
+  box-shadow: none;
+}
+
+#camposExtras textarea {
+  min-height: 72px;
+}
+
+  .mini-form button.toggle-data {
+    background-color: rgb(92, 123, 163);
+  }
+  .mini-form button.toggle-data:hover {
+    background-color: rgb(59, 81, 110);
+  }
+
+/* quando ativo: aparece deslizando de baixo */
+
+  .botoes-form {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .quartos-container{
+      position: relative;
+      margin: 1rem 1rem 11rem 1rem;
+      padding: 0.5rem;
+      border-radius: 10px;
+      box-shadow: 0 10px 20px #1c1919;
+  }
+
+
+   /* Sensor de incêndio */ 
+  .historico-tabela thead th, .tipos-tabela thead th, .tabela-legionella thead th, .tabela-gas thead th, .tabela-pragas thead th, .tabela-extintores thead th, .tabela-maquinas thead th{
+    position: sticky;
+      top: 0; /* altura da top-bar + margem */
+      
+  }
+
+  .historico-tabela thead th,
+  .historico-tabela td {
+    font-size: 0.85rem;
+  }
+    
+  .historico-tabela, .tabela-gas, .tipos-tabela {
+    font-size: 0.85rem;
+    table-layout: fixed;
+    width: auto;
+    margin: 1rem 1rem 11rem 1rem;
+      padding: 0.5rem;
+      word-break: break-word;
+  }
+    .historico-tabela, .tipos-tabela{
+        word-break: break-word;
+        
+    }
+    .tabela-gas td, .tabela-gas thead th, .historico-tabela thead th, .historico-tabela td, .tabela-pragas thead th, .tabela-extintores thead th  {
+        padding: 0.3rem;
+    }
+  h4{    
+      border-radius: 6px;
+      align-content:flex-start;
+  }
+  .linha-form{
+    z-index: 6;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: 1rem 1rem 2rem 1rem;
+      
+}
+.campo-form {
+  flex: 1 1 calc(50% - 1rem); /* 50% menos o gap */
+  display: flex;
+  flex-direction: column;
+}
+.linha-form-top{ 
+  display: none; 
+  position: fixed; 
+  width: 100%; 
+  z-index: 9; 
+  background-color: var(--cor-branco);
+  box-shadow: 0 2px 4px rgba(181, 178, 178, 0.966); 
+  bottom: 8.1rem !important; 
+  flex-direction: row; 
+  padding: 0.5rem;
+  }
+
+ 
+}
+
+/* Extintores ------------------------------------------------------------------------------------
+/* Cores do selo */
+.selo-azul {
+    color: #1e88e5;
+    font-weight: 600;
+}
+
+.selo-cinza {
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.selo-amarelo {
+    color: #facc15;
+    font-weight: 600;
+}
+
+.selo-nao {
+    color: #dc2626;
+    font-weight: 600;
+}
+td.editavel{
+    cursor:pointer;
+}
+
+td.alterado{
+    background:#fff3cd;
+}
+
+
+.linha-modificada{
+    background:#fff7cc;
+    transition:0.3s;
+}
+.modificado{
+
+   background:#fff3cd;
+   border:2px solid orange;
+   transition:0.3s;
+
+}

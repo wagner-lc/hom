@@ -1,0 +1,1771 @@
+//Header
+    function headerGat(){
+        const container = document.getElementById('headerGat')
+
+        let html = `
+                    <button id="menuToggle" class="menu-btn" aria-label="Abrir menu de navegação">☰</button>
+                    <img src="favicon.gif" alt="Logo do GatMan">
+                    <div id="menuNav"></div>
+                    <button id="toggleFull" title="Tela cheia"><i class="fas fa-expand"></i></button>
+                    <figcaption class="headerName">
+                        <span class="gat">Gat</span><span class="man">Man</span>
+                    </figcaption>
+
+`;
+
+      // <<< Aqui você insere o HTML no container
+  container.innerHTML = html;
+    }
+
+    // chama ao carregar o DOM
+    document.addEventListener('DOMContentLoaded', headerGat);
+
+document.addEventListener("DOMContentLoaded", () => {
+    const toggleBtn = document.getElementById("toggleFull");
+
+    toggleBtn.addEventListener("click", () => {
+        const icone = toggleBtn.querySelector("i");
+        icone.classList.toggle("fa-compress");
+        icone.classList.toggle("fa-expand");
+
+        document.querySelectorAll(".mobile-nav, .top-bar, .mini-form, .seletor, .main-form")
+            .forEach(el => el.classList.toggle("oculto"));
+    });
+
+});
+
+// 🔄 Atualização: corrigido ajuste dinâmico de margin-bottom quando menu é oculto
+document.addEventListener("DOMContentLoaded", () => {
+  const toggleBtn = document.getElementById("btnToggleMenus") || document.getElementById("toggleFull");
+  const elements = [".mobile-nav", ".top-bar", ".mini-form", ".seletor", ".main-form"];
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const isHidden = document.body.classList.toggle("menu-oculto");
+
+      // alterna visibilidade dos menus
+      elements.forEach(selector => {
+        document.querySelectorAll(selector).forEach(el => {
+          el.classList.toggle("oculto", isHidden);
+        });
+      });
+
+      // 🔧 corrige o espaço em branco abaixo do conteúdo
+      document.querySelectorAll("main > section").forEach(section => {
+        section.style.marginBottom = isHidden ? "-9rem" : "0";
+      });
+    });
+  }
+});
+
+
+//Atualiza a data e hora com saudação dinâmica
+    function dataAtual() {
+        const now = new Date();
+
+        const formattedDate = now.toLocaleDateString("pt-BR", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+
+        const formattedTime = now.toLocaleTimeString("pt-BR");
+
+        const hour = now.getHours();
+        let saudacao = "";
+
+        if (hour >= 6 && hour < 13) {
+            saudacao = "Bom dia";
+        } else if (hour >= 13 && hour < 19) {
+            saudacao = "Boa tarde";
+        } else {
+            saudacao = "Boa noite";
+        }
+
+        const saudacaoCompleta = nomeUsuario
+            ? `${saudacao} ${nomeUsuario}! Hoje é ${formattedDate} - ${formattedTime}`
+            : `${saudacao}! Hoje é ${formattedDate} - ${formattedTime}`;
+
+        document.getElementById("dataAtual").textContent = saudacaoCompleta;
+    }
+
+    setInterval(dataAtual, 1000);
+    dataAtual();
+
+
+//Temperatura e previsão
+    function mostrarClimaComFrase() {
+    const apiKey = "1bb68855253f8adb058593cada006f69";
+
+    function obterFrase(temp, clima) {
+        if (clima.includes("rain")) return `Não esqueça seu guarda-chuva, porque a previsão hoje em é de ️🌡️${temp}°C. ☔`;
+        if (clima.includes("clear")) return `Não esqueça seus óculos de sol, porque a previsão hoje é de 🌡️${temp}°C. 😎`;
+        if (temp < 15) return `Não esqueça sua blusa de frio, porque a previsão hoje é de 🌡️${temp}°C. 🧥`;
+        if (temp >= 25) return `Beba muita água, porque a previsão hoje é de 🌡️${temp}°C. 🔥`;
+        return `Hoje está 🌡️${temp}°C. Tenha um ótimo dia! 🙂`;
+    }
+
+    function buscarClimaPorCoords(lat, lon) {
+        const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric&lang=pt`;
+
+        fetch(url)
+        .then(resp => {
+            if (!resp.ok) throw new Error("Erro ao buscar clima");
+            return resp.json();
+        })
+        .then(data => {
+            const temp = Math.round(data.main.temp);
+            const cidade = data.name;
+            const clima = data.weather[0].main.toLowerCase(); // ex: "clear", "rain", "clouds"
+            const frase = obterFrase(temp, clima);
+
+            const el = document.getElementById("clima");
+            if (el) {
+            el.innerHTML = `
+                <strong>📍 ${cidade}</strong>, ${frase}`;
+            }
+        })
+        .catch(err => {
+            console.error("Erro ao obter clima:", err);
+            document.getElementById("clima").innerText = "Desculpe! Não foi possível obter o clima 😢";
+        });
+    }
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+        position => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            buscarClimaPorCoords(lat, lon);
+        },
+        error => {
+            //console.warn("Geolocalização negada, usando fallback.");
+            // Fallback: usa cidade padrão
+            buscarClimaPorCoords(-23.55, -46.63); // São Paulo
+        }
+        );
+    } else {
+        console.warn("Geolocalização não suportada, usando fallback.");
+        buscarClimaPorCoords(-23.55, -46.63);
+    }
+    }
+
+    document.addEventListener("DOMContentLoaded", mostrarClimaComFrase);
+
+    //Alternar data/clima
+    const dataEl = document.getElementById('dataAtual');
+    const climaEl = document.getElementById('clima');
+    let mostrandoData = true;
+
+    function atualizarData() {
+        const agora = new Date();
+        const formatada = agora.toLocaleString('pt-BR', {
+        weekday: 'long',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+        });
+        dataEl.textContent = formatada;
+    }
+
+    function alternar() {
+        const atual = mostrandoData ? dataEl : climaEl;
+        const proximo = mostrandoData ? climaEl : dataEl;
+
+        atual.classList.add('fade-out');
+
+        setTimeout(() => {
+        atual.style.display = 'none';
+        atual.classList.remove('fade-out');
+
+        proximo.style.display = 'inline';
+        proximo.classList.add('fade-out');
+
+        setTimeout(() => {
+            proximo.classList.remove('fade-out');
+        }, 50); // pequena pausa para o fade-in funcionar
+
+        mostrandoData = !mostrandoData;
+        }, 1000); // tempo para o fade-out terminar
+    }
+
+    atualizarData();
+    setInterval(atualizarData, 60000); // atualiza a data a cada minuto
+    setInterval(alternar, 7000); // alterna a cada 5 segundos
+
+//Menu nav com permissões
+    function menuNav() {
+        const container = document.getElementById('menuNav');
+             
+        /*Retirados -  <li><a href="painel.php">Home</a></li> <li><a href="index.php">Tarefas</a></li>
+        */
+        let html = `
+            <ul>
+                <li><a href="manutencoes.php"><i class="fa-solid fa-screwdriver-wrench"></i> Manutenções</a></li>                
+				<li><a href="inspecao.php"><i class="fa-solid fa-clipboard-check"></i> Inspeções</a></li>
+                <li><a href="#"><i class="fa-solid fa-bed"></i> Status</a>
+                    <ul>
+                        <li><a href="quartos.php">Geral</a>
+                        <li><a href="#">Térreo</a>
+                            <ul>
+                                <li><a href="recepcao">Recepção</a></li>
+                                <li><a href="back">Back Office</a></li>
+                                <li><a href="oficio_0">Ofício Housekeeping</a></li>
+                                <li><a href="servidores">Servidores</a></li>
+                                <li><a href="waiting_room">Waiting Room</a></li>
+                                <li><a href="escritorio">Escritório gerência</a></li>
+                                <li><a href="casas_banho">C/B clientes</a></li>
+                                <li><a href="bastidor_malagata">Bastidor da Malagata</a></li>
+                                <li><a href="malagata">Malagata</a></li>
+                            </ul>
+                        </li>
+
+                        <li><a href="#">1º Andar</a>
+                            <ul>
+                                <li><a href="quartos.php?quarto=101">101</a></li>
+                                <li><a href="quartos.php?quarto=102">102</a></li>
+                                <li><a href="quartos.php?quarto=103">103</a></li>
+                                <li><a href="quartos.php?quarto=104">104</a></li>
+                                <li><a href="quartos.php?quarto=105">105</a></li>
+                                <li><a href="quartos.php?quarto=113">113</a></li>
+                                <li><a href="quartos.php?quarto=114">114</a></li>
+                                <li><a href="quartos.php?quarto=115">115 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=116">116 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=117">117 - Gat 2</a></li>
+                                <li><a href="pequeno_almoco">Área de Pequeno almoço</a></li>
+                                <li><a href="oficio_1">Ofício Housekeeping</a></li>
+                                <li><a href="room_room">Room Room</a></li>
+                                <li><a href="terracogat1">Terraço</a></li>
+                                <li><a href="terracogat2">Terraço - Gat 2</a></li>
+                            </ul>
+                        </li>
+
+                        <li><a href="#">2º Andar</a>
+                            <ul>
+                                <li><a href="quartos.php?quarto=201">201</a></li>
+                                <li><a href="quartos.php?quarto=202">202</a></li>
+                                <li><a href="quartos.php?quarto=203">203</a></li>
+                                <li><a href="quartos.php?quarto=204">204</a></li>
+                                <li><a href="quartos.php?quarto=205">205</a></li>
+                                <li><a href="quartos.php?quarto=206">206</a></li>
+                                <li><a href="quartos.php?quarto=207">207</a></li>
+                                <li><a href="quartos.php?quarto=208">208</a></li>
+                                <li><a href="quartos.php?quarto=209">209</a></li>
+                                <li><a href="quartos.php?quarto=210">210</a></li>
+                                <li><a href="quartos.php?quarto=211">211</a></li>
+                                <li><a href="quartos.php?quarto=212">212</a></li>
+                                <li><a href="quartos.php?quarto=213">213 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=214">214 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=215">215 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=216">216 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=217">217 - Gat 2</a></li>
+                                <li><a href="vestiario_feminino">Vestiário feminino</a></li>
+                                <li><a href="vestiario_masculino">Vestiário masculino</a></li>
+                                <li><a href="refeitorio">Refeitório - Gat 2</a></li>
+                            </ul>
+                        </li>
+
+                        <li><a href="#">3º Andar</a>
+                            <ul>
+                                <li><a href="quartos.php?quarto=301">301</a></li>
+                                <li><a href="quartos.php?quarto=302">302</a></li>
+                                <li><a href="quartos.php?quarto=303">303</a></li>
+                                <li><a href="quartos.php?quarto=304">304</a></li>
+                                <li><a href="quartos.php?quarto=305">305</a></li>
+                                <li><a href="quartos.php?quarto=306">306</a></li>
+                                <li><a href="quartos.php?quarto=307">307</a></li>
+                                <li><a href="quartos.php?quarto=308">308</a></li>
+                                <li><a href="quartos.php?quarto=309">309</a></li>
+                                <li><a href="quartos.php?quarto=310">310</a></li>
+                                <li><a href="quartos.php?quarto=311">311</a></li>
+                                <li><a href="quartos.php?quarto=312">312</a></li>
+                                <li><a href="armazem">Armazém</a></li>
+                                <li><a href="oficio_3">Ofício Housekeeping</a></li>
+                                <li><a href="area_tecnica_gat2">Área Técnica - Gat 2</a></li>
+                            </ul>
+                        </li>
+
+                        <li><a href="#">4º Andar</a>
+                            <ul>
+                                <li><a href="quartos.php?quarto=401">401</a></li>
+                                <li><a href="quartos.php?quarto=402">402</a></li>
+                                <li><a href="quartos.php?quarto=403">403</a></li>
+                                <li><a href="quartos.php?quarto=404">404</a></li>
+                                <li><a href="quartos.php?quarto=405">405</a></li>
+                                <li><a href="quartos.php?quarto=406">406</a></li>
+                                <li><a href="quartos.php?quarto=407">407</a></li>
+                                <li><a href="quartos.php?quarto=408">408</a></li>
+                                <li><a href="quartos.php?quarto=409">409</a></li>
+                                <li><a href="quartos.php?quarto=410">410</a></li>
+                                <li><a href="quartos.php?quarto=411">411</a></li>
+                                <li><a href="quartos.php?quarto=412">412</a></li>
+                                <li><a href="oficio_manutencao">Ofício Manutenção</a></li>
+                                <li><a href="oficio_4">Ofício Housekeeping</a></li>
+                            </ul>
+                        </li>
+
+                        <li><a href="#">5º Andar</a>
+                            <ul>
+                                <li><a href="quartos.php?quarto=501">501</a></li>
+                                <li><a href="quartos.php?quarto=502">502</a></li>
+                                <li><a href="quartos.php?quarto=503">503</a></li>
+                                <li><a href="quartos.php?quarto=504">504</a></li>
+                                <li><a href="quartos.php?quarto=505">505</a></li>
+                                <li><a href="quartos.php?quarto=506">506</a></li>
+                                <li><a href="quartos.php?quarto=507">507</a></li>
+                                <li><a href="quartos.php?quarto=508">508</a></li>
+                                <li><a href="quartos.php?quarto=509">509</a></li>
+                                <li><a href="quartos.php?quarto=510">510</a></li>
+                                <li><a href="quartos.php?quarto=511">511</a></li>
+                                <li><a href="quartos.php?quarto=512">512</a></li>
+                                <li><a href="lavanderia">Lavanderia</a></li>
+                                <li><a href="oficio_chefia">Ofício Housekeeping chefia</a></li>
+                            </ul>
+                        </li>
+
+                        <li><a href="#">6º Andar</a>
+                            <ul>
+                                <li><a href="quartos.php?quarto=601">601</a></li>
+                                <li><a href="quartos.php?quarto=602">602</a></li>
+                                <li><a href="quartos.php?quarto=603">603</a></li>
+                                <li><a href="quartos.php?quarto=604">604</a></li>
+                                <li><a href="quartos.php?quarto=605">605</a></li>
+                                <li><a href="quartos.php?quarto=606">606</a></li>
+                                <li><a href="quartos.php?quarto=607">607</a></li>
+                                <li><a href="quartos.php?quarto=608">608</a></li>
+                                <li><a href="area_tecnica">Área Técnica</a></li>
+                                <li><a href="oficio_6">Ofício Housekeeping</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+                <li><a href="#"><i class="fa-solid fa-clipboard-list"></i> Apontamentos</a>
+                    <ul>
+                        <li><a href="legionella.php">Medidas de prevenção a Legionella</a></li>
+                        <li><a href="gas.php" id="menu-elevadores">Leitura de gás</a></li>
+                        <li><a href="filtros_hvac.php">Arciteg - Manutenção de filtros HVAC</a></li>
+                        <li><a href="sensor_incendio.php">Synclore - Manutenção de sensores de incêndio</a></li>
+        				<li><a href="elevadores.php">Enor - Manutenção de elevadores</a></li>
+						<li><a href="pragas.php">Prev & control - Controle de pragas</a></li>
+                        <li><a href="extintores.php">100 Fogo - Inspeção de extintores</a></li>
+                        <li><a href="maquinas.php">Inspeção de máquinas</a></li>
+                    </ul>
+                </li>
+                <li><a href="galeria.php"><i class="fas fa-image"></i> Galeria</a></li>
+                <li><a href="config.php"><i class="fa-solid fa-gear"></i><span> Configurações</span></a></li>
+            </ul>
+        `;
+        /*if (nomeUsuario === "Wagner Cardoso") {  
+        html += `<li><a href="teste.php">🔑 Teste</a></li>`;
+        }*/
+        container.innerHTML = html; 
+    }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let nivelAcesso = 'visitante'; // valor padrão
+
+            fetch('php/obter_nivel.php')
+                .then(res => res.json())
+                .then(data => {
+                    nivelAcesso = data.nivel;
+                    menuNav(); // só chama o menu depois de saber o nível
+                })
+                .catch(err => {
+                    console.error("Erro ao obter nível de acesso:", err);
+                    menuNav(); // ainda assim chama, com menu mínimo
+                });
+        //menuNav();
+
+        const main = document.getElementById('main');
+        const pathname = window.location.pathname;
+        const isIndex = pathname.includes('quartos.php') || pathname === '/';
+        const isQuartos = pathname.includes('quartos.php');
+
+        const params = new URLSearchParams(window.location.search);
+        const quartoId = params.get('quarto');
+
+        // Se estiver na quartos.php com parâmetro, carrega quartos.php dinamicamente
+        if (quartoId && isIndex && main) {
+            fetch('/quartos.php')
+                .then(res => res.text())
+                .then(html => {
+                    main.innerHTML = html;
+
+                    const script = document.createElement('script');
+                    script.src = '/js/quartos.js';
+                    script.onload = () => {
+                        if (typeof inicializarQuartos === 'function') {
+                            inicializarQuartos(quartoId);
+                        }
+                    };
+                    document.body.appendChild(script);
+                })
+                .catch(err => console.error('Erro ao carregar quartos.php:', err));
+        }
+
+        // Se já estiver na quartos.php, só inicializa diretamente
+        if (quartoId && isQuartos) {
+            const script = document.createElement('script');
+            script.src = '/js/quartos.js';
+            script.onload = () => {
+                if (typeof inicializarQuartos === 'function') {
+                    inicializarQuartos(quartoId);
+                }
+            };
+            document.body.appendChild(script);
+        }
+    });
+                /*<li><a href="em_construcao.php">Manuais</a></li>*/
+//Menu hambúrguer
+    document.addEventListener('DOMContentLoaded', () => {
+    const toggleBtn = document.getElementById('menuToggle');
+    const menu = document.getElementById('menuNav');
+
+    toggleBtn.addEventListener('click', () => {
+        menu.classList.toggle('show');
+
+        // Troca o ícone entre hambúrguer e X
+        if (menu.classList.contains('show')) {
+        toggleBtn.textContent = '✖';
+        toggleBtn.classList.add('ativo');
+        } else {
+        toggleBtn.textContent = '☰';
+        toggleBtn.classList.remove('ativo');
+        }
+    });
+
+    // Fecha o menu ao clicar em qualquer link (em telas pequenas)
+    document.querySelectorAll('#menuNav a').forEach(link => {
+        link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+            menu.classList.remove('show');
+            toggleBtn.textContent = '☰';
+            toggleBtn.classList.remove('ativo');
+        }
+        });
+    });
+    });
+
+// --- MENU INFERIOR (apenas no mobile) ---
+    function mobileNav() {
+        if (window.innerWidth > 768) return; // só mostra em telas pequenas
+        if (document.querySelector(".mobile-nav")) return; // já existe
+
+        const nav = document.createElement("nav");
+        nav.className = "mobile-nav";
+
+        const pathname = window.location.pathname;
+
+        function isActive(page) {
+            return pathname.includes(page) ? "active" : "";
+        }
+
+        // Detecta se a página atual é uma das de apontamentos
+        const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php"];
+        const isApontamentoActive = apontPages.some(p => pathname.includes(p));
+
+        nav.innerHTML = `
+            <a href="manutencoes.php" class="${isActive("manutencoes.php")}">
+            <i class="fa-solid fa-screwdriver-wrench"></i><span>Manutenções</span>
+            </a>
+            <a href="inspecao.php" class="${isActive("inspecao.php")}">
+            <i class="fa-solid fa-clipboard-check"></i><span>Inspeções</span>
+            </a>
+            <a href="quartos.php" class="${isActive("quartos.php")}">
+            <i class="fa-solid fa-bed"></i><span>Status</span>
+            </a>
+            <div class="apontamentos-menu ${isApontamentoActive ? "active" : ""}">
+            <button id="apontBtn" class="${isApontamentoActive ? "active" : ""}">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <span>Apontamentos</span>
+            </button>
+
+            <div class="apontamentos-dropdown">
+                <a href="legionella.php">Legionella</a>
+                <a href="gas.php">Gás</a>
+                <a href="filtros_hvac.php">Filtros HVAC</a>
+                <a href="sensor_incendio.php">Sensores</a>
+                <a href="elevadores.php">Elevadores</a>
+                <a href="pragas.php">Pragas</a>
+                <a href="extintores.php">Extintores</a>
+                <a href="maquinas.php">Máquinas</a>
+            </div>
+            </div>
+            <a href="galeria.php"class="${isActive("galeria.php")}">
+            <i class="fas fa-image"></i><span>Galeria</span></a>
+            <a href="config.php"class="${isActive("config.php")}">
+            <i class="fa-solid fa-gear"></i><span>Config</span>
+            </a>
+        `;
+
+        document.body.appendChild(nav);
+    }
+
+
+    document.addEventListener("DOMContentLoaded", () => {
+    mobileNav();
+
+    const apontBtn = document.getElementById("apontBtn");
+    if (apontBtn) {
+        const apontMenu = apontBtn.parentElement;
+
+        apontBtn.addEventListener("click", () => {
+        apontMenu.classList.toggle("show");
+        apontBtn.classList.toggle("active"); // liga/desliga o círculo
+        });
+
+        // Fecha dropdown se clicar fora
+        document.addEventListener("click", (e) => {
+        if (!apontMenu.contains(e.target)) {
+            apontMenu.classList.remove("show");
+            // se não for página de apontamento, remove ativo também
+            const pathname = window.location.pathname;
+            const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php"];
+            const isApontamentoActive = apontPages.some(p => pathname.includes(p));
+            if (!isApontamentoActive) {
+            apontBtn.classList.remove("active");
+            }
+        }
+        });
+    }
+    });
+
+//------------Campos extras no mini-menu------------------
+function toggleCampos() {
+  const extras = document.getElementById("camposExtras");
+  extras.classList.toggle("ativo");
+
+  if (extras.classList.contains("ativo")) {
+    // adiciona listener para fechar ao clicar fora
+    document.addEventListener("click", fecharFora);
+  } else {
+    document.removeEventListener("click", fecharFora);
+  }
+}
+
+function fecharFora(event) {
+  const extras = document.getElementById("camposExtras");
+  const botao = document.querySelector(".toggle-data");
+
+  // se clicar fora do #camposExtras e não for no botão
+  if (!extras.contains(event.target) && !botao.contains(event.target)) {
+    extras.classList.remove("ativo");
+    document.removeEventListener("click", fecharFora);
+  }
+}
+
+
+//--------------------Swipe
+// --- Controle de Swipe para abas e páginas ---
+let startX = 0;
+let endX = 0;
+
+document.addEventListener("touchstart", e => {
+  if (!e.changedTouches || !e.changedTouches[0]) return;
+  startX = e.changedTouches[0].screenX;
+});
+
+document.addEventListener("touchend", e => {
+  if (!e.changedTouches || !e.changedTouches[0]) return;
+  endX = e.changedTouches[0].screenX;
+  handleSwipe();
+});
+
+function handleSwipe() {
+  const diffX = endX - startX;
+
+  // só considera swipe se mover mais de 50px
+  if (Math.abs(diffX) > 50) {
+    if (diffX > 0) {
+      mudarAbaOuPagina("prev"); // swipe direita
+    } else {
+      mudarAbaOuPagina("next"); // swipe esquerda
+    }
+  }
+}
+
+function mudarAbaOuPagina(direcao) {
+  const abas = document.querySelectorAll(".aba");
+  const ativa = document.querySelector(".aba.ativo");
+
+  if (abas.length && ativa) {
+    const idx = [...abas].indexOf(ativa);
+
+    if (direcao === "next") {
+      if (idx < abas.length - 1) {
+        abas[idx].classList.remove("ativo");
+        abas[idx + 1].classList.add("ativo");
+        animarTrocaAba("next"); // anima pela direção
+        return;
+      }
+    } else {
+      if (idx > 0) {
+        abas[idx].classList.remove("ativo");
+        abas[idx - 1].classList.add("ativo");
+        animarTrocaAba("prev"); // anima pela direção
+        return;
+      }
+    }
+  }
+
+  // Se não trocou aba (porque já estava no limite), troca página
+  irParaPagina(direcao);
+}
+
+function irParaPagina(direcao) {
+  const links = document.querySelectorAll(".menu a");
+  const ativo = document.querySelector(".menu a.ativo");
+
+  if (!links.length || !ativo) return;
+
+  const idx = [...links].indexOf(ativo);
+
+  if (direcao === "next" && idx < links.length - 1) {
+    window.location.href = links[idx + 1].href;
+  } else if (direcao === "prev" && idx > 0) {
+    window.location.href = links[idx - 1].href;
+  }
+}
+// Mapas 
+const mapaTipos = {
+    corretiva: "Corretiva",
+    preventiva: "Preventiva"
+};
+
+const mapaLocais = {
+    gat1: "Gat 1 - Geral",
+    gat2: "Gat 2 - Geral",
+    corredores: "Corredores",
+    recepcao: "Recepção",
+    back: "Back Office",
+    oficio_0: "Ofício Housekeeping",
+    servidores: "Servidores",
+    elevador: "Elevador",
+    waiting_room: "Waiting Room",
+    escritorio: "Escritório Gerência",
+    escada: "Escada Principal",
+    escada_emergencia: "Escada Emergência",
+    casas_banho: "C/B Clientes",
+    bastidor_malagata: "Bastidor da Malagata",
+    malagata: "Malagata",
+    elevador_gat2: "Elevador - Gat 2",
+    garagem: "Garagem - Malagata/Gat 2",
+
+    // 1º andar
+    "1andar": "1º Andar",
+    101: "101",
+    102: "102",
+    103: "103",
+    104: "104",
+    105: "105",
+    113: "113 - Gat 2",
+    114: "114 - Gat 2",
+    115: "115 - Gat 2",
+    116: "116 - Gat 2",
+    117: "117 - Gat 2",
+    pequeno_almoco: "Área de Pequeno Almoço",
+    oficio_1: "Ofício Housekeeping",
+    room_room: "Room Room",
+    terracogat1: "Terraço",
+    corredor_gat2: "Corredor - Gat 2",
+    terracogat2: "Terraço - Gat 2",
+    escada_emergencia_Gat2: "Escada Emergência Gat 2",
+    gat1Elevador: "Elevador Gat 1",
+    gat2Elevador: "Elevador Gat 2",
+
+    // 2º andar
+    "2andar": "2º Andar",
+    201: "201",
+    202: "202",
+    203: "203",
+    204: "204",
+    205: "205",
+    206: "206",
+    207: "207",
+    208: "208",
+    209: "209",
+    210: "210",
+    211: "211",
+    212: "212",
+    213: "213 - Gat 2",
+    214: "214 - Gat 2",
+    215: "215 - Gat 2",
+    216: "216 - Gat 2",
+    217: "217 - Gat 2",
+    vestiario_feminino: "Vestiário Feminino",
+    vestiario_masculino: "Vestiário Masculino",
+    refeitorio: "Refeitório - Gat 2",
+
+    // 3º andar
+    "3andar": "3º Andar",
+    301: "301",
+    302: "302",
+    303: "303",
+    304: "304",
+    305: "305",
+    306: "306",
+    307: "307",
+    308: "308",
+    309: "309",
+    310: "310",
+    311: "311",
+    312: "312",
+    oficio_3: "Ofício Housekeeping",
+    armazem: "Armazém",
+    area_tecnica_gat2: "Área Técnica - Gat 2",
+
+    // 4º andar
+    "4andar": "4º Andar",
+    401: "401",
+    402: "402",
+    403: "403",
+    404: "404",
+    405: "405",
+    406: "406",
+    407: "407",
+    408: "408",
+    409: "409",
+    410: "410",
+    411: "411",
+    412: "412",
+    oficio_manutencao: "Ofício Manutenção",
+    oficio_4: "Ofício Housekeeping",
+
+    // 5º andar
+    "5andar": "5º Andar",
+    501: "501",
+    502: "502",
+    503: "503",
+    504: "504",
+    505: "505",
+    506: "506",
+    507: "507",
+    508: "508",
+    509: "509",
+    510: "510",
+    511: "511",
+    512: "512",
+    lavanderia: "Lavanderia",
+    oficio_chefia: "Ofício Housekeeping Chefia",
+
+    // 6º andar
+    "6andar": "6º Andar",
+    601: "601",
+    602: "602",
+    603: "603",
+    604: "604",
+    605: "605",
+    606: "606",
+    607: "607",
+    608: "608",
+    area_tecnica: "Área Técnica",
+    oficio_6: "Ofício Housekeeping"
+};
+
+
+
+//Toasty
+/*    function mostrarMensagem(texto, tipo = "success") {
+        const toast = document.getElementById('mensagemStatus');
+        if (!toast) {
+            //console.warn('Elemento #mensagemStatus não encontrado.');
+            return;
+        }
+
+        toast.className = `toast ${tipo}`;
+        toast.innerText = texto;
+
+        // Aparece com animação
+        setTimeout(() => {
+            toast.classList.add('show');
+        }, 10);
+
+        // Some após 5s
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 500);
+        }, 5000);
+
+        toast.style.display = 'block';
+    }*/
+function mostrarMensagem(texto, tipo = "success") {
+    const toast = document.getElementById('mensagemStatus');
+    if (!toast) return;
+
+    toast.className = `toast ${tipo}`;
+    toast.innerHTML = `
+        <div class="save-icon">💾</div>
+        <span class="save-text">${texto}</span>
+    `;
+
+    toast.style.display = 'flex';
+
+    setTimeout(() => {
+        toast.classList.add('show');
+    }, 10);
+
+    // quando terminar a borda → expande texto
+    setTimeout(() => {
+        toast.classList.add('done');
+    }, 1700);
+
+    // some depois (mantém seu comportamento)
+    setTimeout(() => {
+        toast.classList.remove('show', 'done');
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 500);
+    }, 5000);
+}
+
+
+//Botão UP
+    document.addEventListener('DOMContentLoaded', function() {
+    // Cria o botão se não existir
+    if (!document.getElementById('btnTopo')) {
+        const btn = document.createElement('button');
+        btn.id = 'btnTopo';
+        btn.title = 'Voltar ao topo';
+        btn.innerHTML = '↑';
+        btn.className = 'btn-topo'; // Usamos classe para estilização
+        document.body.appendChild(btn);
+    }
+
+    const btnTopo = document.getElementById('btnTopo');
+    
+    // Controle de visibilidade
+    function toggleBtn() {
+        const shouldShow = window.pageYOffset > 300;
+        btnTopo.classList.toggle('visible', shouldShow);
+        btnTopo.classList.toggle('hidden', !shouldShow);
+    }
+
+    // Scroll suave
+    btnTopo.addEventListener('click', function(e) {
+        e.preventDefault();
+        window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+        });
+    });
+
+    // Event listeners reforçados
+    window.addEventListener('scroll', toggleBtn, {passive: true});
+    window.addEventListener('resize', toggleBtn);
+    window.addEventListener('orientationchange', toggleBtn);
+    
+    // Inicialização
+    toggleBtn();
+    
+    });
+
+
+//Filtros
+    /*    function filtros() {
+            document.getElementById('filtros').innerHTML = `
+                    <div class="filtros-legionella" <img src="imagens/upload/print.png" alt="Imprimir" style="width:20px; height:20px; vertical-align:middle; background-color: white;">style="margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
+                        
+                        <!-- Filtro por mês -->
+                        <label>
+                            Mês:
+                            <select id="filtroMes">
+                            <option value="">W</option>
+                            <option value="01">Janeiro</option>
+                            <option value="02">Fevereiro</option>
+                            <option value="03">Março</option>
+                            <option value="04">Abril</option>
+                            <option value="05">Maio</option>
+                            <option value="06">Junho</option>
+                            <option value="07">Julho</option>
+                            <option value="08">Agosto</option>
+                            <option value="09">Setembro</option>
+                            <option value="10">Outubro</option>
+                            <option value="11">Novembro</option>
+                            <option value="12">Dezembro</option>
+                            </select>
+                        </label>
+
+                        <!-- Filtro por ano -->
+                        <label>
+                            Ano:
+                            <select id="filtroAno">
+                            <option value="">Todos</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <!-- Pode ser populado dinamicamente também -->
+                            </select>
+                        </label>
+
+                        <!-- Intervalo de datas -->
+                        <label>
+                            De:
+                            <input type="date" id="filtroDataInicio">
+                        </label>
+
+                        <label>
+                            Até:
+                            <input type="date" id="filtroDataFim">
+                        </label>
+
+                        <!-- Ocultar folgas -->
+                        <label>
+                            <input type="checkbox" id="filtroOcultarFolgas">
+                            Ocultar folgas
+                        </label>
+
+                        <!-- Filtro por observação -->
+                        <label>
+                            Observação:
+                            <input type="text" id="filtroObs">
+                        </label>
+
+                        <select id="filtroQuarto">
+                        <option value="">Todos os quartos</option>
+                        </select>
+
+                        <select id="filtroUsuario">
+                        <option value="">Todos os usuários</option>
+                        </select>
+                        <!-- Botões -->
+                        <button id="btnAplicarFiltros">Aplicar</button>
+                        <button id="btnLimparFiltros" style="background-color: #ccc;">Limpar</button>
+                    </div>
+            `;
+        }
+
+        function setupEventosFiltros(callback) {
+            document.getElementById('btnAplicarFiltros').addEventListener('click', callback);
+            document.getElementById('btnLimparFiltros').addEventListener('click', () => {
+                limparFiltros();
+                callback();
+            });
+        }
+
+        function aplicarFiltrosGenerico(listaOriginal, campos = {}) {
+            const mes = document.getElementById('filtroMes')?.value || '';
+            const ano = document.getElementById('filtroAno')?.value || '';
+            const dataInicio = document.getElementById('filtroDataInicio')?.value || '';
+            const dataFim = document.getElementById('filtroDataFim')?.value || '';
+            const obs = document.getElementById('filtroObs')?.value?.toLowerCase() || '';
+            const quarto = document.getElementById('filtroQuarto')?.value.trim().toLowerCase() || '';
+            const usuario = document.getElementById('filtroUsuario')?.value.trim().toLowerCase() || '';
+
+            const ocultarFolgas = document.getElementById('filtroOcultarFolgas')?.checked;
+
+            return listaOriginal.filter(item => {
+                const dataItem = item.data || item[campos.data];
+                const campoObs = campos.obs || 'observacoes';
+                const campoQuarto = campos.quarto || 'local';
+                const campoUsuario = campos.usuario || 'usuario_nome';
+
+                // Filtro por mês
+                if (mes && (!dataItem || dataItem.slice(5, 7) !== mes)) return false;
+
+                // Filtro por ano
+                if (ano && (!dataItem || dataItem.slice(0, 4) !== ano)) return false;
+
+                // Filtro por intervalo de datas
+                if (dataInicio && dataItem < dataInicio) return false;
+                if (dataFim && dataItem > dataFim) return false;
+
+                // Filtro por observação
+                if (obs && !item[campoObs]?.toLowerCase().includes(obs)) return false;
+
+                // Filtro por quarto/local
+                if (quarto && !item[campoQuarto]?.toLowerCase().includes(quarto)) return false;
+
+                // Filtro por usuário
+                if (usuario && item[campoUsuario]?.trim().toLowerCase() !== usuario) return false;
+
+                // Filtro para ocultar folgas (se campo 'local' contiver 'folga', por exemplo)
+                if (ocultarFolgas && item[campoQuarto]?.toLowerCase().includes('folga')) return false;
+
+                return true;
+            });
+        }
+
+
+        function limparFiltros() {
+            ['filtroMes', 'filtroAno', 'filtroDataInicio', 'filtroDataFim', 'filtroObs', 'filtroQuarto', 'filtroUsuario', 'filtroOcultarFolgas'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (el.tagName === 'SELECT' || el.tagName === 'INPUT') el.value = '';
+                if (el.type === 'checkbox') el.checked = false;
+            });
+        }
+    */    
+
+
+
+
+
+    function inicializarFiltrosTabela(tabelaId, colunas = {}) {
+        const prefix = tabelaId + "_";
+
+        // Evita duplicar filtros se já existirem
+        if (document.getElementById(prefix + "filtros")) return;
+
+        const tabela = document.getElementById(tabelaId);
+        if (!tabela) {
+            console.warn(`Tabela "${tabelaId}" não encontrada.`);
+            return;
+        }
+
+        // Espera a tabela ser preenchida se estiver vazia
+        if (!tabela.querySelector('tbody tr:first-child td')) {
+            console.warn('Tabela vazia - tentando novamente em 500ms...');
+            setTimeout(() => inicializarFiltrosTabela(tabelaId, colunas), 500);
+            return;
+        }
+
+        // Painel de filtros (sem criar botão aqui)
+        const filtrosDiv = document.createElement("div");
+        filtrosDiv.id = prefix + "filtros";
+        filtrosDiv.className = "filtros-container";
+        filtrosDiv.style.display = "none";
+        filtrosDiv.style.marginBottom = "1rem";
+        filtrosDiv.style.gap = "0.5rem";
+        filtrosDiv.style.alignItems = "center";
+        filtrosDiv.style.flexWrap = "wrap";
+        filtrosDiv.style.background = "transparent";
+        filtrosDiv.innerHTML = `
+            <label for="${prefix}filtroMes">Mês:
+                <select id="${prefix}filtroMes">
+                    <option value="">Todos</option>
+                    <option value="01">Janeiro</option>
+                    <option value="02">Fevereiro</option>
+                    <option value="03">Março</option>
+                    <option value="04">Abril</option>
+                    <option value="05">Maio</option>
+                    <option value="06">Junho</option>
+                    <option value="07">Julho</option>
+                    <option value="08">Agosto</option>
+                    <option value="09">Setembro</option>
+                    <option value="10">Outubro</option>
+                    <option value="11">Novembro</option>
+                    <option value="12">Dezembro</option>
+                </select>
+            </label>
+
+            <label for="${prefix}filtroAno">Ano:
+                <select id="${prefix}filtroAno"><option value="">Todos</option></select>
+            </label>
+
+            <label>De:
+                <input type="date" id="${prefix}filtroDataInicio">
+            </label>
+
+            <label>Até:
+                <input type="date" id="${prefix}filtroDataFim">
+            </label>
+
+            <span id="${prefix}containerLocal"></span>
+            <span id="${prefix}containerUsuario"></span>
+
+            <label for="${prefix}filtroAnexo">Anexo:
+                <select id="${prefix}filtroAnexo">
+                    <option value="">Todos</option>
+                    <option value="com">Com anexo</option>
+                    <option value="sem">Sem anexo</option>
+                </select>
+            </label>
+
+            <button type="button" id="${prefix}btnAplicarFiltros">Filtrar</button>
+            <button type="button" id="${prefix}btnLimparFiltros">Limpar</button>
+        `;
+
+        // insere o painel antes da tabela
+        tabela.insertAdjacentElement("beforebegin", filtrosDiv);
+
+        // Preencher anos (últimos 10)
+        const selectAno = document.getElementById(prefix + "filtroAno");
+        const anoAtual = new Date().getFullYear();
+        for (let a = anoAtual; a >= anoAtual - 10; a--) {
+            const opt = document.createElement("option");
+            opt.value = String(a);
+            opt.textContent = String(a);
+            selectAno.appendChild(opt);
+        }
+
+        // Parse de datas
+        function parseDateUniversal(dateStr) {
+            if (!dateStr) return null;
+            const [datePart] = dateStr.trim().split(/\s+/);
+            const formats = [
+                /^(\d{2})\/(\d{2})\/(\d{4})$/,  
+                /^(\d{2})-(\d{2})-(\d{4})$/,     
+                /^(\d{4})-(\d{2})-(\d{2})$/,     
+                /^(\d{2})\/(\d{2})\/(\d{2})$/,   
+            ];
+            for (const regex of formats) {
+                const match = datePart.match(regex);
+                if (match) {
+                    let day, month, year;
+                    if (regex === /^(\d{4})-(\d{2})-(\d{2})$/) {
+                        year = parseInt(match[1], 10);
+                        month = parseInt(match[2], 10) - 1;
+                        day = parseInt(match[3], 10);
+                    } else {
+                        day = parseInt(match[1], 10);
+                        month = parseInt(match[2], 10) - 1;
+                        year = parseInt(match[3], 10);
+                        if (year < 100) year += 2000;
+                    }
+                    const date = new Date(year, month, day);
+                    if (date.getFullYear() === year && date.getMonth() === month && date.getDate() === day)
+                        return date;
+                }
+            }
+            console.warn('Formato de data não reconhecido:', dateStr);
+            return null;
+        }
+
+        // Cria select Local/Usuário
+        function criarSelectOpcoesDaColuna(colIndex, nomeColuna) {
+            const valores = new Set();
+            tabela.querySelectorAll(`tbody tr td:nth-child(${colIndex + 1})`).forEach(cel => {
+                const valor = cel.innerText.trim();
+                if (valor && !valor.includes('Selecione')) valores.add(valor);
+            });
+            const select = document.createElement('select');
+            select.id = `${prefix}filtro${nomeColuna}`;
+            select.innerHTML = '<option value="">Todos</option>' + Array.from(valores).sort().map(v => `<option value="${v}">${v}</option>`).join('');
+            return select;
+        }
+
+        if (colunas.local !== undefined) {
+            const selLocal = criarSelectOpcoesDaColuna(colunas.local, "Local");
+            document.getElementById(`${prefix}containerLocal`).innerHTML = `<label>Local: ${selLocal.outerHTML}</label>`;
+        }
+
+        if (colunas.usuario !== undefined) {
+            const selUsuario = criarSelectOpcoesDaColuna(colunas.usuario, "Usuario");
+            document.getElementById(`${prefix}containerUsuario`).innerHTML = `<label>Usuário: ${selUsuario.outerHTML}</label>`;
+        }
+
+        // Aplicar filtros
+        function aplicarFiltrosTabela() {
+            const mes = document.getElementById(prefix + "filtroMes").value;
+            const ano = document.getElementById(prefix + "filtroAno").value;
+            const dataInicio = document.getElementById(prefix + "filtroDataInicio").value;
+            const dataFim = document.getElementById(prefix + "filtroDataFim").value;
+            const minDate = dataInicio ? new Date(dataInicio) : null;
+            const maxDate = dataFim ? new Date(dataFim + "T23:59:59") : null;
+
+            Array.from(tabela.querySelectorAll("tbody tr")).forEach(linha => {
+                let mostrar = true;
+
+                if (colunas.data !== undefined) {
+                    const cel = linha.cells[colunas.data];
+                    const dataObj = parseDateUniversal(cel ? cel.textContent.trim() : "");
+                    if (dataObj) {
+                        if (mes && String(dataObj.getMonth() + 1).padStart(2, "0") !== mes) mostrar = false;
+                        if (ano && String(dataObj.getFullYear()) !== ano) mostrar = false;
+                        if (minDate && dataObj < minDate) mostrar = false;
+                        if (maxDate && dataObj > maxDate) mostrar = false;
+                    } else if (mes || ano || minDate || maxDate) mostrar = false;
+                }
+
+                if (colunas.local !== undefined) {
+                    const filtroLocal = document.getElementById(prefix + "filtroLocal")?.value.toLowerCase() || "";
+                    const txtLocal = linha.cells[colunas.local]?.textContent.trim().toLowerCase() || "";
+                    if (filtroLocal && txtLocal !== filtroLocal) mostrar = false;
+                }
+
+                if (colunas.usuario !== undefined) {
+                    const filtroUsuario = document.getElementById(prefix + "filtroUsuario")?.value.toLowerCase() || "";
+                    const txtUsuario = linha.cells[colunas.usuario]?.textContent.trim().toLowerCase() || "";
+                    if (filtroUsuario && txtUsuario !== filtroUsuario) mostrar = false;
+                }
+
+                if (colunas.anexo !== undefined) {
+                    const filtroAnexo = document.getElementById(prefix + "filtroAnexo")?.value;
+                    const html = linha.cells[colunas.anexo]?.innerHTML || "";
+                    const temAnexo = /<(img|a href)/i.test(html);
+                    if ((filtroAnexo === "com" && !temAnexo) || (filtroAnexo === "sem" && temAnexo)) mostrar = false;
+                }
+
+                linha.style.display = mostrar ? "" : "none";
+            });
+        }
+
+        // Limpar filtros
+        function limparFiltros() {
+            Array.from(filtrosDiv.querySelectorAll("select, input")).forEach(el => el.value = "");
+            aplicarFiltrosTabela();
+        }
+
+        document.getElementById(prefix + "btnAplicarFiltros").addEventListener("click", aplicarFiltrosTabela);
+        document.getElementById(prefix + "btnLimparFiltros").addEventListener("click", limparFiltros);
+
+        if (window.innerWidth <= 768) filtrosDiv.style.display = "none";
+    }
+    // Encontra a TABELA da ABA visível
+    function getTabelaVisivel() {
+    // pega a tabela dentro da aba ativa
+    const ativa = document.querySelector(".tab-pane.active table");
+    if (ativa) return ativa;
+
+    // fallback: primeira tabela visível
+    const todas = document.querySelectorAll("table");
+    for (const t of todas) {
+        if (t.offsetParent !== null) return t;
+    }
+    return null;
+    }
+
+    // Mapeia índices de colunas por tabela (ajuste aqui se precisar)
+    function mapColunas(tabelaId) {
+    // personalize se suas tabelas tiverem índices diferentes por aba
+    const porId = {
+        // exemplo:
+        "manutencoes-pendentes": { data: 0, local: 1, usuario: 5, anexo: 6 },
+        "manutencoes-finalizadas": { data: 0, local: 1, usuario: 5, anexo: 6 },
+    };
+    return porId[tabelaId] || { data: 0, local: 1, usuario: 2, anexo: 3 };
+    }
+
+    function criarBotaoFiltrosGlobal() {
+    if (document.getElementById("btnToggleFiltrosGlobal")) return; // evita duplicar
+
+    const btnToggle = document.createElement("button");
+    btnToggle.type = "button";
+    btnToggle.id = "btnToggleFiltrosGlobal";
+    btnToggle.classList.add("btn-icon");
+    btnToggle.title = "Filtros";
+    btnToggle.innerHTML = `<img src="../imagens/upload/filtro.png" alt="Filtros" style="width:20px;height:20px;">`;
+
+    const topbar = document.querySelector(".top-bar");
+    if (topbar) {
+        topbar.appendChild(btnToggle); 
+    } else {
+        // se não existir .top-bar ainda, joga no início do body
+        document.body.insertAdjacentElement("afterbegin", btnToggle);
+    }
+
+    btnToggle.addEventListener("click", () => {
+        const tabela = getTabelaVisivel();
+        console.log("Tabela visível:", tabela?.id);
+
+        if (!tabela) {
+        console.warn("Nenhuma tabela visível encontrada.");
+        return;
+        }
+
+        // garante que a tabela tenha id
+        if (!tabela.id) tabela.id = "tbl_" + Date.now();
+        const tabelaId = tabela.id;
+
+        // cria o painel de filtros desta tabela (se ainda não existir)
+        if (!document.getElementById(tabelaId + "_filtros")) {
+        inicializarFiltrosTabela(tabelaId, mapColunas(tabelaId));
+        }
+
+        // esconde painéis de outras tabelas
+        document.querySelectorAll(".filtros-container").forEach(div => {
+        if (div.id !== tabelaId + "_filtros") div.style.display = "none";
+        });
+
+        // alterna o painel da tabela atual
+        const painel = document.getElementById(tabelaId + "_filtros");
+        if (!painel) {
+        console.warn("Painel de filtros não encontrado para:", tabelaId);
+        return;
+        }
+        const visivel = painel.style.display && painel.style.display !== "none";
+        painel.style.display = visivel ? "none" : "flex";
+    });
+    }
+
+    // cria o botão assim que o DOM carregar
+    document.addEventListener("DOMContentLoaded", criarBotaoFiltrosGlobal);
+
+//Botões na top-bar
+    /**
+ * Insere dinamicamente um botão na barra superior (.top-bar)
+ * 
+ * @param {Object} options 
+ * @param {string} options.icone - Caminho do ícone (ex: "/imagens/upload/print.png")
+ * @param {string} options.titulo - Texto do tooltip ao passar o mouse
+ * @param {Function} options.callback - Função a executar no clique
+ * @param {string} [options.posicao="inicio"] - Onde inserir: "inicio", "fim" ou "antesCadastro"
+ */
+    function inserirBotaoNaTopBar({ icone, titulo, callback, posicao = "inicio" }) {
+    const topbar = document.querySelector(".top-bar");
+    if (!topbar) {
+        console.warn("Nenhuma .top-bar encontrada na página.");
+        return;
+    }
+
+    const btn = document.createElement("button");
+    btn.classList.add("btn-icon");
+    btn.title = titulo;
+    btn.innerHTML = `<img src="${icone}" alt="${titulo}" style="width:20px;height:20px;vertical-align:middle;">`;
+
+    btn.addEventListener("click", callback);
+
+    if (posicao === "inicio") {
+        topbar.insertBefore(btn, topbar.firstChild);
+    } else if (posicao === "fim") {
+        topbar.appendChild(btn);
+    } else if (posicao === "antesCadastro") {
+        const btnCadastro = topbar.querySelector("button[onclick*='cadastro']");
+        if (btnCadastro) {
+        topbar.insertBefore(btn, btnCadastro);
+        } else {
+        topbar.appendChild(btn); // fallback
+        }
+    }
+    }
+
+//Preview de fotos
+    function previewImage(event, imgId) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const imgEl = document.getElementById(imgId);
+        if (!imgEl) {
+            console.warn(`previewImage: elemento #${imgId} não encontrado`);
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function() {
+            imgEl.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+//Lightbox de fotos
+    function ativarLightbox() {
+        let imagens = [];
+        let imagemAtual = 0;
+
+        const overlay = document.getElementById('lightboxOverlay');
+        const mainImg = document.getElementById('lightboxImage');
+        const thumbsContainer = document.getElementById('lightboxThumbs');
+        const counter = document.getElementById('lightboxCounter');
+
+        const updateContador = () => {
+            counter.textContent = `Imagem ${imagemAtual + 1} de ${imagens.length}`;
+        };
+
+        const mostrarImagem = (indice) => {
+            const src = imagens[indice].src;
+            mainImg.src = src;
+            imagemAtual = indice;
+            updateContador();
+
+            thumbsContainer.innerHTML = '';
+            imagens.forEach((img, i) => {
+                const thumb = document.createElement('img');
+                thumb.src = img.src;
+                thumb.style.height = '60px';
+                thumb.style.cursor = 'pointer';
+                thumb.style.border = i === imagemAtual ? '2px solid white' : '2px solid transparent';
+                thumb.style.opacity = i === imagemAtual ? '1' : '0.6';
+
+                thumb.addEventListener('click', e => {
+                    e.stopPropagation();
+                    mostrarImagem(i);
+                });
+
+                thumbsContainer.appendChild(thumb);
+            });
+        };
+
+        const abrirLightbox = (index) => {
+            document.body.style.overflow = 'hidden'; // trava scroll
+            overlay.style.display = 'flex';
+            mostrarImagem(index);
+        };
+
+        const fecharLightbox = () => {
+            overlay.style.display = 'none';
+            document.body.style.overflow = ''; // destrava scroll
+        };
+
+        // Clique na imagem para abrir
+        document.addEventListener('click', function (e) {
+            const img = e.target;
+            if (img.tagName === 'IMG' && img.classList.contains('thumb-img')) {
+                e.preventDefault();
+                imagens = Array.from(document.querySelectorAll('img.thumb-img'));
+                imagemAtual = imagens.indexOf(img);
+                abrirLightbox(imagemAtual);
+            }
+        });
+
+
+        // Navegação por botões
+        document.getElementById('lightboxPrev').addEventListener('click', e => {
+            e.stopPropagation();
+            imagemAtual = (imagemAtual - 1 + imagens.length) % imagens.length;
+            mostrarImagem(imagemAtual);
+        });
+
+        document.getElementById('lightboxNext').addEventListener('click', e => {
+            e.stopPropagation();
+            imagemAtual = (imagemAtual + 1) % imagens.length;
+            mostrarImagem(imagemAtual);
+        });
+
+        document.getElementById('lightboxClose').addEventListener('click', e => {
+            e.stopPropagation();
+            fecharLightbox();
+        });
+
+        // Teclado
+        document.addEventListener('keydown', e => {
+            if (overlay.style.display === 'flex') {
+                if (e.key === 'ArrowLeft') {
+                    imagemAtual = (imagemAtual - 1 + imagens.length) % imagens.length;
+                    mostrarImagem(imagemAtual);
+                    e.preventDefault();
+                } else if (e.key === 'ArrowRight') {
+                    imagemAtual = (imagemAtual + 1) % imagens.length;
+                    mostrarImagem(imagemAtual);
+                    e.preventDefault();
+                } else if (e.key === 'Escape') {
+                    fecharLightbox();
+                    e.preventDefault();
+                }
+            }
+        });
+
+        // Evita fechar ao clicar dentro
+        overlay.addEventListener('click', e => {
+            if (e.target === overlay) {
+                fecharLightbox();
+            }
+        });
+
+        // Suporte a swipe (arrastar) no mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        mainImg.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        mainImg.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipeGesture();
+        }, { passive: true });
+
+        function handleSwipeGesture() {
+            const distancia = touchEndX - touchStartX;
+            const limite = 50; // mínimo de pixels para considerar um swipe
+
+            if (distancia > limite) {
+                // Swipe para direita (imagem anterior)
+                imagemAtual = (imagemAtual - 1 + imagens.length) % imagens.length;
+                mostrarImagem(imagemAtual);
+            } else if (distancia < -limite) {
+                // Swipe para esquerda (próxima imagem)
+                imagemAtual = (imagemAtual + 1) % imagens.length;
+                mostrarImagem(imagemAtual);
+            }
+        }
+
+    }
+
+//Imprimir
+function imprimirTabelaVisivel() {
+    const abaAtiva =
+        document.querySelector("div[id][style*='display: block']") ||
+        document.querySelector("div.aba-ativa") ||
+        document.querySelector("[data-aba-ativa='true']");
+
+    if (!abaAtiva) {
+        alert("Nenhuma aba ativa encontrada!");
+        return;
+    }
+
+    const tabelas = abaAtiva.querySelectorAll("table");
+    if (tabelas.length === 0) {
+        alert("Nenhuma tabela encontrada na aba ativa!");
+        return;
+    }
+
+    // ------------ SEPARA TABELAS POR ORIENTAÇÃO ------------
+    const grupoPortrait = [];
+    const grupoLandscape = [];
+
+    tabelas.forEach(tabela => {
+        const orient = tabela.getAttribute("data-orientacao") || "portrait";
+
+        if (orient.toLowerCase() === "landscape") {
+            grupoLandscape.push(tabela);
+        } else {
+            grupoPortrait.push(tabela);
+        }
+    });
+
+    // imprime cada grupo separadamente
+    if (grupoPortrait.length > 0) {
+        imprimirGrupo(grupoPortrait, "portrait");
+    }
+    if (grupoLandscape.length > 0) {
+        imprimirGrupo(grupoLandscape, "landscape");
+    }
+
+    function imprimirGrupo(listaTabelas, orientacao) {
+        const estilos = `
+            <style>
+                @page {
+                    size: A4 ${orientacao};
+                    margin: 15mm;
+                }
+                html {
+                    zoom: 0.55;
+                }
+
+                body {
+                    font-family: Arial, sans-serif;
+                    margin: 0;
+                    padding: 0;
+                }
+                .bloco-tabela {
+                    page-break-inside: avoid;
+                    margin-bottom: 25px;
+                }
+                h2 {
+                    margin: 0 8px 8px 0;
+                    font-size: 15px;
+                    text-align: center;
+                    border: solid black;
+                    background: black;
+                    color: white;
+                }
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 0;
+                }
+                th, td {
+                    border: 0.5px solid black;
+                    padding: 0.5px;
+                    text-align: center;
+                }
+                th {
+                    background-color: black;
+                    color: white;
+                }
+            </style>
+        `;
+
+        let conteudo = "";
+        listaTabelas.forEach((tabela, index) => {
+            const titulo = tabela.getAttribute("data-titulo") || `Tabela ${index + 1}`;
+            conteudo += `
+                <div class="bloco-tabela">
+                    <h2>${titulo}</h2>
+                    ${tabela.outerHTML}
+                </div>
+            `;
+        });
+
+        const janela = window.open("", "_blank");
+        janela.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>GatMan — Impressão</title>
+                ${estilos}
+            </head>
+            <body>${conteudo}</body>
+            </html>
+        `);
+        janela.document.close();
+
+        janela.onload = () => {
+            setTimeout(() => janela.print(), 150);
+        };
+    }
+}
+
+//Compressão de imagens
+    (function () {
+    const DEFAULTS = {
+        maxDim: 800,         // maior largura/altura permitida
+        quality: 0.8,        // qualidade do JPEG (0..1)
+        forceJpeg: true,     // converte tudo para JPEG
+        onlyIfBiggerThanKB: 200 // só comprime se o arquivo for maior que X KB
+    };
+
+    // Chame isto uma vez por página (ver passo 2):
+    window.ativarOtimizacaoDeImagens = function (opts = {}) {
+        const cfg = { ...DEFAULTS, ...opts };
+
+        document.addEventListener('change', async (e) => {
+        const input = e.target;
+        if (!(input instanceof HTMLInputElement)) return;
+        if (input.type !== 'file') return;
+        if (!input.files || input.files.length === 0) return;
+
+        const origFiles = Array.from(input.files);
+        const dt = new DataTransfer();
+
+        for (const file of origFiles) {
+            if (!file.type.startsWith('image/')) {
+            // não é imagem, mantém como está
+            dt.items.add(file);
+            continue;
+            }
+            const novo = await otimizarArquivoImagem(file, cfg);
+            dt.items.add(novo);
+        }
+
+        input.files = dt.files;
+        });
+    };
+
+    async function otimizarArquivoImagem(file, cfg) {
+        // evita trabalho para arquivos pequenos
+        if (file.size / 1024 <= cfg.onlyIfBiggerThanKB) {
+        console.log(`[IMG] ${file.name} passou sem compressão (arquivo pequeno: ${Math.round(file.size/1024)}KB).`);
+        return file;
+        }
+
+        const img = await carregarImagem(file);
+        const { w, h } = calcularNovoTamanho(img.width, img.height, cfg.maxDim);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // formato de saída
+        const mime = cfg.forceJpeg ? 'image/jpeg' : (file.type || 'image/jpeg');
+        const blob = await canvasToBlob(canvas, mime, cfg.quality);
+        const nomeNovo = cfg.forceJpeg ? file.name.replace(/\.\w+$/, '.jpg') : file.name;
+        const saida = new File([blob], nomeNovo, { type: mime, lastModified: Date.now() });
+
+        console.log(`[IMG] ${file.name} ${Math.round(file.size/1024)}KB (${img.width}x${img.height}) → ${saida.name} ${Math.round(saida.size/1024)}KB (${w}x${h})`);
+
+        // só troca se realmente ficou menor
+        return saida.size < file.size ? saida : file;
+    }
+
+    function calcularNovoTamanho(w, h, max) {
+        if (w <= max && h <= max) return { w, h };
+        if (w >= h) {
+        const r = max / w;
+        return { w: Math.round(max), h: Math.round(h * r) };
+        } else {
+        const r = max / h;
+        return { w: Math.round(w * r), h: Math.round(max) };
+        }
+    }
+
+    function carregarImagem(file) {
+        return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = reject;
+        img.src = url;
+        });
+    }
+
+    function canvasToBlob(canvas, type, quality) {
+        return new Promise((resolve) => canvas.toBlob((b) => resolve(b), type, quality));
+    }
+    })();
+
+// Tradutor
+
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement(
+    {
+      pageLanguage: 'pt',
+      includedLanguages: 'pt,en,es',
+      layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+    },
+    'google_translate_element'
+  );
+}
+
+// Toast novidade
+
+const TOASTS = [
+    {
+    id: "v8-extintores",
+    mensagem: `
+      <p>Página <strong>Inspeção de extintores de incêndio🧯🧯🧯</strong> adicionada!</p><br>
+      <p>Acesse em: <strong>Apontamentos &gt; 100 Fogo - Inspeção de extintores</strong></p>
+      <div class="gatman-toast-footer">
+            <a href="extintores.php" class="gatman-toast-ok" style= "margin-right: 1rem">Mostre-me</a>
+	  </div>
+    `
+  }
+];
+
+function criarToast(id, mensagem) {
+  const div = document.createElement("div");
+  div.className = "gatman-toast";
+  div.innerHTML = `
+    <div class="gatman-toast-header">
+        <span class="gatman-toast-title" style="margin-left: 1rem;">✨ Novidade! ✨</span>
+        <button class="gatman-toast-close" onclick="fecharToast('${id}', this)">✕</button>
+    </div>
+    <div class="gatman-toast-body">${mensagem}</div>
+
+  `;
+  return div;
+}
+
+function fecharToast(id, el) {
+  const toast = el.closest(".gatman-toast");
+  toast.remove();
+  localStorage.setItem(`gatman-toast-${id}`, "visto");
+}
+
+function mostrarToasts() {
+  const container = document.getElementById("gatman-toast-container");
+  TOASTS.forEach(t => {
+    if (!localStorage.getItem(`gatman-toast-${t.id}`)) {
+      container.appendChild(criarToast(t.id, t.mensagem));
+    }
+  });
+}
+
+// mostra todos os toasts ainda não vistos
+window.addEventListener("load", () => setTimeout(mostrarToasts, 1500));
+
+
+/* Transição H3
+  document.addEventListener('DOMContentLoaded', () => {
+    const h3 = document.querySelector('#divisorH3 h3');
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        console.log('Intersecting:', entry.isIntersecting); // Para ver se está funcionando
+
+        if (!entry.isIntersecting) {
+          h3.classList.add('stuck');
+        } else {
+          h3.classList.remove('stuck');
+        }
+      },
+      {
+        root: null,
+        threshold: 0,
+        rootMargin: "-2.5rem 0px 0px 0px" // igual ao top do sticky
+      }
+    );
+
+    if (h3) {
+      observer.observe(h3);
+    } else {
+      console.warn("h3 não encontrado!");
+    }
+  });
+*/

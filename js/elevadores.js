@@ -1,0 +1,183 @@
+function mostrarSecao(secao) {
+    document.getElementById('cadastro').style.display = secao === 'cadastro' ? 'block' : 'none';
+    document.getElementById('historico').style.display = secao === 'historico' ? 'block' : 'none';
+
+    const botoes = document.querySelectorAll('.top-bar button');
+    botoes.forEach(btn => btn.classList.remove('active'));
+
+    const ativo = secao === 'cadastro' ? botoes[0] : botoes[1];
+    ativo.classList.add('active');
+
+    if (secao === 'historico') {
+        carregarHistoricoElevadores();
+    }
+}
+
+/* Campos extras Corretiva */
+function mostrarCamposExtras() {
+    const tipo = document.getElementById("tipoElevadores").value;
+    const divCorretiva = document.getElementById("camposCorretiva");
+    divCorretiva.style.display = (tipo === "corretiva") ? "block" : "none";
+}
+
+/*Salvar */
+async function salvarInspecao() {
+    const data = document.getElementById("data").value;
+    const tipo = document.getElementById("tipoElevadores").value;
+    const motivo = document.getElementById("motivo")?.value || "";
+    const local = document.getElementById("localElevadores")?.value || "";
+    const obs = document.getElementById("obs")?.value || "";
+
+if (!tipo) {
+    mostrarMensagem("Selecione o tipo de inspeção!", "erro");
+    return;
+}
+
+// Se for corretiva, motivo e empresa são obrigatórios
+if (tipo === "corretiva") {
+    if (!motivo.trim()) {
+        mostrarMensagem("Por favor preencha os campos Motivo e Local", "erro");
+        return;
+    }
+    if (!local.trim()) {
+        mostrarMensagem("Por favor preencha os campos Motivo e Local", "erro");
+        return;
+    }
+}
+
+    const formData = new FormData();
+    formData.append("data", data);
+    formData.append("tipo", tipo);
+    formData.append("motivo", motivo);
+    formData.append("local", local);
+    formData.append("obs", obs);
+
+    try {
+        const res = await fetch("php/salvar_elevadores.php", { method: "POST", body: formData });
+        const json = await res.json();
+
+        mostrarMensagem(json.message, json.success ? "sucesso" : "erro");
+
+        if (json.success) {
+            // limpa os campos
+            document.getElementById("tipoElevadores").value = "";
+            document.getElementById("motivo").value = "";
+            document.getElementById("localElevadores").value = "";
+            document.getElementById("obs").value = "";
+            document.getElementById("camposCorretiva").style.display = "none";
+
+            // atualiza histórico
+            carregarHistoricoElevadores();
+        }
+    } catch (err) {
+        console.error(err);
+        mostrarMensagem("Erro ao salvar registro.", "erro");
+    }
+}
+
+function formatarDataCompleta(ymd) {
+  if (!ymd) return '-';
+  // ymd é "YYYY-MM-DD" ou "YYYY-MM-DD HH:MM:SS"
+  const d = new Date(ymd);
+  if (isNaN(d)) return ymd;
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+
+async function carregarHistoricoElevadores() {
+    const container = document.getElementById('historico');
+    if (!container) return;
+
+    container.innerHTML = 'Carregando...';
+
+    try {
+		const res = await fetch('php/historico_elevadores.php');
+        const json = await res.json();
+
+        if (!json.success) {
+            container.innerHTML = '<p>Erro ao carregar dados.</p>';
+            return;
+        }
+
+        const dados = (json.dados || []).map(item => ({
+            ...item,
+            // mantém as strings, só garante que date está no formato esperado
+            data: item.data ? item.data.split(' ')[0] : null
+        }));
+
+        if (dados.length === 0) {
+            container.innerHTML = '<p>Nenhum registro encontrado.</p>';
+            return;
+        }
+        const linhas = dados.map(item => {
+            const botaoExcluir = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin')
+                ? `<button class="btn-expandir" title="Excluir manutenção" style="background:#e74c3c;" onclick="excluirElevadores(${item.id})">🗑️ <span>Excluir</span></button>`
+                : "";
+            return `
+                <tr>
+                    <td>${formatarDataCompleta(item.data)}</td>
+                    <td>${mapaTipos[item.tipo] || item.tipo || '-'}</td>
+                    <td>${mapaLocais[item.local] || item.local || '-'}</td>
+                    <td>${item.motivo || '-'}</td>
+                    <td>${item.obs || '-'}</td>
+                    <td>${botaoExcluir}</td>
+                </tr>
+            `;
+        }).join('');
+
+        container.innerHTML = `
+            <div id="divisorH3"><h3>Histórico de manutenção de elevadores</h3></div>
+            <div class="tabela-container">
+                <table class="tabela-elevadores" data-titulo="Manutenção de elevadores">
+                    <colgroup>
+                        <col style="width: 18%;">
+                        <col style="width: 14%;">
+                        <col style="width: 14%;">
+                        <col style="width: 22%;">
+                        <col style="width: 16%;">
+                        <col style="width: 16%;">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Tipo</th>
+                            <th>Local</th>
+                            <th>Motivo</th>
+                            <th>Observações</th>
+                            <th>Excluir</th>
+                        </tr>
+                    </thead>
+                    <tbody>${linhas}</tbody>
+                </table>
+            </div>
+        `;
+    } catch (err) {
+        console.error(err);
+        container.innerHTML = '<p>Erro ao carregar histórico.</p>';
+    }
+}
+
+window.excluirElevadores = function excluirElevadores(id) {
+    if (confirm('Tem certeza que deseja excluir esta manutenção?')) {
+        console.log("Excluindo ID:", id); // 👈 debug
+        fetch(`php/excluir_elevadores.php?id=${id}`)
+            .then(response => response.text()) // 👈 veja o retorno bruto
+            .then(text => {
+                console.log("Resposta bruta:", text);
+                const data = JSON.parse(text);
+                if (data.success) {
+                    mostrarMensagem("Manutenção excluída com sucesso!", "sucesso");
+                    carregarHistoricoElevadores();
+                } else {
+                    alert('Erro ao excluir: ' + (data.error || data.message || 'Erro desconhecido'));
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                mostrarMensagem('Erro ao excluir manutenção, por favor tente mais tarde!', "erro");
+            });
+    }
+}
+

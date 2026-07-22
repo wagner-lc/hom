@@ -1,0 +1,453 @@
+:root {
+  --cor-primaria: #007bff;
+  --cor-verde: #3ab826;
+  --cor-verde-hover: #29801c;
+  --cor-vermelho: #dc3545;
+  --cor-vermelho-hover: #92242f;
+  --cor-amarelo: #ffc107;
+  --cor-amarelo-hover: #926f06;
+  --cor-preto: #222;
+  --cor-branco: #ffffff;
+  --cor-cinza: #f0f0f0;
+}
+
+#formNovo, #formEditar {
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  max-width: 500px;
+  margin: auto auto 1rem auto;
+  box-shadow: 0 10px 20px #1c1919;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.modal {
+  position: fixed;
+  inset: 0;                     /* top:0; right:0; bottom:0; left:0 */
+  background: rgba(0,0,0,0.6);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;                /* garante espaço em telas pequenas */
+  box-sizing: border-box;
+}
+
+.modal-content {
+  background: #fff;
+  border-radius: 10px;
+  width: 500px;                 /* largura desejada */
+  max-width: calc(100% - 40px); /* responsivo em telas pequenas */
+  max-height: calc(100vh - 80px); /* não ultrapassa a viewport */
+  overflow-y: auto;             /* permite rolar o conteúdo do form sem esticar o modal */
+  -webkit-overflow-scrolling: touch;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  padding: 18px;
+  box-sizing: border-box;
+}
+
+#formNovo label, #formEditar label {
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+#formNovo input[type="file"],
+#formNovo input[type="date"],
+#formNovo input[type="text"],
+#formNovo textarea {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 14px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+#formNovo input:focus,
+#formNovo textarea:focus {
+  border-color: #0077cc;
+  box-shadow: 0 0 5px rgba(0,119,204,0.4);
+  outline: none;
+}
+
+#formNovo textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+#formNovo img, #formEditar img {
+  max-width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-top: 5px;
+  border: 1px solid #ddd;
+}
+
+#formNovo button[type="submit"], #formNovo button.btn-ghost, button.btn-excluir, button.btn-editar {
+  color: #fff;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 15px;
+  cursor: pointer;
+  align-self: flex-end;
+  transition: background 0.2s;
+}
+button[type="submit"]{
+  background: var(--cor-verde);
+}
+button[type="submit"]:hover {
+  background: var(--cor-verde-hover);
+}
+button.btn-ghost, button.btn-excluir {
+  background: var(--cor-vermelho);
+}
+button.btn-ghost:hover, button.btn-excluir:hover {
+  background: var(--cor-vermelho-hover);
+}
+button.btn-editar {
+  background: var(--cor-amarelo);
+}
+button.btn-editar:hover {
+  background: var(--cor-amarelo-hover);
+}
+/*---------------Galeria-----------------*/
+.cards-galeria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.card-galeria {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 3px 8px rgba(20, 1, 1, 0.852);
+  overflow: hidden;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-galeria .imagens {
+  display: flex;
+  width: 100%;
+  /* height: 180px;  REMOVE */
+  align-items: center;
+  justify-content: center;
+}
+
+.card-galeria .imagens img {
+  max-width: 100%;
+  max-height: 180px;
+  object-fit: contain; /* mostra tudo sem cortar */
+}
+
+
+.card-galeria .info {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.card-galeria .info h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.card-galeria .info .data {
+  font-size: 12px;
+  color: #666;
+}
+
+.card-galeria .info p {
+  font-size: 14px;
+  margin: 0;
+  color: #333;
+}
+
+
+/* --- Galeria (comparador) --- */
+.galeria-item {
+  display: flex;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 10px 20px #1c1919;
+  margin-bottom: 20px;
+  overflow: hidden;
+  width: 80%;
+  margin: 2rem auto;
+}
+
+.comparador {
+  position: relative;
+  flex: 7;
+  height: 400px;
+  overflow: hidden;
+}
+.comparador img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* mostra inteira */
+  background: #000;    /* opcional, fundo preto onde sobrar espaço */
+}
+
+.comparador .imagem {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
+}
+.comparador .depois {
+  clip-path: inset(0 0 0 50%);
+}
+.slider {
+  position: absolute !important;
+  bottom: 10px !important; 
+    left: 50% !important;
+    top: auto !important;
+  transform: translateX(-50%) !important;
+  width: 80% !important;
+  cursor: pointer;
+}
+.slider:before{
+    display: none;
+}
+.info {
+  flex: 3;
+  padding: 20px;
+}
+.info h3 { margin: 0; }
+.info small { color: #666; }
+.info p { margin-top: 10px; color: #444; }
+
+/* --- Lista --- */
+#lista{
+  margin: 1rem;
+}
+.lista-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* força os extremos */
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 10px 20px #1c1919;
+  margin-bottom: 15px;
+  padding: 10px;
+  gap: 1rem; /* espaçamento entre os 3 blocos */
+}
+
+.lista-top {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0; /* não deixa as fotos encolherem */
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.lista-top img {
+  width: 80px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.lista-text {
+  flex: 1;            /* ocupa o espaço central */
+  min-width: 0;       /* evita overflow no flex */
+  margin-left: 5rem;
+}
+
+.lista-text small { color: #666; }
+.lista-text p { margin: 5px 0 0; }
+
+.lista-acoes {
+  display: flex;
+  flex-direction: row; /* botões empilhados */
+  gap: .4rem;
+  flex-shrink: 0;
+}
+
+
+
+/* --- Modal --- */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+}
+.modal-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  width: 400px;
+}
+.modal-content h2 { margin-top: 0; }
+.modal-content input, .modal-content textarea {
+  width: 100%;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+.modal-content button {
+  margin-top: 10px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+}
+.destaque {
+    outline: 3px solid orange;
+    transition: outline 0.5s ease;
+}
+/**/
+
+.upload-box {
+  border: 2px dashed #bbb;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  margin-bottom: 15px;
+}
+
+.upload-box.dragover {
+  border-color: #007bff;
+  background: #f0f8ff;
+}
+
+.upload-box input[type="file"] {
+  display: none;
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #666;
+}
+
+.upload-placeholder .plus {
+  font-size: 48px;
+  line-height: 1;
+  color: #007bff;
+}
+
+.upload-box img {
+  display: none;
+  width: 100%;
+  max-height: 250px;
+  object-fit: contain;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+
+.mobile-nav, .btn-icon{
+  display: none;
+}
+.btn-expandir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f5f5f5;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: bold;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  max-width: 40px;   /* largura inicial: só ícone */
+  white-space: nowrap;
+}
+
+.btn-expandir span {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.btn-expandir:hover {
+  max-width: 150px;  /* expande no hover */
+  padding-right: 12px;
+}
+
+.btn-expandir:hover span {
+  opacity: 1;
+}
+
+/* Cores personalizadas */
+.btn-expandir.editar {
+  background: #e6f3ff;
+  border-color: #007bff;
+  color: #007bff;
+}
+
+.btn-expandir.excluir {
+  background: #ffeaea;
+  border-color: #dc3545;
+  color: #dc3545;
+}
+@media (max-width: 768px) {
+  #formNovo{
+    margin: 1rem 1rem 9rem 1rem;
+  }
+  .cards-galeria{
+    margin-bottom: 8rem;
+  }
+  .galeria-item {
+    flex-direction: column; /* imagem em cima, texto embaixo */
+    width: 95%;             /* ocupa quase toda a tela */
+    margin: 1rem;
+  }
+
+  .comparador {
+    flex: none;
+    width: 100%;
+    height: 250px; /* menor altura no mobile */
+  }
+
+  .info {
+    flex: none;
+    width: 100%;
+    padding: 15px;
+  }
+  #lista{
+    margin: 1rem 1rem 9rem 1rem;
+  }
+  .lista-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .lista-top {
+    margin-bottom: 10px;
+    flex: 0;
+  }
+  .lista-text {
+    flex: 1;
+  }
+  .lista-acoes {
+    flex-direction: row;
+    width: 100%;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+
+  .lista-acoes button {
+    flex: 2;
+  }
+}
+  
