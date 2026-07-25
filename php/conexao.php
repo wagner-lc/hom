@@ -2,12 +2,12 @@
 /*$host = 'sql206.infinityfree.com';
 $dbname = 'if0_38735832_gatman';
 $user = 'if0_38735832';
-$pass = 'Mclaren0000007';*/ 
+$pass = 'Mclaren0000007';*/
 
 $host = 'localhost';
 $dbname = 'gatman';
 $user = 'root';
-$pass = '';
+$pass = "";
 
 // Conexão com PDO
 try {

@@ -640,3 +640,24 @@ td.alterado{
    transition:0.3s;
 
 }
+
+/* Edit container*/
+.editFormContainer{
+  display: none;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--cor-form2);
+  padding: 25px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  z-index: 1000;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+  width: 100%;
+  overflow-y: auto;
+  height: auto;
+}
+
+#editCamposCorretiva{
+  gap: 1rem;
+}

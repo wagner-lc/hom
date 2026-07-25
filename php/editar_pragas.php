@@ -16,18 +16,13 @@ $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
     $local = $_POST['local'] ?? '';
     $empresa = $_POST['empresa'] ?? '';
     $obs = $_POST['obs'] ?? '';
+
+/*Teste
     var_dump($id);
     exit;
-    
-
-
-/*
-    $stmt = $pdo->prepare("SELECT data, tipo, motivo, local, empresa, obs FROM pragas WHERE id =?");
-    echo "prepare ok";
-    exit;
+*/    
 
     
-/*    
     // Valida
     if (empty($data)) {
         $data = date('Y-m-d');
@@ -42,36 +37,33 @@ $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
     }
 
 try {
-    $stmt = $pdo->prepare("SELECT data = ?, tipo = ?, motivo = ?, local = ?, empresa = ?, obs = ? FROM pragas WHERE id = ?  ")
-    $params [$data, $tipo, $motivo, $local, $empresa, $obs] = $id;
-    $stmt = $pdo->execute([$id]);
-    $pragas = $stmt->fetch(PDO::FETCH_ASSOC);    
 
-
-
-
-
-
-
-
-
-
-
-/*
     $sql = "UPDATE pragas SET data = ?, tipo = ?, motivo = ?, local = ?, empresa = ?, obs = ?";
     $params = [$data, $tipo, $motivo, $local, $empresa, $obs, $id];
 
     $sql .= " WHERE id = ?";
-    $params[] = $id;
 
     // Executar a atualização
     $stmt = $pdo->prepare($sql);
+    /*teste
+    echo "<pre>";
+    echo $sql;
+    print_r($params);
+    exit;
+    //teste*/
     if (!$stmt->execute($params)) {
         throw new Exception('Erro ao atualizar no banco de dados');
+        //echo "Linhas alteradas: " . $stmt->rowCount();
+        //exit;
     }
 
-    $response['sucesso'] = true;
-    $response['mensagem']="Inspeção atualizada.";
+    if ($stmt->rowCount() > 0) {
+        $response['success'] = true;
+        $response['message'] = "Inspeção atualizada.";
+    } else {
+        $response['success'] = false;
+        $response['message'] = "Nenhum registo foi alterado.";
+    }
 
     if ($stmt->rowCount() > 0){ //Caso usuário entre e não edite nada.
     registrarLog(
@@ -86,10 +78,11 @@ try {
 
 
 } catch (PDOException $e) {
-    $response['erro'] = 'Erro no banco de dados: ' . $e->getMessage();
+    $response['error'] = 'Erro no banco de dados: ' . $e->getMessage();
 } catch (Exception $e) {
         echo json_encode([
         "success" => false, 
         "message" => $e->getMessage()
-    ]);*/
-
+    ]);
+}
+echo json_encode($response);

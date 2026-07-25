@@ -205,7 +205,7 @@ window.excluirPragas = function excluirPragas(id) {
 }
 
 // Editar Pragas
-/* Campos extras Corretiva Edit*/
+/* Campos extras Corretiva Edit
 function editMostrarCamposExtras() {
     const tipo = document.getElementById("editTipoPragas").value;
     const divCorretiva = document.getElementById("editCamposCorretiva");
@@ -217,7 +217,33 @@ function editMostrarCampoOutraEmpresa() {
     const empresaSelect = document.getElementById("editEmpresaPragas");
     const campoOutra = document.getElementById("editCampoOutraEmpresa");
     campoOutra.style.display = (empresaSelect.value === "outra") ? "block" : "none";
+}*/
+
+async function editarPragas (id){
+    const display = document.getElementById("editFormContainer");
+    display.style.display = (display) ? "block" : "none";
+
+    document.getElementById("editId").value = id;
+    const formData = new FormData();
+    formData.append("id", id);
+
+
+    const res = await fetch("php/buscar_pragas.php", { method: "POST", body: formData });
+
+    const json = await res.json();     
+    console.log(json.dados.obs);
+
+    document.getElementById("editData").value = json.dados.data;
+    document.getElementById("editTipoPragas").value = json.dados.tipo;
+    document.getElementById("editMotivo").value = json.dados.motivo;
+    document.getElementById("editLocalPragas").value = json.dados.local;
+    document.getElementById("editEmpresaPragas").value = json.dados.empresa;
+    document.getElementById("editOutraEmpresa").value = "";
+    document.getElementById("editObs").value = json.dados.obs;
+    document.getElementById("camposCorretiva").style.display = "none";
+
 }
+
 async function editSalvarInspecao() {
     const id = document.getElementById("editId").value;
     const data = document.getElementById("editData").value;
@@ -312,32 +338,3 @@ function fecharEditInspecao(){
     if (form) form.style.display = "none";
     resetEditForm();
 }
-
-async function editarPragas (id){
-    const display = document.getElementById("editFormContainer");
-    display.style.display = (display) ? "block" : "none";
-    console.log("Antes do fetch");
-    console.log(id);
-
-    const editId = id;
-    const formData = new FormData();
-    formData.append("id", id);
-    console.log(formData);
-
-    const res = await fetch("php/buscar_pragas.php", { method: "POST", body: formData });
-    console.log("4");
-
-    const json = await res.json();     
-    console.log(json.dados.data);
-
-    document.getElementById("editData").value = json.dados.data;
-    document.getElementById("editTipoPragas").value = "";
-    document.getElementById("editMotivo").value = "";
-    document.getElementById("editLocalPragas").value = "";
-    document.getElementById("editEmpresaPragas").value = "";
-    document.getElementById("editOutraEmpresa").value = "";
-    document.getElementById("editObs").value = "";
-    document.getElementById("camposCorretiva").style.display = "none";
-
-}
-

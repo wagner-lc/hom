@@ -272,7 +272,7 @@ if ($user_id) {
                         </div>
                         <div class="campo-form">
                             <label for="editObs">Observações:</label>
-                            <input type="editText" id="obs" name="obs">
+                            <input type="editText" id="editObs" name="obs">
                         </div>
 
                         <div class="botoes-form">
@@ -282,7 +282,7 @@ if ($user_id) {
                     </div> <!-- fecha linha-form -->
 
                     <!-- Campos extras (aparecem se for corretiva) -->
-                    <div id="editCamposCorretiva" style="display: none;">
+                    <div id="editCamposCorretiva" style="display: flex;">
                         <div class="campo-form">
                             <label for="editMotivo">Motivo:</label>
                             <input type="text" id="editMotivo" name="motivo" placeholder="Descreva o motivo">
