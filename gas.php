@@ -1,10 +1,10 @@
 <?php
 require_once "php/verifica_login.php"; 
-session_start();
+//session_start();
 $nivel = $_SESSION['nivel_acesso'] ?? '';
 $nome = $_SESSION['usuario_nome'] ?? '';
-
-
+require_once "php/conexao.php";
+/*
 // Conecta ao banco de dados
 try {
     $host = 'sql206.infinityfree.com';
@@ -17,7 +17,7 @@ try {
 
 } catch (PDOException $e) {
     die("Erro de conexão com o banco de dados: " . $e->getMessage());
-}
+}*/
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">

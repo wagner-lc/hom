@@ -217,7 +217,7 @@ function editMostrarCampoOutraEmpresa() {
     const empresaSelect = document.getElementById("editEmpresaPragas");
     const campoOutra = document.getElementById("editCampoOutraEmpresa");
     campoOutra.style.display = (empresaSelect.value === "outra") ? "block" : "none";
-}*/
+}*/ 
 
 async function editarPragas (id){
     const display = document.getElementById("editFormContainer");
