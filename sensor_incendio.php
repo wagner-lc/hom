@@ -1,11 +1,11 @@
 <?php
 require_once "php/verifica_login.php"; 
-session_start();
+//session_start();
 $nivel = $_SESSION['nivel_acesso'] ?? '';
 $nome = $_SESSION['usuario_nome'] ?? '';
-
+require_once "php/conexao.php";
 // Conecta ao banco de dados
-try {
+/*try {
     $host = 'sql206.infinityfree.com';
     $dbname = 'if0_38735832_gatman';
     $username = 'if0_38735832';
@@ -16,7 +16,7 @@ try {
 
 } catch (PDOException $e) {
     die("Erro de conexão com o banco de dados: " . $e->getMessage());
-}
+}*/
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -50,7 +50,7 @@ try {
                 <button class="active" title= "Cadastro de inspeção"  onclick="mostrarSecao('cadastro')">📝 Cadastro</button>
                 <?php endif; ?>
                 <button title= "Histórico de inspeções"onclick="mostrarSecao('historico')">🗂️ Histórico</button>
-                <button title= "Tabela de descrição de sensores" onclick="mostrarSecao('alarmes')">🚨 Alarmes</button>
+                <button title= "Registro de alarmes das centrais" onclick="mostrarSecao('alarmes')">🚨 Alarmes</button>
                 <select id="filtroAno" onchange="carregarHistoricoFiltros()">
                     <?php
                         $anoAtual = date('Y');
@@ -98,6 +98,8 @@ try {
                 <div id="divisorH3">
                     <h3>Plano de segurança</h3>
                 </div>
+                <input type="hidden" id="editId" name="id">
+
                 <div class="form-alarme">
                     <div class="linha-form">
                         <div class="campo-form">
@@ -278,7 +280,7 @@ try {
                                 <th>Medida tomada</th>
                                 <th>Observações</th>
                                 <th>Feito por:</th>
-                                <th>Excluir</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoGat1"></tbody>
@@ -298,7 +300,7 @@ try {
                                 <th>Medida tomada</th>
                                 <th>Observações</th>
                                 <th>Feito por:</th>
-                                <th>Excluir</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoGat2"></tbody>

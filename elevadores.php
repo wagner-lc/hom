@@ -113,7 +113,51 @@ if ($user_id) {
                 </div> <!-- fecha form-container -->
 			<?php endif; ?>
             </div> <!-- fecha cadastro -->
+                <div class="editFormContainer" id="editFormContainer" style="display: none;">
+                    <h3 style="text-align:center; margin-top:0;"><i class="fas fa-tools"></i> Alterar manutenção de elevadores</h3>
+                    <input type="hidden" id="editId" name="id">
+                    <!-- Linha principal -->
+                    <div class="linha-form">
+                        <div class="campo-form">
+                            <label for="data">Data:</label>
+                            <input type="date" id="editData" name="data">
+                        </div>
 
+                        <div class="campo-form">
+                            <label for="tipoElevadores">Tipo:</label>
+                            <select id="editTipoElevadores" onchange="mostrarCamposExtras()">
+                                <option value="">Selecione o tipo</option>
+                                <option value="preventiva">Preventiva</option>
+                                <option value="corretiva">Corretiva</option>
+                            </select>
+                        </div>
+                        <div class="campo-form">
+                            <label for="obs">Observações:</label>
+                            <input type="text" id="editObs" name="obs">
+                        </div>
+
+                        <div class="botoes-form">
+                            <button title="Cancelar alterações" class="salvar-btn" onclick="fecharEditInspecao()">❌ Cancelar</button>
+                            <button title="Salvar manutenção" class="salvar-btn" onclick="editSalvarInspecao()">💾 Salvar</button>
+                        </div>
+                    </div>
+                    <div id="camposCorretiva">
+                        <div class="campo-form">
+                            <label for="motivo">Motivo:</label>
+                            <input type="text" id="editMotivo" name="motivo" placeholder="Descreva o motivo" required>
+                        </div>
+
+                        <div class="campo-form">
+                            <label for="localElevadores">Local:</label>
+                            <select id="editLocalElevadores" name="localElevadores" required>
+                                <option value="">Selecione o elevador</option>
+                                <!-- Térreo -->
+                                <option value="gat1Elevador">Elevador Gat 1</option>
+                                <option value="gat2Elevador">Elevador Gat 2</option>
+							</select>
+                        </div>    
+                    </div> <!-- fecha camposCorretiva -->
+                </div> <!-- fecha form-container -->
             <div id="historico" style="display: none;">
                 <!-- conteúdo futuro -->
             </div>

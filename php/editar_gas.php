@@ -7,7 +7,7 @@ require_once 'log.php';
 $usuarioId = $_SESSION['usuario_id'];
 $nome = $_SESSION ['usuario_nome'] ?? 'Desconhecido';
 
-/*Pegar dados do banco */
+/*Pegar dados do js */
 $acao = $_POST['acao'] ?? '';
 
 $id = $_POST['id'] ?? '';

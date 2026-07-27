@@ -112,6 +112,9 @@ async function carregarHistoricoElevadores() {
             return;
         }
         const linhas = dados.map(item => {
+            const botaoEditar = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin')
+                ? `<button class="btn-expandir" title="Editar manutenção" style="background:#f1c40f;" onclick="editarElevadores(${item.id})">✏️ <span>Editar</span></button>`
+                : "";
             const botaoExcluir = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin')
                 ? `<button class="btn-expandir" title="Excluir manutenção" style="background:#e74c3c;" onclick="excluirElevadores(${item.id})">🗑️ <span>Excluir</span></button>`
                 : "";
@@ -122,7 +125,7 @@ async function carregarHistoricoElevadores() {
                     <td>${mapaLocais[item.local] || item.local || '-'}</td>
                     <td>${item.motivo || '-'}</td>
                     <td>${item.obs || '-'}</td>
-                    <td>${botaoExcluir}</td>
+                    <td>${botaoEditar} ${botaoExcluir} </td>
                 </tr>
             `;
         }).join('');
@@ -146,7 +149,7 @@ async function carregarHistoricoElevadores() {
                             <th>Local</th>
                             <th>Motivo</th>
                             <th>Observações</th>
-                            <th>Excluir</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
                     <tbody>${linhas}</tbody>
@@ -181,3 +184,96 @@ window.excluirElevadores = function excluirElevadores(id) {
     }
 }
 
+async function editarElevadores(id) {
+    const display = document.getElementById("editFormContainer");
+    display.style.display = (display) ? "block" : "none";
+
+    document.getElementById("editId").value = id;
+    const acao = "buscar";
+    
+    const formData = new FormData();
+
+
+    formData.append("acao", acao);
+    formData.append("id", id);
+
+    try {
+        //Solicita os dados
+        const res = await fetch("php/editar_elevadores.php", {method: "POST", body: formData});
+        //Recebe os dados
+        const json = await res.json();
+        console.log("ok");
+        document.getElementById("editData").value = json.dados.data;
+        document.getElementById("editTipoElevadores").value = json.dados.tipo;
+        document.getElementById("editLocalElevadores").value = json.dados.local;
+        document.getElementById("editMotivo").value = json.dados.motivo;
+        document.getElementById("editObs").value = json.dados.obs;
+
+    } catch (error) {
+        console.error(error);
+        mostrarMensagem("Erro ao salvar registro", "error");
+    }
+}
+
+function fecharEditInspecao(){
+    const form = document.getElementById("editFormContainer");
+    if (form) form.style.display = "none";
+}
+async function editSalvarInspecao() {
+    const id = document.getElementById("editId").value;
+    const data = document.getElementById("editData").value;
+    const tipo = document.getElementById("editTipoElevadores").value;
+    const motivo = document.getElementById("editMotivo")?.value || "";
+    const local = document.getElementById("editLocalElevadores")?.value || "";
+    const obs = document.getElementById("editObs")?.value || "";
+    const acao = "editar";
+
+    if (!tipo) {
+        mostrarMensagem("Selecione o tipo de inspeção!", "erro");
+        return;
+    }
+
+    // Se for corretiva, motivo e empresa são obrigatórios
+    if (tipo === "corretiva") {
+        if (!motivo.trim()) {
+            mostrarMensagem("Por favor preencha os campos Motivo e Local", "erro");
+            return;
+        }
+
+        if (!local.trim()) {
+            mostrarMensagem("Por favor preencha os campos Motivo e Local", "erro");
+            return;
+        }
+    }
+
+    const formData = new FormData();
+    formData.append("id", id);
+    formData.append("acao", acao);
+    formData.append("data", data);
+    formData.append("tipo", tipo);
+    formData.append("motivo", motivo);
+    formData.append("local", local);
+    formData.append("obs", obs);
+    try {
+        const res = await fetch("php/editar_elevadores.php", { method: "POST", body: formData});
+        const json = await res.json();        
+        
+        mostrarMensagem(json.message, json.success ? "success" : "error");
+
+        if (json.success) {
+            // limpa os campos
+            document.getElementById("editId").value = "";
+            document.getElementById("editData").value = "";
+            document.getElementById("editTipoElevadores").value = "";
+            document.getElementById("editMotivo").value = "";
+            document.getElementById("editLocalElevadores").value = "";
+            document.getElementById("editObs").value = "";
+
+            // atualiza histórico
+            carregarHistoricoElevadores();
+        }
+    } catch (error) {
+        console.error(error);
+        mostrarMensagem("Erro ao salvar registro.", "error");
+    }
+}

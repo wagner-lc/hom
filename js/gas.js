@@ -234,7 +234,7 @@ async function salvarEditGas() {
         }
     } catch(error){
         console.error(error);
-        mostrarMensagem("Erro ao salvar registro", "error")
+        mostrarMensagem("Erro ao salvar registro", "error");
     }
 
 }

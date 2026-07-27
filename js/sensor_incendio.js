@@ -159,8 +159,57 @@ function salvarInspecao() {
     });
 }
 
-// Salvar Alarme
+
+function mostrarSecao(secao) {
+  ['cadastro', 'historico', 'alarmes'].forEach(id => {
+    document.getElementById(id).style.display = id === secao ? 'block' : 'none';
+  });
+
+  document.querySelectorAll('.top-bar button').forEach(btn => btn.classList.remove('active'));
+  const idx = ['cadastro', 'historico', 'alarmes'].indexOf(secao);
+  document.querySelectorAll('.top-bar button')[idx].classList.add('active');
+
+  if (secao === 'historico') carregarHistoricoFiltros();
+  if (secao === 'alarmes') carregarAlarmes();
+}
+
+function carregarHistoricoFiltros() {
+    const ano = document.getElementById('filtroAno')?.value;
+ 
+    fetch('php/historico_sensores.php?ano=' + ano)
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('historicoConteudo').innerHTML = html;
+        })
+        .catch(erro => {
+            console.error('Erro ao carregar histórico:', erro);
+            document.getElementById('historicoConteudo').innerHTML = '<p style="color:white">Erro ao carregar histórico.</p>';
+        });
+}
+
+
+
+function setModo(modo) {
+  // Remove a classe "ativo" de todos os botões
+    document.querySelectorAll('.mini-form button').forEach(btn => btn.classList.remove('ativo'));
+
+
+  // Adiciona a classe "ativo" ao botão clicado
+  const botaoSelecionado = document.querySelector(`.modo-${modo}`);
+  if (botaoSelecionado) {
+    botaoSelecionado.classList.add('ativo');
+  }
+
+  // Corrigir: salvar o modo na variável que controla os botões dos locais
+  modoAtual = modo;
+
+  // Também salva no window, se quiser manter
+  window.modoSelecionado = modo;
+}
+
+/* Alarmes */
 function salvarAlarme() {
+    const id = document.getElementById("editId")?.value || "";
     const central = document.getElementById("central").value;
     const tipo = document.getElementById("tipo")?.value || null;
     const local = document.getElementById("local")?.value || null;
@@ -176,6 +225,8 @@ function salvarAlarme() {
         medida: "Medida",
         usuario: "Usuário"
     };
+
+    //Salvar ou Sobrescrever
 
     // limpa erros antigos
     document.querySelectorAll(".erro").forEach(el => el.classList.remove("erro"));
@@ -202,7 +253,9 @@ function salvarAlarme() {
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({
+        body:
+        JSON.stringify({
+            id: id,
             central: central,
             tipo: tipo,
             local: local,
@@ -212,6 +265,7 @@ function salvarAlarme() {
             usuario: usuario
         })
     })
+    
     .then(res => res.json())
     .then(resposta => {
         if (resposta.success) {
@@ -219,7 +273,7 @@ function salvarAlarme() {
             carregarAlarmes();
 
             // limpar campos
-            
+            document.getElementById("editId").value = "";
             document.getElementById("central").value = "";
             document.getElementById("tipo").value = "";
             document.getElementById("local").value = "";
@@ -274,7 +328,7 @@ function carregarAlarmes() {
                     <td>${alarme.medida}</td>
                     <td>${alarme.observacoes}</td>
                     <td>${alarme.usuario}</td>
-                    <td><button onclick="excluirAlarme(${alarme.id})">🗑️</button></td>
+                    <td><button class="btn-expandir" title="Editar registro" style="background:#f1c40f; onclick="editarAlarme(${alarme.id})">✏️<span>Alterar</span></button><button class="btn-expandir" title="Excluir registro" style="background:#e74c3c; onclick="excluirAlarme(${alarme.id})">🗑️<span>Excluir</span></button></td>
                 `;
 
                 if (alarme.central === "gat1") {
@@ -285,6 +339,39 @@ function carregarAlarmes() {
             });
         })
         .catch(err => console.error("Erro ao carregar:", err));
+}
+
+async function editarAlarme(id) {
+
+    
+    document.getElementById("editId").value = id;
+    const acao = "buscar";
+    
+    const formData = new FormData();
+
+
+    formData.append("acao", acao);
+    formData.append("id", id);
+
+    try {
+        //Solicita os dados
+        const res = await fetch("php/editar_alarmes.php", {method: "POST", body: formData});
+        //Recebe os dados
+        const json = await res.json();
+        console.log("ok");
+        document.getElementById("central").value = json.dados.central;
+        document.getElementById("tipo").value = json.dados.tipo;
+        document.getElementById("local").value = json.dados.local;
+        document.getElementById("data").value = json.dados.data;
+        document.getElementById("medida").value = json.dados.medida;
+        document.getElementById("observacoes").value = json.dados.observacoes;
+        document.getElementById("usuario").value = json.dados.usuario;
+
+    } catch (error) {
+        console.error(error);
+        mostrarMensagem("Erro ao salvar registro", "error");
+    }
+    
 }
 function excluirAlarme(id) {
     if (!confirm("Tem certeza que deseja excluir?")) return;
@@ -309,50 +396,4 @@ function excluirAlarme(id) {
         console.error(err);
         alert("Erro na requisição.");
     });
-}
-function mostrarSecao(secao) {
-  ['cadastro', 'historico', 'alarmes'].forEach(id => {
-    document.getElementById(id).style.display = id === secao ? 'block' : 'none';
-  });
-
-  document.querySelectorAll('.top-bar button').forEach(btn => btn.classList.remove('active'));
-  const idx = ['cadastro', 'historico', 'alarmes'].indexOf(secao);
-  document.querySelectorAll('.top-bar button')[idx].classList.add('active');
-
-  if (secao === 'historico') carregarHistoricoFiltros();
-  if (secao === 'alarmes') carregarAlarmes();
-}
-
-function carregarHistoricoFiltros() {
-    const ano = document.getElementById('filtroAno')?.value;
- 
-    fetch('php/historico_sensores.php?ano=' + ano)
-        .then(response => response.text())
-        .then(html => {
-            document.getElementById('historicoConteudo').innerHTML = html;
-        })
-        .catch(erro => {
-            console.error('Erro ao carregar histórico:', erro);
-            document.getElementById('historicoConteudo').innerHTML = '<p style="color:white">Erro ao carregar histórico.</p>';
-        });
-}
-
-
-
-function setModo(modo) {
-  // Remove a classe "ativo" de todos os botões
-    document.querySelectorAll('.mini-form button').forEach(btn => btn.classList.remove('ativo'));
-
-
-  // Adiciona a classe "ativo" ao botão clicado
-  const botaoSelecionado = document.querySelector(`.modo-${modo}`);
-  if (botaoSelecionado) {
-    botaoSelecionado.classList.add('ativo');
-  }
-
-  // Corrigir: salvar o modo na variável que controla os botões dos locais
-  modoAtual = modo;
-
-  // Também salva no window, se quiser manter
-  window.modoSelecionado = modo;
 }
