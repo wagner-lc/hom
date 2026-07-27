@@ -114,6 +114,52 @@ if ($user_id) {
                           </div>
                         </form>
                     </div>
+                </div><!--verificar-->
+                    <div class="editFormContainer" id="editFormContainer" style="display: none;">
+                        <h3 style="text-align:center; margin-top:0;"><i class="fas fa-tools"></i> Alterar inspeção de extintores</h3>
+                        <input type="hidden" id="editId" name="id">
+                        <!-- Linha principal -->
+                        <form id="formInspecao">
+                                <div class="linha-form">
+                                    <div class="campo-form">
+                                        <label for="data">Data:</label>
+                                        <input type="date" id="editData" name="data">
+                                    </div>
+                                    <div class="campo-form">
+                                        <label for="feitoPor">Feito por:</label>
+                                        <select name="feitoPor" id="editFeitoPor" onchange="mostrarCamposExtras()">
+                                            <option value="">Selecione</option>
+                                            <option value="manutencao">Manutenção Gat</option>
+                                            <option value="100Fogo">100 Fogo</option>
+                                            <option value="outra">📝 Outra</option>
+                                        </select>
+                                    </div>
+                                    <div class="campo-form">
+                                        <label for="obs">Observações:</label>
+                                        <input type="text" id="editObs" name="obs">
+                                    </div>
+
+                                    <div class="campo-form" id="campoOutraEmpresa">
+                                        <label for="outraEmpresa">Informe o nome da empresa:</label>
+                                        <input type="text" id="editOutraEmpresa" name="outraEmpresa" placeholder="Digite o nome">
+                                    </div>
+
+                                    <div class="campo-form">
+                                        <label for="mudancas">Houve alguma alteração?</label>
+                                        <select id="editMudancas" name="mudancas">
+                                            <option value="nao">Não</option>
+                                            <option value="sim">Sim</option>
+                                        </select>
+                                    </div>
+                                    <div class="botoes-form">
+                                        <button title="Cancelar alterações" class="salvar-btn" onclick="fecharEditInspecao()">❌ Cancelar</button>
+                                        <button title="Salvar manutenção" class="salvar-btn" onclick="editSalvarInspecao()">💾 Salvar</button>
+                                    </div>
+                                </div>
+                                </div>
+                          </div>
+                        </form>
+                    </div>
                 <div id="historico" style="display: none;">
                     <table class="tipos-tabela" data-titulo="Tipos de filtro">
                         <thead>
@@ -122,7 +168,7 @@ if ($user_id) {
                                 <th>Feito por:</th>
                                 <th>Alteração</th>
                                 <th>Observação</th>
-                                <th>Excluir</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                     <tbody id="corpoHistorico"></tbody>

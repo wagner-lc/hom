@@ -1146,7 +1146,7 @@ function carregarHistorico() {
                     <td>${item.feito_por ?? ''}</td>
                     <td>${formatarMudanca(item.mudancas) ?? ''}</td>
                     <td>${item.observacao ?? ''}</td>
-                    <td><button class="btn-expandir" title="Excluir manutenção" style="background:#e74c3c;" onclick="excluirInspecao(${item.id})">🗑️ <span>Excluir</span></button></td>
+                    <td><button class="btn-expandir" title="Editar manutenção" style="background:#f1c40f;" onclick="editarExtintores(${item.id})">✏️ <span>Editar</span></button> <button class="btn-expandir" title="Excluir manutenção" style="background:#e74c3c;" onclick="excluirInspecao(${item.id})">🗑️ <span>Excluir</span></button></td>
                 </tr>
             `;
 
@@ -1189,4 +1189,99 @@ function excluirInspecao(id){
 
     });
 
+}
+
+/* Editar registros */
+async function editarExtintores(id) {
+    const display = document.getElementById("editFormContainer");
+    display.style.display = (display) ? "block" : "none";
+
+    document.getElementById("editId").value = id;
+    const acao = "buscar";
+    
+    const formData = new FormData();
+
+
+    formData.append("acao", acao);
+    formData.append("id", id);
+        console.log("ok");
+
+    try {
+        //Solicita os dados
+        const res = await fetch("php/editar_extintores.php", {method: "POST", body: formData});
+        //Recebe os dados
+        const json = await res.json();
+        document.getElementById("editData").value = json.dados.data;
+        document.getElementById("editFeitoPor").value = json.dados.feitoPor;
+        document.getElementById("editMudancas").value = json.dados.mudancas;
+        document.getElementById("editOutraEmpresa").value = json.dados.outraEmpresa;
+        document.getElementById("editObs").value = json.dados.obs;
+
+    } catch (error) {
+        console.error(error);
+        mostrarMensagem("Erro ao salvar registro", "error");
+    }
+}
+
+function fecharEditInspecao(){
+    const form = document.getElementById("editFormContainer");
+    if (form) form.style.display = "none";
+}
+async function editSalvarInspecao() {
+    const id = document.getElementById("editId").value;
+    const data = document.getElementById("editData").value;
+    const feitoPor = document.getElementById("editFeitoPor").value;
+    const mudancas = document.getElementById("editMudancas")?.value || "";
+    const outraEmpresa = document.getElementById("editOutraEmpresa")?.value || "";
+    const obs = document.getElementById("editObs")?.value || "";
+    const acao = "editar";
+/*
+    if (!tipo) {
+        mostrarMensagem("Selecione o tipo de inspeção!", "erro");
+        return;
+    }
+
+    // Se for corretiva, motivo e empresa são obrigatórios
+    if (tipo === "corretiva") {
+        if (!motivo.trim()) {
+            mostrarMensagem("Por favor preencha os campos Motivo e Local", "erro");
+            return;
+        }
+
+        if (!local.trim()) {
+            mostrarMensagem("Por favor preencha os campos Motivo e Local", "erro");
+            return;
+        }
+    }
+*/
+    const formData = new FormData();
+    formData.append("id", id);
+    formData.append("acao", acao);
+    formData.append("data", data);
+    formData.append("feitoPor", feitoPor);
+    formData.append("mudancas", mudancas);
+    formData.append("outraEmpresa", outraEmpresa);
+    formData.append("obs", obs);
+    try {
+        const res = await fetch("php/editar_extintores.php", { method: "POST", body: formData});
+        const json = await res.json();        
+        
+        mostrarMensagem(json.message, json.success ? "success" : "error");
+
+        if (json.success) {
+            // limpa os campos
+            document.getElementById("editId").value = "";
+            document.getElementById("editData").value = "";
+            document.getElementById("editMudancas").value = "";
+            document.getElementById("editFeitoPor").value = "";
+            document.getElementById("editOutraEmpresa").value = "";
+            document.getElementById("editObs").value = "";
+
+            // atualiza histórico
+            carregarHistorico();
+        }
+    } catch (error) {
+        console.error(error);
+        mostrarMensagem("Erro ao salvar registro.", "error");
+    }
 }
