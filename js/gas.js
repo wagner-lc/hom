@@ -84,15 +84,23 @@ async function carregarHistoricoGas() {
                 ? item.gas_gat2 - anterior.gas_gat2 : null;
         });
 
-        const linhas = dados.map(item => `
+        const linhas = dados.map(item => {
+            const botaoEditar = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin') 
+            ? `<button class="btn-expandir" title="Alterar inspeção" style="background:#f1c40f;" onclick="editGas(${item.id})">✏️ <span>Alterar</span></button>`
+                : "";
+            const botaoExcluir = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin')
+                ? `<button class="btn-expandir" title="Excluir inspeção" style="background:#e74c3c;" onclick="excluirGas(${item.id})">🗑️ <span>Excluir</span></button>`
+                : "";
+            return `
             <tr>
                 <td>${formatarDataCompleta(item.data)}</td>
                 <td>${item.gas_gat1 !== null ? item.gas_gat1 : '-'}</td>
                 <td>${item.gas_gat2 !== null ? item.gas_gat2 : '-'}</td>                
                 <td>${item.obs || '-'}</td>
                 <td>${item.usuario_nome || '-'}</td>
+                <td>${botaoEditar} ${botaoExcluir}</td>
             </tr>
-        `).join('');
+        `}).join('');
 		/*Retiradas----------
         	<td>${item.consumo_gat1 !== null ? formatarConsumo(item.consumo_gat1) : '-'}</td>
             <td>${item.consumo_gat2 !== null ? formatarConsumo(item.consumo_gat2) : '-'}</td>*/
@@ -101,11 +109,12 @@ async function carregarHistoricoGas() {
             <div class="tabela-container">
                 <table class="tabela-gas" data-titulo="Medições de gás">
                     <colgroup>
-                    	<col style="width: 23%;">
+                    	<col style="width: 15%;">
+                        <col style="width: 13%;">
+                        <col style="width: 12%;">
+                        <col style="width: 25%;">
                         <col style="width: 15%;">
-                        <col style="width: 15%;">
-                        <col style="width: 27%;">
-                        <col style="width: 20%;">
+                        <col style="width: 30%;">
               		</colgroup>
               		<thead>
                         <tr>
@@ -114,6 +123,7 @@ async function carregarHistoricoGas() {
                             <th>GAT 2</th>
                             <th>Observações</th>
                             <th>Usuário</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
                     <tbody>${linhas}</tbody>
@@ -152,4 +162,101 @@ function formatarDataCompleta(dataISO) {
     if (!dataISO) return '-';
     const data = new Date(dataISO);
     return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+async function editGas(id) {
+    //Mostrar o form
+    const show = document.getElementById("editFormContainer");
+    show.style.display = (show) ? "block" : "none";
+    //Associa o id
+    document.getElementById("editId").value = id;
+    const acao = "buscar";
+    
+    const formData = new FormData();
+
+
+    formData.append("acao", acao);
+    formData.append("id", id);
+    try {
+        //Solicita os dados
+        const res = await fetch("php/editar_gas.php", {method: "POST", body: formData});
+        //Recebe os dados
+        const json = await res.json();
+        //Preenche o form
+        document.getElementById("editData").value = json.dados.data;
+        document.getElementById("editGasGat1").value = json.dados.gas_gat1;
+        document.getElementById("editGasGat2").value = json.dados.gas_gat2;
+        document.getElementById("editObs").value = json.dados.obs;        
+    } catch (error) {
+        console.error(error);
+        mostrarMensagem("Erro ao salvar registro", "error")        
+    }    
+}
+
+function cancelarEditGas() {
+    const close = document.getElementById("editFormContainer");
+    close.style.display = (close) ? "none" : "block";
+}
+
+async function salvarEditGas() {
+    const id = document.getElementById("editId").value;
+    const data = document.getElementById("editData").value;
+    const gasGat1 = document.getElementById("editGasGat1").value;
+    const gasGat2 = document.getElementById("editGasGat2").value;
+    const obs = document.getElementById("editObs").value;
+    const acao = "editar";
+    
+
+    const formData = new FormData();
+
+    formData.append("acao", acao);
+    formData.append("id", id);
+    formData.append("data", data);
+    formData.append("gas_gat1", gasGat1);
+    formData.append("gas_gat2", gasGat2);
+    formData.append("obs", obs);
+    
+    try{
+        const res = await fetch("php/editar_gas.php", {method: "POST", body: formData});
+        //Recebe os dados
+        const json = await res.json();
+
+        mostrarMensagem(json.message, json.success ? "success" : "error");
+
+        if (json.success) {
+
+            document.getElementById("editData").value = "";            
+            document.getElementById("editGasGat1").value = "";
+            document.getElementById("editGasGat2").value = "";
+            document.getElementById("editObs").value = "";
+
+            carregarHistoricoGas();
+        }
+    } catch(error){
+        console.error(error);
+        mostrarMensagem("Erro ao salvar registro", "error")
+    }
+
+}
+
+window.excluirGas = function excluirGas(id) {
+    if (confirm('Tem certeza que deseja excluir esta leitura?')) {
+        console.log("Excluindo ID:", id); // 👈 debug
+        fetch(`php/excluir_gas.php?id=${id}`)
+            .then(response => response.text()) // 👈 veja o retorno bruto
+            .then(text => {
+                console.log("Resposta bruta:", text);
+                const data = JSON.parse(text);
+                if (data.success) {
+                    mostrarMensagem("Inspeção excluída com sucesso!", "sucesso");
+                    carregarHistoricoGas();
+                } else {
+                    alert('Erro ao excluir: ' + (data.error || data.message || 'Erro desconhecido'));
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                mostrarMensagem('Erro ao excluir inspeção, por favor tente mais tarde!', "erro");
+            });
+    }
 }

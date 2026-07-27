@@ -154,12 +154,13 @@ async function carregarHistoricoPragas() {
             <div class="tabela-container">
                 <table class="tabela-pragas" data-titulo="Inspeções de pragas">
                     <colgroup>
-                        <col style="width: 14%;">
-                        <col style="width: 14%;">
-                        <col style="width: 14%;">
-                        <col style="width: 22%;">
-                        <col style="width: 16%;">
+                        <col style="width: 10%;">
+                        <col style="width: 10%;">
+                        <col style="width: 10%;">
+                        <col style="width: 25%;">
+                        <col style="width: 10%;">
                         <col style="width: 20%;">
+                        <col style="width: 15%;">
                     </colgroup>
                     <thead>
                         <tr>
@@ -309,7 +310,7 @@ async function editSalvarInspecao() {
         }
     } catch (error) {
         console.error(error);
-        mostrarMensagem("Erro ao salvar registro.", "erro");
+        mostrarMensagem("Erro ao salvar registro.", "error");
     }
 }
 

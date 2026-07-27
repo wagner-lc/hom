@@ -83,10 +83,39 @@ try {
                 </div>
                 <?php endif; ?>
             </div>
+                <!--Edição-->
+            <div class="editFormContainer" id="editFormContainer" style="display: none;">
+                <h3 style="text-align:center; margin-top:0;"><i class="fas fa-tools"></i> Alterar leitura de gás</h3>
+                <input type="hidden" id="editId" name="id">
 
+                <div class="linha-form">
+                    <div class="campo-form">
+                        <label for="data">Data:</label>
+                        <input type="date" id="editData" name="data">
+                    </div>
+                    <div class="campo-form">
+                        <label for="obs">Observações:</label>
+                        <input type="text" id="editObs" name="obs">
+                    </div>
+                    <div class="campo-form">
+                        <label for="gas_Gat1">Gat 1</label>
+                        <input type="number" name="gas_Gat1" id="editGasGat1" placeholder="Leitura do GAT 1">
+                    </div>
+                    <div class="campo-form">
+                        <label for="gas_Gat2">Gat 2</label>
+                        <input type="number" name="gas_Gat2" id="editGasGat2" placeholder="Leitura do GAT 2">
+                    </div>
+                </div>
+                <div class="botoes-form">
+                    <button title= "Cancelar edição" class="salvar-btn" onclick="cancelarEditGas()">❌ Cancelar</button>
+                    <button title= "Salvar edição" class="salvar-btn" onclick="salvarEditGas()">💾 Salvar</button>
+                </div>
+            </div>
             <div id="historico" style="display: none;">
                 <div id="historicoGas"></div>
-            </div>                
+            </div> 
+            
+
 
         </section>
     </main>

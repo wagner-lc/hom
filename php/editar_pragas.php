@@ -71,7 +71,7 @@ try {
         $usuarioId,
         $nome,
         "UPDATE",
-        "Manutenções",
+        "Pragas",
         "editou uma inspeção de pragas."
     );
     }
