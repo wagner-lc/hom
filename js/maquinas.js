@@ -159,7 +159,7 @@ async function carregarHistoricoMaquinas() {
                         <td>${formatarManutencao(item.manutencao)}</td>
                         <td>${item.usuario}</td>
                         <td>${item.observacoes || ""}</td>
-                        <td><button onclick="excluir(${item.id})">🗑</button></td>
+                        <td><button class="btn-expandir" title="Editar inspeção" style="background:#f1c40f;" onclick="editarMaquinas(${item.id})">✏️ <span>Editar</span></button> <button class="btn-expandir" title="Excluir inspeção" style="background:#e74c3c;" onclick="excluir(${item.id})">🗑️ <span>Excluir</span></button></td>
                     </tr>
                 `;
 
@@ -216,7 +216,8 @@ function formatarStatus(codigo) {
 
 function formatarManutencao(codigo){
 	const nomes = {
-        geral: "Manutenção geral"
+        geral: "Manutenção geral",
+        outro: "Outro"
     };
 	return nomes[codigo] || codigo;
 }
@@ -239,5 +240,110 @@ async function excluir(id) {
 
     if (json.success) {
         carregarHistoricoMaquinas();
+    }
+}
+
+// Edição de máquinas 
+
+async function editarMaquinas(id) {
+    const display = document.getElementById("editFormContainer");
+    display.style.display = (display) ? "block" : "none";
+
+    document.getElementById("editId").value = id;
+    const acao = "buscar";
+
+
+    const formData = new FormData();
+
+
+    formData.append("acao", acao);
+    formData.append("id", id);
+
+    try {
+        //Solicita os dados
+        const res = await fetch("php/editar_maquinas.php", {method: "POST", body: formData});
+        //Recebe os dados
+        const json = await res.json();
+
+        const select = document.getElementById("editManutencao");
+        let encontrou = false;
+
+        for (const option of select.options) {
+
+            if (option.value === json.dados.manutencao) {
+
+                select.value = json.dados.manutencao;
+                document.getElementById("editOutroManutencao").value = "";
+
+                encontrou = true;
+                break;
+            }
+        }
+
+        if (!encontrou) {
+
+            select.value = "outro";
+            document.getElementById("editOutroManutencao").value = json.dados.manutencao;
+
+        }
+
+        document.getElementById("editData").value = json.dados.data;
+        document.getElementById("editStatus").value = json.dados.status;
+        document.getElementById("editTemperatura").value = json.dados.temperatura;
+        document.getElementById("editObs").value = json.dados.observacoes;
+
+    } catch (error) {
+        console.error(error);
+        mostrarMensagem("Erro ao salvar registro", "error");
+    }
+}
+
+function fecharEditInspecao(){
+    const form = document.getElementById("editFormContainer");
+    if (form) form.style.display = "none";
+}
+async function editSalvarInspecao() {
+    const id = document.getElementById("editId").value;
+    const data = document.getElementById("editData").value;
+    const status = document.getElementById("editStatus").value;
+    const manutencao = document.getElementById("editManutencao")?.value || "";
+    const temperatura = document.getElementById("editTemperatura")?.value || "";
+    const outroManutencao = document.getElementById("editOutroManutencao")?.value || "";
+    const obs = document.getElementById("editObs")?.value || "";
+    const acao = "editar";
+
+
+    const formData = new FormData();
+    formData.append("id", id);
+    formData.append("acao", acao);
+    formData.append("data", data);
+    formData.append("manutencao", manutencao);
+    formData.append("temperatura", temperatura);
+    formData.append("status", status);
+    formData.append("outroManutencao", outroManutencao);
+    formData.append("obs", obs);
+    try {
+        const res = await fetch("php/editar_maquinas.php", { method: "POST", body: formData});
+        const json = await res.json();        
+        
+        mostrarMensagem(json.message, json.success ? "success" : "error");
+
+        if (json.success) {
+            // limpa os campos
+            document.getElementById("editId").value = "";
+            document.getElementById("editData").value = "";
+            document.getElementById("editStatus").value = "";
+            document.getElementById("editManutencao").value = "";
+            document.getElementById("editTemperatura").value = "";
+            document.getElementById("editOutroManutencao").value = "";
+            document.getElementById("editObs").value = "";
+
+            // atualiza histórico
+            carregarHistoricoMaquinas();
+            fecharEditInspecao();
+        }
+    } catch (error) {
+        console.error(error);
+        mostrarMensagem("Erro ao salvar registro.", "error");
     }
 }

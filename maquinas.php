@@ -143,6 +143,80 @@ if ($user_id) {
                       </div>
                 	</form>
             	</div>
+                    <!-- Campo edit -->
+                <div class="editFormContainer" id="editFormContainer" style="display: none;">
+                    <h3 style="text-align:center; margin-top:0;"><i class="fas fa-tools"></i> Alterar manutenção de máquinas</h3>
+                    <input type="hidden" id="editId" name="id">
+                            <div class="linha-form">
+                                <div class="campo-form">
+                                    <label for="data">Data:</label>
+                                    <input type="date" id="editData" name="data">
+                                </div>
+                                <!--<div class="campo-form">
+                                    <label for="maquina">Máquina:</label>
+                                    <select name="maquina" id="maquina" onchange="mostrarCamposExtras()">>
+                                        <option value="">Selecione</option>
+                                        <option value="louca">Máquina de lavar louça</option>
+                                        <option value="frigorifico1">Frigorífico da copa suja</option>
+                                        <option value="frigorifico2">Frigorífico da copa limpa</option>
+                                        <option value="fiambre">Máquina de cortar fiambre</option>
+                                        <option value="sumo">Máquina de sumo</option>
+                                        <option value="gelo">Máquina de gelo</option>
+                                    	<option value="cafe">Máquina de café</option>
+                                        <option value="pista">Pista de gelo</option>
+                                        <option value="rechaud">Rechaud</option>
+                                        <option value="lavar">Máquina de lavar roupa</option>
+                                        <option value="secar">Máquina de secar roupa</option>
+                                    </select>
+                                </div>-->                 
+
+                                <div class="campo-form">
+                                    <label for="status">Status</label>
+                                    <select name="status" id="editStatus">
+                                        <option value="">Selecione</option>
+                                        <option value="novo">Novo</option>
+                                        <option value="bom">Bom</option>
+                                        <option value="ruim">Ruim</option>
+                                        <option value="manutencao">Atenção necessária</option>
+                        			</select>
+                                </div>
+                                <div class="campo-form">
+                                    <label for="manutencao">Manutenção</label>
+                                    <select name="manutencao" id="editManutencao" onchange="mostrarOutroManutencao()">
+                                        <option value="">Selecione</option>
+                                        <option value="outro">📝 Outro</option>
+                                        <option value="geral">Limpeza geral</option>
+                                        <option value="condensadores">Limpeza de condesadores</option>
+                                        <option value="tomada">Reparo na tomada</option>
+                        			</select>
+                                </div>
+                                
+                                <div class="campo-form">
+                                    <label for="obs">Observações:</label>
+                                    <input type="text" id="editObs" name="obs">
+                                </div>
+                                <div class="botoes-form">
+                                    <button type="button" title="Cancelar alterações" class="salvar-btn" onclick="fecharEditInspecao()">❌ Cancelar</button>
+                                    <button type="button" title="Salvar inspeção" class="salvar-btn" onclick="editSalvarInspecao()">💾 Salvar</button>
+                                </div>
+                        	</div>
+                        	<div class="linha-form">
+                                <!--Campo extra: temperatura-->
+                                <div class="campo-form" id="editCampoTemperatura">
+                                    <label for="temperatura">Informe a temperatura:</label>
+                                    <input type="number" id="editTemperatura" name="temperatura" placeholder="Digite a temperatura">
+                                </div>
+                                 <!--Campo extra: outro-->
+                                <div class="campo-form" id="editCampoOutroManutencao">
+                                    <label for="outroManutencao">Descreva a manutenção:</label>
+                                    <input type="text" id="editOutroManutencao" name="outroManutencao">
+                                </div>
+
+                            </div>
+                            </div>
+                      </div>
+                </div>
+            </div>
             <div id="historico" style="display: none;">
                 <div class="tabela-wrapper">
                 	<table class="tabela-maquinas" data-titulo="Tipos de filtro">

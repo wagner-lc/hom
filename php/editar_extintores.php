@@ -51,34 +51,34 @@ if ($acao == "buscar") {
 if ($acao == "editar") {
     try{
 
-    if ($feitoPor === "manutencao") {
+        if ($feitoPor === "manutencao") {
 
-    $feitoPorFinal = $usuarioLogado;
+            $feitoPorFinal = $usuarioLogado;
 
-} elseif ($feitoPor === "100Fogo") {
+        } elseif ($feitoPor === "100Fogo") {
 
-    $feitoPorFinal = "100 Fogo";
+            $feitoPorFinal = "100 Fogo";
 
-} elseif ($feitoPor === "outra") {
+        } elseif ($feitoPor === "outra") {
 
-    if (empty($outraEmpresa)) {
-        echo json_encode([
-            "status" => "erro",
-            "mensagem" => "Informe o nome da empresa."
-        ]);
-        exit;
-    }
+            if (empty($outraEmpresa)) {
+                echo json_encode([
+                    "status" => "erro",
+                    "mensagem" => "Informe o nome da empresa."
+                ]);
+                exit;
+            }
 
-    $feitoPorFinal = $outraEmpresa;
+            $feitoPorFinal = $outraEmpresa;
 
-} else {
+        } else {
 
-    echo json_encode([
-        "status" => "erro",
-        "mensagem" => "Selecione quem realizou a inspeção."
-    ]);
-    exit;
-}
+            echo json_encode([
+                "status" => "erro",
+                "mensagem" => "Selecione quem realizou a inspeção."
+            ]);
+            exit;
+        }
         $sql = "UPDATE inspecao_extintores SET data = ?, feito_por = ?, mudancas = ?, observacao = ?";
         $params= [$data, $feitoPorFinal, $mudancas, $obs, $id];
         $sql .= " WHERE id = ?";
