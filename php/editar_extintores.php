@@ -13,9 +13,19 @@ $acao = $_POST['acao'] ?? '';
 $id = $_POST['id'] ?? '';
 $data = $_POST['data'] ?? '';
 $feitoPor = $_POST['feitoPor'] ?? '';
-$mudancas = $_POST['mudancas'] ?? '';
-$outraEmpresa = $_POST['outraEmpresa'] ?? '';
 $obs = $_POST['obs'] ?? '';
+$outraEmpresa = $_POST['outraEmpresa'] ?? '';
+$mudancas = $_POST['mudancas'] ?? 'nao';
+
+$usuarioLogado = $_SESSION['usuario_nome'] ?? 'Desconhecido';
+
+/*
+REGRAS:
+manutencao → nome do usuário logado
+100Fogo → texto fixo
+outra → texto digitado*/
+
+
 
 /* Preparar/selecionar dados */
 if ($acao == "buscar") {
@@ -31,7 +41,7 @@ if ($acao == "buscar") {
 
     echo json_encode([
         'success' => true,
-        'dados' => ($elevadores)
+        'dados' => ($inspecao_extintores)
     ]);
     exit;
 }
@@ -40,8 +50,37 @@ if ($acao == "buscar") {
 /* Update de dados */
 if ($acao == "editar") {
     try{
+
+    if ($feitoPor === "manutencao") {
+
+    $feitoPorFinal = $usuarioLogado;
+
+} elseif ($feitoPor === "100Fogo") {
+
+    $feitoPorFinal = "100 Fogo";
+
+} elseif ($feitoPor === "outra") {
+
+    if (empty($outraEmpresa)) {
+        echo json_encode([
+            "status" => "erro",
+            "mensagem" => "Informe o nome da empresa."
+        ]);
+        exit;
+    }
+
+    $feitoPorFinal = $outraEmpresa;
+
+} else {
+
+    echo json_encode([
+        "status" => "erro",
+        "mensagem" => "Selecione quem realizou a inspeção."
+    ]);
+    exit;
+}
         $sql = "UPDATE inspecao_extintores SET data = ?, feito_por = ?, mudancas = ?, observacao = ?";
-        $params= [$data, $feitoPor, $mudancas, $obs, $id];
+        $params= [$data, $feitoPorFinal, $mudancas, $obs, $id];
         $sql .= " WHERE id = ?";
 
         $stmt = $pdo->prepare($sql);

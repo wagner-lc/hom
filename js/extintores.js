@@ -1212,10 +1212,10 @@ async function editarExtintores(id) {
         //Recebe os dados
         const json = await res.json();
         document.getElementById("editData").value = json.dados.data;
-        document.getElementById("editFeitoPor").value = json.dados.feitoPor;
+        document.getElementById("editFeitoPor").value = json.dados.feito_por;
         document.getElementById("editMudancas").value = json.dados.mudancas;
         document.getElementById("editOutraEmpresa").value = json.dados.outraEmpresa;
-        document.getElementById("editObs").value = json.dados.obs;
+        document.getElementById("editObs").value = json.dados.observacao;
 
     } catch (error) {
         console.error(error);
@@ -1235,25 +1235,7 @@ async function editSalvarInspecao() {
     const outraEmpresa = document.getElementById("editOutraEmpresa")?.value || "";
     const obs = document.getElementById("editObs")?.value || "";
     const acao = "editar";
-/*
-    if (!tipo) {
-        mostrarMensagem("Selecione o tipo de inspeção!", "erro");
-        return;
-    }
 
-    // Se for corretiva, motivo e empresa são obrigatórios
-    if (tipo === "corretiva") {
-        if (!motivo.trim()) {
-            mostrarMensagem("Por favor preencha os campos Motivo e Local", "erro");
-            return;
-        }
-
-        if (!local.trim()) {
-            mostrarMensagem("Por favor preencha os campos Motivo e Local", "erro");
-            return;
-        }
-    }
-*/
     const formData = new FormData();
     formData.append("id", id);
     formData.append("acao", acao);
