@@ -170,6 +170,9 @@ require_once "php/conexao.php";
                                 <option value="206">206</option>
                                 <option value="207">207</option>
                                 <option value="208">208</option>
+                                <option value="ce2">Corredor Esq. 2º andar</option>
+                                <option value="cc2">Elevador 2º andar</option>
+                                <option value="cd2">Corredor Dir. 2º andar</option>
                                 <option value="209">209</option>
                                 <option value="210">210</option>
                                 <option value="211">211</option>
@@ -192,6 +195,9 @@ require_once "php/conexao.php";
                                 <option value="306">306</option>
                                 <option value="307">307</option>
                                 <option value="308">308</option>
+                                <option value="ce3">Corredor Esq. 3º andar</option>
+                                <option value="cc3">Elevador 3º andar</option>
+                                <option value="cd3">Corredor Dir. 3º andar</option>
                                 <option value="309">309</option>
                                 <option value="310">310</option>
                                 <option value="311">311</option>
@@ -209,6 +215,9 @@ require_once "php/conexao.php";
                                 <option value="406">406</option>
                                 <option value="407">407</option>
                                 <option value="408">408</option>
+                                <option value="ce4">Corredor Esq. 4º andar</option>
+                                <option value="cc4">Elevador 4º andar</option>
+                                <option value="cd4">Corredor Dir. 4º andar</option>
                                 <option value="409">409</option>
                                 <option value="410">410</option>
                                 <option value="411">411</option>
@@ -225,6 +234,9 @@ require_once "php/conexao.php";
                                 <option value="506">506</option>
                                 <option value="507">507</option>
                                 <option value="508">508</option>
+                                <option value="ce5">Corredor Esq. 5º andar</option>
+                                <option value="cc5">Elevador 5º andar</option>
+                                <option value="cd5">Corredor Dir. 5º andar</option>                                
                                 <option value="509">509</option>
                                 <option value="510">510</option>
                                 <option value="511">511</option>
@@ -237,6 +249,9 @@ require_once "php/conexao.php";
                                 <option value="602">602</option>
                                 <option value="603">603</option>
                                 <option value="604">604</option>
+                                <option value="ce6">Corredor Esq. 6º andar</option>
+                                <option value="cc6">Elevador 6º andar</option>
+                                <option value="cd6">Corredor Dir. 6º andar</option>                                
                                 <option value="605">605</option>
                                 <option value="606">606</option>
                                 <option value="607">607</option>

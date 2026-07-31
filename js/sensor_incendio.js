@@ -23,6 +23,7 @@ const locais = {
   "2º Andar": [
     ["201", "201"], ["202", "202"], ["203", "203"], ["204", "204"],
     ["205", "205"], ["206", "206"], ["207", "207"], ["208", "208"],
+    ["ce2", "Corredor Esq. 2º andar"], ["cc2", "Elevador 2º andar"], ["cd2", "Corredor Dir. 2º andar"],
     ["209", "209"], ["210", "210"], ["211", "211"], ["212", "212"],
     ["213", "213 - Gat 2"], ["214", "214 - Gat 2"], ["215", "215 - Gat 2"],
     ["216", "216 - Gat 2"], ["217", "217 - Gat 2"],
@@ -33,6 +34,7 @@ const locais = {
   "3º Andar": [
     ["301", "301"], ["302", "302"], ["303", "303"], ["304", "304"],
     ["305", "305"], ["306", "306"], ["307", "307"], ["308", "308"],
+    ["ce3", "Corredor Esq. 3º andar"], ["cc3", "Elevador 3º andar"], ["cd3", "Corredor Dir. 3º andar"],
     ["309", "309"], ["310", "310"], ["311", "311"], ["312", "312"],
     ["oficio_3", "Ofício Housekeeping"],
     ["area_tecnica_gat2", "Área Técnica - Gat 2"]
@@ -40,6 +42,7 @@ const locais = {
   "4º Andar": [
     ["401", "401"], ["402", "402"], ["403", "403"], ["404", "404"],
     ["405", "405"], ["406", "406"], ["407", "407"], ["408", "408"],
+    ["ce4", "Corredor Esq. 4º andar"], ["cc4", "Elevador 4º andar"], ["cd4", "Corredor Dir. 4º andar"], 
     ["409", "409"], ["410", "410"], ["411", "411"], ["412", "412"],
     ["oficio_manutencao", "Ofício Manutenção"],
     ["oficio_4", "Ofício Housekeeping"]
@@ -47,12 +50,14 @@ const locais = {
   "5º Andar": [
     ["501", "501"], ["502", "502"], ["503", "503"], ["504", "504"],
     ["505", "505"], ["506", "506"], ["507", "507"], ["508", "508"],
+    ["ce5", "Corredor Esq. 5º andar"], ["cc5", "Elevador 5º andar"], ["cd5", "Corredor Dir. 5º andar"],
     ["509", "509"], ["510", "510"], ["511", "511"], ["512", "512"],
     ["lavanderia", "Lavanderia"],
     ["oficio_chefia", "Ofício Housekeeping chefia"]
   ],
   "6º Andar": [
     ["601", "601"], ["602", "602"], ["603", "603"], ["604", "604"],
+    ["ce6", "Corredor Esq. 6º andar"], ["cc6", "Elevador 6º andar"], ["cd6", "Corredor Dir. 6º andar"]
     ["605", "605"], ["606", "606"], ["607", "607"], ["608", "608"],
     ["area_tecnica", "Área Técnica"],
     ["oficio_6", "Ofício Housekeeping"]
@@ -207,7 +212,7 @@ function setModo(modo) {
   window.modoSelecionado = modo;
 }
 
-/* Alarmes */
+/* ---------------------------------- Alarmes ------------------------------- */
 function salvarAlarme() {
     const id = document.getElementById("editId")?.value || "";
     const central = document.getElementById("central").value;
