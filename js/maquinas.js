@@ -306,22 +306,36 @@ async function editSalvarInspecao() {
     const id = document.getElementById("editId").value;
     const data = document.getElementById("editData").value;
     const status = document.getElementById("editStatus").value;
-    const manutencao = document.getElementById("editManutencao")?.value || "";
-    const temperatura = document.getElementById("editTemperatura")?.value || "";
-    const outroManutencao = document.getElementById("editOutroManutencao")?.value || "";
     const obs = document.getElementById("editObs")?.value || "";
+    const temperatura = document.getElementById("editTemperatura")?.value || "";
     const acao = "editar";
 
+    const manutencaoInput = document.getElementById("editManutencao");
+    const manutencao = manutencaoInput ? manutencaoInput.value : "";
 
+    const manutencaoSelect = document.getElementById("editManutencao").value;
+    const outroManutencao = document.getElementById("editOutroManutencao")?.value || "";
+
+
+    let manutencaoOutro = manutencaoSelect;
+
+    if (manutencaoSelect === "outro") {
+        manutencaoOutro = outroManutencao;
+    }
+    console.log("manutencaoOutro:", manutencaoOutro);
+    console.log("outroManutencao:", outroManutencao);
     const formData = new FormData();
+
     formData.append("id", id);
     formData.append("acao", acao);
     formData.append("data", data);
-    formData.append("manutencao", manutencao);
+    formData.append("manutencao", manutencaoOutro);
     formData.append("temperatura", temperatura);
     formData.append("status", status);
     formData.append("outroManutencao", outroManutencao);
     formData.append("obs", obs);
+
+    console.log(formData.manutencao);
     try {
         const res = await fetch("php/editar_maquinas.php", { method: "POST", body: formData});
         const json = await res.json();        

@@ -343,7 +343,7 @@ function carregarAlarmes() {
 
 async function editarAlarme(id) {
 
-    
+    console.log("botão funcionando");
     document.getElementById("editId").value = id;
     const acao = "buscar";
     
@@ -374,6 +374,8 @@ async function editarAlarme(id) {
     
 }
 function excluirAlarme(id) {
+    
+    console.log("botão funcionando");
     if (!confirm("Tem certeza que deseja excluir?")) return;
 
     fetch("php/excluir_alarme.php", {
