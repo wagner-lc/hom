@@ -328,7 +328,7 @@ function carregarAlarmes() {
                     <td>${alarme.medida}</td>
                     <td>${alarme.observacoes}</td>
                     <td>${alarme.usuario}</td>
-                    <td><button class="btn-expandir" title="Editar registro" style="background:#f1c40f; onclick="editarAlarme(${alarme.id})">✏️<span>Alterar</span></button><button class="btn-expandir" title="Excluir registro" style="background:#e74c3c; onclick="excluirAlarme(${alarme.id})">🗑️<span>Excluir</span></button></td>
+                    <td><button class="btn-expandir" title="Editar registro" style="background:#f1c40f;" onclick = "editarAlarme(${alarme.id})">✏️<span>Alterar</span></button><button class="btn-expandir" title="Excluir registro" style="background:#e74c3c;" onclick="excluirAlarme(${alarme.id})">🗑️<span>Excluir</span></button></td>
                 `;
 
                 if (alarme.central === "gat1") {
