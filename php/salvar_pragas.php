@@ -16,6 +16,19 @@ try {
     $empresa = $_POST['empresa'] ?? '';
     $obs = $_POST['obs'] ?? '';
 
+    // Processar upload de imagem
+    $imagemPath = '';
+    if (isset($_FILES['fotoPragas']) && $_FILES['fotoPragas']['error'] === UPLOAD_ERR_OK) {
+        $nomeTmp = $_FILES['fotoPragas']['tmp_name'];
+        $extensao = pathinfo($_FILES['fotoPragas']['name'], PATHINFO_EXTENSION);
+        $nomeSeguro = uniqid('img_', true) . '.' . $extensao;
+        $caminhoFinal = __DIR__ . '/../imagens/pragas/' . $nomeSeguro;
+
+        if (move_uploaded_file($nomeTmp, $caminhoFinal)) {
+            $imagemPath = 'imagens/pragas/' . $nomeSeguro;
+        }
+    }
+
     if (empty($data)) {
         $data = date('Y-m-d');
     }
@@ -29,8 +42,8 @@ try {
     }
 
     $stmt = $pdo->prepare("
-        INSERT INTO pragas (data, tipo, motivo, local, empresa, obs)
-        VALUES (:data, :tipo, :motivo, :local, :empresa, :obs)
+        INSERT INTO pragas (data, tipo, motivo, local, empresa, obs, imagem)
+        VALUES (:data, :tipo, :motivo, :local, :empresa, :obs, :imagem)
     ");
 
     $stmt->execute([
@@ -39,7 +52,8 @@ try {
         ':motivo' => $motivo,
         ':local' => $local,
         ':empresa' => $empresa,
-        ':obs' => $obs
+        ':obs' => $obs,
+        ':imagem' => $imagemPath
     ]);
 
     // 🔥 LOG AQUI (somente se deu certo)

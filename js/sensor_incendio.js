@@ -57,7 +57,7 @@ const locais = {
   ],
   "6º Andar": [
     ["601", "601"], ["602", "602"], ["603", "603"], ["604", "604"],
-    ["ce6", "Corredor Esq. 6º andar"], ["cc6", "Elevador 6º andar"], ["cd6", "Corredor Dir. 6º andar"]
+    ["ce6", "Corredor Esq. 6º andar"], ["cc6", "Elevador 6º andar"], ["cd6", "Corredor Dir. 6º andar"],
     ["605", "605"], ["606", "606"], ["607", "607"], ["608", "608"],
     ["area_tecnica", "Área Técnica"],
     ["oficio_6", "Ofício Housekeeping"]

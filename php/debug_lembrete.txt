@@ -7646,3 +7646,7 @@ Array
 (
     [dados] => {"dataManutencao":"2026-06-18","localManutencao":"Selecione o local","problema":"Fora dos quartos > Troca de refil de produto de limpeza","tipoManutencao":"Manutenção feita","obsManutencao":"","statusManutencao":"finalizada","checkout":null,"lembrete":null,"prioridade":0,"replay":0}
 )
+Array
+(
+    [dados] => {"dataManutencao":"2026-08-01","localManutencao":"Gat 1 - Geral","problema":"Tarefas de manutencão > Medidas de controle de legionella","tipoManutencao":"All set","obsManutencao":"","statusManutencao":"finalizada","checkout":null,"lembrete":null,"prioridade":0,"replay":0}
+)

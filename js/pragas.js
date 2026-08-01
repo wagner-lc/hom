@@ -35,6 +35,7 @@ async function salvarInspecao() {
     const outraEmpresa = document.getElementById("outraEmpresa")?.value || "";
     const empresa = empresaSel === "outra" ? outraEmpresa : empresaSel;
     const obs = document.getElementById("obs")?.value || "";
+    const fotoInput = document.getElementById("fotoPragas");
 
 
     if (!tipo) {
@@ -65,6 +66,9 @@ async function salvarInspecao() {
     formData.append("local", local);
     formData.append("empresa", empresa);
     formData.append("obs", obs);
+    if (fotoInput.files && fotoInput.files[0]) {
+        formData.append("fotoPragas", fotoInput.files[0]);
+    }
 
     try {
         const res = await fetch("php/salvar_pragas.php", { method: "POST", body: formData });
@@ -81,7 +85,13 @@ async function salvarInspecao() {
             document.getElementById("outraEmpresa").value = "";
             document.getElementById("obs").value = "";
             document.getElementById("camposCorretiva").style.display = "none";
-
+            document.getElementById("fotoPragas").value = "";
+            const fotoEl = document.getElementById("fotoPragas");
+            if (fotoEl) fotoEl.value = "";
+            const imgPrev = document.getElementById("img-fotoPragas");
+            if (imgPrev) imgPrev.src = "default.jpg";
+            const form = document.getElementById("formCadastro");
+            if (form) form.reset();
             // atualiza histórico
             carregarHistoricoPragas();
         }
@@ -118,7 +128,6 @@ async function carregarHistoricoPragas() {
             container.innerHTML = '<p>Erro ao carregar dados.</p>';
             return;
         }
-
         const dados = (json.dados || []).map(item => ({
             ...item,
             // mantém as strings, só garante que date está no formato esperado
@@ -144,6 +153,7 @@ async function carregarHistoricoPragas() {
                     <td>${item.motivo || '-'}</td>
                     <td>${item.empresa || '-'}</td>
                     <td>${item.obs || '-'}</td>
+                    <td>${item.imagem ? `<img src="${item.imagem}" class="thumb-img" onclick="abrirImagem('${item.imagem}')">` : 'Sem anexo'}</td>
                     <td>${botaoEditar} ${botaoExcluir}</td>
                 </tr>
             `;
@@ -157,9 +167,10 @@ async function carregarHistoricoPragas() {
                         <col style="width: 10%;">
                         <col style="width: 10%;">
                         <col style="width: 10%;">
-                        <col style="width: 25%;">
-                        <col style="width: 10%;">
                         <col style="width: 20%;">
+                        <col style="width: 10%;">
+                        <col style="width: 15%;">
+                        <col style="width: 10%;">
                         <col style="width: 15%;">
                     </colgroup>
                     <thead>
@@ -170,6 +181,7 @@ async function carregarHistoricoPragas() {
                             <th>Motivo</th>
                             <th>Empresa</th>
                             <th>Observações</th>
+                            <th>Anexos</th>
                             <th>Ações</th>
                         </tr>
                     </thead>

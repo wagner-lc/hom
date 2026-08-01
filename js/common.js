@@ -1,24 +1,24 @@
 //Header
-    function headerGat(){
-        const container = document.getElementById('headerGat')
+function headerGat(){
+    const container = document.getElementById('headerGat')
 
-        let html = `
-                    <button id="menuToggle" class="menu-btn" aria-label="Abrir menu de navegação">☰</button>
-                    <img src="favicon.gif" alt="Logo do GatMan">
-                    <div id="menuNav"></div>
-                    <button id="toggleFull" title="Tela cheia"><i class="fas fa-expand"></i></button>
-                    <figcaption class="headerName">
-                        <span class="gat">Gat</span><span class="man">Man</span>
-                    </figcaption>
+    let html = `
+                <button id="menuToggle" class="menu-btn" aria-label="Abrir menu de navegação">☰</button>
+                <img src="favicon.gif" alt="Logo do GatMan">
+                <div id="menuNav"></div>
+                <button id="toggleFull" title="Tela cheia"><i class="fas fa-expand"></i></button>
+                <figcaption class="headerName">
+                    <span class="gat">Gat</span><span class="man">Man</span>
+                </figcaption>
 
 `;
 
-      // <<< Aqui você insere o HTML no container
-  container.innerHTML = html;
-    }
+    // <<< Aqui você insere o HTML no container
+container.innerHTML = html;
+}
 
-    // chama ao carregar o DOM
-    document.addEventListener('DOMContentLoaded', headerGat);
+// chama ao carregar o DOM
+document.addEventListener('DOMContentLoaded', headerGat);
 
 document.addEventListener("DOMContentLoaded", () => {
     const toggleBtn = document.getElementById("toggleFull");
@@ -60,38 +60,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 //Atualiza a data e hora com saudação dinâmica
-    function dataAtual() {
-        const now = new Date();
+function dataAtual() {
+    const now = new Date();
 
-        const formattedDate = now.toLocaleDateString("pt-BR", {
-            weekday: "long",
-            year: "numeric",
-            month: "long",
-            day: "numeric"
-        });
+    const formattedDate = now.toLocaleDateString("pt-BR", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
 
-        const formattedTime = now.toLocaleTimeString("pt-BR");
+    const formattedTime = now.toLocaleTimeString("pt-BR");
 
-        const hour = now.getHours();
-        let saudacao = "";
+    const hour = now.getHours();
+    let saudacao = "";
 
-        if (hour >= 6 && hour < 13) {
-            saudacao = "Bom dia";
-        } else if (hour >= 13 && hour < 19) {
-            saudacao = "Boa tarde";
-        } else {
-            saudacao = "Boa noite";
-        }
-
-        const saudacaoCompleta = nomeUsuario
-            ? `${saudacao} ${nomeUsuario}! Hoje é ${formattedDate} - ${formattedTime}`
-            : `${saudacao}! Hoje é ${formattedDate} - ${formattedTime}`;
-
-        document.getElementById("dataAtual").textContent = saudacaoCompleta;
+    if (hour >= 6 && hour < 13) {
+        saudacao = "Bom dia";
+    } else if (hour >= 13 && hour < 19) {
+        saudacao = "Boa tarde";
+    } else {
+        saudacao = "Boa noite";
     }
 
-    setInterval(dataAtual, 1000);
-    dataAtual();
+    const saudacaoCompleta = nomeUsuario
+        ? `${saudacao} ${nomeUsuario}! Hoje é ${formattedDate} - ${formattedTime}`
+        : `${saudacao}! Hoje é ${formattedDate} - ${formattedTime}`;
+
+    document.getElementById("dataAtual").textContent = saudacaoCompleta;
+}
+
+setInterval(dataAtual, 1000);
+dataAtual();
 
 
 //Temperatura e previsão
@@ -864,146 +864,6 @@ function mostrarMensagem(texto, tipo = "success") {
     
     });
 
-
-//Filtros
-    /*    function filtros() {
-            document.getElementById('filtros').innerHTML = `
-                    <div class="filtros-legionella" <img src="imagens/upload/print.png" alt="Imprimir" style="width:20px; height:20px; vertical-align:middle; background-color: white;">style="margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
-                        
-                        <!-- Filtro por mês -->
-                        <label>
-                            Mês:
-                            <select id="filtroMes">
-                            <option value="">W</option>
-                            <option value="01">Janeiro</option>
-                            <option value="02">Fevereiro</option>
-                            <option value="03">Março</option>
-                            <option value="04">Abril</option>
-                            <option value="05">Maio</option>
-                            <option value="06">Junho</option>
-                            <option value="07">Julho</option>
-                            <option value="08">Agosto</option>
-                            <option value="09">Setembro</option>
-                            <option value="10">Outubro</option>
-                            <option value="11">Novembro</option>
-                            <option value="12">Dezembro</option>
-                            </select>
-                        </label>
-
-                        <!-- Filtro por ano -->
-                        <label>
-                            Ano:
-                            <select id="filtroAno">
-                            <option value="">Todos</option>
-                            <option value="2025">2025</option>
-                            <option value="2024">2024</option>
-                            <!-- Pode ser populado dinamicamente também -->
-                            </select>
-                        </label>
-
-                        <!-- Intervalo de datas -->
-                        <label>
-                            De:
-                            <input type="date" id="filtroDataInicio">
-                        </label>
-
-                        <label>
-                            Até:
-                            <input type="date" id="filtroDataFim">
-                        </label>
-
-                        <!-- Ocultar folgas -->
-                        <label>
-                            <input type="checkbox" id="filtroOcultarFolgas">
-                            Ocultar folgas
-                        </label>
-
-                        <!-- Filtro por observação -->
-                        <label>
-                            Observação:
-                            <input type="text" id="filtroObs">
-                        </label>
-
-                        <select id="filtroQuarto">
-                        <option value="">Todos os quartos</option>
-                        </select>
-
-                        <select id="filtroUsuario">
-                        <option value="">Todos os usuários</option>
-                        </select>
-                        <!-- Botões -->
-                        <button id="btnAplicarFiltros">Aplicar</button>
-                        <button id="btnLimparFiltros" style="background-color: #ccc;">Limpar</button>
-                    </div>
-            `;
-        }
-
-        function setupEventosFiltros(callback) {
-            document.getElementById('btnAplicarFiltros').addEventListener('click', callback);
-            document.getElementById('btnLimparFiltros').addEventListener('click', () => {
-                limparFiltros();
-                callback();
-            });
-        }
-
-        function aplicarFiltrosGenerico(listaOriginal, campos = {}) {
-            const mes = document.getElementById('filtroMes')?.value || '';
-            const ano = document.getElementById('filtroAno')?.value || '';
-            const dataInicio = document.getElementById('filtroDataInicio')?.value || '';
-            const dataFim = document.getElementById('filtroDataFim')?.value || '';
-            const obs = document.getElementById('filtroObs')?.value?.toLowerCase() || '';
-            const quarto = document.getElementById('filtroQuarto')?.value.trim().toLowerCase() || '';
-            const usuario = document.getElementById('filtroUsuario')?.value.trim().toLowerCase() || '';
-
-            const ocultarFolgas = document.getElementById('filtroOcultarFolgas')?.checked;
-
-            return listaOriginal.filter(item => {
-                const dataItem = item.data || item[campos.data];
-                const campoObs = campos.obs || 'observacoes';
-                const campoQuarto = campos.quarto || 'local';
-                const campoUsuario = campos.usuario || 'usuario_nome';
-
-                // Filtro por mês
-                if (mes && (!dataItem || dataItem.slice(5, 7) !== mes)) return false;
-
-                // Filtro por ano
-                if (ano && (!dataItem || dataItem.slice(0, 4) !== ano)) return false;
-
-                // Filtro por intervalo de datas
-                if (dataInicio && dataItem < dataInicio) return false;
-                if (dataFim && dataItem > dataFim) return false;
-
-                // Filtro por observação
-                if (obs && !item[campoObs]?.toLowerCase().includes(obs)) return false;
-
-                // Filtro por quarto/local
-                if (quarto && !item[campoQuarto]?.toLowerCase().includes(quarto)) return false;
-
-                // Filtro por usuário
-                if (usuario && item[campoUsuario]?.trim().toLowerCase() !== usuario) return false;
-
-                // Filtro para ocultar folgas (se campo 'local' contiver 'folga', por exemplo)
-                if (ocultarFolgas && item[campoQuarto]?.toLowerCase().includes('folga')) return false;
-
-                return true;
-            });
-        }
-
-
-        function limparFiltros() {
-            ['filtroMes', 'filtroAno', 'filtroDataInicio', 'filtroDataFim', 'filtroObs', 'filtroQuarto', 'filtroUsuario', 'filtroOcultarFolgas'].forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                if (el.tagName === 'SELECT' || el.tagName === 'INPUT') el.value = '';
-                if (el.type === 'checkbox') el.checked = false;
-            });
-        }
-    */    
-
-
-
-
-
     function inicializarFiltrosTabela(tabelaId, colunas = {}) {
         const prefix = tabelaId + "_";
 
@@ -1740,32 +1600,24 @@ function mostrarToasts() {
 // mostra todos os toasts ainda não vistos
 window.addEventListener("load", () => setTimeout(mostrarToasts, 1500));
 
-
-/* Transição H3
-  document.addEventListener('DOMContentLoaded', () => {
-    const h3 = document.querySelector('#divisorH3 h3');
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        console.log('Intersecting:', entry.isIntersecting); // Para ver se está funcionando
-
-        if (!entry.isIntersecting) {
-          h3.classList.add('stuck');
-        } else {
-          h3.classList.remove('stuck');
-        }
-      },
-      {
-        root: null,
-        threshold: 0,
-        rootMargin: "-2.5rem 0px 0px 0px" // igual ao top do sticky
-      }
-    );
-
-    if (h3) {
-      observer.observe(h3);
-    } else {
-      console.warn("h3 não encontrado!");
+function criarMiniatura(imagem) {
+    if (!imagem) {
+        return "Sem anexo";
+    }else {
+        return` 
+        <img src="${imagem}" class="thumb-img">`;
     }
-  });
-*/
+ /*!imagem = não existe imagem*/
+}
+
+function abrirImagem(caminho) {
+    console.log(caminho);
+    const modal = document.getElementById ("modalGaleria");
+    const imagemModal = document.getElementById("imagemGaleria")
+
+    modal.style.display = (modal) ? "block" : "none";
+    imagemModal.src = caminho; //<- Atribuição, similar a document.getElementById("editData").value = json.dados.data; .value = .src;
+    console.log(imagemModal.src);
+    criarMiniatura();
+}
+

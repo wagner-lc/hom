@@ -91,6 +91,12 @@ if ($user_id) {
                             <input type="text" id="obs" name="obs">
                         </div>
 
+                        <div class="campo-form">
+                            <label for="fotoPragas"><i class="fas fa-paperclip"></i> Anexos:</label>
+                            <input type="file" id="fotoPragas" name="fotoPragas" onchange="previewImage(event, 'img-fotoPragas')">
+                            <img id="img-fotoPragas" src="default.jpg"><br>
+                        </div>
+                        
                         <div class="botoes-form">
                             <button title="Salvar inspeção" class="salvar-btn" onclick="salvarInspecao()">💾 Salvar</button>
                         </div>
@@ -433,6 +439,19 @@ if ($user_id) {
                     </div> <!-- fecha camposCorretiva -->
                 </div> <!-- fecha form-container -->
             <div id="historico" style="display: none;"></div>
+            <div id="modalGaleria" class="modalGaleria" style="border: solid red">
+                <img id="imagemGaleria">
+            </div>
+
+            <style>
+                .modalGaleria {
+                    width: 100%;
+                    height: 100%;
+                    background: black;
+                    opacity: 0.3;
+                    display: none;
+                }
+            </style>
 
 
         </section>
