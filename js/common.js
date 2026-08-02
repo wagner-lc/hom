@@ -1600,6 +1600,11 @@ function mostrarToasts() {
 // mostra todos os toasts ainda não vistos
 window.addEventListener("load", () => setTimeout(mostrarToasts, 1500));
 
+/* -----------------------------Galeria/Lightbox------------------------ */
+const modal = document.getElementById ("modalGaleria");
+let imagens = [];
+let indiceAtual = 0;
+
 function criarMiniatura(imagem) {
     if (!imagem) {
         return "Sem anexo";
@@ -1610,14 +1615,95 @@ function criarMiniatura(imagem) {
  /*!imagem = não existe imagem*/
 }
 
-function abrirImagem(caminho) {
-    console.log(caminho);
-    const modal = document.getElementById ("modalGaleria");
+function abrirImagem(indice) {
+
     const imagemModal = document.getElementById("imagemGaleria")
 
     modal.style.display = (modal) ? "block" : "none";
-    imagemModal.src = caminho; //<- Atribuição, similar a document.getElementById("editData").value = json.dados.data; .value = .src;
-    console.log(imagemModal.src);
-    criarMiniatura();
+    imagemModal.src = imagens[indice].imagem; //<- Atribuição, similar a document.getElementById("editData").value = json.dados.data; .value = .src;
+    indiceAtual = indice;
+    imagemModal.style.opacity = 0;
+
+    setTimeout(() => {
+        imagemModal.style.opacity = 1;
+    }, 280);
+
+    //Miniaturas
+    const miniaturas = document.getElementById("miniaturasGaleria");
+
+    miniaturas.innerHTML = imagens.map((img, i)=>{
+
+        return `
+            <img
+                src="${img.imagem}"
+                class="thumb-img ${i==indiceAtual ? "ativa" : ""}"
+                onclick="abrirImagem(${i})">
+        `;
+
+    }).join("");
+
+    //Seta só aparece quando tem mais de 1 imagem
+    if(imagens.length<=1){
+
+        document.getElementById("btnAnterior").style.display="none";
+
+        document.getElementById("btnProximo").style.display="none";
+
+    }else{
+
+        document.getElementById("btnAnterior").style.display="block";
+
+        document.getElementById("btnProximo").style.display="block";
+
+    }
+
 }
 
+function fecharImagem(event) {
+
+    if (event && event.target.id !== "modalGaleria") {
+        return;
+    }
+
+    modal.style.display = "none";
+}
+function trocarImagem(direcao) {
+
+    indiceAtual += direcao;
+
+    if (indiceAtual >= imagens.length) {
+        indiceAtual = 0;
+    }
+
+    if (indiceAtual < 0) {
+        indiceAtual = imagens.length - 1;
+    }
+    abrirImagem(indiceAtual);
+
+    console.log("indice", indiceAtual);
+
+}
+/* Esc fecha a página */
+document.addEventListener("keydown", function(event){
+
+    if(modal.style.display !== "block") return;
+
+    if(event.key === "Escape"){
+        fecharImagem();
+    }
+
+});
+/* ← → Movimenta galeria */
+document.addEventListener("keydown", function(event){
+
+    if(modal.style.display !== "block") return;
+
+    if(event.key === "ArrowRight"){
+        trocarImagem(1);
+    }
+
+    if(event.key === "ArrowLeft"){
+        trocarImagem(-1);
+    }
+
+});

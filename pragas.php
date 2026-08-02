@@ -439,19 +439,15 @@ if ($user_id) {
                     </div> <!-- fecha camposCorretiva -->
                 </div> <!-- fecha form-container -->
             <div id="historico" style="display: none;"></div>
-            <div id="modalGaleria" class="modalGaleria" style="border: solid red">
-                <img id="imagemGaleria">
-            </div>
 
-            <style>
-                .modalGaleria {
-                    width: 100%;
-                    height: 100%;
-                    background: black;
-                    opacity: 0.3;
-                    display: none;
-                }
-            </style>
+            <!-- Galeria -->
+            <div id="modalGaleria" class="modalGaleria" onclick="fecharImagem(event)">
+                <img id="imagemGaleria" class="imagemGaleria">
+                <button id="fecharGaleria" class="fecharGaleria" onclick="fecharImagem()">✕</button>
+                <button id="btnAnterior" class="btnGaleria esquerda" onclick="trocarImagem(-1)">❮</button>
+                <button id="btnProximo" class="btnGaleria direita" onclick="trocarImagem(1)">❯</button>
+                <div id="miniaturasGaleria" class="miniaturasGaleria"></div>
+            </div>
 
 
         </section>

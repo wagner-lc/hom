@@ -123,7 +123,8 @@ async function carregarHistoricoPragas() {
     try {
 		const res = await fetch('php/historico_pragas.php');
         const json = await res.json();
-
+        
+        imagens = json.dados.filter(item => item.imagem); //Galeria
         if (!json.success) {
             container.innerHTML = '<p>Erro ao carregar dados.</p>';
             return;
@@ -138,13 +139,14 @@ async function carregarHistoricoPragas() {
             container.innerHTML = '<p>Nenhum registro encontrado.</p>';
             return;
         }
-        const linhas = dados.map(item => {
+        const linhas = dados.map((item, indice) => {
             const botaoEditar = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin') 
             ? `<button class="btn-expandir" title="Alterar inspeção" style="background:#f1c40f;" onclick="editarPragas(${item.id})">✏️ <span>Alterar</span></button>`
                 : "";
             const botaoExcluir = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin')
                 ? `<button class="btn-expandir" title="Excluir inspeção" style="background:#e74c3c;" onclick="excluirPragas(${item.id})">🗑️ <span>Excluir</span></button>`
                 : "";
+            const indiceGaleria = imagens.findIndex(img => img.imagem === item.imagem);
             return `
                 <tr>
                     <td>${formatarDataCompleta(item.data)}</td>
@@ -153,7 +155,7 @@ async function carregarHistoricoPragas() {
                     <td>${item.motivo || '-'}</td>
                     <td>${item.empresa || '-'}</td>
                     <td>${item.obs || '-'}</td>
-                    <td>${item.imagem ? `<img src="${item.imagem}" class="thumb-img" onclick="abrirImagem('${item.imagem}')">` : 'Sem anexo'}</td>
+                    <td>${item.imagem ? `<img src="${item.imagem}" class="thumb-img" onclick="abrirImagem(${indiceGaleria})">` : 'Sem anexo'}</td>
                     <td>${botaoEditar} ${botaoExcluir}</td>
                 </tr>
             `;
