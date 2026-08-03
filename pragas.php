@@ -436,6 +436,11 @@ if ($user_id) {
                             <label for="editOutraEmpresa">Informe o nome da empresa:</label>
                             <input type="text" id="editOutraEmpresa" placeholder="Digite o nome">
                         </div>
+                    </div>
+                    <div class="campo-form">
+                        <label for="editFotoPragas"><i class="fas fa-paperclip"></i> Anexos:</label>
+                        <input type="file" id="editFotoPragas" name="editFotoPragas" onchange="previewImage(event, 'img-fotoPragas')">
+                        <img id="edit-img-fotoPragas" src="default.jpg"><br>
                     </div> <!-- fecha camposCorretiva -->
                 </div> <!-- fecha form-container -->
             <div id="historico" style="display: none;"></div>

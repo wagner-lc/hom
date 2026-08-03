@@ -246,8 +246,12 @@ async function editarPragas (id){
     const res = await fetch("php/buscar_pragas.php", { method: "POST", body: formData });
 
     const json = await res.json();     
-    console.log(json.dados.obs);
+    console.log(json.dados.imagem);
 
+    const editImagem = document.getElementById("edit-img-fotoPragas");
+    editImagem.src = json.dados.imagem;
+
+    console.log(editImagem);
     document.getElementById("editData").value = json.dados.data;
     document.getElementById("editTipoPragas").value = json.dados.tipo;
     document.getElementById("editMotivo").value = json.dados.motivo;
@@ -256,6 +260,7 @@ async function editarPragas (id){
     document.getElementById("editOutraEmpresa").value = "";
     document.getElementById("editObs").value = json.dados.obs;
     document.getElementById("camposCorretiva").style.display = "none";
+    document.getElementById("edit-img-fotoPragas") = editImagem;
 
 }
 

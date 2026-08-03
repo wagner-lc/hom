@@ -16,9 +16,10 @@ $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
     $local = $_POST['local'] ?? '';
     $empresa = $_POST['empresa'] ?? '';
     $obs = $_POST['obs'] ?? '';
+    $fotoInput = $_POST['imagem'] ?? '';
 //    var_dump($id); teste
 try{    
-    $stmt = $pdo->prepare("SELECT data, tipo, motivo, local, empresa, obs FROM pragas WHERE id =?");
+    $stmt = $pdo->prepare("SELECT data, tipo, motivo, local, empresa, obs, imagem FROM pragas WHERE id =?");
     $stmt->execute([$id]);
     $pragas = $stmt->fetch(PDO::FETCH_ASSOC);
     

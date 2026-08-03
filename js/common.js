@@ -1617,7 +1617,7 @@ function criarMiniatura(imagem) {
 
 function abrirImagem(indice) {
 
-    const imagemModal = document.getElementById("imagemGaleria")
+    const imagemModal = document.getElementById("imagemGaleria");
 
     modal.style.display = (modal) ? "block" : "none";
     imagemModal.src = imagens[indice].imagem; //<- Atribuição, similar a document.getElementById("editData").value = json.dados.data; .value = .src;
