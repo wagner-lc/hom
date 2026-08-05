@@ -270,7 +270,7 @@ if ($user_id) {
 
                         <div class="campo-form">
                             <label for="editTipoPragas">Tipo:</label>
-                            <select id="editTipoPragas" onchange="editMostrarCamposExtras()">
+                            <select id="editTipoPragas">
                                 <option value="">Selecione o tipo</option>
                                 <option value="preventiva">Preventiva</option>
                                 <option value="corretiva">Corretiva</option>
@@ -439,7 +439,7 @@ if ($user_id) {
                     </div>
                     <div class="campo-form">
                         <label for="editFotoPragas"><i class="fas fa-paperclip"></i> Anexos:</label>
-                        <input type="file" id="editFotoPragas" name="editFotoPragas" onchange="previewImage(event, 'img-fotoPragas')">
+                        <input type="file" id="editFotoPragas" name="editFotoPragas" onchange="previewImage(event, 'edit-img-fotoPragas')">
                         <img id="edit-img-fotoPragas" src="default.jpg"><br>
                     </div> <!-- fecha camposCorretiva -->
                 </div> <!-- fecha form-container -->

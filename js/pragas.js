@@ -274,6 +274,7 @@ async function editSalvarInspecao() {
     const outraEmpresa = document.getElementById("editOutraEmpresa")?.value || "";
     const empresa = empresaSel === "outra" ? editOutraEmpresa : empresaSel;
     const obs = document.getElementById("editObs")?.value || "";
+    const imagem = document.getElementById("editFotoPragas");
 
 
     if (!tipo) {
@@ -305,7 +306,9 @@ async function editSalvarInspecao() {
     formData.append("local", local);
     formData.append("empresa", empresa);
     formData.append("obs", obs);
-
+    if (imagem.files && imagem.files[0]) {
+        formData.append("editFotoPragas", imagem.files[0]);
+    }
     try {
         const res = await fetch("php/editar_pragas.php", { method: "POST", body: formData });
         const json = await res.json();        

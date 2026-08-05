@@ -16,6 +16,17 @@ $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
     $local = $_POST['local'] ?? '';
     $empresa = $_POST['empresa'] ?? '';
     $obs = $_POST['obs'] ?? '';
+    $imagem = '';
+    if (isset($_FILES['editFotoPragas']) && $_FILES['editFotoPragas']['error'] === UPLOAD_ERR_OK) {
+        $nomeTmp = $_FILES['editFotoPragas']['tmp_name'];
+        $extensao = pathinfo($_FILES['editFotoPragas']['name'], PATHINFO_EXTENSION);
+        $nomeSeguro = uniqid('img_', true) . '.' . $extensao;
+        $caminhoFinal = __DIR__ . '/../imagens/pragas/' . $nomeSeguro;
+
+        if (move_uploaded_file($nomeTmp, $caminhoFinal)) {
+            $imagem = 'imagens/pragas/' . $nomeSeguro;
+        }
+    }
 
 /*Teste
     var_dump($id);
@@ -38,8 +49,8 @@ $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
 
 try {
 
-    $sql = "UPDATE pragas SET data = ?, tipo = ?, motivo = ?, local = ?, empresa = ?, obs = ?";
-    $params = [$data, $tipo, $motivo, $local, $empresa, $obs, $id];
+    $sql = "UPDATE pragas SET data = ?, tipo = ?, motivo = ?, local = ?, empresa = ?, obs = ? , imagem = ?";
+    $params = [$data, $tipo, $motivo, $local, $empresa, $obs, $imagem, $id];
 
     $sql .= " WHERE id = ?";
 
