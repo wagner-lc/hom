@@ -23,13 +23,25 @@ $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
         $nomeSeguro = uniqid('img_', true) . '.' . $extensao;
         $caminhoFinal = __DIR__ . '/../imagens/pragas/' . $nomeSeguro;
 
+        $stmt = $pdo->prepare("SELECT imagem FROM pragas WHERE id =?");
+        $stmt->execute([$id]);
+        $fotoAntiga = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        
+        $caminhoAntigo = __DIR__ . '/../' . $fotoAntiga["imagem"];
+
+        if (file_exists($caminhoAntigo)) {
+            
+            unlink($caminhoAntigo);
+        }
+
         if (move_uploaded_file($nomeTmp, $caminhoFinal)) {
             $imagem = 'imagens/pragas/' . $nomeSeguro;
         }
     }
 
 /*Teste
-    var_dump($id);
+    var_dump($checkOld);
     exit;
 */    
 
@@ -56,12 +68,7 @@ try {
 
     // Executar a atualização
     $stmt = $pdo->prepare($sql);
-    /*teste
-    echo "<pre>";
-    echo $sql;
-    print_r($params);
-    exit;
-    //teste*/
+
     if (!$stmt->execute($params)) {
         throw new Exception('Erro ao atualizar no banco de dados');
         //echo "Linhas alteradas: " . $stmt->rowCount();

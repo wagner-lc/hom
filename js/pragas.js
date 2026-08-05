@@ -88,7 +88,7 @@ async function salvarInspecao() {
             document.getElementById("fotoPragas").value = "";
             const fotoEl = document.getElementById("fotoPragas");
             if (fotoEl) fotoEl.value = "";
-            const imgPrev = document.getElementById("img-fotoPragas");
+            const imgPrev = document.getElementById("imageReview");
             if (imgPrev) imgPrev.src = "default.jpg";
             const form = document.getElementById("formCadastro");
             if (form) form.reset();
@@ -199,11 +199,9 @@ async function carregarHistoricoPragas() {
 
 window.excluirPragas = function excluirPragas(id) {
     if (confirm('Tem certeza que deseja excluir esta inspeção?')) {
-        console.log("Excluindo ID:", id); // 👈 debug
         fetch(`php/excluir_pragas.php?id=${id}`)
             .then(response => response.text()) // 👈 veja o retorno bruto
             .then(text => {
-                console.log("Resposta bruta:", text);
                 const data = JSON.parse(text);
                 if (data.success) {
                     mostrarMensagem("Inspeção excluída com sucesso!", "sucesso");
@@ -246,12 +244,10 @@ async function editarPragas (id){
     const res = await fetch("php/buscar_pragas.php", { method: "POST", body: formData });
 
     const json = await res.json();     
-    console.log(json.dados.imagem);
 
-    const editImagem = document.getElementById("edit-img-fotoPragas");
+    const editImagem = document.getElementById("editImageReview");
     editImagem.src = json.dados.imagem;
 
-    console.log(editImagem);
     document.getElementById("editData").value = json.dados.data;
     document.getElementById("editTipoPragas").value = json.dados.tipo;
     document.getElementById("editMotivo").value = json.dados.motivo;
@@ -260,7 +256,7 @@ async function editarPragas (id){
     document.getElementById("editOutraEmpresa").value = "";
     document.getElementById("editObs").value = json.dados.obs;
     document.getElementById("camposCorretiva").style.display = "none";
-    document.getElementById("edit-img-fotoPragas") = editImagem;
+    document.getElementById("editImageReview") = editImagem;
 
 }
 
@@ -329,6 +325,7 @@ async function editSalvarInspecao() {
 
             // atualiza histórico
             carregarHistoricoPragas();
+            fecharEditInspecao();
         }
     } catch (error) {
         console.error(error);
@@ -339,8 +336,6 @@ async function editSalvarInspecao() {
 
 function resetEditForm(){
     const form = document.getElementById("editFormContainer");
-    if (form) form.reset();
-    console.log(form);
 
     const ids = [
         "editId",
@@ -350,7 +345,8 @@ function resetEditForm(){
         "editLocalPragas",
         "editEmpresaPragas",
         "editOutraEmpresa",
-        "editObs"
+        "editObs",
+        "editImageReview"
     ];
 
     ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = "";}); 
@@ -360,4 +356,13 @@ function fecharEditInspecao(){
     const form = document.getElementById("editFormContainer");
     if (form) form.style.display = "none";
     resetEditForm();
+}
+
+
+function removerPreview (input, preview, botao) {
+    document.getElementById(input).value = "";
+    document.getElementById(preview).src = "";
+    const button = document.getElementById(botao);
+    button.style.display = "none";
+    
 }

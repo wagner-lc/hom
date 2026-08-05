@@ -93,8 +93,9 @@ if ($user_id) {
 
                         <div class="campo-form">
                             <label for="fotoPragas"><i class="fas fa-paperclip"></i> Anexos:</label>
-                            <input type="file" id="fotoPragas" name="fotoPragas" onchange="previewImage(event, 'img-fotoPragas')">
-                            <img id="img-fotoPragas" src="default.jpg"><br>
+                            <input type="file" id="fotoPragas" name="fotoPragas" onchange="previewImage(event, 'imageReview', 'removerImagemPreview')">
+                            <img id="imageReview" src="default.jpg"><br>
+                            <button type=button class="salvar-btn" style="display: none;" id="removerImagemPreview" onclick="removerPreview('fotoPragas', 'imageReview', 'removerImagemPreview')">Remover imagem</button>
                         </div>
                         
                         <div class="botoes-form">
@@ -439,8 +440,9 @@ if ($user_id) {
                     </div>
                     <div class="campo-form">
                         <label for="editFotoPragas"><i class="fas fa-paperclip"></i> Anexos:</label>
-                        <input type="file" id="editFotoPragas" name="editFotoPragas" onchange="previewImage(event, 'edit-img-fotoPragas')">
-                        <img id="edit-img-fotoPragas" src="default.jpg"><br>
+                        <input type="file" id="editFotoPragas" name="editFotoPragas" onchange="previewImage(event, 'editImageReview')">
+                        <img id="editImageReview" src="default.jpg"><br>
+                        <button type=button class="salvar-btn"  id="removerImagem" onclick="removerPreview('editFotoPragas', 'editImageReview', 'removerImagem')">Remover imagem</button>
                     </div> <!-- fecha camposCorretiva -->
                 </div> <!-- fecha form-container -->
             <div id="historico" style="display: none;"></div>

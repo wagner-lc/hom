@@ -1184,7 +1184,7 @@ function mostrarMensagem(texto, tipo = "success") {
     }
 
 //Preview de fotos
-    function previewImage(event, imgId) {
+    function previewImage(event, imgId, botao) {
         const file = event.target.files[0];
         if (!file) return;
 
@@ -1199,7 +1199,18 @@ function mostrarMensagem(texto, tipo = "success") {
             imgEl.src = reader.result;
         };
         reader.readAsDataURL(file);
+
+        const button = document.getElementById(botao);
+        button.style.display = "flex";
     }
+//Remover Preview/Review de fotos
+function removerPreview (input, preview, botao) {
+    document.getElementById(input).value = "";
+    document.getElementById(preview).src = "";
+    const button = document.getElementById(botao);
+    button.style.display = "none";
+    
+}
 
 //Lightbox de fotos
     function ativarLightbox() {
