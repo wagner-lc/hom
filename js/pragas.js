@@ -359,10 +359,4 @@ function fecharEditInspecao(){
 }
 
 
-function removerPreview (input, preview, botao) {
-    document.getElementById(input).value = "";
-    document.getElementById(preview).src = "";
-    const button = document.getElementById(botao);
-    button.style.display = "none";
-    
-}
+

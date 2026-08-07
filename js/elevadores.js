@@ -27,6 +27,7 @@ async function salvarInspecao() {
     const motivo = document.getElementById("motivo")?.value || "";
     const local = document.getElementById("localElevadores")?.value || "";
     const obs = document.getElementById("obs")?.value || "";
+    const fotoInput = document.getElementById("fotoElevadores");
 
 if (!tipo) {
     mostrarMensagem("Selecione o tipo de inspeção!", "erro");
@@ -51,6 +52,9 @@ if (tipo === "corretiva") {
     formData.append("motivo", motivo);
     formData.append("local", local);
     formData.append("obs", obs);
+    if (fotoInput.files && fotoInput.files[0]) {
+        formData.append("fotoElevadores", fotoInput.files[0]);
+    }
 
     try {
         const res = await fetch("php/salvar_elevadores.php", { method: "POST", body: formData });
@@ -65,6 +69,12 @@ if (tipo === "corretiva") {
             document.getElementById("localElevadores").value = "";
             document.getElementById("obs").value = "";
             document.getElementById("camposCorretiva").style.display = "none";
+            const fotoEl = document.getElementById("fotoElevadores");
+            if (fotoEl) fotoEl.value = "";
+            const imgPrev = document.getElementById("imageReview");
+            if (imgPrev) imgPrev.src = "default.jpg";
+            const form = document.getElementById("formCadastro");
+            if (form) form.reset();
 
             // atualiza histórico
             carregarHistoricoElevadores();
@@ -96,6 +106,12 @@ async function carregarHistoricoElevadores() {
 		const res = await fetch('php/historico_elevadores.php');
         const json = await res.json();
 
+        imagens = json.dados.filter(item => item.imagem); //Galeria
+        if (!json.success) {
+            container.innerHTML = '<p>Erro ao carregar dados.</p>';
+            return;
+        }
+
         if (!json.success) {
             container.innerHTML = '<p>Erro ao carregar dados.</p>';
             return;
@@ -118,6 +134,7 @@ async function carregarHistoricoElevadores() {
             const botaoExcluir = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin')
                 ? `<button class="btn-expandir" title="Excluir manutenção" style="background:#e74c3c;" onclick="excluirElevadores(${item.id})">🗑️ <span>Excluir</span></button>`
                 : "";
+            const indiceGaleria = imagens.findIndex(img => img.imagem === item.imagem);
             return `
                 <tr>
                     <td>${formatarDataCompleta(item.data)}</td>
@@ -125,6 +142,7 @@ async function carregarHistoricoElevadores() {
                     <td>${mapaLocais[item.local] || item.local || '-'}</td>
                     <td>${item.motivo || '-'}</td>
                     <td>${item.obs || '-'}</td>
+                    <td>${item.imagem ? `<img src="${item.imagem}" class="thumb-img" onclick="abrirImagem(${indiceGaleria})">` : 'Sem anexo'}</td>
                     <td>${botaoEditar} ${botaoExcluir} </td>
                 </tr>
             `;
@@ -135,11 +153,12 @@ async function carregarHistoricoElevadores() {
             <div class="tabela-container">
                 <table class="tabela-elevadores" data-titulo="Manutenção de elevadores">
                     <colgroup>
-                        <col style="width: 18%;">
                         <col style="width: 14%;">
-                        <col style="width: 14%;">
-                        <col style="width: 22%;">
+                        <col style="width: 12%;">
+                        <col style="width: 12%;">
+                        <col style="width: 20%;">
                         <col style="width: 16%;">
+                        <col style="width: 10%;">
                         <col style="width: 16%;">
                     </colgroup>
                     <thead>
@@ -149,6 +168,7 @@ async function carregarHistoricoElevadores() {
                             <th>Local</th>
                             <th>Motivo</th>
                             <th>Observações</th>
+                            <th>Anexos</th>
                             <th>Ações</th>
                         </tr>
                     </thead>
@@ -202,12 +222,15 @@ async function editarElevadores(id) {
         const res = await fetch("php/editar_elevadores.php", {method: "POST", body: formData});
         //Recebe os dados
         const json = await res.json();
-        console.log("ok");
+        const editImagem = document.getElementById("editImageReview");
+        editImagem.src = json.dados.imagem;        
+
         document.getElementById("editData").value = json.dados.data;
         document.getElementById("editTipoElevadores").value = json.dados.tipo;
         document.getElementById("editLocalElevadores").value = json.dados.local;
         document.getElementById("editMotivo").value = json.dados.motivo;
         document.getElementById("editObs").value = json.dados.obs;
+        //document.getElementById("editImageReview") = editImagem;
 
     } catch (error) {
         console.error(error);
@@ -218,6 +241,7 @@ async function editarElevadores(id) {
 function fecharEditInspecao(){
     const form = document.getElementById("editFormContainer");
     if (form) form.style.display = "none";
+    resetEditForm();
 }
 async function editSalvarInspecao() {
     const id = document.getElementById("editId").value;
@@ -226,6 +250,7 @@ async function editSalvarInspecao() {
     const motivo = document.getElementById("editMotivo")?.value || "";
     const local = document.getElementById("editLocalElevadores")?.value || "";
     const obs = document.getElementById("editObs")?.value || "";
+    const imagem = document.getElementById("editFotoElevadores");
     const acao = "editar";
 
     if (!tipo) {
@@ -254,11 +279,14 @@ async function editSalvarInspecao() {
     formData.append("motivo", motivo);
     formData.append("local", local);
     formData.append("obs", obs);
+    if (imagem.files && imagem.files[0]) {
+        formData.append("editFotoElevadores", imagem.files[0]);
+    }
     try {
         const res = await fetch("php/editar_elevadores.php", { method: "POST", body: formData});
         const json = await res.json();        
-        
         mostrarMensagem(json.message, json.success ? "success" : "error");
+
 
         if (json.success) {
             // limpa os campos
@@ -271,9 +299,25 @@ async function editSalvarInspecao() {
 
             // atualiza histórico
             carregarHistoricoElevadores();
+            fecharEditInspecao();
         }
     } catch (error) {
         console.error(error);
         mostrarMensagem("Erro ao salvar registro.", "error");
     }
+}
+function resetEditForm(){
+    const form = document.getElementById("editFormContainer");
+
+    const ids = [
+        "editId",
+        "editData",
+        "editTipoElevadores",
+        "editMotivo",
+        "editLocalElevadores",
+        "editObs",
+        "editImageReview"
+    ];
+
+    ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = "";}); 
 }

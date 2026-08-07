@@ -90,6 +90,13 @@ if ($user_id) {
                             <input type="text" id="obs" name="obs">
                         </div>
 
+                        <div class="campo-form">
+                            <label for="fotoElevadores"><i class="fas fa-paperclip"></i> Anexos:</label>
+                            <input type="file" id="fotoElevadores" name="fotoElevadores" onchange="previewImage(event, 'imageReview', 'removerImagemPreview')">
+                            <img id="imageReview" src="default.jpg"><br>
+                            <button type=button class="salvar-btn" style="display: none;" id="removerImagemPreview" onclick="removerPreview('fotoElevadores', 'imageReview', 'removerImagemPreview')">Remover imagem</button>
+                        </div>
+                        
                         <div class="botoes-form">
                             <button title="Salvar manutenção" class="salvar-btn" onclick="salvarInspecao()">💾 Salvar</button>
                         </div>
@@ -156,12 +163,24 @@ if ($user_id) {
                                 <option value="gat2Elevador">Elevador Gat 2</option>
 							</select>
                         </div>    
-                    </div> <!-- fecha camposCorretiva -->
-                </div> <!-- fecha form-container -->
-            <div id="historico" style="display: none;">
-                <!-- conteúdo futuro -->
+                        <div class="campo-form">
+                            <label for="editFotoElevadores"><i class="fas fa-paperclip"></i> Anexos:</label>
+                            <input type="file" id="editFotoElevadores" name="editFotoElevadores" onchange="previewImage(event, 'editImageReview')">
+                            <img id="editImageReview" src="default.jpg">
+                            <button type=button class="salvar-btn"  id="removerImagem" onclick="removerPreview('editFotoElevadores', 'editImageReview', 'removerImagem')">Remover imagem</button>
+                        </div> 
+                    </div>
+                </div> 
+            <!-- Histórico -->
+            <div id="historico" style="display: none;"></div>
+            <!-- Galeria -->
+            <div id="modalGaleria" class="modalGaleria" onclick="fecharImagem(event)">
+                <img id="imagemGaleria" class="imagemGaleria">
+                <button id="fecharGaleria" class="fecharGaleria" onclick="fecharImagem()">✕</button>
+                <button id="btnAnterior" class="btnGaleria esquerda" onclick="trocarImagem(-1)">❮</button>
+                <button id="btnProximo" class="btnGaleria direita" onclick="trocarImagem(1)">❯</button>
+                <div id="miniaturasGaleria" class="miniaturasGaleria"></div>
             </div>
-
         </section>
     </main>
 

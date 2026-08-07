@@ -6,10 +6,6 @@ require_once "log.php";
 $usuarioId = $_SESSION['usuario_id'] ?? 0;
 $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
 
-// Habilita erros para depuração (remova em produção)
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
 
 try {
     // Verifica se a conexão com o banco está ativa
@@ -25,7 +21,7 @@ try {
     }
 
     // Prepara e executa a exclusão
-    $stmtBusca = $pdo->prepare("SELECT motivo, tipo FROM pragas WHERE id = :id");
+    $stmtBusca = $pdo->prepare("SELECT motivo, tipo, imagem FROM pragas WHERE id = :id");
     $stmtBusca->bindParam(':id', $id, PDO::PARAM_INT);
     $stmtBusca->execute();
 
@@ -37,7 +33,14 @@ try {
 
     $motivo = $pragas['motivo'] ?? '';
     $tipo = $pragas['tipo'] ?? '';
+    $imagem = $pragas['imagem'] ?? '';
     
+    if (!empty($pragas['imagem'])) {
+        $caminho = __DIR__ . "/../" . $pragas['imagem'];
+    }
+    if (file_exists($caminho)) {
+        unlink($caminho);
+    }
     $stmt = $pdo->prepare("DELETE FROM pragas WHERE id = :id");
     $stmt->bindParam(':id', $id, PDO::PARAM_INT);
     

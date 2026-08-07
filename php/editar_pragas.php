@@ -16,7 +16,7 @@ $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
     $local = $_POST['local'] ?? '';
     $empresa = $_POST['empresa'] ?? '';
     $obs = $_POST['obs'] ?? '';
-    $imagem = '';
+    $imagem = $_POST['imagem'] ?? '';
     if (isset($_FILES['editFotoPragas']) && $_FILES['editFotoPragas']['error'] === UPLOAD_ERR_OK) {
         $nomeTmp = $_FILES['editFotoPragas']['tmp_name'];
         $extensao = pathinfo($_FILES['editFotoPragas']['name'], PATHINFO_EXTENSION);
@@ -28,11 +28,14 @@ $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
         $fotoAntiga = $stmt->fetch(PDO::FETCH_ASSOC);
 
         
-        $caminhoAntigo = __DIR__ . '/../' . $fotoAntiga["imagem"];
+        if (!empty($fotoAntiga["imagem"])) {
 
-        if (file_exists($caminhoAntigo)) {
-            
-            unlink($caminhoAntigo);
+            $caminhoAntigo = __DIR__ . '/../' . $fotoAntiga["imagem"];
+
+            if (file_exists($caminhoAntigo)) {
+                unlink($caminhoAntigo);
+            }
+
         }
 
         if (move_uploaded_file($nomeTmp, $caminhoFinal)) {
@@ -71,8 +74,6 @@ try {
 
     if (!$stmt->execute($params)) {
         throw new Exception('Erro ao atualizar no banco de dados');
-        //echo "Linhas alteradas: " . $stmt->rowCount();
-        //exit;
     }
 
     if ($stmt->rowCount() > 0) {
