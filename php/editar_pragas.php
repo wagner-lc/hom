@@ -8,47 +8,85 @@ $usuarioId = $_SESSION['usuario_id'] ?? '';
 $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
 
 
-    // Recebe POST
-    $id = $_POST['id'] ?? '';
-    $data = $_POST['data'] ?? '';
-    $tipo = $_POST['tipo'] ?? '';
-    $motivo = $_POST['motivo'] ?? '';
-    $local = $_POST['local'] ?? '';
-    $empresa = $_POST['empresa'] ?? '';
-    $obs = $_POST['obs'] ?? '';
-    $imagem = $_POST['imagem'] ?? '';
-    if (isset($_FILES['editFotoPragas']) && $_FILES['editFotoPragas']['error'] === UPLOAD_ERR_OK) {
-        $nomeTmp = $_FILES['editFotoPragas']['tmp_name'];
-        $extensao = pathinfo($_FILES['editFotoPragas']['name'], PATHINFO_EXTENSION);
-        $nomeSeguro = uniqid('img_', true) . '.' . $extensao;
-        $caminhoFinal = __DIR__ . '/../imagens/pragas/' . $nomeSeguro;
+// Recebe POST
+$id = $_POST['id'] ?? '';
+$data = $_POST['data'] ?? '';
+$tipo = $_POST['tipo'] ?? '';
+$motivo = $_POST['motivo'] ?? '';
+$local = $_POST['local'] ?? '';
+$empresa = $_POST['empresa'] ?? '';
+$obs = $_POST['obs'] ?? '';
+$imagem = $_POST['imagem'] ?? '';
+$removerImagem = $_POST['removerImagem'] ?? '0';
 
-        $stmt = $pdo->prepare("SELECT imagem FROM pragas WHERE id =?");
-        $stmt->execute([$id]);
-        $fotoAntiga = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        
-        if (!empty($fotoAntiga["imagem"])) {
+// Busca a imagem que está atualmente no banco
+$stmt = $pdo->prepare("SELECT imagem FROM pragas WHERE id = ?");
+$stmt->execute([$id]);
 
-            $caminhoAntigo = __DIR__ . '/../' . $fotoAntiga["imagem"];
+$praga = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if (file_exists($caminhoAntigo)) {
-                unlink($caminhoAntigo);
-            }
+$imagemAntiga = $praga['imagem'] ?? '';
 
-        }
 
-        if (move_uploaded_file($nomeTmp, $caminhoFinal)) {
-            $imagem = 'imagens/pragas/' . $nomeSeguro;
+// =====================================================
+// REMOVER IMAGEM
+// =====================================================
+
+if ($removerImagem === '1') {
+
+    if (!empty($imagemAntiga)) {
+
+        $caminhoAntigo = __DIR__ . '/../' . $imagemAntiga;
+
+        if (file_exists($caminhoAntigo)) {
+            unlink($caminhoAntigo);
         }
     }
 
-/*Teste
-    var_dump($checkOld);
-    exit;
-*/    
+    $imagem = '';
+}
 
-    
+
+// =====================================================
+// NOVA IMAGEM
+// =====================================================
+
+elseif (
+    isset($_FILES['editFotoPragas']) &&
+    $_FILES['editFotoPragas']['error'] === UPLOAD_ERR_OK
+) {
+
+    $nomeTmp = $_FILES['editFotoPragas']['tmp_name'];
+
+    $extensao = pathinfo(
+        $_FILES['editFotoPragas']['name'],
+        PATHINFO_EXTENSION
+    );
+
+    $nomeSeguro = uniqid('img_', true) . '.' . $extensao;
+
+    $caminhoFinal = __DIR__ . '/../imagens/pragas/' . $nomeSeguro;
+
+
+    // Apaga a imagem antiga
+    if (!empty($imagemAntiga)) {
+
+        $caminhoAntigo = __DIR__ . '/../' . $imagemAntiga;
+
+        if (file_exists($caminhoAntigo)) {
+            unlink($caminhoAntigo);
+        }
+    }
+
+
+    // Salva a nova imagem
+    if (move_uploaded_file($nomeTmp, $caminhoFinal)) {
+
+        $imagem = 'imagens/pragas/' . $nomeSeguro;
+    }
+}
+ 
     // Valida
     if (empty($data)) {
         $data = date('Y-m-d');

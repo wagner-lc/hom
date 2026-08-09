@@ -64,6 +64,7 @@ if (tipo === "corretiva") {
 
         if (json.success) {
             // limpa os campos
+            document.getElementById("data").value = "";            
             document.getElementById("tipoElevadores").value = "";
             document.getElementById("motivo").value = "";
             document.getElementById("localElevadores").value = "";
@@ -251,6 +252,7 @@ async function editSalvarInspecao() {
     const local = document.getElementById("editLocalElevadores")?.value || "";
     const obs = document.getElementById("editObs")?.value || "";
     const imagem = document.getElementById("editFotoElevadores");
+    const removerImagem = document.getElementById("removerImagem").value;
     const acao = "editar";
 
     if (!tipo) {
@@ -279,6 +281,7 @@ async function editSalvarInspecao() {
     formData.append("motivo", motivo);
     formData.append("local", local);
     formData.append("obs", obs);
+    formData.append("removerImagem", removerImagem);
     if (imagem.files && imagem.files[0]) {
         formData.append("editFotoElevadores", imagem.files[0]);
     }
@@ -287,7 +290,7 @@ async function editSalvarInspecao() {
         const json = await res.json();        
         mostrarMensagem(json.message, json.success ? "success" : "error");
 
-
+        
         if (json.success) {
             // limpa os campos
             document.getElementById("editId").value = "";
@@ -296,6 +299,7 @@ async function editSalvarInspecao() {
             document.getElementById("editMotivo").value = "";
             document.getElementById("editLocalElevadores").value = "";
             document.getElementById("editObs").value = "";
+            document.getElementById("removerImagem").value = "0";
 
             // atualiza histórico
             carregarHistoricoElevadores();

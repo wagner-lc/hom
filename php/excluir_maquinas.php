@@ -15,6 +15,18 @@ try {
     if (!$id) {
         throw new Exception("ID inválido");
     }
+    // Prepara e executa a exclusão
+    $stmtBusca = $pdo->prepare("SELECT imagem FROM maquinas WHERE id = :id");
+    $stmtBusca->bindParam(':id', $id, PDO::PARAM_INT);
+    $stmtBusca->execute();
+    $maquinas = $stmtBusca->fetch(PDO::FETCH_ASSOC);
+    if (!empty($maquinas['imagem'])) {
+        $caminho = __DIR__ . "/../" . $maquinas['imagem'];
+    }
+    if (file_exists($caminho)) {
+        unlink($caminho);
+    }
+
 
     $stmt = $pdo->prepare("DELETE FROM maquinas WHERE id = ?");
     $stmt->execute([$id]);

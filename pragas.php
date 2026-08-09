@@ -442,7 +442,7 @@ if ($user_id) {
                         <label for="editFotoPragas"><i class="fas fa-paperclip"></i> Anexos:</label>
                         <input type="file" id="editFotoPragas" name="editFotoPragas" onchange="previewImage(event, 'editImageReview')">
                         <img id="editImageReview" src="default.jpg"><br>
-                        <button type=button class="salvar-btn"  id="removerImagem" onclick="removerPreview('editFotoPragas', 'editImageReview', 'removerImagem')">Remover imagem</button>
+                        <button type=button class="salvar-btn" value="0"  id="removerImagem" onclick="removerPreview('editFotoPragas', 'editImageReview', 'removerImagem')">Remover imagem</button>
                     </div> <!-- fecha camposCorretiva -->
                 </div> <!-- fecha form-container -->
             <div id="historico" style="display: none;"></div>

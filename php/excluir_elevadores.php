@@ -25,7 +25,7 @@ try {
     }
 
     // Prepara e executa a exclusão
-    $stmtBusca = $pdo->prepare("SELECT motivo, tipo FROM elevadores WHERE id = :id");
+    $stmtBusca = $pdo->prepare("SELECT motivo, tipo, imagem FROM elevadores WHERE id = :id");
     $stmtBusca->bindParam(':id', $id, PDO::PARAM_INT);
     $stmtBusca->execute();
 
@@ -38,6 +38,13 @@ try {
     $motivo = $elevador['motivo'] ?? '';
     $tipo = $elevador['tipo'] ?? '';
     
+    if (!empty($elevador['imagem'])) {
+        $caminho = __DIR__ . "/../" . $elevador['imagem'];
+    }
+    if (file_exists($caminho)) {
+        unlink($caminho);
+    }
+
     $stmt = $pdo->prepare("DELETE FROM elevadores WHERE id = :id");
     $stmt->bindParam(':id', $id, PDO::PARAM_INT);
     

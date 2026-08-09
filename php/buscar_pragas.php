@@ -8,16 +8,17 @@ $usuarioId = $_SESSION['usuario_id'] ?? '';
 $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
 
 
-    // Recebe POST
-    $id = $_POST['id'] ?? '';
-    $data = $_POST['data'] ?? '';
-    $tipo = $_POST['tipo'] ?? '';
-    $motivo = $_POST['motivo'] ?? '';
-    $local = $_POST['local'] ?? '';
-    $empresa = $_POST['empresa'] ?? '';
-    $obs = $_POST['obs'] ?? '';
-    $imagem = $_POST['imagem'] ?? '';
-//    var_dump($id); teste
+// Recebe POST
+$id = $_POST['id'] ?? '';
+$data = $_POST['data'] ?? '';
+$tipo = $_POST['tipo'] ?? '';
+$motivo = $_POST['motivo'] ?? '';
+$local = $_POST['local'] ?? '';
+$empresa = $_POST['empresa'] ?? '';
+$obs = $_POST['obs'] ?? '';
+$imagem = $_POST['imagem'] ?? '';
+$removerImagem = $_POST['removerImagem'] ?? '0';
+
 try{    
     $stmt = $pdo->prepare("SELECT data, tipo, motivo, local, empresa, obs, imagem FROM pragas WHERE id =?");
     $stmt->execute([$id]);

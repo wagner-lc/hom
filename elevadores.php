@@ -167,7 +167,7 @@ if ($user_id) {
                             <label for="editFotoElevadores"><i class="fas fa-paperclip"></i> Anexos:</label>
                             <input type="file" id="editFotoElevadores" name="editFotoElevadores" onchange="previewImage(event, 'editImageReview')">
                             <img id="editImageReview" src="default.jpg">
-                            <button type=button class="salvar-btn"  id="removerImagem" onclick="removerPreview('editFotoElevadores', 'editImageReview', 'removerImagem')">Remover imagem</button>
+                            <button type=button class="salvar-btn"  id="removerImagem" value="0" onclick="removerPreview('editFotoElevadores', 'editImageReview', 'removerImagem')">Remover imagem</button>
                         </div> 
                     </div>
                 </div> 

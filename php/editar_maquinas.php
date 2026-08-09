@@ -17,11 +17,59 @@ $manutencao = $_POST['manutencao'] ?? '';
 $temperatura = $_POST['temperatura'] ?? '';
 $outroManutencao = $_POST['outroManutencao'] ?? '';
 $obs = $_POST['obs'] ?? '';
+$imagem = $_POST['imagem'] ?? '';
+$removerImagem = $_POST['removerImagem'] ?? '0';
 
+    if ($removerImagem === '1') {
+
+        $caminhoAntigo = '';
+
+        if (!empty($imagemAntiga)) {
+            $caminhoAntigo = __DIR__ . '/../' . $imagemAntiga;
+        }
+
+        if ($removerImagem === '1') {
+
+            if (!empty($imagemAntiga)) {
+
+                $caminhoAntigo = __DIR__ . '/../' . $imagemAntiga;
+
+                if (file_exists($caminhoAntigo)) {
+                    unlink($caminhoAntigo);
+                }
+            }
+
+            $imagem = '';
+        }
+    }
+    
+    if (isset($_FILES['editFotoMaquinas']) && $_FILES['editFotoMaquinas']['error'] === UPLOAD_ERR_OK) {
+        $nomeTmp = $_FILES['editFotoMaquinas']['tmp_name'];
+        $extensao = pathinfo($_FILES['editFotoMaquinas']['name'], PATHINFO_EXTENSION);
+        $nomeSeguro = uniqid('img_', true) . '.' . $extensao;
+        $caminhoFinal = __DIR__ . '/../imagens/maquinas/' . $nomeSeguro;
+
+        $stmt = $pdo->prepare("SELECT imagem FROM maquinas WHERE id =?");
+        $stmt->execute([$id]);
+        $fotoAntiga = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!empty($fotoAntiga["imagem"])) {
+
+            $caminhoAntigo = __DIR__ . '/../' . $fotoAntiga["imagem"];
+
+            if (file_exists($caminhoAntigo)) {
+                unlink($caminhoAntigo);
+            }
+
+        }
+        if (move_uploaded_file($nomeTmp, $caminhoFinal)) {
+            $imagem = 'imagens/maquinas/' . $nomeSeguro;
+        }
+    }
 /* Preparar/selecionar dados */
 if ($acao == "buscar") {
     try {
-        $stmt = $pdo->prepare ("SELECT data, status, manutencao, temperatura, observacoes, usuario FROM maquinas WHERE id=?");
+        $stmt = $pdo->prepare ("SELECT data, status, manutencao, temperatura, observacoes, usuario, imagem FROM maquinas WHERE id=?");
         $stmt->execute([$id]);
         $maquinas = $stmt->fetch(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
@@ -41,8 +89,19 @@ if ($acao == "buscar") {
 /* Update de dados */
 if ($acao == "editar") {
     try{
-        $sql = "UPDATE maquinas SET data = ?, status = ?, manutencao = ?, temperatura = ?, usuario = ?, observacoes = ?";
-        $params= [$data, $status, $manutencao, $temperatura, $nome, $obs, $id];
+        /*Deleta o arquivo do banco ao remover imagem */
+        $stmt = $pdo->prepare ("SELECT imagem FROM maquinas WHERE id=?");
+        $stmt->execute([$id]);
+        $maquinas = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!empty($maquinas['imagem'])) {
+            $caminho = __DIR__ . "/../" . $maquinas['imagem'];
+        }
+        if (file_exists($caminho)) {
+            unlink($caminho);
+        }
+
+        $sql = "UPDATE maquinas SET data = ?, status = ?, manutencao = ?, temperatura = ?, usuario = ?, observacoes = ?, imagem = ?";
+        $params= [$data, $status, $manutencao, $temperatura, $nome, $obs, $imagem, $id];
         $sql .= " WHERE id = ?";
 
         $stmt = $pdo->prepare($sql);

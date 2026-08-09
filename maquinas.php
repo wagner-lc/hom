@@ -117,17 +117,26 @@ if ($user_id) {
                                         <option value="tomada">Reparo na tomada</option>
                         			</select>
                                 </div>
-                                
+                        	</div>
+                        	<div class="linha-form">                                
                                 <div class="campo-form">
                                     <label for="obs">Observações:</label>
                                     <input type="text" id="obs" name="obs">
                                 </div>
+
+                                <div class="campo-form">
+                                    <label for="fotoMaquinas"><i class="fas fa-paperclip"></i> Anexos:</label>
+                                    <input type="file" id="fotoMaquinas" name="fotoMaquinas" onchange="previewImage(event, 'imageReview', 'removerImagemPreview')">
+                                    <img id="imageReview" src="default.jpg"><br>
+                                    <button type=button class="salvar-btn" style="display: none;"  value="0" id="removerImagemPreview" onclick="removerPreview('fotoMaquinas', 'imageReview', 'removerImagemPreview')">Remover imagem</button>
+                                </div>
+
                                 <div class="botoes-form">
                                     <button type="button" title="Salvar inspeção" class="salvar-btn" onclick="salvarInspecao()">💾 Salvar</button>
                                 </div>
                         	</div>
                         	<div class="linha-form">
-                                                                <!--Campo extra: temperatura-->
+                            <!--Campo extra: temperatura-->
                                 <div class="campo-form" id="campoTemperatura" style="display: none;">
                                     <label for="temperatura">Informe a temperatura:</label>
                                     <input type="number" id="temperatura" name="temperatura" placeholder="Digite a temperatura">
@@ -147,74 +156,80 @@ if ($user_id) {
                 <div class="editFormContainer" id="editFormContainer" style="display: none;">
                     <h3 style="text-align:center; margin-top:0;"><i class="fas fa-tools"></i> Alterar manutenção de máquinas</h3>
                     <input type="hidden" id="editId" name="id">
-                            <div class="linha-form">
-                                <div class="campo-form">
-                                    <label for="data">Data:</label>
-                                    <input type="date" id="editData" name="data">
-                                </div>
-                                <!--<div class="campo-form">
-                                    <label for="maquina">Máquina:</label>
-                                    <select name="maquina" id="maquina" onchange="mostrarCamposExtras()">>
-                                        <option value="">Selecione</option>
-                                        <option value="louca">Máquina de lavar louça</option>
-                                        <option value="frigorifico1">Frigorífico da copa suja</option>
-                                        <option value="frigorifico2">Frigorífico da copa limpa</option>
-                                        <option value="fiambre">Máquina de cortar fiambre</option>
-                                        <option value="sumo">Máquina de sumo</option>
-                                        <option value="gelo">Máquina de gelo</option>
-                                    	<option value="cafe">Máquina de café</option>
-                                        <option value="pista">Pista de gelo</option>
-                                        <option value="rechaud">Rechaud</option>
-                                        <option value="lavar">Máquina de lavar roupa</option>
-                                        <option value="secar">Máquina de secar roupa</option>
-                                    </select>
-                                </div>-->                 
+                    <div class="linha-form">
+                        <div class="campo-form">
+                            <label for="data">Data:</label>
+                            <input type="date" id="editData" name="data">
+                        </div>
+                        <!--<div class="campo-form">
+                            <label for="maquina">Máquina:</label>
+                            <select name="maquina" id="maquina" onchange="mostrarCamposExtras()">>
+                                <option value="">Selecione</option>
+                                <option value="louca">Máquina de lavar louça</option>
+                                <option value="frigorifico1">Frigorífico da copa suja</option>
+                                <option value="frigorifico2">Frigorífico da copa limpa</option>
+                                <option value="fiambre">Máquina de cortar fiambre</option>
+                                <option value="sumo">Máquina de sumo</option>
+                                <option value="gelo">Máquina de gelo</option>
+                                <option value="cafe">Máquina de café</option>
+                                <option value="pista">Pista de gelo</option>
+                                <option value="rechaud">Rechaud</option>
+                                <option value="lavar">Máquina de lavar roupa</option>
+                                <option value="secar">Máquina de secar roupa</option>
+                            </select>
+                        </div>-->                 
 
-                                <div class="campo-form">
-                                    <label for="status">Status</label>
-                                    <select name="status" id="editStatus">
-                                        <option value="">Selecione</option>
-                                        <option value="novo">Novo</option>
-                                        <option value="bom">Bom</option>
-                                        <option value="ruim">Ruim</option>
-                                        <option value="manutencao">Atenção necessária</option>
-                        			</select>
-                                </div>
-                                <div class="campo-form">
-                                    <label for="manutencao">Manutenção</label>
-                                    <select name="manutencao" id="editManutencao" onchange="mostrarOutroManutencao()">
-                                        <option value="">Selecione</option>
-                                        <option value="outro">📝 Outro</option>
-                                        <option value="geral">Limpeza geral</option>
-                                        <option value="condensadores">Limpeza de condesadores</option>
-                                        <option value="tomada">Reparo na tomada</option>
-                        			</select>
-                                </div>
-                                
-                                <div class="campo-form">
-                                    <label for="obs">Observações:</label>
-                                    <input type="text" id="editObs" name="obs">
-                                </div>
-                                <div class="botoes-form">
-                                    <button type="button" title="Cancelar alterações" class="salvar-btn" onclick="fecharEditInspecao()">❌ Cancelar</button>
-                                    <button type="button" title="Salvar inspeção" class="salvar-btn" onclick="editSalvarInspecao()">💾 Salvar</button>
-                                </div>
-                        	</div>
-                        	<div class="linha-form">
-                                <!--Campo extra: temperatura-->
-                                <div class="campo-form" id="editCampoTemperatura">
-                                    <label for="temperatura">Informe a temperatura:</label>
-                                    <input type="number" id="editTemperatura" name="temperatura" placeholder="Digite a temperatura">
-                                </div>
-                                 <!--Campo extra: outro-->
-                                <div class="campo-form" id="editCampoOutroManutencao">
-                                    <label for="outroManutencao">Descreva a manutenção:</label>
-                                    <input type="text" id="editOutroManutencao" name="outroManutencao">
-                                </div>
+                        <div class="campo-form">
+                            <label for="status">Status</label>
+                            <select name="status" id="editStatus">
+                                <option value="">Selecione</option>
+                                <option value="novo">Novo</option>
+                                <option value="bom">Bom</option>
+                                <option value="ruim">Ruim</option>
+                                <option value="manutencao">Atenção necessária</option>
+                            </select>
+                        </div>
+                        <div class="campo-form">
+                            <label for="manutencao">Manutenção</label>
+                            <select name="manutencao" id="editManutencao" onchange="mostrarOutroManutencao()">
+                                <option value="">Selecione</option>
+                                <option value="outro">📝 Outro</option>
+                                <option value="geral">Limpeza geral</option>
+                                <option value="condensadores">Limpeza de condesadores</option>
+                                <option value="tomada">Reparo na tomada</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="linha-form">                                
+                        <div class="campo-form">
+                            <label for="obs">Observações:</label>
+                            <input type="text" id="editObs" name="obs">
+                        </div>
 
-                            </div>
-                            </div>
-                      </div>
+                        <div class="campo-form">
+                            <label for="editFotoMaquinas"><i class="fas fa-paperclip"></i> Anexos:</label>
+                            <input type="file" id="editFotoMaquinas" name="editFotoMaquinas" onchange="previewImage(event, 'editImageReview')">
+                            <img id="editImageReview" src="default.jpg">
+                            <button type=button class="salvar-btn"  id="removerImagem" onclick="removerPreview('editFotoMaquinas', 'editImageReview', 'removerImagem')">Remover imagem</button>
+                        </div>
+
+                        <div class="botoes-form">
+                            <button type="button" title="Cancelar alterações" class="salvar-btn" onclick="fecharEditInspecao()">❌ Cancelar</button>
+                            <button type="button" title="Salvar inspeção" class="salvar-btn" onclick="editSalvarInspecao()">💾 Salvar</button>
+                        </div>
+                    </div>
+                    <div class="linha-form">
+                        <!--Campo extra: temperatura-->
+                        <div class="campo-form" id="editCampoTemperatura">
+                            <label for="temperatura">Informe a temperatura:</label>
+                            <input type="number" id="editTemperatura" name="temperatura" placeholder="Digite a temperatura">
+                        </div>
+                            <!--Campo extra: outro-->
+                        <div class="campo-form" id="editCampoOutroManutencao">
+                            <label for="outroManutencao">Descreva a manutenção:</label>
+                            <input type="text" id="editOutroManutencao" name="outroManutencao">
+                        </div>
+                    </div>
                 </div>
             </div>
             <div id="historico" style="display: none;">
@@ -231,7 +246,8 @@ if ($user_id) {
                                 <th>Manutenção</th>
                                 <th>Usuário</th>
                                 <th>Observações</th>
-                                <th>Excluir</th>
+                                <th>Anexos</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoLouca"></tbody>
@@ -248,7 +264,8 @@ if ($user_id) {
                                 <th>Manutenção</th>
                                 <th>Usuário</th>
                                 <th>Observações</th>
-                                <th>Excluir</th>
+                                <th>Anexos</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoFrigorifico1"></tbody>
@@ -265,7 +282,8 @@ if ($user_id) {
                                 <th>Manutenção</th>
                                 <th>Usuário</th>
                                 <th>Observações</th>
-                                <th>Excluir</th>
+                                <th>Anexos</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoFrigorifico2"></tbody>
@@ -282,7 +300,8 @@ if ($user_id) {
                                 <th>Manutenção</th>
                                 <th>Usuário</th>
                                 <th>Observações</th>
-                                <th>Excluir</th>
+                                <th>Anexos</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoFiambre"></tbody>
@@ -299,7 +318,8 @@ if ($user_id) {
                                 <th>Manutenção</th>
                                 <th>Usuário</th>
                                 <th>Observações</th>
-                                <th>Excluir</th>
+                                <th>Anexos</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoSumo"></tbody>
@@ -316,7 +336,8 @@ if ($user_id) {
                                 <th>Manutenção</th>
                                 <th>Usuário</th>
                                 <th>Observações</th>
-                                <th>Excluir</th>
+                                <th>Anexos</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoGelo"></tbody>
@@ -333,7 +354,8 @@ if ($user_id) {
                                 <th>Manutenção</th>
                                 <th>Usuário</th>
                                 <th>Observações</th>
-                                <th>Excluir</th>
+                                <th>Anexos</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoCafe"></tbody>
@@ -350,7 +372,8 @@ if ($user_id) {
                                 <th>Manutenção</th>
                                 <th>Usuário</th>
                                 <th>Observações</th>
-                                <th>Excluir</th>
+                                <th>Anexos</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoPista"></tbody>
@@ -367,7 +390,8 @@ if ($user_id) {
                                 <th>Manutenção</th>
                                 <th>Usuário</th>
                                 <th>Observações</th>
-                                <th>Excluir</th>
+                                <th>Anexos</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoRechaud"></tbody>
@@ -384,7 +408,8 @@ if ($user_id) {
                                 <th>Manutenção</th>
                                 <th>Usuário</th>
                                 <th>Observações</th>
-                                <th>Excluir</th>
+                                <th>Anexos</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoLavar"></tbody>
@@ -401,13 +426,22 @@ if ($user_id) {
                                 <th>Manutenção</th>
                                 <th>Usuário</th>
                                 <th>Observações</th>
-                                <th>Excluir</th>
+                                <th>Anexos</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="historicoSecar"></tbody>
                     </table>
                 </div>
-			</div>       			
+			</div>      
+            <!-- Galeria -->
+            <div id="modalGaleria" class="modalGaleria" onclick="fecharImagem(event)">
+                <img id="imagemGaleria" class="imagemGaleria">
+                <button id="fecharGaleria" class="fecharGaleria" onclick="fecharImagem()">✕</button>
+                <button id="btnAnterior" class="btnGaleria esquerda" onclick="trocarImagem(-1)">❮</button>
+                <button id="btnProximo" class="btnGaleria direita" onclick="trocarImagem(1)">❯</button>
+                <div id="miniaturasGaleria" class="miniaturasGaleria"></div>
+            </div> 			
     	</section>
     </main>
 

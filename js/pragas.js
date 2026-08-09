@@ -258,6 +258,7 @@ async function editarPragas (id){
     document.getElementById("camposCorretiva").style.display = "none";
     document.getElementById("editImageReview") = editImagem;
 
+
 }
 
 async function editSalvarInspecao() {
@@ -271,7 +272,7 @@ async function editSalvarInspecao() {
     const empresa = empresaSel === "outra" ? editOutraEmpresa : empresaSel;
     const obs = document.getElementById("editObs")?.value || "";
     const imagem = document.getElementById("editFotoPragas");
-
+    const removerImagem = document.getElementById("removerImagem").value;
 
     if (!tipo) {
         mostrarMensagem("Selecione o tipo de inspeção!", "erro");
@@ -302,6 +303,7 @@ async function editSalvarInspecao() {
     formData.append("local", local);
     formData.append("empresa", empresa);
     formData.append("obs", obs);
+    formData.append("removerImagem", removerImagem);
     if (imagem.files && imagem.files[0]) {
         formData.append("editFotoPragas", imagem.files[0]);
     }
@@ -322,6 +324,7 @@ async function editSalvarInspecao() {
             document.getElementById("editOutraEmpresa").value = "";
             document.getElementById("editObs").value = "";
             document.getElementById("camposCorretiva").style.display = "none";
+            document.getElementById("removerImagem").value = "0";
 
             // atualiza histórico
             carregarHistoricoPragas();

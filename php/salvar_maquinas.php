@@ -17,7 +17,17 @@ try {
     $status = $_POST['status'] ?? '';
     $manutencao = $_POST['manutencao'] ?? '';
     $obs = $_POST['obs'] ?? '';
+    $imagemPath = '';
+        if (isset($_FILES['fotoMaquinas']) && $_FILES['fotoMaquinas']['error'] === UPLOAD_ERR_OK) {
+            $nomeTmp = $_FILES['fotoMaquinas']['tmp_name'];
+            $extensao = pathinfo($_FILES['fotoMaquinas']['name'], PATHINFO_EXTENSION);
+            $nomeSeguro = uniqid('img_', true) . '.' . $extensao;
+            $caminhoFinal = __DIR__ . '/../imagens/maquinas/' . $nomeSeguro;
 
+            if (move_uploaded_file($nomeTmp, $caminhoFinal)) {
+                $imagemPath = 'imagens/maquinas/' . $nomeSeguro;
+            }
+    }
     if (empty(trim($maquina)) || empty(trim($data)) || empty(trim($status))) {
         echo json_encode([
             "success" => false,
@@ -27,8 +37,8 @@ try {
     }
 
     $stmt = $pdo->prepare("
-        INSERT INTO maquinas (maquina, data, temperatura, status, manutencao, usuario, observacoes)
-        VALUES (:maquina, :data, :temperatura, :status, :manutencao, :usuario, :observacoes)
+        INSERT INTO maquinas (maquina, data, temperatura, status, manutencao, usuario, observacoes, imagem)
+        VALUES (:maquina, :data, :temperatura, :status, :manutencao, :usuario, :observacoes, :imagem)
     ");
 
     $stmt->execute([
@@ -38,7 +48,8 @@ try {
         ':status' => $status,
         ':manutencao' => $manutencao,
         ':usuario' => $nome,
-        ':observacoes' => $obs
+        ':observacoes' => $obs,
+        ':imagem' => $imagemPath
     ]);
     
     $maquinaBonita = nomeBonitoMaquina($maquina);

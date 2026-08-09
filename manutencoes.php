@@ -343,9 +343,10 @@ if ($user_id) {
                                                 <option value="tomadasPlug"data-ambiente="quarto" data-item="parede" data-subitem="tomadas">Plug preso</option>
                                             </optgroup>
 
-                                            <optgroup label="⚡ Quadro de luz">
+                                            <optgroup label="⚡ Quadro de elétrico">
                                                 <option value="quadroBarulho"data-ambiente="quarto" data-item="parede" data-subitem="quadro_luz">Barulho</option>
                                                 <option value="quadroDanificado"data-ambiente="quarto" data-item="parede" data-subitem="quadro_luz">Danificado/deteriorado</option>
+                                                <option value="quadroAperto"data-ambiente="quarto" data-item="parede" data-subitem="quadro_luz">Aperto de parafusos</option>
                                             </optgroup>
 
                                             <optgroup label="🪟 Janela - Quarto">
@@ -473,6 +474,8 @@ if ($user_id) {
                                                 <option value="banhoRaloEntupido"data-ambiente="casa_banho" data-item="banho" data-subitem="condicoes">Ralo entupido</option>
                                                 <option value="banhoSuporteCortinasDanificado"data-ambiente="casa_banho" data-item="banho" data-subitem="condicoes">Suporte de cortinas danificado/deteriorado</option>
                                                 <option value="banhoRedutorPressaoDanificado"data-ambiente="casa_banho" data-item="banho" data-subitem="redutor_pressao">Redutor de pressão danificado/deteriorado</option>
+                                                <option value="azulejoDanificado"data-ambiente="casa_banho" data-item="banho" data-subitem="condicoes">Azulejo danificado</option>
+                                                <option value="rejunteDanificado"data-ambiente="casa_banho" data-item="banho" data-subitem="condicoes">Rejunte danificado</option>
                                             </optgroup>
 
                                             <optgroup label="🧱 Piso - Casa de banho">

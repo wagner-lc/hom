@@ -33,7 +33,6 @@ try {
 
     $motivo = $pragas['motivo'] ?? '';
     $tipo = $pragas['tipo'] ?? '';
-    $imagem = $pragas['imagem'] ?? '';
     
     if (!empty($pragas['imagem'])) {
         $caminho = __DIR__ . "/../" . $pragas['imagem'];

@@ -1,13 +1,15 @@
 <?php
 
-header ('Content-type: application/json');
+header('Content-Type: application/json');
+
 require 'conexao.php';
 session_start();
 require_once 'log.php';
-$usuarioId = $_SESSION['usuario_id'];
-$nome = $_SESSION ['usuario_nome'] ?? 'Desconhecido';
 
-/*Pegar dados do js */
+$usuarioId = $_SESSION['usuario_id'] ?? '';
+$nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
+
+/* Pegar dados do JS */
 $acao = $_POST['acao'] ?? '';
 
 $id = $_POST['id'] ?? '';
@@ -17,107 +19,215 @@ $local = $_POST['local'] ?? '';
 $motivo = $_POST['motivo'] ?? '';
 $obs = $_POST['obs'] ?? '';
 $imagem = $_POST['imagem'] ?? '';
+$removerImagem = $_POST['removerImagem'] ?? '0';
 
-    if (isset($_FILES['editFotoElevadores']) && $_FILES['editFotoElevadores']['error'] === UPLOAD_ERR_OK) {
-        $nomeTmp = $_FILES['editFotoElevadores']['tmp_name'];
-        $extensao = pathinfo($_FILES['editFotoElevadores']['name'], PATHINFO_EXTENSION);
-        $nomeSeguro = uniqid('img_', true) . '.' . $extensao;
-        $caminhoFinal = __DIR__ . '/../imagens/elevadores/' . $nomeSeguro;
 
-        $stmt = $pdo->prepare("SELECT imagem FROM elevadores WHERE id =?");
-        $stmt->execute([$id]);
-        $fotoAntiga = $stmt->fetch(PDO::FETCH_ASSOC);
+/* =========================================================
+   BUSCAR
+   ========================================================= */
 
-        if (!empty($fotoAntiga["imagem"])) {
-
-            $caminhoAntigo = __DIR__ . '/../' . $fotoAntiga["imagem"];
-
-            if (file_exists($caminhoAntigo)) {
-                unlink($caminhoAntigo);
-            }
-
-        }
-        if (move_uploaded_file($nomeTmp, $caminhoFinal)) {
-            $imagem = 'imagens/elevadores/' . $nomeSeguro;
-        }
-    }
-/* Preparar/selecionar dados */
 if ($acao == "buscar") {
-    try {
-        $stmt = $pdo->prepare ("SELECT data, tipo, local, motivo, obs, imagem FROM elevadores WHERE id=?");
-        $stmt->execute([$id]);
-        $elevadores = $stmt->fetch(PDO::FETCH_ASSOC);
-    } catch (PDOException $e) {
-        $response['error'] = 'Erro no banco de dados: ' . $e->getMessage();
 
-    } catch (Exception $e) {
-        $response['error'] = $e->getMessage();
+    try {
+
+        $stmt = $pdo->prepare("
+            SELECT data, tipo, local, motivo, obs, imagem
+            FROM elevadores
+            WHERE id = ?
+        ");
+
+        $stmt->execute([$id]);
+
+        $elevadores = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        echo json_encode([
+            'success' => true,
+            'dados' => $elevadores
+        ]);
+
+    } catch (PDOException $e) {
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Erro no banco de dados: ' . $e->getMessage()
+        ]);
     }
 
-    echo json_encode([
-        'success' => true,
-        'dados' => ($elevadores)
-    ]);
     exit;
 }
 
 
-/* Update de dados */
+/* =========================================================
+   EDITAR
+   ========================================================= */
+
 if ($acao == "editar") {
-    try{
-        /*Deleta o arquivo do banco ao remover imagem */
-        $stmt = $pdo->prepare ("SELECT imagem FROM elevadores WHERE id=?");
+
+    try {
+
+        /* -------------------------------------------------
+           BUSCAR IMAGEM ATUAL NO BANCO
+           ------------------------------------------------- */
+
+        $stmt = $pdo->prepare("
+            SELECT imagem
+            FROM elevadores
+            WHERE id = ?
+        ");
+
         $stmt->execute([$id]);
+
         $elevadores = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!empty($elevadores['imagem'])) {
-            $caminho = __DIR__ . "/../" . $elevadores['imagem'];
-        }
-        if (file_exists($caminho)) {
-            unlink($caminho);
+
+        $imagemAntiga = $elevadores['imagem'] ?? '';
+
+
+        if ($removerImagem === '1') {
+
+            $caminhoAntigo = '';
+
+            if (!empty($imagemAntiga)) {
+                $caminhoAntigo = __DIR__ . '/../' . $imagemAntiga;
+            }
+
+            if ($removerImagem === '1') {
+
+                if (!empty($imagemAntiga)) {
+
+                    $caminhoAntigo = __DIR__ . '/../' . $imagemAntiga;
+
+                    if (file_exists($caminhoAntigo)) {
+                        unlink($caminhoAntigo);
+                    }
+                }
+
+                $imagem = '';
+            }
         }
 
-        $sql = "UPDATE elevadores SET data = ?, tipo = ?, local = ?, motivo = ?, obs = ?, imagem = ?";
-        $params= [$data, $tipo, $local, $motivo, $obs, $imagem, $id];
-        $sql .= " WHERE id = ?";
+
+        /* -------------------------------------------------
+           NOVA IMAGEM
+           ------------------------------------------------- */
+
+        if (
+            isset($_FILES['editFotoElevadores']) &&
+            $_FILES['editFotoElevadores']['error'] === UPLOAD_ERR_OK
+        ) {
+
+            $nomeTmp = $_FILES['editFotoElevadores']['tmp_name'];
+
+            $extensao = pathinfo(
+                $_FILES['editFotoElevadores']['name'],
+                PATHINFO_EXTENSION
+            );
+
+            $nomeSeguro = uniqid('img_', true) . '.' . $extensao;
+
+            $caminhoFinal = __DIR__ . '/../imagens/elevadores/' . $nomeSeguro;
+
+
+            /* Apagar imagem antiga */
+
+            if (!empty($imagemAntiga)) {
+
+                $caminhoAntigo = __DIR__ . '/../' . $imagemAntiga;
+
+                if (file_exists($caminhoAntigo)) {
+                    unlink($caminhoAntigo);
+                }
+            }
+
+
+            /* Salvar nova imagem */
+
+            if (move_uploaded_file($nomeTmp, $caminhoFinal)) {
+
+                $imagem = 'imagens/elevadores/' . $nomeSeguro;
+            }
+        }
+
+
+        /* -------------------------------------------------
+           ATUALIZAR BANCO
+           ------------------------------------------------- */
+
+        $sql = "
+            UPDATE elevadores
+            SET data = ?,
+                tipo = ?,
+                local = ?,
+                motivo = ?,
+                obs = ?,
+                imagem = ?
+            WHERE id = ?
+        ";
+
+        $params = [
+            $data,
+            $tipo,
+            $local,
+            $motivo,
+            $obs,
+            $imagem,
+            $id
+        ];
 
         $stmt = $pdo->prepare($sql);
-/*Teste
-    var_dump($params);
-    exit;*/
-    
+
         if (!$stmt->execute($params)) {
-            throw new Exception('Erro ao atualizar o banco de dados');
+
+            throw new Exception(
+                'Erro ao atualizar o banco de dados'
+            );
         }
 
+
         /* Verifica se algum registro foi alterado */
+
         if ($stmt->rowCount() > 0) {
+
             $response['success'] = true;
             $response['message'] = "Inspeção atualizada.";
+
         } else {
+
             $response['success'] = false;
             $response['message'] = "Nenhum registo foi alterado.";
         }
 
 
-        if ($stmt->rowCount() > 0){ //Caso usuário entre e não edite nada.
-        registrarLog(
-            $pdo,
-            $usuarioId,
-            $nome,
-            "UPDATE",
-            "Apontamentos - Manutenção de elevadores",
-            "editou uma manutenção de elevadores."
-        );
+        /* Log */
+
+        if ($stmt->rowCount() > 0) {
+
+            registrarLog(
+                $pdo,
+                $usuarioId,
+                $nome,
+                "UPDATE",
+                "Apontamentos - Manutenção de elevadores",
+                "editou uma manutenção de elevadores."
+            );
         }
-        
+
+
     } catch (PDOException $e) {
-        $response['error'] = 'Erro no banco de dados: ' . $e->getMessage();
+
+        $response = [
+            'success' => false,
+            'message' => 'Erro no banco de dados: ' . $e->getMessage()
+        ];
+
     } catch (Exception $e) {
-            echo json_encode([
-            "success" => false, 
-            "message" => $e->getMessage()
-        ]);
+
+        $response = [
+            'success' => false,
+            'message' => $e->getMessage()
+        ];
     }
+
+
     echo json_encode($response);
     exit;
 }

@@ -1204,12 +1204,16 @@ function mostrarMensagem(texto, tipo = "success") {
         button.style.display = "flex";
     }
 //Remover Preview/Review de fotos
-function removerPreview (input, preview, botao) {
+function removerPreview(input, preview, botao) {
+
     document.getElementById(input).value = "";
+
     document.getElementById(preview).src = "";
+
     const button = document.getElementById(botao);
+
+    button.value = "1";
     button.style.display = "none";
-    
 }
 
 //Lightbox de fotos

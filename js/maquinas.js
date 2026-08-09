@@ -42,7 +42,8 @@ async function salvarInspecao() {
     //Campo Outro
     const manutencaoSelect = document.getElementById("manutencao").value;
     const outroManutencaoInput = document.getElementById("outroManutencao");
-
+    const fotoInput = document.getElementById("fotoMaquinas");
+console.log("ok");
     let manutencaoOutro = manutencaoSelect;
 
     if (manutencaoSelect === "outro") {
@@ -71,6 +72,9 @@ async function salvarInspecao() {
     formData.append("status", status);
     formData.append("manutencao", manutencaoOutro);
     formData.append("obs", obs);
+    if (fotoInput.files && fotoInput.files[0]) {
+        formData.append("fotoMaquinas", fotoInput.files[0]);
+    }
 
     try {
         const res = await fetch("php/salvar_maquinas.php", {
@@ -90,8 +94,14 @@ async function salvarInspecao() {
 
             if (temperaturaInput) temperaturaInput.value = "";
             if (manutencaoInput) manutencaoInput.value = "";
+            const fotoEl = document.getElementById("fotoMaquinas");
+            if (fotoEl) fotoEl.value = "";
+            const imgPrev = document.getElementById("imageReview");
+            if (imgPrev) imgPrev.src = "default.jpg";
+            const form = document.getElementById("formCadastro");
+            if (form) form.reset();
 
-            carregarHistoricoMaquinas(); // 🔥 já atualiza
+            carregarHistoricoMaquinas(); //
         }
 
     } catch (err) {
@@ -106,6 +116,12 @@ async function carregarHistoricoMaquinas() {
     try {
         const res = await fetch("php/historico_maquinas.php");
         const json = await res.json();
+
+        imagens = json.dados.filter(item => item.imagem); //Galeria
+        if (!json.success) {
+            container.innerHTML = '<p>Erro ao carregar dados.</p>';
+            return;
+        }
 
         if (!json.success) {
             mostrarMensagem("Erro ao carregar histórico", "erro");
@@ -151,6 +167,7 @@ async function carregarHistoricoMaquinas() {
         };
 
         dados.forEach(item => {
+            const indiceGaleria = imagens.findIndex(img => img.imagem === item.imagem);
             const linha = `
                     <tr>
                         <td>${formatarData(item.data)}</td>
@@ -159,6 +176,7 @@ async function carregarHistoricoMaquinas() {
                         <td>${formatarManutencao(item.manutencao)}</td>
                         <td>${item.usuario}</td>
                         <td>${item.observacoes || ""}</td>
+                        <td>${item.imagem ? `<img src="${item.imagem}" class="thumb-img" onclick="abrirImagem(${indiceGaleria})">` : 'Sem anexo'}</td>
                         <td><button class="btn-expandir" title="Editar inspeção" style="background:#f1c40f;" onclick="editarMaquinas(${item.id})">✏️ <span>Editar</span></button> <button class="btn-expandir" title="Excluir inspeção" style="background:#e74c3c;" onclick="excluir(${item.id})">🗑️ <span>Excluir</span></button></td>
                     </tr>
                 `;
@@ -286,6 +304,8 @@ async function editarMaquinas(id) {
             document.getElementById("editOutroManutencao").value = json.dados.manutencao;
 
         }
+        const editImagem = document.getElementById("editImageReview");
+        editImagem.src = json.dados.imagem;        
 
         document.getElementById("editData").value = json.dados.data;
         document.getElementById("editStatus").value = json.dados.status;
@@ -301,6 +321,7 @@ async function editarMaquinas(id) {
 function fecharEditInspecao(){
     const form = document.getElementById("editFormContainer");
     if (form) form.style.display = "none";
+    resetEditForm();
 }
 async function editSalvarInspecao() {
     const id = document.getElementById("editId").value;
@@ -308,6 +329,7 @@ async function editSalvarInspecao() {
     const status = document.getElementById("editStatus").value;
     const obs = document.getElementById("editObs")?.value || "";
     const temperatura = document.getElementById("editTemperatura")?.value || "";
+    const removerImagem = document.getElementById("removerImagem").value;
     const acao = "editar";
 
     const manutencaoInput = document.getElementById("editManutencao");
@@ -315,7 +337,7 @@ async function editSalvarInspecao() {
 
     const manutencaoSelect = document.getElementById("editManutencao").value;
     const outroManutencao = document.getElementById("editOutroManutencao")?.value || "";
-
+    const imagem = document.getElementById("editFotoMaquinas");
 
     let manutencaoOutro = manutencaoSelect;
 
@@ -334,6 +356,10 @@ async function editSalvarInspecao() {
     formData.append("status", status);
     formData.append("outroManutencao", outroManutencao);
     formData.append("obs", obs);
+    formData.append("removerImagem", removerImagem);
+    if (imagem.files && imagem.files[0]) {
+        formData.append("editFotoMaquinas", imagem.files[0]);
+    }
 
     console.log(formData.manutencao);
     try {
@@ -351,6 +377,7 @@ async function editSalvarInspecao() {
             document.getElementById("editTemperatura").value = "";
             document.getElementById("editOutroManutencao").value = "";
             document.getElementById("editObs").value = "";
+            document.getElementById("removerImagem").value = "0";
 
             // atualiza histórico
             carregarHistoricoMaquinas();
@@ -360,4 +387,20 @@ async function editSalvarInspecao() {
         console.error(error);
         mostrarMensagem("Erro ao salvar registro.", "error");
     }
+}
+function resetEditForm(){
+    const form = document.getElementById("editFormContainer");
+
+    const ids = [
+        "editId",
+        "editData",
+        "editStatus",
+        "editManutencao",
+        "editTemperatura",
+        "editOutroManutencao",
+        "editObs",
+        "editImageReview"
+    ];
+
+    ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = "";}); 
 }
