@@ -33,7 +33,7 @@ if ($user_id) {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="Descrição breve do site GatMan">
+        <meta name="description" content="Home page GatMan">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
         <link rel="stylesheet" href="css/config.css">
         <link rel="stylesheet" href="css/main.css">

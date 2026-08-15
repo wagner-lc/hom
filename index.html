@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HoW to!</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header class="topo">
+
+        <div class="logo">
+            <span>HoW</span>
+            <strong>to!</strong>
+        </div>
+
+        <p>
+            Meu manual pessoal de programação
+        </p>
+
+    </header>
+
+
+    <main>
+
+        <section class="inicio">
+
+            <h1>Como eu faço isso mesmo?</h1>
+
+            <p class="subtitulo">
+                Escolha uma categoria para encontrar meus tutoriais.
+            </p>
+
+
+            <div class="categorias">
+
+
+                <!-- HTML -->
+
+                <a href="html.html" class="categoria">
+
+                    <div class="icone">
+                        &lt;/&gt;
+                    </div>
+
+                    <div class="categoria-info">
+
+                        <h2>HTML</h2>
+
+                        <p>
+                            Estrutura e criação das páginas.
+                        </p>
+
+                    </div>
+
+                </a>
+
+
+                <!-- CSS -->
+
+                <a href="css.html" class="categoria">
+
+                    <div class="icone">
+                        🎨
+                    </div>
+
+                    <div class="categoria-info">
+
+                        <h2>CSS</h2>
+
+                        <p>
+                            Estilos, layouts, cores e responsividade.
+                        </p>
+
+                    </div>
+
+                </a>
+
+
+                <!-- JavaScript -->
+
+                <a href="javascript.html" class="categoria">
+
+                    <div class="icone">
+                        ⚡
+                    </div>
+
+                    <div class="categoria-info">
+
+                        <h2>JavaScript</h2>
+
+                        <p>
+                            Interações, eventos, fetch e lógica.
+                        </p>
+
+                    </div>
+
+                </a>
+
+
+                <!-- PHP -->
+
+                <a href="php.html" class="categoria">
+
+                    <div class="icone">
+                        🐘
+                    </div>
+
+                    <div class="categoria-info">
+
+                        <h2>PHP</h2>
+
+                        <p>
+                            Backend, formulários, sessões e banco.
+                        </p>
+
+                    </div>
+
+                </a>
+
+
+                <!-- SQL -->
+
+                <a href="sql.html" class="categoria">
+
+                    <div class="icone">
+                        🗄️
+                    </div>
+
+                    <div class="categoria-info">
+
+                        <h2>SQL</h2>
+
+                        <p>
+                            Banco de dados, consultas e alterações.
+                        </p>
+
+                    </div>
+
+                </a>
+
+
+                <!-- VS Code -->
+
+                <a href="vs-code.html" class="categoria">
+
+                    <div class="icone">
+                        💻
+                    </div>
+
+                    <div class="categoria-info">
+
+                        <h2>VS Code</h2>
+
+                        <p>
+                            Configurações, atalhos e ferramentas.
+                        </p>
+
+                    </div>
+
+                </a>
+
+
+                <!-- GatMan -->
+
+                <a href="gatman.html" class="categoria">
+
+                    <div class="icone">
+                        🔧
+                    </div>
+
+                    <div class="categoria-info">
+
+                        <h2>GatMan</h2>
+
+                        <p>
+                            Soluções e procedimentos específicos do GatMan.
+                        </p>
+
+                    </div>
+
+                </a>
+
+
+                <!-- Segurança -->
+
+                <a href="seguranca.html" class="categoria">
+
+                    <div class="icone">
+                        🛡️
+                    </div>
+
+                    <div class="categoria-info">
+
+                        <h2>Segurança</h2>
+
+                        <p>
+                            Boas práticas e segurança do sistema.
+                        </p>
+
+                    </div>
+
+                </a>
+
+
+            </div>
+
+        </section>
+
+    </main>
+
+<style>
+    /* =====================================================
+   CONFIGURAÇÕES GERAIS
+===================================================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #222;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* =====================================================
+   TOPO
+===================================================== */
+
+.topo {
+    padding: 30px 20px;
+    text-align: center;
+    background: #ffffff;
+    border-bottom: 1px solid #ddd;
+}
+
+.logo {
+    font-size: 42px;
+    font-weight: bold;
+    letter-spacing: -2px;
+}
+
+.logo span {
+    color: #222;
+}
+
+.logo strong {
+    color: #4f46e5;
+}
+
+.topo p {
+    margin-top: 5px;
+    color: #666;
+}
+
+
+/* =====================================================
+   CONTEÚDO PRINCIPAL
+===================================================== */
+
+main {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 50px 20px;
+    flex: 1;
+}
+
+.inicio {
+    text-align: center;
+}
+
+.inicio h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.subtitulo {
+    color: #666;
+    margin-bottom: 40px;
+}
+
+
+/* =====================================================
+   CATEGORIAS
+===================================================== */
+
+.categorias {
+    display: grid;
+
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(250px, 1fr)
+    );
+
+    gap: 20px;
+}
+
+
+/* =====================================================
+   CARD
+===================================================== */
+
+.categoria {
+    display: flex;
+    align-items: center;
+
+    gap: 20px;
+
+    padding: 25px;
+
+    background: #ffffff;
+
+    border: 1px solid #ddd;
+    border-radius: 14px;
+
+    text-decoration: none;
+    color: inherit;
+
+    transition:
+        transform 0.2s,
+        box-shadow 0.2s,
+        border-color 0.2s;
+}
+
+.categoria:hover {
+    transform: translateY(-4px);
+
+    border-color: #4f46e5;
+
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+
+/* =====================================================
+   ÍCONE
+===================================================== */
+
+.icone {
+    min-width: 65px;
+    width: 65px;
+    height: 65px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    background: #eef0ff;
+
+    font-size: 28px;
+    font-weight: bold;
+
+    color: #4f46e5;
+}
+
+
+/* =====================================================
+   TEXTO DO CARD
+===================================================== */
+
+.categoria-info {
+    text-align: left;
+}
+
+.categoria-info h2 {
+    margin-bottom: 6px;
+    font-size: 21px;
+}
+
+.categoria-info p {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+
+/* =====================================================
+   RODAPÉ
+===================================================== */
+
+footer {
+    padding: 20px;
+
+    text-align: center;
+
+    background: #ffffff;
+
+    border-top: 1px solid #ddd;
+
+    color: #777;
+
+    font-size: 14px;
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .logo {
+        font-size: 36px;
+    }
+
+    main {
+        padding: 35px 15px;
+    }
+
+    .inicio h1 {
+        font-size: 26px;
+    }
+
+    .categorias {
+        grid-template-columns: 1fr;
+    }
+
+    .categoria {
+        padding: 20px;
+    }
+
+}
+</style>
+    <footer>
+
+        <p>
+            HoW to! — feito para eu não esquecer como fazer as coisas. 😄
+        </p>
+
+    </footer>
+
+</body>
+
+</html>
