@@ -81,13 +81,10 @@ if ($user_id) {
                             <option value="gat2-2">2º andar - Gat 2</option>
                         </select>
 
-                        <input type="radio" name="geralSeguranca" id="geralSeguranca_novo" value="Novo">
-                        <label for="geralSeguranca_novo" class="radio-btn" title="Marca Novo em todos os itens do andar" style="background-color: #3498db;">Novo</label>
-
-                        <input type="radio" name="geralSeguranca" id="geralSeguranca_bom" value="Bom">
+                        <input type="radio" name="geralSeguranca" id="geralSeguranca_bom" value="bom">
                         <label for="geralSeguranca_bom" class="radio-btn" title="Marca Bom em todos os itens do andar" style="background-color: #3ab826;">Bom</label>
 
-                        <input type="radio" name="geralSeguranca" id="geralSeguranca_ruim" value="Ruim">
+                        <input type="radio" name="geralSeguranca" id="geralSeguranca_ruim" value="ruim">
                         <label for="geralSeguranca_ruim" class="radio-btn" title="Marca Ruim em todos os itens do andar" style="background-color: #ffc107;">Ruim</label>
 
                         <input type="radio" name="geralSeguranca" id="geralSeguranca_manutencao" value="manutencao">
@@ -101,42 +98,14 @@ if ($user_id) {
                         </p>
                     </div>  
                 </section>
-                <div id="historico" style="display: none;">
-                    <table id="inspecoesRealizadas" data-titulo="Histórico de inspeções">
-                        <thead>
-
-                            <tr>
-                                <th>Data</th>
-                                <th>Quarto</th>
-                                <th>Usuário</th>
-                                <th>Excluir</th>
-                            <colgroup>
-                                <col style="width: 32%;">
-                                <col style="width: 31%;">
-                                <col style="width: 32%;">
-                                <col style="width: 5%;">
-                            </colgroup>
-                            </tr>
-                        </thead>
-                            <tbody>
-                            </tbody>
-                    </table>
-                </div>
-                <div id="modalConflitos" class="modal" style="display:none;">
-                <div class="modal-content">
-                    <h3>Conflitos de status encontrados</h3>
-                    <form id="formConflitos"></form>
-                    <button id="confirmarConflitos">Confirmar</button>
-                    <button id="cancelarConflitos">Cancelar</button>
-                </div>
-                </div>
-
-                <style>
-                .modal { position:fixed; top:0; left:0; width:100%; height:100%;
-                        background:rgba(0,0,0,0.5); display:flex; justify-content:center; align-items:center; }
-                .modal-content { background:#fff; padding:20px; border-radius:8px; width:80%; max-width:500px; }
-                .conf-item { margin-bottom:10px; }
-                </style>
+                <section id="historico">
+                    <div class="cabecalho-historico-seguranca">
+                        <button type="button" id="mostrarCardsSeguranca" class="radio-btn"> 🗂️ Cards</button>
+                        <button type="button" id="mostrarTudoSeguranca" class="radio-btn"> 📋 Tudo </button>
+                    </div>
+                    <div id="historicoSeguranca"></div>
+                </section>
+                
             </section> 
         </main>
 

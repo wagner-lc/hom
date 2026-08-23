@@ -1,3 +1,18 @@
+function mostrarSecao(secao) {
+    document.getElementById('cadastro').style.display = secao === 'cadastro' ? 'block' : 'none';
+    document.getElementById('historico').style.display = secao === 'historico' ? 'block' : 'none';
+
+    const botoes = document.querySelectorAll('.top-bar button');
+    botoes.forEach(btn => btn.classList.remove('active'));
+
+    const ativo = secao === 'cadastro' ? botoes[0] : botoes[1];
+    ativo.classList.add('active');
+
+    if (secao === 'historico') {
+        carregarHistoricoSeguranca();
+    }
+}
+
 //Constante de objetos dos items
 
 const seguranca = {
@@ -303,7 +318,7 @@ function inspecaoSeguranca() {
     }
 
     let html = `
-        <table class="tabela-inspecao">
+        <table class="tabela-padrao">
 
             <thead>
                 <tr>
@@ -339,11 +354,11 @@ function inspecaoSeguranca() {
                     <td>${item}</td>
 
                     <td>
-                        <input type="radio" name="${nome}" value="Novo" required>
+                        <input type="radio" name="${nome}" value="bom" required>
                     </td>
 
                     <td>
-                        <input type="radio" name="${nome}" value="Bom" required>
+                        <input type="radio" name="${nome}" value="ruim" required>
                     </td>
 
                     <td>
@@ -378,4 +393,385 @@ function inspecaoSeguranca() {
     container.innerHTML = html;
 }
 
+//Salvar
+
+async function salvarInspecaoSeguranca() {
+
+    const andarSelecionado = document.getElementById("andarSeguranca").value;
+
+    if (!andarSelecionado) {
+        mostrarMensagem("Selecione um andar antes de salvar.");
+        return;
+    }
+
+
+    const configuracao = seguranca[andarSelecionado];
+
+    if (!configuracao) {
+        mostrarMensagem("Não existem itens cadastrados para este andar.");
+        return;
+    }
+
+
+    // Percorre os setores
+    for (const setor in configuracao) {
+
+        // Percorre os itens daquele setor
+        for (let index = 0; index < configuracao[setor].length; index++) {
+
+            const item = configuracao[setor][index];
+
+            const nome = `${andarSelecionado}-${setor}-${index}`;
+
+
+            // Status
+            const statusSelecionado = document.querySelector(
+                `input[name="${nome}"]:checked`
+            );
+
+
+            // Modelo
+            const modelo = document.querySelector(
+                `select[name="modelo-${nome}"]`
+            );
+
+
+            // Observações
+            const observacoes = document.querySelector(
+                `input[name="observacoes-${nome}"]`
+            );
+
+
+            // Se não marcou o status
+            if (!statusSelecionado) {
+
+                mostrarMensagem(`Selecione o status do item: ${item}`);
+
+                return;
+            }
+
+
+            const formData = new FormData();
+
+
+            formData.append("andar", andarSelecionado);
+            formData.append("setor", setor);
+            formData.append("item", item);
+            formData.append("status", statusSelecionado.value);
+
+            formData.append(
+                "modelo",
+                modelo ? modelo.value : ""
+            );
+
+            formData.append(
+                "observacoes",
+                observacoes ? observacoes.value : ""
+            );
+
+
+            try {
+
+                const resposta = await fetch(
+                    "php/salvar_seguranca.php",
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+
+                const dados = await resposta.json();
+
+
+                if (!dados.sucesso) {
+
+                    mostrarMensagem(
+                        `Erro ao salvar "${item}": ${dados.mensagem}`
+                    );
+
+                    return;
+                }
+
+
+            } catch (erro) {
+
+                console.error(erro);
+
+                mostrarMensagem(
+                    `Erro de comunicação ao salvar "${item}".`
+                );
+
+                return;
+            }
+        }
+    }
+
+
+    mostrarMensagem("Inspeção de segurança salva com sucesso!");
+}
+
+// Selecionar todos
+
+function selecionarTodosSeguranca(status) {
+
+    const container = document.getElementById("inspecaoSeguranca");
+
+    const radios = container.querySelectorAll(
+        'input[type="radio"]'
+    );
+
+    radios.forEach(radio => {
+
+        if (radio.value === status) {
+            radio.checked = true;
+        }
+    });
+}
+
+// Histórico
+
+let historicoSeguranca = [];
+
+
+async function carregarHistoricoSeguranca() {
+
+    const container = document.getElementById("historicoSeguranca");
+
+    container.innerHTML = `
+        <p>Carregando histórico...</p>
+    `;
+
+
+    try {
+
+        const resposta = await fetch(
+            "php/exibir_seguranca.php"
+        );
+
+        const dados = await resposta.json();
+
+
+        if (!dados.sucesso) {
+
+            container.innerHTML = `
+                <p>${dados.mensagem}</p>
+            `;
+
+            console.error(dados.erro);
+
+            return;
+        }
+
+
+        if (!dados.dados || dados.dados.length === 0) {
+
+            container.innerHTML = `
+                <p>
+                    Nenhuma inspeção de segurança encontrada.
+                </p>
+            `;
+
+            return;
+        }
+
+
+        historicoSeguranca = dados.dados;
+
+        exibirCardsSeguranca(historicoSeguranca);
+
+
+    } catch (erro) {
+
+        console.error(erro);
+
+        container.innerHTML = `
+            <p>
+                Erro ao carregar o histórico de segurança.
+            </p>
+        `;
+    }
+}
+
+// Botão cards
+
+function exibirCardsSeguranca(dados) {
+
+    const container = document.getElementById("historicoSeguranca");
+
+    container.innerHTML = "";
+
+
+    dados.forEach(registro => {
+
+        const modelo = registro.modelo
+            ? registro.modelo
+            : "N/A";
+
+
+        const observacoes = registro.observacoes
+            ? registro.observacoes
+            : "—";
+
+
+        let classeStatus = "";
+
+        if (registro.status === "Bom") {
+            classeStatus = "status-bom";
+        }
+
+        else if (registro.status === "Ruim") {
+            classeStatus = "status-ruim";
+        }
+
+        else if (registro.status === "manutencao") {
+            classeStatus = "status-atencao";
+        }
+
+
+        const card = document.createElement("div");
+
+        card.className = "card-inspecao-seguranca";
+
+
+        card.innerHTML = `
+
+            <div class="card-seguranca-topo">
+
+                <strong>
+                    ${registro.item}
+                </strong>
+
+                <span class="${classeStatus}">
+                    ${registro.status}
+                </span>
+
+            </div>
+
+
+            <div class="card-seguranca-info">
+
+                <div>
+                    <strong>Andar:</strong>
+                    ${registro.andar}
+                </div>
+
+                <div>
+                    <strong>Setor:</strong>
+                    ${registro.setor}
+                </div>
+
+                <div>
+                    <strong>Modelo:</strong>
+                    ${modelo}
+                </div>
+
+                <div>
+                    <strong>Observações:</strong>
+                    ${observacoes}
+                </div>
+
+            </div>
+
+
+            <div class="card-seguranca-rodape">
+
+                <span>
+                    👤 ${registro.usuario}
+                </span>
+
+                <span>
+                    ${registro.data_inspecao}
+                </span>
+
+            </div>
+
+        `;
+
+
+        container.appendChild(card);
+    });
+}
+
+// Botão tudo
+
+function exibirTudoSeguranca(dados) {
+
+    const container = document.getElementById("historicoSeguranca");
+
+    container.innerHTML = "";
+
+
+    const tabela = document.createElement("table");
+
+    tabela.className = "tabela-padrao";
+
+
+    tabela.innerHTML = `
+
+        <thead>
+
+            <tr>
+                <th>Andar</th>
+                <th>Setor</th>
+                <th>Item</th>
+                <th>Status</th>
+                <th>Modelo</th>
+                <th>Observações</th>
+                <th>Data manutenção</th>
+                <th>Data inspeção</th>
+                <th>Usuário</th>
+            </tr>
+
+        </thead>
+
+        <tbody></tbody>
+
+    `;
+
+
+    const tbody = tabela.querySelector("tbody");
+
+
+    dados.forEach(registro => {
+
+        const tr = document.createElement("tr");
+
+
+        tr.innerHTML = `
+
+            <td>${registro.andar || ""}</td>
+
+            <td>${registro.setor || ""}</td>
+
+            <td>${registro.item || ""}</td>
+
+            <td>${registro.status || ""}</td>
+
+            <td>${registro.modelo || "N/A"}</td>
+
+            <td>${registro.observacoes || "—"}</td>
+
+            <td>${registro.data_manutencao || "—"}</td>
+
+            <td>${registro.data_inspecao || ""}</td>
+
+            <td>${registro.usuario || ""}</td>
+
+        `;
+
+
+        tbody.appendChild(tr);
+    });
+
+
+    container.appendChild(tabela);
+}
+
 document.getElementById("andarSeguranca").addEventListener("change", inspecaoSeguranca);
+document.getElementById("salvarInspecaoSegurancaBtn").addEventListener("click", salvarInspecaoSeguranca);
+document.getElementById("geralSeguranca_bom").addEventListener("change", () => { selecionarTodosSeguranca("bom");});
+document.getElementById("geralSeguranca_ruim").addEventListener("change", () => { selecionarTodosSeguranca("ruim");});
+document.getElementById("geralSeguranca_manutencao").addEventListener("change", () => { selecionarTodosSeguranca("manutencao");});
+document.getElementById("mostrarCardsSeguranca").addEventListener("click", () => {exibirCardsSeguranca(historicoSeguranca);});
+document.getElementById("mostrarTudoSeguranca").addEventListener("click", () => { exibirTudoSeguranca(historicoSeguranca);});

@@ -19,7 +19,8 @@ try {
     $observacoes = $_POST['observacoes'] ?? null;
     $data_manutencao = $_POST['data_manutencao'] ?? null;
 
-    $usuario = $_SESSION['usuario'] ?? 'Desconhecido';
+    $usuarioId = $_SESSION['usuario_id'] ?? 0;
+    $usuario = $_SESSION['usuario_nome'] ?? 'Desconhecido';
 
 
     if (empty($andar) || empty($setor) || empty($item) || empty($status)) {
@@ -33,7 +34,7 @@ try {
     }
 
 
-    $sql = "INSERT INTO inspecao_seguranca
+    $sql = "INSERT INTO seguranca
             (andar, setor, item, status, modelo, observacoes, data_manutencao, usuario)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 

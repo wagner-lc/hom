@@ -257,14 +257,14 @@ flex: 1;
   border-collapse: separate; /* allow pseudo separators */
   border-spacing: 0;         /* no gaps between cells themselves */
 }
-.historico-tabela thead tr, .tipos-tabela thead tr, .tabela-gas thead tr, .tabela-elevadores thead tr, .tabela-extintores thead tr, .tabela-maquinas thead tr, .tabela-alarmes thead tr{
+.tabela-padrao thead tr, .historico-tabela thead tr, .tipos-tabela thead tr, .tabela-gas thead tr, .tabela-elevadores thead tr, .tabela-extintores thead tr, .tabela-maquinas thead tr, .tabela-alarmes thead tr{
     position: sticky;
     top: 2.4rem;
     z-index: 10;
 }
 
 /* Thead fixo + cor da fonte thead*/
-.historico-tabela thead th, .tipos-tabela thead th, .tabela-gas thead th, .tabela-legionella thead th, .tabela-pragas thead th, .tabela-elevadores thead th, .tabela-extintores thead th, .tabela-maquinas thead th, .tabela-alarmes thead th {
+.tabela-padrao thead th, .historico-tabela thead th, .tipos-tabela thead th, .tabela-gas thead th, .tabela-legionella thead th, .tabela-pragas thead th, .tabela-elevadores thead th, .tabela-extintores thead th, .tabela-maquinas thead th, .tabela-alarmes thead th {
   background: var(--cor-form);
   padding: 0.5rem 0.9rem;
   text-align: center;
@@ -274,33 +274,34 @@ flex: 1;
   border-bottom: 2px solid black;
 }
 
-.historico-tabela thead th:first-child, .tipos-tabela thead th:first-child, .tabela-gas thead th:first-child, .tabela-legionella thead th:first-child, .tabela-pragas thead th:first-child, .tabela-elevadores thead th:first-child, .tabela-extintores thead th:first-child, .tabela-maquinas thead th:first-child, .tabela-alarmes thead th:first-child{
+.tabela-padrao thead th:first-child, .historico-tabela thead th:first-child, .tipos-tabela thead th:first-child, .tabela-gas thead th:first-child, .tabela-legionella thead th:first-child, .tabela-pragas thead th:first-child, .tabela-elevadores thead th:first-child, .tabela-extintores thead th:first-child, .tabela-maquinas thead th:first-child, .tabela-alarmes thead th:first-child{
      border-top-left-radius: 10px;
 }
 
-.historico-tabela thead th:last-child, .tipos-tabela thead th:last-child, .tabela-gas thead th:last-child, .tabela-legionella thead th:last-child, .tabela-pragas thead th:last-child, .tabela-elevadores thead th:last-child, .tabela-extintores thead th:last-child, .tabela-maquinas thead th:last-child, .tabela-alarmes thead th:last-child{
+.tabela-padrao thead th:last-child, .historico-tabela thead th:last-child, .tipos-tabela thead th:last-child, .tabela-gas thead th:last-child, .tabela-legionella thead th:last-child, .tabela-pragas thead th:last-child, .tabela-elevadores thead th:last-child, .tabela-extintores thead th:last-child, .tabela-maquinas thead th:last-child, .tabela-alarmes thead th:last-child{
   border-top-right-radius: 10px;
 }
 
-.historico-tabela tbody tr:last-child td:first-child, .tipos-tabela tbody tr:last-child td:first-child, .tabela-gas tbody tr:last-child td:first-child, .tabela-legionella tbody tr:last-child td:first-child, .tabela-pragas tbody tr:last-child td:first-child, .tabela-elevadores tbody tr:last-child td:first-child, .tabela-extintores tbody tr:last-child td:first-child, .tabela-maquinas tbody tr:last-child td:first-child, .tabela-alarmes tbody tr:last-child td:first-child{
+.tabela-padrao tbody tr:last-child td:first-child, .historico-tabela tbody tr:last-child td:first-child, .tipos-tabela tbody tr:last-child td:first-child, .tabela-gas tbody tr:last-child td:first-child, .tabela-legionella tbody tr:last-child td:first-child, .tabela-pragas tbody tr:last-child td:first-child, .tabela-elevadores tbody tr:last-child td:first-child, .tabela-extintores tbody tr:last-child td:first-child, .tabela-maquinas tbody tr:last-child td:first-child, .tabela-alarmes tbody tr:last-child td:first-child{
   border-bottom-left-radius: 10px;
   box-shadow: 0 0 10px var(--cor-cinza);
 }
 
-.historico-tabela tbody tr:last-child td:last-child, .tipos-tabela tbody tr:last-child td:last-child, .tabela-gas tbody tr:last-child td:last-child, .tabela-legionella tbody tr:last-child td:last-child, .tabela-pragas tbody tr:last-child td:last-child, .tabela-elevadores tbody tr:last-child td:last-child, .tabela-extintores tbody tr:last-child td:last-child, .tabela-maquinas tbody tr:last-child td:last-child, .tabela-alarmes tbody tr:last-child td:last-child{
+.tabela-padrao tbody tr:last-child td:last-child, .historico-tabela tbody tr:last-child td:last-child, .tipos-tabela tbody tr:last-child td:last-child, .tabela-gas tbody tr:last-child td:last-child, .tabela-legionella tbody tr:last-child td:last-child, .tabela-pragas tbody tr:last-child td:last-child, .tabela-elevadores tbody tr:last-child td:last-child, .tabela-extintores tbody tr:last-child td:last-child, .tabela-maquinas tbody tr:last-child td:last-child, .tabela-alarmes tbody tr:last-child td:last-child{
   border-bottom-right-radius: 10px;
   box-shadow: 0 0 10px var(--cor-cinza);
 }
 
-.historico-tabela tbody tr:nth-child(even), .tabela-maquinas tbody tr:nth-child(even), .tabela-alarmes tbody tr:nth-child(even) {
+.tabela-padrao tbody tr:nth-child(even), .historico-tabela tbody tr:nth-child(even), .tabela-maquinas tbody tr:nth-child(even), .tabela-alarmes tbody tr:nth-child(even) {
   background: #f0f0f0;
 }
 
-.historico-tabela tbody tr, .tipos-tabela tbody tr, .tabela-gas tbody tr, .tabela-legionella tbody tr, .tabela-pragas tbody tr, .tabela-elevadores tbody tr, .tabela-extintores tbody tr, .tabela-maquinas tbody tr, .tabela-alarmes tbody tr{
+.tabela-padrao tbody tr,.historico-tabela tbody tr, .tipos-tabela tbody tr, .tabela-gas tbody tr, .tabela-legionella tbody tr, .tabela-pragas tbody tr, .tabela-elevadores tbody tr, .tabela-extintores tbody tr, .tabela-maquinas tbody tr, .tabela-alarmes tbody tr{
 	border-bottom: none;
 }
 
 /* células */
+.tabela-padrao,
 .historico-tabela th,
 .historico-tabela td, 
 .tipos-tabela th, .tipos-tabela td, 
@@ -320,7 +321,7 @@ flex: 1;
   color: var(--cor-font);
 }
 
-.historico-tabela th:not(:last-child)::after,
+.tabela-padrao th:not(:last-child)::after, .historico-tabela th:not(:last-child)::after,
 .historico-tabela td:not(:last-child)::after, 
 .tipos-tabela th:not(:last-child)::after, .tipos-tabela td:not(:last-child)::after, 
 .tabela-gas th:not(:last-child)::after, .tabela-gas td:not(:last-child)::after, 
@@ -355,6 +356,7 @@ flex: 1;
 }
 
 /* Bordas arredondadas topo */
+.tabela-padrao thead th:first-child,
 .historico-tabela thead th:first-child, 
 .tabela-legionella thead th:first-child, 
 .tipos-tabela thead th:first-child, 
@@ -366,6 +368,7 @@ flex: 1;
   border-top-left-radius: 0.5rem;
 }
 
+.tabela-padrao thead th:last-child,
 .historico-tabela thead th:last-child, 
 .tipos-tabela thead th:last-child,
 .tabela-alarmes thead th:last-child {
@@ -373,6 +376,8 @@ flex: 1;
 }
 
 /* Bordas arredondadas bottom */
+
+.tabela-padrao tbody tr:last-child td:first-child, 
 .historico-tabela tbody tr:last-child td:first-child, 
 .tabela-gas tbody tr:last-child td:first-child, 
 .tipos-tabela tbody tr:last-child td:first-child, 
@@ -383,7 +388,7 @@ flex: 1;
 .tabela-alarmes tbody tr:last-child td:first-child{
   border-bottom-left-radius: 0.5rem;
 }
-
+.tabela-padrao tbody tr:last-child td:last-child, 
 .historico-tabela tbody tr:last-child td:last-child, 
 .tabela-gas tbody tr:last-child td:last-child, 
 .tipos-tabela tbody tr:last-child td:last-child, 
@@ -398,6 +403,136 @@ flex: 1;
 .mini-form, #camposExtras{
   display: none;
 }
+/*Segurança*/
+/* =========================================================
+   HISTÓRICO - INSPEÇÃO DE SEGURANÇA
+   ========================================================= */
+
+.card-inspecao-seguranca {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--cor-fundo-card, #ffffff);
+    border: 1px solid var(--cor-borda, #ddd);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+
+/* ---------------------------------------------------------
+   TOPO DO CARD
+   --------------------------------------------------------- */
+
+.card-seguranca-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--cor-borda, #ddd);
+}
+
+.card-seguranca-topo strong {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+
+/* ---------------------------------------------------------
+   STATUS
+   --------------------------------------------------------- */
+
+.card-seguranca-topo span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.status-bom {
+    background-color: #3ab826;
+    color: white;
+}
+
+.status-ruim {
+    background-color: #ffc107;
+    color: #222;
+}
+
+.status-atencao {
+    background-color: #dc3545;
+    color: white;
+}
+
+
+/* ---------------------------------------------------------
+   INFORMAÇÕES
+   --------------------------------------------------------- */
+
+.card-seguranca-info {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 20px;
+    font-size: 14px;
+}
+
+.card-seguranca-info div {
+    line-height: 1.4;
+}
+
+.card-seguranca-info strong {
+    font-weight: 600;
+}
+
+
+/* ---------------------------------------------------------
+   RODAPÉ
+   --------------------------------------------------------- */
+
+.card-seguranca-rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--cor-borda, #ddd);
+    font-size: 12px;
+    opacity: 0.75;
+}
+/* =========================================================
+   BOTÕES CARDS / TUDO
+   ========================================================= */
+
+.cabecalho-historico-seguranca {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.cabecalho-historico-seguranca .radio-btn {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.cabecalho-historico-seguranca .radio-btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.9;
+}
+
 @media (max-width: 768px) {
     
 	.historico-tabela thead tr, .tipos-tabela thead tr, .tabela-gas thead tr, .tabela-pragas thead tr, .tabela-extintores thead tr, .tabela-maquinas thead tr, .tabela-alarmes thead tr  {
