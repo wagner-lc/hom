@@ -201,21 +201,21 @@ if ($user_id) {
 
                                 <td><?= $e['local'] ?></td>
 
-                                <td class="editavel identificacao"><?= $e['identificacao'] ?></td>
+                                <td class="editavel identificacao" data-coluna="identificacao"><?= $e['identificacao'] ?></td>
 
-                                <td class="editavel tipo"><?= $e['tipo'] ?></td>
+                                <td class="editavel tipo" data-coluna="tipo"><?= $e['tipo'] ?></td>
 
-                                <td class="editavel shaking"><?= $e['shaking'] ?></td>
+                                <td class="editavel shaking" data-coluna="shaking"><?= $e['shaking'] ?></td>
 
-                                <td class="editavel selo"><?= $e['selo'] ?></td>
+                                <td class="editavel selo" data-coluna="selo"><?= $e['selo'] ?></td>
 
-                                <td class="editavel pressao"><?= $e['pressao'] ?></td>
+                                <td class="editavel pressao" data-coluna="pressao"><?= $e['pressao'] ?></td>
 
-                                <td class="editavel recarga"><?= $e['recarga'] ?></td>
+                                <td class="editavel recarga" data-coluna="recarga"><?= $e['recarga'] ?></td>
 
-                                <td class="editavel manutencao"><?= $e['manutencao'] ?></td>
+                                <td class="editavel manutencao" data-coluna="manutencao"><?= $e['manutencao'] ?></td>
 
-                                <td class="editavel proxima"><?= $e['proxima_manutencao'] ?></td>
+                                <td class="editavel proxima" data-coluna="proxima"><?= $e['proxima_manutencao'] ?></td>
 
                             </tr>
 

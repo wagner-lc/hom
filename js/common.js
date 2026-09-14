@@ -1722,3 +1722,733 @@ document.addEventListener("keydown", function(event){
     }
 
 });
+
+// =====================================================
+// DATA GRID - MOTOR GENÉRICO DE TABELAS
+// =====================================================
+
+const dataGrid = {
+
+    // Alterações aguardando envio para o PHP
+    pendingChanges: [],
+
+    // Histórico usado pelo Ctrl + Z
+    history: [],
+
+    // Temporizador do autosave
+    debounceTimer: null,
+
+    // Configuração da página atual
+    config: null,
+
+    // Seletor da tabela atual
+    selector: null,
+
+
+    // =====================================================
+    // INICIALIZAR
+    // =====================================================
+
+    init(config) {
+
+        this.config = config;
+        this.selector = config.tabela;
+
+        document
+            .querySelectorAll(this.selector + " td.editavel")
+            .forEach(td => {
+
+                // Permite que a célula receba foco
+                td.tabIndex = 0;
+
+                // Duplo clique começa a edição
+                td.addEventListener("dblclick", () => {
+                    this.editCell(td);
+                });
+
+            });
+
+
+        // =================================================
+        // CTRL + Z
+        // =================================================
+
+        document.addEventListener("keydown", e => {
+
+            if (e.ctrlKey && e.key.toLowerCase() === "z") {
+
+                e.preventDefault();
+
+                this.undo();
+
+            }
+
+        });
+
+    },
+
+
+    // =====================================================
+    // EDITAR CÉLULA
+    // =====================================================
+
+    editCell(td) {
+
+        // Evita criar dois editores na mesma célula
+        if (td.querySelector("input, select")) {
+            return;
+        }
+
+
+        const valorOriginal = td.innerText.trim();
+
+        const coluna = this.getColumnName(td);
+
+        const campo = this.config.colunas[coluna];
+
+
+        // Se a coluna não estiver configurada, não edita
+        if (!campo) {
+            return;
+        }
+
+
+        let editor;
+
+
+        // =================================================
+        // SELECT
+        // =================================================
+
+        if (campo.tipo === "select") {
+
+            editor = this.createSelect(
+                campo.opcoes,
+                valorOriginal
+            );
+
+        }
+
+
+        // =================================================
+        // DATA
+        // =================================================
+
+        else if (campo.tipo === "date") {
+
+            editor = document.createElement("input");
+
+            editor.type = "date";
+
+            editor.value = this.formatDateInput(valorOriginal);
+
+        }
+
+
+        // =================================================
+        // TEXTO
+        // =================================================
+
+        else {
+
+            editor = document.createElement("input");
+
+            editor.type = "text";
+
+            editor.value = valorOriginal;
+
+        }
+
+
+        editor.style.width = "100%";
+
+
+        // Substitui o texto pelo editor
+        td.innerHTML = "";
+
+        td.appendChild(editor);
+
+        editor.focus();
+
+
+        // =================================================
+        // QUANDO TERMINA A EDIÇÃO
+        // =================================================
+
+        editor.addEventListener("blur", () => {
+
+            const novoValor = editor.value;
+
+
+            // Guarda o valor antigo no histórico
+            this.saveHistory(td, valorOriginal);
+
+
+            // Mostra o novo valor na célula
+            this.renderCell(td, novoValor);
+
+
+            // Marca a linha como modificada
+            this.highlightRow(td);
+
+
+            // ID da linha
+            const id = td.parentElement.dataset.id;
+
+
+            // Adiciona a alteração à fila
+            this.pendingChanges.push({
+
+                id: id,
+
+                coluna: coluna,
+
+                valor: novoValor
+
+            });
+
+
+            // Inicia o autosave
+            this.autoSave();
+
+        });
+
+
+        // =================================================
+        // NAVEGAÇÃO PELO TECLADO
+        // =================================================
+
+        editor.addEventListener("keydown", e => {
+
+
+            // ENTER = linha abaixo
+
+            if (e.key === "Enter") {
+
+                e.preventDefault();
+
+                editor.blur();
+
+                this.navigate(td, "down");
+
+            }
+
+
+            // TAB = célula à direita
+
+            if (e.key === "Tab") {
+
+                e.preventDefault();
+
+                editor.blur();
+
+
+                if (e.shiftKey) {
+
+                    this.navigate(td, "left");
+
+                } else {
+
+                    this.navigate(td, "right");
+
+                }
+
+            }
+
+
+            // SETA PARA BAIXO
+
+            if (e.key === "ArrowDown") {
+
+                e.preventDefault();
+
+                editor.blur();
+
+                this.navigate(td, "down");
+
+            }
+
+
+            // SETA PARA CIMA
+
+            if (e.key === "ArrowUp") {
+
+                e.preventDefault();
+
+                editor.blur();
+
+                this.navigate(td, "up");
+
+            }
+
+
+            // SETA PARA DIREITA
+
+            if (e.key === "ArrowRight") {
+
+                e.preventDefault();
+
+                editor.blur();
+
+                this.navigate(td, "right");
+
+            }
+
+
+            // SETA PARA ESQUERDA
+
+            if (e.key === "ArrowLeft") {
+
+                e.preventDefault();
+
+                editor.blur();
+
+                this.navigate(td, "left");
+
+            }
+
+
+            // ESC = cancela a edição
+
+            if (e.key === "Escape") {
+
+                td.innerText = valorOriginal;
+
+            }
+
+        });
+
+    },
+
+
+    // =====================================================
+    // NAVEGAÇÃO ENTRE CÉLULAS
+    // =====================================================
+
+    navigate(td, direcao) {
+
+        const tr = td.parentElement;
+
+        const table = td.closest("table");
+
+
+        const rowIndex = tr.rowIndex;
+
+        const colIndex = td.cellIndex;
+
+
+        let target;
+
+
+        if (direcao === "down") {
+
+            target = table.rows[rowIndex + 1]?.cells[colIndex];
+
+        }
+
+
+        if (direcao === "up") {
+
+            target = table.rows[rowIndex - 1]?.cells[colIndex];
+
+        }
+
+
+        if (direcao === "right") {
+
+            target = td.nextElementSibling;
+
+        }
+
+
+        if (direcao === "left") {
+
+            target = td.previousElementSibling;
+
+        }
+
+
+        if (
+            target &&
+            target.classList.contains("editavel")
+        ) {
+
+            this.editCell(target);
+
+        }
+
+    },
+
+
+    // =====================================================
+    // HISTÓRICO
+    // =====================================================
+
+    saveHistory(td, oldValue) {
+
+        this.history.push({
+
+            cell: td,
+
+            value: oldValue
+
+        });
+
+    },
+
+
+    // =====================================================
+    // DESFAZER - CTRL + Z
+    // =====================================================
+
+    undo() {
+
+        const last = this.history.pop();
+
+
+        if (!last) {
+            return;
+        }
+
+
+        this.renderCell(
+            last.cell,
+            last.value
+        );
+
+    },
+
+
+    // =====================================================
+    // DESCOBRIR O NOME DA COLUNA
+    // =====================================================
+
+    getColumnName(td) {
+
+        return td.dataset.coluna || null;
+
+    },
+
+
+    // =====================================================
+    // AUTOSAVE
+    // =====================================================
+
+    autoSave() {
+
+        clearTimeout(this.debounceTimer);
+
+
+        this.debounceTimer = setTimeout(() => {
+
+            if (this.pendingChanges.length === 0) {
+                return;
+            }
+
+
+            this.salvarAlteracoes(
+                this.pendingChanges
+            );
+
+
+            this.pendingChanges = [];
+
+
+            console.log(
+                "AUTOSAVE SQL ENVIADO"
+            );
+
+        }, 1200);
+
+    },
+
+
+    // =====================================================
+    // ENVIAR ALTERAÇÕES PARA O PHP
+    // =====================================================
+
+    async salvarAlteracoes(lista) {
+
+        console.log(
+            "ENVIANDO PARA PHP:",
+            lista
+        );
+
+
+        try {
+
+            const resposta = await fetch(
+                this.config.salvar,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        alteracoes: lista
+                    })
+                }
+            );
+
+
+            const texto = await resposta.text();
+
+
+            console.log(
+                "RESPOSTA RAW:",
+                texto
+            );
+
+
+            const dados = JSON.parse(texto);
+
+
+            console.log(
+                "JSON:",
+                dados
+            );
+
+
+            if (!resposta.ok) {
+
+                console.error(
+                    "Erro HTTP:",
+                    resposta.status
+                );
+
+                return;
+
+            }
+
+
+            if (!dados.sucesso) {
+
+                console.error(
+                    "Erro retornado pelo PHP:",
+                    dados.mensagem
+                );
+
+                return;
+
+            }
+
+
+            console.log(
+                "Alterações salvas com sucesso!"
+            );
+
+        } catch (erro) {
+
+            console.error(
+                "ERRO AO SALVAR ALTERAÇÕES:",
+                erro
+            );
+
+        }
+
+    },
+
+
+    // =====================================================
+    // RENDERIZAR CÉLULA
+    // =====================================================
+
+    renderCell(td, valor) {
+
+        const coluna = this.getColumnName(td);
+
+        const campo = this.config.colunas[coluna];
+
+
+        // Datas recebem formatação visual
+        if (campo?.tipo === "date") {
+
+            valor = formatarDataVisual(valor);
+
+        }
+
+
+        td.innerText = valor;
+
+
+        // Limpa estilos anteriores
+        td.style.color = "";
+
+        td.style.fontWeight = "normal";
+
+
+        // Aplica estilo específico da coluna
+        if (campo?.style) {
+
+            campo.style(td, valor);
+
+        }
+
+    },
+
+
+    // =====================================================
+    // DESTACAR LINHA ALTERADA
+    // =====================================================
+
+    highlightRow(td) {
+
+        td
+            .closest("tr")
+            .classList.add("linha-modificada");
+
+    },
+
+
+    // =====================================================
+    // CRIAR SELECT
+    // =====================================================
+
+    createSelect(options, selected) {
+
+        const select = document.createElement("select");
+
+
+        options.forEach(opcao => {
+
+            const option = document.createElement("option");
+
+            option.value = opcao;
+
+            option.text = opcao;
+
+
+            if (opcao === selected) {
+
+                option.selected = true;
+
+            }
+
+
+            select.appendChild(option);
+
+        });
+
+
+        return select;
+
+    },
+
+
+    // =====================================================
+    // CONVERTER DATA VISUAL PARA INPUT DATE
+    // =====================================================
+
+    formatDateInput(texto) {
+
+        if (!texto) {
+            return "";
+        }
+
+
+        // Formato dd/mm/yyyy
+        if (texto.includes("/")) {
+
+            const partes = texto.split("/");
+
+            const dia = partes[0];
+
+            const mes = partes[1];
+
+            const ano = partes[2];
+
+
+            return `${ano}-${mes}-${dia}`;
+
+        }
+
+
+        // Formato dd-mm-yyyy
+        if (texto.includes("-")) {
+
+            const partes = texto.split("-");
+
+
+            // Se já estiver no formato yyyy-mm-dd
+            if (partes[0].length === 4) {
+
+                return texto;
+
+            }
+
+
+            const dia = partes[0];
+
+            const mes = partes[1];
+
+            const ano = partes[2];
+
+
+            return `${ano}-${mes}-${dia}`;
+
+        }
+
+
+        return texto;
+
+    }
+
+};
+
+
+// =====================================================
+// FORMATAR DATA PARA EXIBIÇÃO
+// =====================================================
+
+function formatarDataVisual(data) {
+
+    if (!data) {
+        return data;
+    }
+
+
+    // ISO: yyyy-mm-dd
+    if (
+        data.includes("-") &&
+        data.split("-")[0].length === 4
+    ) {
+
+        const [ano, mes, dia] = data.split("-");
+
+
+        return `${dia}-${mes}-${ano}`;
+
+    }
+
+
+    // BR: dd/mm/yyyy
+    if (data.includes("/")) {
+
+        const [dia, mes, ano] = data.split("/");
+
+
+        return `${dia}-${mes}-${ano}`;
+
+    }
+
+
+    // BR com hífen: dd-mm-yyyy
+    if (data.includes("-")) {
+
+        const partes = data.split("-");
+
+
+        if (partes[0].length === 2) {
+
+            return data;
+
+        }
+
+    }
+
+
+    return data;
+
+}

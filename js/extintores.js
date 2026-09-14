@@ -15,581 +15,119 @@ function mostrarSecao(secao) {
 } 
 
 
-/*
-function editarLinha(botao) {
 
-    const linha = botao.closest("tr");
-    const editaveis = linha.querySelectorAll(".editavel");
+const configExtintores = {
 
-    if (botao.innerText === "Editar") {
+    tabela: ".tabela-extintores",
 
-        editaveis.forEach(td => {
+    salvar: "php/salvar_extintores.php",
 
-            const valor = td.innerText.trim();
+    colunas: {
 
-            // SELECT TIPO
-            if (td.classList.contains("tipo")) {
-                td.innerHTML = criarSelect(["ABC","CO2"], valor);
+        identificacao: {
+            tipo: "texto"
+        },
+
+        tipo: {
+            tipo: "select",
+            opcoes: ["ABC", "CO2"]
+        },
+
+        shaking: {
+            tipo: "select",
+            opcoes: ["Sim", "Não"]
+        },
+
+        selo: {
+            tipo: "select",
+            opcoes: [
+                "Cinza",
+                "Azul",
+                "Amarelo",
+                "Verde",
+                "Vermelho",
+                "Não"
+            ],
+
+            style: (td, valor) => {
+
+                td.style.fontWeight = "bold";
+
+                const cores = {
+                    "Azul": "blue",
+                    "Amarelo": "gold",
+                    "Cinza": "gray",
+                    "Verde": "green",
+                    "Vermelho": "red"
+                };
+
+                td.style.color = cores[valor] || "";
+
             }
 
-            // SELECT SHAKING
-            else if (td.classList.contains("shaking")) {
-                td.innerHTML = criarSelect(["Sim","Não"], valor);
+        },
+
+        pressao: {
+            tipo: "select",
+
+            opcoes: [
+                "Normal",
+                "Alta",
+                "Baixa",
+                "N/A"
+            ],
+
+            style: (td, valor) => {
+
+                td.style.fontWeight = "bold";
+
+                if (valor === "Alta") {
+
+                    td.style.color = "orange";
+
+                } else if (valor === "Normal") {
+
+                    td.style.color = "green";
+
+                } else if (valor === "Baixa") {
+
+                    td.style.color = "red";
+
+                } else {
+
+                    td.style.color = "";
+
+                }
+
             }
 
-            // SELECT COR DO SELO
-            else if (td.classList.contains("selo")) {
-                td.innerHTML = criarSelect(["Cinza","Azul","Amarelo","Não"], valor);
-            }
+        },
 
-            // SELECT PRESSÃO
-            else if (td.classList.contains("pressao")) {
-                td.innerHTML = criarSelect(["Normal","Alta","Baixa","N/A"], valor);
-            }
+        recarga: {
+            tipo: "date"
+        },
 
-            // INPUT DATE
-            else if (
-                td.classList.contains("recarga") ||
-                td.classList.contains("manutencao") ||
-                td.classList.contains("proxima")
-            ) {
-                td.innerHTML = `<input type="date" value="${converterParaISO(valor)}">`;
-            }
+        manutencao: {
+            tipo: "date"
+        },
 
-            // INPUT NORMAL
-            else {
-                td.innerHTML = `<input type="text" value="${valor}" style="width:100%">`;
-            }
-
-        });
-
-        botao.innerText = "Salvar";
-
-    } else {
-
-        editaveis.forEach(td => {
-
-            const campo = td.querySelector("input, select");
-            const valor = campo.value;
-
-            // Mostrar data formatada pt
-            if (
-                td.classList.contains("recarga") ||
-                td.classList.contains("manutencao") ||
-                td.classList.contains("proxima")
-            ) {
-                td.innerText = formatarDataPT(valor);
-            } else {
-                td.innerText = valor;
-            }
-
-            if (td.classList.contains("selo")) {
-                aplicarCorSelo(td, valor);
-            }
-
-        });
-
-        botao.innerText = "Editar";
-    }
-}
-
-function converterParaISO(data) {
-
-    if (!data.includes("/")) return "";
-
-    const partes = data.split("/");
-    return `${partes[2]}-${partes[1]}-${partes[0]}`;
-}
-function formatarDataPT(dataISO) {
-
-    if (!dataISO) return "";
-
-    const [ano, mes, dia] = dataISO.split("-");
-    return `${dia}/${mes}/${ano}`;
-}
-
-// Função auxiliar para criar selects
-function criarSelect(opcoes, selecionado) {
-    let html = `<select style="width:100%">`;
-    opcoes.forEach(op => {
-        const sel = op === selecionado ? "selected" : "";
-        html += `<option value="${op}" ${sel}>${op}</option>`;
-    });
-    html += `</select>`;
-    return html;
-}
-function aplicarCorSelo(td, valor) {
-    td.style.color = ""; // limpa antes
-
-    switch (valor.toLowerCase()) {
-        case "azul":
-            td.style.color = "blue";
-            break;
-        case "cinza":
-            td.style.color = "gray";
-            break;
-        case "amarelo":
-            td.style.color = "goldenrod";
-            break;
-        case "não":
-            td.style.color = "red";
-            break;
-    }
-}
-
-
-function editarLinha(botao) {
-
-    const linha = botao.closest("tr");
-    const editaveis = linha.querySelectorAll(".editavel");
-
-    const editando = botao.innerText === "Editar";
-
-    editaveis.forEach(td => {
-
-        if (editando) {
-
-            const valor = td.innerText.trim();
-
-            // TIPO
-            if (td.classList.contains("tipo")) {
-                td.innerHTML = criarSelect(["ABC","CO2"], valor);
-            }
-
-            // SHAKING
-            else if (td.classList.contains("shaking")) {
-                td.innerHTML = criarSelect(["Sim","Não"], valor);
-            }
-
-            // SELO
-            else if (td.classList.contains("selo")) {
-                td.innerHTML = criarSelect(["Cinza","Azul","Amarelo","Não"], valor);
-            }
-
-            // PRESSÃO
-            else if (td.classList.contains("pressao")) {
-                td.innerHTML = criarSelect(["Normal","Alta","Baixa","N/A"], valor);
-            }
-
-            // DATAS
-            else if (
-                td.classList.contains("recarga") ||
-                td.classList.contains("manutencao") ||
-                td.classList.contains("proxima")
-            ) {
-
-                const iso = converterDataParaISO(valor);
-
-                td.innerHTML = `<input type="date" value="${iso}" style="width:100%">`;
-            }
-
-            // TEXTO NORMAL
-            else {
-                td.innerHTML = `<input type="text" value="${valor}" style="width:100%">`;
-            }
-
-        } else {
-
-            const campo = td.querySelector("input, select");
-
-            if (!campo) return;
-
-            let valor = campo.value;
-
-            // FORMATAR DATAS
-            if (
-                td.classList.contains("recarga") ||
-                td.classList.contains("manutencao") ||
-                td.classList.contains("proxima")
-            ) {
-                valor = converterISOparaPT(valor);
-            }
-
-            td.innerText = valor;
-
-            // aplicar cor selo
-            if (td.classList.contains("selo")) {
-                aplicarCorSelo(td, valor);
-            }
-
+        proxima: {
+            tipo: "date"
         }
 
-    });
-
-    botao.innerText = editando ? "Salvar" : "Editar";
-}*/
-
-/*
-function editarLinha(botao) {
-
-    const linha = botao.closest("tr");
-    const tds = linha.querySelectorAll("td");
-
-    const editando = botao.innerText === "Editar";
-
-    tds.forEach((td, index) => {
-
-        if (!td.classList.contains("editavel")) return;
-
-        const campo = schema[index];
-
-        if (!campo) return;
-
-        if (editando) {
-
-            const valor = td.innerText.trim();
-
-            if (campo.tipo === "select") {
-
-                td.innerHTML = criarSelect(campo.opcoes, valor);
-
-            }
-
-            else if (campo.tipo === "date") {
-
-                const iso = converterDataParaISO(valor);
-
-                td.innerHTML = `<input type="date" value="${iso}" style="width:100%">`;
-
-            }
-
-            else {
-
-                td.innerHTML = `<input type="text" value="${valor}" style="width:100%">`;
-
-            }
-
-        } 
-        
-        else {
-
-            const input = td.querySelector("input, select");
-
-            if (!input) return;
-
-            let valor = input.value;
-
-            if (campo.tipo === "date") {
-                valor = converterISOparaPT(valor);
-            }
-
-            td.innerText = valor;
-
-            // aplicar cor automática
-            if (campo.style) {
-                campo.style(td, valor);
-            }
-
-
-        }
-
-    });
-
-    botao.innerText = editando ? "Salvar" : "Editar";
-}
-
-//Funções auxiliares a editarLinha()
-function criarSelect(opcoes, selecionado) {
-
-    let html = `<select style="width:100%">`;
-
-    opcoes.forEach(op => {
-        const sel = op === selecionado ? "selected" : "";
-        html += `<option ${sel}>${op}</option>`;
-    });
-
-    html += "</select>";
-
-    return html;
-}
-function converterDataParaISO(data) {
-
-    if (!data.includes("/")) return "";
-
-    const partes = data.split("/");
-
-    if (partes.length !== 3) return "";
-
-    return `${partes[2]}-${partes[1]}-${partes[0]}`;
-}
-function converterISOparaPT(data) {
-
-    if (!data) return "";
-
-    const [ano, mes, dia] = data.split("-");
-
-    return `${dia}/${mes}/${ano}`;
-}
-function aplicarCorSelo(td, valor) {
-
-    td.style.color = "";
-
-    if (valor === "Azul") td.style.color = "blue";
-    if (valor === "Cinza") td.style.color = "gray";
-    if (valor === "Amarelo") td.style.color = "gold";
-    if (valor === "Não") td.style.color = "red";
-}
-
-//Excel mode
-
-document.querySelectorAll("td.editavel").forEach((td,index)=>{
-
-    td.addEventListener("dblclick", ()=>{
-
-        if(td.querySelector("input,select")) return;
-
-        const coluna = td.cellIndex; // -1 se tiver coluna Local fixa
-        const campo = schema[coluna];
-
-        const valor = td.innerText.trim();
-
-        let editor;
-
-        if(campo.tipo==="select"){
-
-            editor = document.createElement("select");
-
-            campo.opcoes.forEach(op=>{
-                const o=document.createElement("option");
-                o.value=o.text=op;
-                if(op===valor) o.selected=true;
-                editor.appendChild(o);
-            });
-
-        }
-        else if(campo.tipo==="date"){
-
-            editor=document.createElement("input");
-            editor.type="date";
-            editor.value=converterParaISO(valor);
-
-        }
-        else{
-
-            editor=document.createElement("input");
-            editor.type="text";
-            editor.value=valor;
-
-        }
-
-        editor.style.width="100%";
-
-        td.innerHTML="";
-        td.appendChild(editor);
-
-        editor.focus();
-
-        editor.addEventListener("blur", ()=>salvarCelula(td,editor,campo));
-
-        editor.addEventListener("keydown", e=>{
-            if(e.key==="Enter"){
-                editor.blur();
-            }
-        });
-
-    });
-
-});*/
-/*
-const DataGrid = {
-
-    changes: [],
-    undoStack: [],
-    redoStack: [],
-
-    init(selector){
-
-        document.querySelectorAll(selector+" td.editavel")
-        .forEach(td => {
-
-            td.addEventListener("dblclick", ()=>this.editCell(td));
-
-        });
-
-        document.addEventListener("keydown",(e)=>this.keyControl(e));
-    },
-
-    editCell(td){
-
-        if(td.querySelector("input,select")) return;
-
-        const coluna = td.cellIndex;
-        const campo = schema[coluna];
-
-        const valorOriginal = td.innerText.trim();
-
-        const editor = this.createEditor(campo,valorOriginal);
-
-        td.innerHTML="";
-        td.appendChild(editor);
-
-        editor.focus();
-
-        editor.addEventListener("blur",()=>{
-            this.saveCell(td,editor,campo,valorOriginal);
-        });
-        editor.addEventListener("keydown",(e)=>{
-
-            if(e.key==="Enter"){
-                editor.blur();
-                this.navigate(td,"down");
-            }
-
-            if(e.key==="Tab"){
-                e.preventDefault();
-                editor.blur();
-                this.navigate(td,"right");
-            }
-            
-            if(e.key==="Tab") && (e.key==="shift")+{
-                e.preventDefault();
-                editor.blur();
-                this.navigate(td,"left");
-            }
-
-            if(e.key==="Escape"){
-                td.innerText=valorOriginal;
-            }
-
-        });
-
-    },
-
-    createEditor(campo,valor){
-
-        let editor;
-
-        if(campo.tipo==="select"){
-
-            editor=document.createElement("select");
-
-            campo.opcoes.forEach(op=>{
-                const o=document.createElement("option");
-                o.value=o.text=op;
-                if(op===valor) o.selected=true;
-                editor.appendChild(o);
-            });
-
-        }
-        else if(campo.tipo==="date"){
-
-            editor=document.createElement("input");
-            editor.type="date";
-            editor.value=converterParaISO(valor);
-
-        }
-        else{
-
-            editor=document.createElement("input");
-            editor.type="text";
-            editor.value=valor;
-
-        }
-
-        editor.style.width="100%";
-
-        return editor;
-    },
-
-    saveCell(td,editor,campo,original){
-
-        let valor=editor.value;
-
-        if(campo.tipo==="date"){
-            valor=converterParaBR(valor);
-        }
-
-        td.innerText=valor;
-
-        if(campo.style){
-            campo.style(td,valor);
-        }
-
-        if(valor!==original){
-
-            td.classList.add("alterado");
-
-            const change={
-                linha:td.parentElement.rowIndex,
-                coluna:td.cellIndex,
-                old:original,
-                new:valor
-            };
-
-            this.changes.push(change);
-            this.undoStack.push(change);
-            this.redoStack=[];
-
-        }
-
-    },
-    
-    navigate(td, direction){
-
-        const row = td.parentElement.rowIndex;
-        const col = td.cellIndex;
-
-        const table = td.closest("table");
-
-        let target;
-
-        if(direction==="down")
-            target = table.rows[row+1]?.cells[col];
-
-        if(direction==="up")
-            target = table.rows[row-1]?.cells[col];
-
-        if(direction==="right")
-            target = td.nextElementSibling;
-
-        if(direction==="left")
-            target = td.previousElementSibling;
-
-        if(target && target.classList.contains("editavel")){
-            target.dispatchEvent(new Event("dblclick"));
-        }
-    },
-
-    keyControl(e){
-
-        // UNDO CTRL+Z
-        if(e.ctrlKey && e.key==="z"){
-
-            const last=this.undoStack.pop();
-            if(!last) return;
-
-            this.applyChange(last,true);
-            this.redoStack.push(last);
-        }
-
-        // REDO CTRL+Y
-        if(e.ctrlKey && e.key==="y"){
-
-            const last=this.redoStack.pop();
-            if(!last) return;
-
-            this.applyChange(last,false);
-            this.undoStack.push(last);
-        }
-    },
-
-    applyChange(change,reverse){
-
-        const tabela=document.querySelector("table");
-        const td=tabela.rows[change.linha].cells[change.coluna];
-
-        const valor=reverse ? change.old : change.new;
-
-        td.innerText=valor;
-        td.classList.add("alterado");
-    },
-
-    getDelta(){
-
-        return this.changes;
     }
 
-};*/
+};
+
+
+// Inicializar depois que o HTML estiver carregado
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    dataGrid.init(configExtintores);
+
+});
+
 const schema = [
 
     { tipo:"texto" },
