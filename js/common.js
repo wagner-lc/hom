@@ -1744,38 +1744,53 @@ const dataGrid = {
     // Seletor da tabela atual
     selector: null,
 
-
-    // =====================================================
-    // INICIALIZAR
-    // =====================================================
-
     init(config) {
 
         this.config = config;
         this.selector = config.tabela;
 
-        document
-            .querySelectorAll(this.selector + " td.editavel")
-            .forEach(td => {
+        const tabela = document.querySelector(this.selector);
 
-                // Permite que a célula receba foco
-                td.tabIndex = 0;
+        if (!tabela) {
 
-                // Duplo clique começa a edição
-                td.addEventListener("dblclick", () => {
-                    this.editCell(td);
-                });
+            console.warn(
+                `DataGrid: tabela "${this.selector}" não encontrada.`
+            );
 
-            });
+            return;
+        }
+
+        // =================================================
+        // EVENT DELEGATION
+        // Funciona também para células criadas
+        // posteriormente pelo JavaScript
+        // =================================================
+
+        tabela.addEventListener("dblclick", e => {
+
+            const td = e.target.closest("td.editavel");
+
+            if (!td || !tabela.contains(td)) {
+                return;
+            }
+
+            td.tabIndex = 0;
+
+            this.editCell(td);
+
+        });
 
 
         // =================================================
-        // CTRL + Z
+        // CTRL + Z GLOBAL
         // =================================================
 
         document.addEventListener("keydown", e => {
 
-            if (e.ctrlKey && e.key.toLowerCase() === "z") {
+            if (
+                e.ctrlKey &&
+                e.key.toLowerCase() === "z"
+            ) {
 
                 e.preventDefault();
 
@@ -2096,27 +2111,6 @@ const dataGrid = {
 
     },
 
-
-    // =====================================================
-    // DESFAZER - CTRL + Z
-    // =====================================================
-
-    undo() {
-
-        const last = this.history.pop();
-
-
-        if (!last) {
-            return;
-        }
-
-
-        this.renderCell(
-            last.cell,
-            last.value
-        );
-
-    },
 
 
     // =====================================================

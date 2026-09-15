@@ -91,15 +91,35 @@ async function carregarHistoricoGas() {
             const botaoExcluir = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin')
                 ? `<button class="btn-expandir" title="Excluir inspeção" style="background:#e74c3c;" onclick="excluirGas(${item.id})">🗑️ <span>Excluir</span></button>`
                 : "";
-            return `
-            <tr>
-                <td>${formatarDataCompleta(item.data)}</td>
-                <td>${item.gas_gat1 !== null ? item.gas_gat1 : '-'}</td>
-                <td>${item.gas_gat2 !== null ? item.gas_gat2 : '-'}</td>                
-                <td>${item.obs || '-'}</td>
-                <td>${item.usuario_nome || '-'}</td>
-                <td>${botaoEditar} ${botaoExcluir}</td>
-            </tr>
+                return `
+                    <tr data-id="${item.id}">
+
+                        <td class="editavel" data-coluna="data">
+                            ${formatarDataCompleta(item.data)}
+                        </td>
+
+                        <td class="editavel" data-coluna="gas_gat1">
+                            ${item.gas_gat1 !== null ? item.gas_gat1 : '-'}
+                        </td>
+
+                        <td class="editavel" data-coluna="gas_gat2">
+                            ${item.gas_gat2 !== null ? item.gas_gat2 : '-'}
+                        </td>
+
+                        <td class="editavel" data-coluna="obs">
+                            ${item.obs || '-'}
+                        </td>
+
+                        <td>
+                            ${item.usuario_nome || '-'}
+                        </td>
+
+                        <td>
+                            ${botaoEditar} ${botaoExcluir}
+                        </td>
+
+                    </tr>
+                
         `}).join('');
 		/*Retiradas----------
         	<td>${item.consumo_gat1 !== null ? formatarConsumo(item.consumo_gat1) : '-'}</td>
@@ -260,3 +280,38 @@ window.excluirGas = function excluirGas(id) {
             });
     }
 }
+
+const configGas = {
+    tabela: ".tabela-gas",
+
+    salvar: "php/salvar_gas.php",
+
+    colunas: {
+
+        data: {
+            tipo: "date"
+        },
+
+        gas_gat1: {
+            tipo: "texto",
+        },
+
+        gas_gat2: {
+            tipo: "texto",
+        },
+
+        obs: {
+            tipo: "texto"
+        }
+
+    }
+
+};
+
+
+document.addEventListener("DOMContentLoaded", () => {
+console.log("CONFIG GAS:", configGas);
+console.log("TABELA GAS:", document.querySelector(configGas.tabela));
+    dataGrid.init(configGas);
+
+});
