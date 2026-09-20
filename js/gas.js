@@ -2,20 +2,52 @@ document.addEventListener('DOMContentLoaded', () => {
     carregarHistoricoGas();
 });
 
-function mostrarSecao(secao) {
-    document.getElementById('cadastro').style.display = secao === 'cadastro' ? 'block' : 'none';
-    document.getElementById('historico').style.display = secao === 'historico' ? 'block' : 'none';
+const configSecoesGas = {
 
-    const botoes = document.querySelectorAll('.top-bar button');
-    botoes.forEach(btn => btn.classList.remove('active'));
+    secoes: {
 
-    const ativo = secao === 'cadastro' ? botoes[0] : botoes[1];
-    ativo.classList.add('active');
+        cadastro: "cadastro",
 
-    if (secao === 'historico') {
-        carregarHistoricoGas();
+        historico: "historico"
+
+    },
+
+    botoes: ".top-bar button",
+
+    aoMostrar: {
+
+        historico: carregarHistoricoGas
+
     }
-}
+
+};
+
+const configGas = {
+    tabela: ".tabela-gas",
+
+    salvar: "php/salvar_gas.php",
+
+    colunas: {
+
+        data: {
+            tipo: "date"
+        },
+
+        gas_gat1: {
+            tipo: "texto",
+        },
+
+        gas_gat2: {
+            tipo: "texto",
+        },
+
+        obs: {
+            tipo: "texto"
+        }
+
+    }
+
+};
 
 async function salvarInspecao() {
     const gasGat1 = document.getElementById('gas_Gat1').value;
@@ -85,9 +117,6 @@ async function carregarHistoricoGas() {
         });
 
         const linhas = dados.map(item => {
-            const botaoEditar = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin') 
-            ? `<button class="btn-expandir" title="Alterar inspeção" style="background:#f1c40f;" onclick="editGas(${item.id})">✏️ <span>Alterar</span></button>`
-                : "";
             const botaoExcluir = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin')
                 ? `<button class="btn-expandir" title="Excluir inspeção" style="background:#e74c3c;" onclick="excluirGas(${item.id})">🗑️ <span>Excluir</span></button>`
                 : "";
@@ -95,7 +124,7 @@ async function carregarHistoricoGas() {
                     <tr data-id="${item.id}">
 
                         <td class="editavel" data-coluna="data">
-                            ${formatarDataCompleta(item.data)}
+                            ${formatarDataBR(item.data)}
                         </td>
 
                         <td class="editavel" data-coluna="gas_gat1">
@@ -115,15 +144,12 @@ async function carregarHistoricoGas() {
                         </td>
 
                         <td>
-                            ${botaoEditar} ${botaoExcluir}
+                            ${botaoExcluir}
                         </td>
 
                     </tr>
                 
         `}).join('');
-		/*Retiradas----------
-        	<td>${item.consumo_gat1 !== null ? formatarConsumo(item.consumo_gat1) : '-'}</td>
-            <td>${item.consumo_gat2 !== null ? formatarConsumo(item.consumo_gat2) : '-'}</td>*/
         container.innerHTML = `
             <div id="divisorH3"><h3>Histórico de Medições de Gás</h3></div>
             <div class="tabela-container">
@@ -150,6 +176,9 @@ async function carregarHistoricoGas() {
                 </table>
             </div>
         `;
+
+        dataGrid.init(configGas);
+
     } catch (err) {
         console.error(err);
         container.innerHTML = 'Erro ao carregar histórico.';
@@ -281,37 +310,3 @@ window.excluirGas = function excluirGas(id) {
     }
 }
 
-const configGas = {
-    tabela: ".tabela-gas",
-
-    salvar: "php/salvar_gas.php",
-
-    colunas: {
-
-        data: {
-            tipo: "date"
-        },
-
-        gas_gat1: {
-            tipo: "texto",
-        },
-
-        gas_gat2: {
-            tipo: "texto",
-        },
-
-        obs: {
-            tipo: "texto"
-        }
-
-    }
-
-};
-
-
-document.addEventListener("DOMContentLoaded", () => {
-console.log("CONFIG GAS:", configGas);
-console.log("TABELA GAS:", document.querySelector(configGas.tabela));
-    dataGrid.init(configGas);
-
-});

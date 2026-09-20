@@ -1,17 +1,22 @@
-function mostrarSecao(secao) {
-    document.getElementById('cadastro').style.display = secao === 'cadastro' ? 'block' : 'none';
-    document.getElementById('historico').style.display = secao === 'historico' ? 'block' : 'none';
+const configSecoesSeguranca = {
 
-    const botoes = document.querySelectorAll('.top-bar button');
-    botoes.forEach(btn => btn.classList.remove('active'));
+    secoes: {
 
-    const ativo = secao === 'cadastro' ? botoes[0] : botoes[1];
-    ativo.classList.add('active');
+        cadastro: "cadastro",
 
-    if (secao === 'historico') {
-        carregarHistoricoSeguranca();
+        historico: "historico"
+
+    },
+
+    botoes: ".top-bar button",
+
+    aoMostrar: {
+
+        historico: carregarHistoricoSeguranca
+
     }
-}
+
+};
 
 //Constante de objetos dos items
 
@@ -754,7 +759,7 @@ function exibirTudoSeguranca(dados) {
 
             <td>${registro.data_manutencao || "—"}</td>
 
-            <td>${registro.data_inspecao || ""}</td>
+            <td>${formatarDataBR(registro.data_inspecao) || ""}</td>
 
             <td>${registro.usuario || ""}</td>
 

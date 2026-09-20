@@ -1766,19 +1766,21 @@ const dataGrid = {
         // posteriormente pelo JavaScript
         // =================================================
 
-        tabela.addEventListener("dblclick", e => {
+tabela.addEventListener("dblclick", e => {
 
-            const td = e.target.closest("td.editavel");
+    console.log("DUPLO CLIQUE NO GRID:", e.target);
 
-            if (!td || !tabela.contains(td)) {
-                return;
-            }
+    const td = e.target.closest("td.editavel");
 
-            td.tabIndex = 0;
+    if (!td || !tabela.contains(td)) {
+        return;
+    }
 
-            this.editCell(td);
+    td.tabIndex = 0;
 
-        });
+    this.editCell(td);
+
+});
 
 
         // =================================================
@@ -2259,7 +2261,7 @@ const dataGrid = {
         // Datas recebem formatação visual
         if (campo?.tipo === "date") {
 
-            valor = formatarDataVisual(valor);
+            valor = formatarDataBR(valor);
 
         }
 
@@ -2393,17 +2395,18 @@ const dataGrid = {
 
 
 // =====================================================
-// FORMATAR DATA PARA EXIBIÇÃO
+// FORMATAR DATA PARA EXIBIÇÃO - BR
 // =====================================================
 
-function formatarDataVisual(data) {
+function formatarDataBR(data) {
 
     if (!data) {
-        return data;
+        return "";
     }
 
+    data = String(data).trim();
 
-    // ISO: yyyy-mm-dd
+    // YYYY-MM-DD
     if (
         data.includes("-") &&
         data.split("-")[0].length === 4
@@ -2411,38 +2414,82 @@ function formatarDataVisual(data) {
 
         const [ano, mes, dia] = data.split("-");
 
-
-        return `${dia}-${mes}-${ano}`;
-
+        return `${dia}/${mes}/${ano}`;
     }
 
+    // DD-MM-YYYY
+    if (
+        data.includes("-") &&
+        data.split("-")[0].length === 2
+    ) {
 
-    // BR: dd/mm/yyyy
+        const [dia, mes, ano] = data.split("-");
+
+        return `${dia}/${mes}/${ano}`;
+    }
+
+    // DD/MM/YYYY
     if (data.includes("/")) {
-
-        const [dia, mes, ano] = data.split("/");
-
-
-        return `${dia}-${mes}-${ano}`;
-
+        return data;
     }
-
-
-    // BR com hífen: dd-mm-yyyy
-    if (data.includes("-")) {
-
-        const partes = data.split("-");
-
-
-        if (partes[0].length === 2) {
-
-            return data;
-
-        }
-
-    }
-
 
     return data;
+}
+
+// =====================================================
+// MOSTRAR SEÇÃO
+// =====================================================
+
+function mostrarSecao(secao, configuracao) {
+
+    // Esconde todas as seções
+    Object.values(configuracao.secoes).forEach(id => {
+
+        const elemento = document.getElementById(id);
+
+        if (elemento) {
+            elemento.style.display = "none";
+        }
+
+    });
+
+
+    // Mostra a seção escolhida
+    const idSecao = configuracao.secoes[secao];
+
+    const elementoAtivo = document.getElementById(idSecao);
+
+    if (elementoAtivo) {
+        elementoAtivo.style.display = "block";
+    }
+
+
+    // Remove active de todos os botões
+    const botoes = document.querySelectorAll(
+        configuracao.botoes || ".top-bar button"
+    );
+
+    botoes.forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+
+    // Descobre qual botão corresponde à seção
+    const indice = Object.keys(configuracao.secoes).indexOf(secao);
+
+    if (indice >= 0 && botoes[indice]) {
+        botoes[indice].classList.add("active");
+    }
+
+
+    // Executa função específica da seção, se existir
+    if (
+        configuracao.aoMostrar &&
+        typeof configuracao.aoMostrar[secao] === "function"
+    ) {
+
+        configuracao.aoMostrar[secao]();
+
+    }
 
 }

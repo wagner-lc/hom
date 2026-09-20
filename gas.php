@@ -4,20 +4,7 @@ require_once "php/verifica_login.php";
 $nivel = $_SESSION['nivel_acesso'] ?? '';
 $nome = $_SESSION['usuario_nome'] ?? '';
 require_once "php/conexao.php";
-/*
-// Conecta ao banco de dados
-try {
-    $host = 'sql206.infinityfree.com';
-    $dbname = 'if0_38735832_gatman';
-    $username = 'if0_38735832';
-    $password = 'Mclaren0000007'; 
 
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-} catch (PDOException $e) {
-    die("Erro de conexão com o banco de dados: " . $e->getMessage());
-}*/
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -47,9 +34,9 @@ try {
 
             <div class="top-bar">
                 <?php if ($nivel === 'admin'): ?>
-                <button class="active" title= "Cadastro de leituras" onclick="mostrarSecao('cadastro')">📝 Cadastro</button>
+                <button class="active" title= "Cadastro de leituras" onclick="mostrarSecao('cadastro', configSecoesGas)">📝 Cadastro</button>
                 <?php endif; ?>
-                <button title= "Histórico de leituras" onclick="mostrarSecao('historico')">🗂️ Histórico</button>
+                <button title= "Histórico de leituras" onclick="mostrarSecao('historico', configSecoesGas)">🗂️ Histórico</button>
             </div>
 
             <div id="cadastro">

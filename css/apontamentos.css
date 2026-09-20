@@ -235,7 +235,7 @@ flex: 1;
 
 /* -------------------Novas cores----------------*/
 
-.tipos-tabela{
+.tipos-tabela, .tabela-padrao{
     border-collapse: collapse;
     width: 80%;
     min-width: 400px;
@@ -243,7 +243,7 @@ flex: 1;
     margin-right: auto;    
 }
 
-.historico-tabela, .tipos-tabela, .tabela-gas, .tabela-legionella, .tabela-pragas, .tabela-elevadores, .tabela-extintores, .tabela-maquinas, .tabela-alarmes {
+.tabela-padrao, .historico-tabela, .tipos-tabela, .tabela-gas, .tabela-legionella, .tabela-pragas, .tabela-elevadores, .tabela-extintores, .tabela-maquinas, .tabela-alarmes {
   background: var(--cor-form2);
   border-radius: 10px;
     box-shadow: 0 0 10px var(--cor-preto);
@@ -343,6 +343,7 @@ flex: 1;
 }
 
 /* Linhas alternadas */
+.tabela-padrao tbody tr:nth-child(even),
 .historico-tabela tbody tr:nth-child(even), 
 .tabela-legionella tbody tr:nth-child(even), 
 .tipos-tabela tbody tr:nth-child(even), 

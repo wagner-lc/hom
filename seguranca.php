@@ -58,9 +58,9 @@ if ($user_id) {
 
                 <div class="top-bar">
                     <?php if ($nivel === 'admin'): ?>
-                    <button class="active"  title="Cadastro de inspeções" onclick="mostrarSecao('cadastro')">Cadastro</button>
+                    <button class="active"  title="Cadastro de inspeções" onclick="mostrarSecao('cadastro', configSecoesSeguranca)">Cadastro</button>
                     <?php endif; ?>
-                    <button  title="Histórico de inspeções" onclick="mostrarSecao('historico')">Histórico</button>
+                    <button  title="Histórico de inspeções" onclick="mostrarSecao('historico', configSecoesSeguranca)">Histórico</button>
                 </div>
 
                 <section id="cadastro">
