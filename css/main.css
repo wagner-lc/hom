@@ -1532,3 +1532,361 @@ body.menu-oculto main > section {
 #editImageReview, #ImageReview {
   max-width: 50vw;
 }
+
+
+/* ------------------------------------------- Tabela GatMan -------------------------------------------- */
+
+/* =========================================================
+   GATMAN - PADRÃO DE TABELA
+   ========================================================= */
+
+:root {
+    --cor-primaria: #f2f0f0;
+    --cor-primaria-hover: #0056b3;
+    --cor-fundo: #f0f0f0;
+    --cor-branco: #fff;
+    --cor-texto: #222;
+    --cor-borda: #dcdcdc;
+    --cor-hover: #b4b6bb;
+    --cor-verde: #009e60;
+
+    /* Cores das linhas */
+    --cor-linha-clara: #eeeeee;
+    --cor-linha-escura: #ffffff;
+    --cor-divisoria: #d2d2d2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0.5rem;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+h1 {
+    margin: 0 0 20px;
+    font-size: 24px;
+}
+
+
+/* =========================================================
+   CONTAINER DA TABELA
+   ========================================================= */
+
+.tabela-container {
+    width: 100%;
+    margin: 1rem 0;
+
+    max-height: 85vh;
+
+    overflow-x: auto;
+    overflow-y: auto;
+
+    background: var(--cor-branco);
+    border: 1px solid var(--cor-borda);
+    border-radius: 10px;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.tabela-container::-webkit-scrollbar {
+    width: 0;
+    height: 8px;
+}
+
+.tabela-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.tabela-container::-webkit-scrollbar-thumb {
+    background: #bbb;
+    border-radius: 10px;
+}    
+/* =========================================================
+   TABELA
+   ========================================================= */
+
+.tabela-gatman {
+    width: 100%;
+    min-width: 1100px;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    table-layout: auto;
+    margin: 0.5rem;
+}
+
+
+/* =========================================================
+   CABEÇALHO
+   ========================================================= */
+
+.tabela-gatman thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    padding: 12px 10px;
+
+    background: var(--cor-primaria);
+    color: var(--cor-verde);
+
+    border-bottom: 2px solid black;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    text-align: center;
+    white-space: nowrap;
+}
+
+
+/* Cantos superiores */
+
+.tabela-gatman thead th:first-child {
+    border-top-left-radius: 9px;
+}
+
+.tabela-gatman thead th:last-child {
+    border-top-right-radius: 9px;
+}
+
+
+/* =========================================================
+   CÉLULAS
+   ========================================================= */
+
+.tabela-gatman tbody td {
+    position: relative;
+
+    padding: 10px;
+
+    border: none;
+
+    font-size: 13px;
+
+    text-align: center;
+    vertical-align: middle;
+}
+
+
+/* =========================================================
+   DIVISÓRIA ENTRE COLUNAS
+   ========================================================= */
+
+/*
+   A linha começa em 25% da altura da célula
+   e termina em 75%.
+
+   Assim ela não encosta nem no teto
+   nem no piso da linha.
+*/
+
+/* Divisórias das colunas */
+.tabela-gatman thead th + th::before,
+.tabela-gatman tbody td + td::before {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    top: 25%;
+
+    width: 1px;
+    height: 50%;
+
+    background: var(--cor-divisoria);
+}
+
+/* =========================================================
+   LINHAS ALTERNADAS
+   ========================================================= */
+
+.tabela-gatman tbody tr:nth-child(odd) {
+    background: var(--cor-linha-escura);
+}
+
+.tabela-gatman tbody tr:nth-child(even) {
+    background: var(--cor-linha-clara);
+}
+
+
+/* =========================================================
+   HOVER
+   ========================================================= */
+
+.tabela-gatman tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+.tabela-gatman tbody tr:hover {
+    background: var(--cor-hover);
+}
+
+
+/* =========================================================
+   CANTOS INFERIORES
+   ========================================================= */
+
+.tabela-gatman tbody tr:last-child td:first-child {
+    border-bottom-left-radius: 9px;
+}
+
+.tabela-gatman tbody tr:last-child td:last-child {
+    border-bottom-right-radius: 9px;
+}
+
+
+/* =========================================================
+   COLUNAS
+   ========================================================= */
+
+.tabela-gatman th:nth-child(1),
+.tabela-gatman td:nth-child(1) {
+    width: 105px;
+    white-space: nowrap;
+}
+
+.tabela-gatman th:nth-child(2),
+.tabela-gatman td:nth-child(2) {
+    width: 130px;
+    white-space: nowrap;
+}
+
+.tabela-gatman th:nth-child(3),
+.tabela-gatman td:nth-child(3) {
+    min-width: 180px;
+}
+
+.tabela-gatman th:nth-child(4),
+.tabela-gatman td:nth-child(4) {
+    min-width: 180px;
+}
+
+.tabela-gatman th:nth-child(5),
+.tabela-gatman td:nth-child(5) {
+    min-width: 260px;
+}
+
+.tabela-gatman th:nth-child(6),
+.tabela-gatman td:nth-child(6) {
+    width: 100px;
+}
+
+.tabela-gatman th:nth-child(7),
+.tabela-gatman td:nth-child(7) {
+    width: 120px;
+    white-space: nowrap;
+}
+
+.tabela-gatman th:nth-child(8),
+.tabela-gatman td:nth-child(8) {
+    width: 105px;
+}
+
+
+/* =========================================================
+   BOTÕES
+   ========================================================= */
+
+.btn {
+    border: none;
+    border-radius: 5px;
+
+    padding: 6px 9px;
+
+    cursor: pointer;
+
+    font-size: 12px;
+
+    transition: 0.15s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+
+/* Anexo */
+
+.btn-anexo {
+    background: #e9f2ff;
+    color: var(--cor-primaria);
+}
+
+.btn-anexo:hover {
+    background: #d7e8ff;
+}
+
+
+/* =========================================================
+   AÇÕES
+   ========================================================= */
+
+.acoes {
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    gap: 5px;
+}
+
+
+/* Editar */
+
+.btn-editar {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.btn-editar:hover {
+    background: #ffe69c;
+}
+
+
+/* Excluir */
+
+.btn-excluir {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.btn-excluir:hover {
+    background: #f1b0b7;
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+  body {
+      padding: 15px;
+  }
+
+  h1 {
+      font-size: 20px;
+  }
+
+  .tabela-container {
+    margin: 0;
+    max-height: 95vh;
+  }
+  .tabela-gatman {
+      min-width: 1000px;
+  }
+}

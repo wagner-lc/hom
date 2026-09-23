@@ -23,7 +23,7 @@ const configSecoesGas = {
 };
 
 const configGas = {
-    tabela: ".tabela-gas",
+    tabela: ".tabela-gatman",
 
     salvar: "php/salvar_gas.php",
 
@@ -81,10 +81,12 @@ async function salvarInspecao() {
         mostrarMensagem('Erro de rede ao salvar!', 'vermelho');
     }
 }
+
 function limparCamposGas() {
     document.getElementById('gas_Gat1').value = '';
     document.getElementById('gas_Gat2').value = '';
     document.getElementById('obs').value = '';
+    document.getElementById('data').value = '';
 }
 
 async function carregarHistoricoGas() {
@@ -153,15 +155,7 @@ async function carregarHistoricoGas() {
         container.innerHTML = `
             <div id="divisorH3"><h3>Histórico de Medições de Gás</h3></div>
             <div class="tabela-container">
-                <table class="tabela-gas" data-titulo="Medições de gás">
-                    <colgroup>
-                    	<col style="width: 15%;">
-                        <col style="width: 13%;">
-                        <col style="width: 12%;">
-                        <col style="width: 25%;">
-                        <col style="width: 15%;">
-                        <col style="width: 30%;">
-              		</colgroup>
+                <table class="tabela-gatman" data-titulo="Medições de gás">
               		<thead>
                         <tr>
                             <th>Data</th>
@@ -169,7 +163,6 @@ async function carregarHistoricoGas() {
                             <th>GAT 2</th>
                             <th>Observações</th>
                             <th>Usuário</th>
-                            <th>Ações</th>
                         </tr>
                     </thead>
                     <tbody>${linhas}</tbody>
@@ -184,7 +177,7 @@ async function carregarHistoricoGas() {
         container.innerHTML = 'Erro ao carregar histórico.';
     }
 }
-
+/*
 // Função para formatar o consumo
 function formatarConsumo(consumo) {
     if (consumo > 0) {
@@ -287,7 +280,7 @@ async function salvarEditGas() {
     }
 
 }
-
+*/
 window.excluirGas = function excluirGas(id) {
     if (confirm('Tem certeza que deseja excluir esta leitura?')) {
         console.log("Excluindo ID:", id); // 👈 debug
