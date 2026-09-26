@@ -2493,3 +2493,297 @@ function mostrarSecao(secao, configuracao) {
     }
 
 }
+
+// =====================================================
+// MODAL - MOTOR GENÉRICO
+// =====================================================
+
+const modalGatman = {
+
+    elemento: null,
+
+    abrir(config) {
+
+        // Se já existir um modal, remove
+        if (this.elemento) {
+            this.fechar();
+        }
+
+        // Cria o modal
+        const modal = document.createElement("div");
+
+        modal.className = "modal-gatman";
+
+        modal.innerHTML = `
+            <div class="modal-gatman-conteudo">
+
+                <div class="modal-gatman-header">
+                    <h3>${config.titulo || "Novo registro"}</h3>
+
+                    <button
+                        type="button"
+                        class="modal-gatman-fechar"
+                        title="Fechar"
+                    >×</button>
+                </div>
+
+                <div class="modal-gatman-body">
+
+                    <form id="formModalGatman">
+
+                        <div class="linha-form">
+
+                            ${this.criarCampos(config.campos || [])}
+
+                        </div>
+
+                        <div class="botoes-form">
+
+                            <button
+                                type="button"
+                                class="salvar-btn"
+                                data-acao="cancelar"
+                            >
+                                ❌ Cancelar
+                            </button>
+
+                            <button
+                                type="submit"
+                                class="salvar-btn"
+                            >
+                                💾 Salvar
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        this.elemento = modal;
+
+        const form = modal.querySelector("#formModalGatman");
+
+        form.addEventListener("submit", e => {
+
+            e.preventDefault();
+
+            const dados = {};
+
+            new FormData(form).forEach((valor, campo) => {
+
+                dados[campo] = valor;
+
+            });
+
+            if (typeof config.salvar === "function") {
+
+                config.salvar(dados);
+
+            }
+
+        });
+        // Botão X
+        modal
+            .querySelector(".modal-gatman-fechar")
+            .addEventListener("click", () => {
+                this.fechar();
+            });
+
+        // Botão Cancelar
+        modal
+            .querySelector('[data-acao="cancelar"]')
+            .addEventListener("click", () => {
+                this.fechar();
+            });
+
+        // Clicar fora do conteúdo fecha
+        modal.addEventListener("click", e => {
+
+            if (e.target === modal) {
+                this.fechar();
+            }
+
+        });
+
+        // ESC fecha
+        document.addEventListener(
+            "keydown",
+            this.fecharComEsc
+        );
+
+    },
+
+    criarCampos(campos) {
+
+        return campos.map(campo => {
+
+            let input = "";
+
+            if (campo.tipo === "textarea") {
+
+                input = `
+                    <textarea
+                        id="${campo.id}"
+                        name="${campo.id}"
+                        placeholder="${campo.placeholder || ""}"
+                    ></textarea>
+                `;
+
+            } else {
+
+                input = `
+                    <input
+                        type="${campo.tipo || "text"}"
+                        id="${campo.id}"
+                        name="${campo.id}"
+                        placeholder="${campo.placeholder || ""}"
+                    >
+                `;
+
+            }
+
+            return `
+                <div class="campo-form">
+
+                    <label for="${campo.id}">
+                        ${campo.label}
+                    </label>
+
+                    ${input}
+
+                </div>
+            `;
+
+        }).join("");
+
+    },
+
+    fechar() {
+
+        if (!this.elemento) {
+            return;
+        }
+
+        this.elemento.remove();
+
+        this.elemento = null;
+
+        document.removeEventListener(
+            "keydown",
+            this.fecharComEsc
+        );
+
+    },
+
+    fecharComEsc(e) {
+
+        if (e.key === "Escape") {
+            modalGatman.fechar();
+        }
+
+    }
+
+};
+
+// =====================================================
+// EXCLUIR DADOS
+// =====================================================
+
+// =====================================================
+// SELEÇÃO DE LINHAS - MOTOR GENÉRICO
+// =====================================================
+
+const selecaoTabela = {
+
+    tabela: null,
+    botaoExcluir: null,
+    linhasSelecionadas: [],
+
+    init(config) {
+
+        this.tabela = document.querySelector(config.tabela);
+        this.botaoExcluir = document.querySelector(config.botaoExcluir);
+
+        this.linhasSelecionadas = [];
+
+        if (!this.tabela || !this.botaoExcluir) {
+            return;
+        }
+
+        this.tabela.addEventListener("click", e => {
+
+            const linha = e.target.closest("tbody tr");
+
+            if (!linha) {
+                return;
+            }
+
+            this.alternarSelecao(linha);
+        });
+
+        this.botaoExcluir.addEventListener("click", () => {
+
+            if (this.linhasSelecionadas.length === 0) {
+                return;
+            }
+
+            const ids = this.linhasSelecionadas.map(
+                linha => linha.dataset.id
+            );
+
+            if (typeof config.excluir === "function") {
+
+                config.excluir(ids);
+            }
+
+        });
+    },
+
+    alternarSelecao(linha) {
+
+        const indice = this.linhasSelecionadas.indexOf(linha);
+
+        // ---------------------------------------------
+        // JÁ ESTÁ SELECIONADA → DESMARCA
+        // ---------------------------------------------
+
+        if (indice !== -1) {
+
+            linha.classList.remove("linha-selecionada");
+
+            this.linhasSelecionadas.splice(indice, 1);
+
+        }
+
+        // ---------------------------------------------
+        // NÃO ESTÁ SELECIONADA → SELECIONA
+        // ---------------------------------------------
+
+        else {
+
+            linha.classList.add("linha-selecionada");
+
+            this.linhasSelecionadas.push(linha);
+        }
+
+        // ---------------------------------------------
+        // BOTÃO
+        // ---------------------------------------------
+
+        if (this.linhasSelecionadas.length > 0) {
+
+            this.botaoExcluir.style.display = "block";
+
+        } else {
+
+            this.botaoExcluir.style.display = "none";
+        }
+    }
+
+};

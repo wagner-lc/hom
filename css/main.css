@@ -1867,7 +1867,123 @@ h1 {
     background: #f1b0b7;
 }
 
+/* =====================================================
+   MODAL GATMAN
+   ===================================================== */
 
+.modal-gatman {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 9999;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: rgba(0, 0, 0, 0.65);
+
+    padding: 1rem;
+}
+
+
+.modal-gatman-conteudo {
+
+    width: min(600px, 100%);
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    background: var(--cor-fundo, #fff);
+
+    border-radius: 12px;
+
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+
+    animation: abrirModalGatman 0.2s ease;
+}
+
+
+.modal-gatman-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 1rem 1.25rem;
+
+    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+
+.modal-gatman-header h3 {
+
+    margin: 0;
+}
+
+
+.modal-gatman-fechar {
+
+    border: none;
+
+    background: transparent;
+
+    font-size: 1.8rem;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+    padding: 0.25rem 0.5rem;
+}
+
+
+.modal-gatman-body {
+
+    padding: 1.25rem;
+}
+
+
+@keyframes abrirModalGatman {
+
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+}
+
+.historico-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+#btnExcluirGas {
+    display: none;
+}
+/*Seleção de linha de tabela*/
+.tabela-gatman tbody tr.linha-selecionada td {
+    background: var(--cor-primaria);
+    color: var(--cor-branca, #fff);
+}
+.tabela-gatman tbody tr.linha-selecionada:hover td {
+    background: var(--cor-primaria);
+    color: var(--cor-branca, #fff);
+}
 /* =========================================================
    RESPONSIVIDADE
    ========================================================= */

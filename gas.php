@@ -28,81 +28,23 @@ require_once "php/conexao.php";
     </header>
     <main>
         <section id="apontamentos">
-            <div id="divisorH2">
+
+            <div id="divisorH2" class="titulo-com-acao">
                 <h2>Leitura de Gás</h2>
-            </div>
 
-            <div class="top-bar">
                 <?php if ($nivel === 'admin'): ?>
-                <button class="active" title= "Cadastro de leituras" onclick="mostrarSecao('cadastro', configSecoesGas)">📝 Cadastro</button>
-                <?php endif; ?>
-                <button title= "Histórico de leituras" onclick="mostrarSecao('historico', configSecoesGas)">🗂️ Histórico</button>
-            </div>
-
-            <div id="cadastro">
-                <?php if ($nivel === 'admin'): ?>
-                <div id="divisorH3">
-                    <h3>Gás</h3>
-                </div>
-
-                <div class="form-container">
-                    <div class="linha-form">
-                        <div class="campo-form">
-							<label for="data">Data:</label>
-                            <input type="date" id="data" name="data">
-                        </div>
-                        <div class="campo-form">
-                            <label for="obs">Observações:</label>
-                            <input type="text" id="obs" name="obs">
-                        </div>
-                        <div class="campo-form">
-                            <label for="gas_Gat1">Gat 1</label>
-                            <input type="number" name="gas_Gat1" id="gas_Gat1" placeholder="Leitura do GAT 1">
-                        </div>
-                        <div class="campo-form">
-                            <label for="gas_Gat2">Gat 2</label>
-                            <input type="number" name="gas_Gat2" id="gas_Gat2" placeholder="Leitura do GAT 2">
-                        </div>
-                </div>
-                    <div class="botoes-form">
-                        <button title= "Salvar medição" class="salvar-btn" onclick="salvarInspecao()">💾 Salvar</button>
-                    </div>
-                </div>
+                <button
+                    type="button"
+                    class="btn-adicionar"
+                    title="Nova leitura de gás"
+                    onclick="abrirModalGas()"
+                >＋</button>
                 <?php endif; ?>
             </div>
-                <!--Edição-->
-            <div class="editFormContainer" id="editFormContainer" style="display: none;">
-                <h3 style="text-align:center; margin-top:0;"><i class="fas fa-tools"></i> Alterar leitura de gás</h3>
-                <input type="hidden" id="editId" name="id">
 
-                <div class="linha-form">
-                    <div class="campo-form">
-                        <label for="data">Data:</label>
-                        <input type="date" id="editData" name="data">
-                    </div>
-                    <div class="campo-form">
-                        <label for="obs">Observações:</label>
-                        <input type="text" id="editObs" name="obs">
-                    </div>
-                    <div class="campo-form">
-                        <label for="gas_Gat1">Gat 1</label>
-                        <input type="number" name="gas_Gat1" id="editGasGat1" placeholder="Leitura do GAT 1">
-                    </div>
-                    <div class="campo-form">
-                        <label for="gas_Gat2">Gat 2</label>
-                        <input type="number" name="gas_Gat2" id="editGasGat2" placeholder="Leitura do GAT 2">
-                    </div>
-                </div>
-                <div class="botoes-form">
-                    <button title= "Cancelar edição" class="salvar-btn" onclick="cancelarEditGas()">❌ Cancelar</button>
-                    <button title= "Salvar edição" class="salvar-btn" onclick="salvarEditGas()">💾 Salvar</button>
-                </div>
-            </div>
-            <div id="historico" style="display: none;">
+            <div id="historico">
                 <div id="historicoGas"></div>
-            </div> 
-            
-
+            </div>
 
         </section>
     </main>

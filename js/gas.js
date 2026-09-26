@@ -1,27 +1,14 @@
+// =====================================================
+// CARREGA TABELA AO ABRIR A PÁGINA
+// =====================================================
+
 document.addEventListener('DOMContentLoaded', () => {
     carregarHistoricoGas();
 });
 
-const configSecoesGas = {
-
-    secoes: {
-
-        cadastro: "cadastro",
-
-        historico: "historico"
-
-    },
-
-    botoes: ".top-bar button",
-
-    aoMostrar: {
-
-        historico: carregarHistoricoGas
-
-    }
-
-};
-
+// =====================================================
+// ABASTECE O DATAGRID
+// =====================================================
 const configGas = {
     tabela: ".tabela-gatman",
 
@@ -49,45 +36,108 @@ const configGas = {
 
 };
 
-async function salvarInspecao() {
-    const gasGat1 = document.getElementById('gas_Gat1').value;
-    const gasGat2 = document.getElementById('gas_Gat2').value;
-    const obs     = document.getElementById('obs').value;
-    const data    = document.getElementById('data').value; // <- pega a data (YYYY-MM-DD)
+// =====================================================
+// MODAL - CADASTRO
+// =====================================================
 
-    const dados = new FormData();
-    dados.append('gas_gat1', gasGat1);
-    dados.append('gas_gat2', gasGat2);
-    dados.append('obs', obs);
-    dados.append('data', data); // <- envia pro PHP
+const configModalGas = {
 
+    titulo: "Nova leitura de gás",
 
-    try {
-        const resposta = await fetch('php/salvar_gas.php', {
-            method: 'POST',
-            body: dados
-        });
+    campos: [
 
-        const resultado = await resposta.json();
+        {
+            id: "data",
+            tipo: "date",
+            label: "Data"
+        },
 
-        if (resultado.success) {
-            mostrarMensagem('Medição salva com sucesso!', 'verde');
-            limparCamposGas();
-        } else {
-            mostrarMensagem('Erro ao salvar: ' + resultado.message, 'vermelho');
+        {
+            id: "obs",
+            tipo: "text",
+            label: "Observações",
+            placeholder: "Observações"
+        },
+
+        {
+            id: "gas_gat1",
+            tipo: "number",
+            label: "GAT 1",
+            placeholder: "Leitura do GAT 1"
+        },
+
+        {
+            id: "gas_gat2",
+            tipo: "number",
+            label: "GAT 2",
+            placeholder: "Leitura do GAT 2"
         }
-    } catch (erro) {
-        console.error(erro);
-        mostrarMensagem('Erro de rede ao salvar!', 'vermelho');
+
+    ],
+
+    salvar: async dados => {
+
+        try {
+
+            const resposta = await fetch(
+                "php/salvar_gas.php",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+
+                    body: new URLSearchParams(dados)
+                }
+            );
+
+            const resultado = await resposta.json();
+
+            if (!resultado.success) {
+
+                console.error(
+                    "Erro ao salvar:",
+                    resultado.message
+                );
+
+                return;
+            }
+
+            console.log(
+                "Nova leitura salva com sucesso!"
+            );
+
+            modalGatman.fechar();
+
+            carregarHistoricoGas();
+
+        } catch (erro) {
+
+            console.error(
+                "Erro ao salvar leitura:",
+                erro
+            );
+
+        }
+
     }
+
+};
+
+// =====================================================
+// MODAL - ABRIR
+// =====================================================
+
+function abrirModalGas() {
+
+    modalGatman.abrir(configModalGas);
+
 }
 
-function limparCamposGas() {
-    document.getElementById('gas_Gat1').value = '';
-    document.getElementById('gas_Gat2').value = '';
-    document.getElementById('obs').value = '';
-    document.getElementById('data').value = '';
-}
+// =====================================================
+// CARREGAR DADOS DA TABELA
+// =====================================================
 
 async function carregarHistoricoGas() {
     const container = document.getElementById('historicoGas');
@@ -118,11 +168,21 @@ async function carregarHistoricoGas() {
                 ? item.gas_gat2 - anterior.gas_gat2 : null;
         });
 
+        const botaoExcluir = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin')
+            ? `
+                <button
+                    id="btnExcluirGas"
+                    class="btn-expandir"
+                    type="button"
+                    title="Excluir inspeção"
+                >
+                    🗑️ <span>Excluir</span>
+                </button>
+            `
+            : "";
+
         const linhas = dados.map(item => {
-            const botaoExcluir = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin')
-                ? `<button class="btn-expandir" title="Excluir inspeção" style="background:#e74c3c;" onclick="excluirGas(${item.id})">🗑️ <span>Excluir</span></button>`
-                : "";
-                return `
+                        return `
                     <tr data-id="${item.id}">
 
                         <td class="editavel" data-coluna="data">
@@ -145,18 +205,25 @@ async function carregarHistoricoGas() {
                             ${item.usuario_nome || '-'}
                         </td>
 
-                        <td>
-                            ${botaoExcluir}
-                        </td>
-
                     </tr>
                 
         `}).join('');
         container.innerHTML = `
-            <div id="divisorH3"><h3>Histórico de Medições de Gás</h3></div>
+            <div class="historico-cabecalho">
+
+                <div id="divisorH3">
+                    <h3>Histórico de Medições de Gás</h3>
+                </div>
+
+                ${botaoExcluir}
+
+            </div>
+
             <div class="tabela-container">
+
                 <table class="tabela-gatman" data-titulo="Medições de gás">
-              		<thead>
+
+                    <thead>
                         <tr>
                             <th>Data</th>
                             <th>GAT 1</th>
@@ -165,141 +232,123 @@ async function carregarHistoricoGas() {
                             <th>Usuário</th>
                         </tr>
                     </thead>
-                    <tbody>${linhas}</tbody>
+
+                    <tbody>
+                        ${linhas}
+                    </tbody>
+
                 </table>
+
             </div>
         `;
 
         dataGrid.init(configGas);
+
+        selecaoTabela.init({
+            tabela: ".tabela-gatman",
+            botaoExcluir: "#btnExcluirGas",
+
+            excluir: id => {
+                excluirGas(id);
+            }
+        });
 
     } catch (err) {
         console.error(err);
         container.innerHTML = 'Erro ao carregar histórico.';
     }
 }
-/*
-// Função para formatar o consumo
-function formatarConsumo(consumo) {
-    if (consumo > 0) {
-        return `<span style="color: red;">▲ ${consumo}</span>`;
-    } else if (consumo < 0) {
-        return `<span style="color: green;">▼ ${Math.abs(consumo)}</span>`;
-    } else {
-        return '<span style="color: blue;">-</span>';
+
+// =====================================================
+// EXCLUIR DADOS
+// =====================================================
+selecaoTabela.init({
+    tabela: ".tabela-gatman",
+    botaoExcluir: "#btnExcluirGas",
+
+    excluir: ids => {
+
+        console.log("IDs selecionados:", ids);
+
+        ids.forEach(id => {
+            console.log("Excluir:", id);
+        });
+
     }
-}
+});
 
-// Função para formatar o mês abreviado
-function formatarMesAbreviado(mesAno) {
-    const [mes] = mesAno.split('/');
-    const meses = {
-        'January': 'Janeiro', 'February': 'Fevereiro', 'March': 'Março',
-        'April': 'Abril', 'May': 'Maio', 'June': 'Junho',
-        'July': 'Julho', 'August': 'Agosto', 'September': 'Setembro',
-        'October': 'Outubro', 'November': 'Novembro', 'December': 'Dezembro'
-    };
-    return meses[mes];
-}
-function formatarDataCompleta(dataISO) {
-    if (!dataISO) return '-';
-    const data = new Date(dataISO);
-    return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-}
+window.excluirGas = function excluirGas(ids) {
 
-async function editGas(id) {
-    //Mostrar o form
-    const show = document.getElementById("editFormContainer");
-    show.style.display = (show) ? "block" : "none";
-    //Associa o id
-    document.getElementById("editId").value = id;
-    const acao = "buscar";
-    
-    const formData = new FormData();
+    if (!Array.isArray(ids)) {
+        ids = [ids];
+    }
 
+    if (ids.length === 0) {
+        return;
+    }
 
-    formData.append("acao", acao);
-    formData.append("id", id);
-    try {
-        //Solicita os dados
-        const res = await fetch("php/editar_gas.php", {method: "POST", body: formData});
-        //Recebe os dados
-        const json = await res.json();
-        //Preenche o form
-        document.getElementById("editData").value = json.dados.data;
-        document.getElementById("editGasGat1").value = json.dados.gas_gat1;
-        document.getElementById("editGasGat2").value = json.dados.gas_gat2;
-        document.getElementById("editObs").value = json.dados.obs;        
-    } catch (error) {
-        console.error(error);
-        mostrarMensagem("Erro ao salvar registro", "error")        
-    }    
-}
+    const confirmar = confirm(
+        ids.length === 1
+            ? "Tem certeza que deseja excluir esta leitura?"
+            : `Tem certeza que deseja excluir ${ids.length} leituras?`
+    );
 
-function cancelarEditGas() {
-    const close = document.getElementById("editFormContainer");
-    close.style.display = (close) ? "none" : "block";
-}
+    if (!confirmar) {
+        return;
+    }
 
-async function salvarEditGas() {
-    const id = document.getElementById("editId").value;
-    const data = document.getElementById("editData").value;
-    const gasGat1 = document.getElementById("editGasGat1").value;
-    const gasGat2 = document.getElementById("editGasGat2").value;
-    const obs = document.getElementById("editObs").value;
-    const acao = "editar";
-    
+    console.log("IDs selecionados para excluir:", ids);
 
-    const formData = new FormData();
+    fetch("php/excluir_gas.php", {
+        method: "POST",
 
-    formData.append("acao", acao);
-    formData.append("id", id);
-    formData.append("data", data);
-    formData.append("gas_gat1", gasGat1);
-    formData.append("gas_gat2", gasGat2);
-    formData.append("obs", obs);
-    
-    try{
-        const res = await fetch("php/editar_gas.php", {method: "POST", body: formData});
-        //Recebe os dados
-        const json = await res.json();
+        headers: {
+            "Content-Type": "application/json"
+        },
 
-        mostrarMensagem(json.message, json.success ? "success" : "error");
+        body: JSON.stringify({
+            ids: ids
+        })
+    })
 
-        if (json.success) {
+    .then(response => response.text())
 
-            document.getElementById("editData").value = "";            
-            document.getElementById("editGasGat1").value = "";
-            document.getElementById("editGasGat2").value = "";
-            document.getElementById("editObs").value = "";
+    .then(text => {
+
+        console.log("Resposta bruta:", text);
+
+        const data = JSON.parse(text);
+
+        if (data.success) {
+
+            mostrarMensagem(
+                data.message || "Leituras excluídas com sucesso!",
+                "sucesso"
+            );
 
             carregarHistoricoGas();
-        }
-    } catch(error){
-        console.error(error);
-        mostrarMensagem("Erro ao salvar registro", "error");
-    }
 
-}
-*/
-window.excluirGas = function excluirGas(id) {
-    if (confirm('Tem certeza que deseja excluir esta leitura?')) {
-        console.log("Excluindo ID:", id); // 👈 debug
-        fetch(`php/excluir_gas.php?id=${id}`)
-            .then(response => response.text()) // 👈 veja o retorno bruto
-            .then(text => {
-                console.log("Resposta bruta:", text);
-                const data = JSON.parse(text);
-                if (data.success) {
-                    mostrarMensagem("Inspeção excluída com sucesso!", "sucesso");
-                    carregarHistoricoGas();
-                } else {
-                    alert('Erro ao excluir: ' + (data.error || data.message || 'Erro desconhecido'));
-                }
-            })
-            .catch(error => {
-                console.error('Erro:', error);
-                mostrarMensagem('Erro ao excluir inspeção, por favor tente mais tarde!', "erro");
-            });
-    }
-}
+        } else {
+
+            mostrarMensagem(
+                "Erro ao excluir: " +
+                (data.error || data.message || "Erro desconhecido"),
+                "erro"
+            );
+        }
+
+    })
+
+    .catch(error => {
+
+        console.error("Erro:", error);
+
+        mostrarMensagem(
+            "Erro ao excluir leituras, por favor tente mais tarde!",
+            "erro"
+        );
+
+    });
+};
+
 

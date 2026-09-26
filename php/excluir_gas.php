@@ -1,77 +1,114 @@
 <?php
-header('Content-Type: application/json');
-require_once __DIR__ . '/conexao.php';
+
+require_once "conexao.php";
 session_start();
 require_once "log.php";
+
 $usuarioId = $_SESSION['usuario_id'] ?? 0;
 $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
 
+header("Content-Type: application/json; charset=utf-8");
 
 try {
-    // Verifica se a conexão com o banco está ativa
-    if (!$pdo) {
-        throw new Exception("Erro na conexão com o banco de dados");
+
+    // ==========================================
+    // RECEBER IDS
+    // ==========================================
+
+    $entrada = file_get_contents("php://input");
+
+    $dados = json_decode($entrada, true);
+
+    $ids = $dados['ids'] ?? [];
+
+    if (!is_array($ids) || empty($ids)) {
+
+        echo json_encode([
+            "success" => false,
+            "error" => "ID inválido ou não fornecido"
+        ]);
+
+        exit;
     }
 
-    // Pega o ID da URL (GET) em vez do corpo (POST) para compatibilidade com o fetch do JavaScript
-    $id = $_GET['id'] ?? null;
 
-    if (!$id || !is_numeric($id)) {
-        throw new Exception("ID inválido ou não fornecido");
+    // ==========================================
+    // VALIDAR IDS
+    // ==========================================
+
+    $ids = array_map('intval', $ids);
+
+    $ids = array_filter($ids, function ($id) {
+        return $id > 0;
+    });
+
+    $ids = array_values($ids);
+
+    if (empty($ids)) {
+
+        echo json_encode([
+            "success" => false,
+            "error" => "IDs inválidos"
+        ]);
+
+        exit;
     }
 
-    // Prepara e executa a exclusão
-    $stmtBusca = $pdo->prepare("SELECT data, gas_gat1, gas_gat2, obs FROM medicao_gas WHERE id = :id");
-    $stmtBusca->bindParam(':id', $id, PDO::PARAM_INT);
-    $stmtBusca->execute();
 
-    $gas = $stmtBusca->fetch(PDO::FETCH_ASSOC);
+    // ==========================================
+    // MONTAR PLACEHOLDERS
+    // ==========================================
 
-    if (!$gas) {
-        throw new Exception("Registro não encontrado");
-    }
+    $placeholders = implode(
+        ',',
+        array_fill(0, count($ids), '?')
+    );
 
-    $data = $gas['data'] ?? '';
-    $gas_gat1 = $gas['gas_gat1'] ?? '';
-    $gas_gat2 = $gas['gas_gat2'] ?? '';
-    $obs = $gas['obs'] ?? '';
 
-    $stmt = $pdo->prepare("DELETE FROM medicao_gas WHERE id = :id");
-    $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-    
-    if (!$stmt->execute()) {
-        $errorInfo = $stmt->errorInfo();
-        throw new Exception("Erro ao executar a exclusão: " . $errorInfo[2]);
-    }
+    // ==========================================
+    // EXCLUIR
+    // ==========================================
 
-    // Verifica se alguma linha foi afetada
-    if ($stmt->rowCount() === 0) {
-        throw new Exception("Nenhuma inspeção encontrada com o ID fornecido");
-    }
+    $sql = "
+        DELETE FROM medicao_gas
+        WHERE id IN ($placeholders)
+    ";
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute($ids);
+
+
+    // ==========================================
+    // LOG
+    // ==========================================
+
     registrarLog(
         $pdo,
         $usuarioId,
         $nome,
         "DELETE",
         "Apontamentos - Leitura de gás",
-        "deletou uma leitura de gás."
+        "excluiu " . count($ids) . " leitura(s) de gás."
     );
-    
-    // Retorna sucesso
+
+
+    // ==========================================
+    // RESPOSTA
+    // ==========================================
+
     echo json_encode([
-        'success' => true,
-        'message' => 'Inspeção excluída'
+        "success" => true,
+        "message" => count($ids) . " leitura(s) excluída(s) com sucesso."
     ]);
 
-} catch (PDOException $e) {
-    echo json_encode([
-        'success' => false,
-        'error' => 'Erro no banco de dados: ' . $e->getMessage()
-    ]);
 } catch (Exception $e) {
+
+    http_response_code(500);
+
     echo json_encode([
-        'success' => false,
-        'error' => $e->getMessage()
+        "success" => false,
+        "error" => $e->getMessage()
     ]);
 }
 ?>
