@@ -41,6 +41,7 @@ require_once "php/conexao.php";
                 >＋</button>
                 <?php endif; ?>
             </div>
+            <div class="breadcrumb-gatman"></div>
 
             <div id="historico">
                 <div id="historicoGas"></div>

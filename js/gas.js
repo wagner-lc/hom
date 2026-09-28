@@ -3,6 +3,7 @@
 // =====================================================
 
 document.addEventListener('DOMContentLoaded', () => {
+    breadcrumbGatman.iniciar(configBreadcrumbGas);
     carregarHistoricoGas();
 });
 
@@ -351,4 +352,27 @@ window.excluirGas = function excluirGas(ids) {
     });
 };
 
+// =====================================================
+// BREADCRUMB
+// =====================================================
 
+const configBreadcrumbGas = {
+
+    container: ".breadcrumb-gatman",
+
+    inicioUrl: "manutencoes.php",
+
+    itens: [
+
+        {
+            nome: "Apontamentos",
+            url: "apontamentos.php"
+        },
+
+        {
+            nome: "Leitura de Gás"
+        }
+
+    ]
+
+};

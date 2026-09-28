@@ -2787,3 +2787,64 @@ const selecaoTabela = {
     }
 
 };
+
+// =====================================================
+// BREADCRUMB - NAVEGAÇÃO GLOBAL
+// =====================================================
+
+const breadcrumbGatman = {
+
+    iniciar(config) {
+
+        const container = document.querySelector(
+            config.container || ".breadcrumb-gatman"
+        );
+
+        if (!container) {
+            console.warn("Breadcrumb GatMan: container não encontrado.");
+            return;
+        }
+
+        let html = `
+            <a href="${config.inicioUrl || "index.php"}" class="breadcrumb-inicio">
+                🏠
+            </a>
+        `;
+
+        if (config.itens && config.itens.length) {
+
+            config.itens.forEach((item, index) => {
+
+                html += `
+                    <span class="breadcrumb-separador">›</span>
+                `;
+
+                const ultimo = index === config.itens.length - 1;
+
+                if (ultimo || !item.url) {
+
+                    html += `
+                        <span class="breadcrumb-atual">
+                            ${item.nome}
+                        </span>
+                    `;
+
+                } else {
+
+                    html += `
+                        <a href="${item.url}" class="breadcrumb-link">
+                            ${item.nome}
+                        </a>
+                    `;
+
+                }
+
+            });
+
+        }
+
+        container.innerHTML = html;
+
+    }
+
+};
