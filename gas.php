@@ -27,27 +27,161 @@ require_once "php/conexao.php";
         <div id="headerGat"></div>
     </header>
     <main>
+
         <section id="apontamentos">
 
-            <div id="divisorH2" class="titulo-com-acao">
-                <h2>Leitura de Gás</h2>
 
-                <?php if ($nivel === 'admin'): ?>
-                <button
-                    type="button"
-                    class="btn-adicionar"
-                    title="Nova leitura de gás"
-                    onclick="abrirModalGas()"
-                >＋</button>
-                <?php endif; ?>
-            </div>
+            <!-- =====================================================
+                BREADCRUMB
+            ====================================================== -->
+
             <div class="breadcrumb-gatman"></div>
 
-            <div id="historico">
-                <div id="historicoGas"></div>
+
+
+            <!-- =====================================================
+                CABEÇALHO DA PÁGINA
+            ====================================================== -->
+
+            <div class="cabecalho-pagina">
+
+
+                <!-- TÍTULO -->
+
+                <div class="titulo-pagina">
+
+                    <h2>
+                        Leitura de Gás
+                    </h2>
+
+                    <p>
+                        Histórico das leituras de gás registradas no GatMan.
+                    </p>
+
+                </div>
+
+
+
+                <!-- BARRA DE AÇÕES -->
+
+                <div class="barra-acoes">
+
+                    <?php if ($nivel === 'admin'): ?>
+
+                        <button
+                            type="button"
+                            class="btn-novo"
+                            title="Nova leitura de gás"
+                            onclick="abrirModalGas()"
+                        >
+                            <span>＋</span>
+                            Novo
+                        </button>
+
+                    <?php endif; ?>
+
+                </div>
+
+
             </div>
 
+
+
+            <!-- =====================================================
+                BUSCA / FILTROS
+            ====================================================== -->
+
+            <div class="toolbar">
+
+                <div class="busca">
+
+                    <span class="icone-busca">
+                        🔍
+                    </span>
+
+                    <input
+                        type="text"
+                        id="campoBuscaGas"
+                        placeholder="Buscar..."
+                    >
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="btn-filtro"
+                    id="btnFiltrosGas"
+                >
+                    ☷ Filtros
+                </button>
+
+            </div>
+
+
+
+            <!-- =====================================================
+                CONTEÚDO
+            ====================================================== -->
+
+            <div id="historico">
+
+                <div id="historicoGas"></div>
+
+            </div>
+
+
         </section>
+
+        <!-- =========================================================
+            BARRA CONTEXTUAL
+        ========================================================= -->
+
+        <div
+            class="barra-contextual"
+            id="barraContextual"
+        >
+
+            <div class="barra-contextual-info">
+
+                <span id="contadorSelecionados">
+                    0 selecionados
+                </span>
+
+            </div>
+
+
+            <div class="barra-contextual-acoes">
+
+                <button
+                    type="button"
+                    class="btn-contextual"
+                    id="btnEditarSelecionados"
+                >
+                    ✎ Editar
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn-contextual"
+                    id="btnExportarSelecionados"
+                >
+                    ↗ Exportar
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn-contextual btn-contextual-excluir"
+                    id="btnExcluirSelecionados"
+                >
+                    🗑 Excluir
+                </button>
+
+            </div>
+
+        </div>
     </main>
 
     <script>
