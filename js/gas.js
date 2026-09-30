@@ -169,19 +169,6 @@ async function carregarHistoricoGas() {
                 ? item.gas_gat2 - anterior.gas_gat2 : null;
         });
 
-        const botaoExcluir = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin')
-            ? `
-                <button
-                    id="btnExcluirGas"
-                    class="btn-expandir"
-                    type="button"
-                    title="Excluir inspeção"
-                >
-                    🗑️ <span>Excluir</span>
-                </button>
-            `
-            : "";
-
         const linhas = dados.map(item => {
                         return `
                     <tr data-id="${item.id}">
@@ -210,35 +197,73 @@ async function carregarHistoricoGas() {
                 
         `}).join('');
         container.innerHTML = `
-            <div class="historico-cabecalho">
+            <div class="card-conteudo">
 
-                <div id="divisorH3">
-                    <h3>Histórico de Medições de Gás</h3>
+                <div class="toolbar-tabela">
+
+                    <div class="busca-tabela">
+                        <span class="icone-busca">⌕</span>
+                        <input
+                            type="text"
+                            id="buscaGas"
+                            placeholder="Buscar por data, observação ou usuário..."
+                        >
+                    </div>
+
+                    <div class="filtros-tabela">
+
+                        <select id="filtroPeriodoGas" class="filtro-select">
+                            <option value="">Período</option>
+                            <option value="hoje">Hoje</option>
+                            <option value="7dias">Últimos 7 dias</option>
+                            <option value="30dias">Últimos 30 dias</option>
+                        </select>
+
+                        <select id="filtroLocalGas" class="filtro-select">
+                            <option value="">Local</option>
+                            <option value="gat1">GAT 1</option>
+                            <option value="gat2">GAT 2</option>
+                        </select>
+
+                        <button
+                            type="button"
+                            id="btnFiltrosGas"
+                            class="btn-filtro"
+                        >
+                            ⚱ Filtros
+                        </button>
+
+                    </div>
+
                 </div>
 
-                ${botaoExcluir}
 
-            </div>
+                <div class="tabela-container">
 
-            <div class="tabela-container">
+                    <table class="tabela-gatman" data-titulo="Medições de gás">
 
-                <table class="tabela-gatman" data-titulo="Medições de gás">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>GAT 1</th>
+                                <th>GAT 2</th>
+                                <th>Observações</th>
+                                <th>Usuário</th>
+                            </tr>
+                        </thead>
 
-                    <thead>
-                        <tr>
-                            <th>Data</th>
-                            <th>GAT 1</th>
-                            <th>GAT 2</th>
-                            <th>Observações</th>
-                            <th>Usuário</th>
-                        </tr>
-                    </thead>
+                        <tbody>
+                            ${linhas}
+                        </tbody>
 
-                    <tbody>
-                        ${linhas}
-                    </tbody>
+                    </table>
 
-                </table>
+                </div>
+
+
+                <div class="paginacao">
+                    <!-- paginação entra aqui -->
+                </div>
 
             </div>
         `;
@@ -246,12 +271,21 @@ async function carregarHistoricoGas() {
         dataGrid.init(configGas);
 
         selecaoTabela.init({
-            tabela: ".tabela-gatman",
-            botaoExcluir: "#btnExcluirGas",
 
-            excluir: id => {
-                excluirGas(id);
+            tabela: ".tabela-gatman",
+
+            barraContextual: "#barraContextual",
+
+            contador: "#contadorSelecionados",
+
+            botaoExcluir: "#btnExcluirSelecionados",
+
+            excluir: ids => {
+
+                excluirGas(ids);
+
             }
+
         });
 
     } catch (err) {
@@ -263,20 +297,7 @@ async function carregarHistoricoGas() {
 // =====================================================
 // EXCLUIR DADOS
 // =====================================================
-selecaoTabela.init({
-    tabela: ".tabela-gatman",
-    botaoExcluir: "#btnExcluirGas",
 
-    excluir: ids => {
-
-        console.log("IDs selecionados:", ids);
-
-        ids.forEach(id => {
-            console.log("Excluir:", id);
-        });
-
-    }
-});
 
 window.excluirGas = function excluirGas(ids) {
 

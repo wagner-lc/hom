@@ -2702,19 +2702,41 @@ const modalGatman = {
 const selecaoTabela = {
 
     tabela: null,
+    barraContextual: null,
+    contador: null,
     botaoExcluir: null,
+    botaoFechar: null,
+
     linhasSelecionadas: [],
+
 
     init(config) {
 
         this.tabela = document.querySelector(config.tabela);
-        this.botaoExcluir = document.querySelector(config.botaoExcluir);
+
+        this.barraContextual = document.querySelector(
+            config.barraContextual || "#barraContextual"
+        );
+
+        this.contador = document.querySelector(
+            config.contador || "#contadorSelecionados"
+        );
+
+        this.botaoExcluir = document.querySelector(
+            config.botaoExcluir || "#btnExcluirSelecionados"
+        );
+
+        this.botaoFechar = document.querySelector(
+            config.botaoFechar || "#btnFecharContextual"
+        );
 
         this.linhasSelecionadas = [];
 
-        if (!this.tabela || !this.botaoExcluir) {
+
+        if (!this.tabela) {
             return;
         }
+
 
         this.tabela.addEventListener("click", e => {
 
@@ -2725,65 +2747,138 @@ const selecaoTabela = {
             }
 
             this.alternarSelecao(linha);
-        });
-
-        this.botaoExcluir.addEventListener("click", () => {
-
-            if (this.linhasSelecionadas.length === 0) {
-                return;
-            }
-
-            const ids = this.linhasSelecionadas.map(
-                linha => linha.dataset.id
-            );
-
-            if (typeof config.excluir === "function") {
-
-                config.excluir(ids);
-            }
 
         });
+
+
+        if (this.botaoExcluir) {
+
+            this.botaoExcluir.addEventListener("click", () => {
+
+                if (this.linhasSelecionadas.length === 0) {
+                    return;
+                }
+
+                const ids = this.linhasSelecionadas.map(
+                    linha => linha.dataset.id
+                );
+
+                if (typeof config.excluir === "function") {
+
+                    config.excluir(ids);
+
+                }
+
+            });
+
+        }
+
+
+        if (this.botaoFechar) {
+
+            this.botaoFechar.addEventListener("click", () => {
+
+                this.limparSelecao();
+
+            });
+
+        }
+
+
+        this.atualizarBarra();
+
     },
+
 
     alternarSelecao(linha) {
 
-        const indice = this.linhasSelecionadas.indexOf(linha);
+        const indice =
+            this.linhasSelecionadas.indexOf(linha);
 
-        // ---------------------------------------------
-        // JÁ ESTÁ SELECIONADA → DESMARCA
-        // ---------------------------------------------
 
         if (indice !== -1) {
 
-            linha.classList.remove("linha-selecionada");
+            linha.classList.remove(
+                "linha-selecionada"
+            );
 
-            this.linhasSelecionadas.splice(indice, 1);
-
-        }
-
-        // ---------------------------------------------
-        // NÃO ESTÁ SELECIONADA → SELECIONA
-        // ---------------------------------------------
-
-        else {
-
-            linha.classList.add("linha-selecionada");
-
-            this.linhasSelecionadas.push(linha);
-        }
-
-        // ---------------------------------------------
-        // BOTÃO
-        // ---------------------------------------------
-
-        if (this.linhasSelecionadas.length > 0) {
-
-            this.botaoExcluir.style.display = "block";
+            this.linhasSelecionadas.splice(
+                indice,
+                1
+            );
 
         } else {
 
-            this.botaoExcluir.style.display = "none";
+            linha.classList.add(
+                "linha-selecionada"
+            );
+
+            this.linhasSelecionadas.push(
+                linha
+            );
+
         }
+
+
+        this.atualizarBarra();
+
+    },
+
+
+    limparSelecao() {
+
+        this.linhasSelecionadas.forEach(linha => {
+
+            linha.classList.remove(
+                "linha-selecionada"
+            );
+
+        });
+
+
+        this.linhasSelecionadas = [];
+
+
+        this.atualizarBarra();
+
+    },
+
+
+    atualizarBarra() {
+
+        const quantidade =
+            this.linhasSelecionadas.length;
+
+
+        if (this.contador) {
+
+            this.contador.textContent =
+                quantidade === 1
+                    ? "1 selecionada"
+                    : `${quantidade} selecionadas`;
+
+        }
+
+
+        if (!this.barraContextual) {
+            return;
+        }
+
+
+        if (quantidade > 0) {
+
+            this.barraContextual.classList.add(
+                "visivel"
+            );
+
+        } else {
+
+            this.barraContextual.classList.remove(
+                "visivel"
+            );
+
+        }
+
     }
 
 };

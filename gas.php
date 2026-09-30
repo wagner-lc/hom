@@ -82,43 +82,7 @@ require_once "php/conexao.php";
 
                 </div>
 
-
             </div>
-
-
-
-            <!-- =====================================================
-                BUSCA / FILTROS
-            ====================================================== -->
-
-            <div class="toolbar">
-
-                <div class="busca">
-
-                    <span class="icone-busca">
-                        🔍
-                    </span>
-
-                    <input
-                        type="text"
-                        id="campoBuscaGas"
-                        placeholder="Buscar..."
-                    >
-
-                </div>
-
-
-                <button
-                    type="button"
-                    class="btn-filtro"
-                    id="btnFiltrosGas"
-                >
-                    ☷ Filtros
-                </button>
-
-            </div>
-
-
 
             <!-- =====================================================
                 CONTEÚDO
@@ -130,18 +94,13 @@ require_once "php/conexao.php";
 
             </div>
 
-
         </section>
 
         <!-- =========================================================
             BARRA CONTEXTUAL
         ========================================================= -->
 
-        <div
-            class="barra-contextual"
-            id="barraContextual"
-        >
-
+        <div id="barraContextual" class="barra-contextual">
             <div class="barra-contextual-info">
 
                 <span id="contadorSelecionados">
@@ -150,38 +109,33 @@ require_once "php/conexao.php";
 
             </div>
 
-
             <div class="barra-contextual-acoes">
 
-                <button
-                    type="button"
-                    class="btn-contextual"
-                    id="btnEditarSelecionados"
-                >
-                    ✎ Editar
-                </button>
+                <?php if ($nivel === 'admin'): ?>
 
+                    <button
+                        type="button"
+                        id="btnExcluirSelecionados"
+                        class="btn-contextual btn-contextual-excluir"
+                        title="Excluir selecionados"
+                    >
+                        🗑 Excluir
+                    </button>
 
-                <button
-                    type="button"
-                    class="btn-contextual"
-                    id="btnExportarSelecionados"
-                >
-                    ↗ Exportar
-                </button>
-
+                <?php endif; ?>
 
                 <button
                     type="button"
-                    class="btn-contextual btn-contextual-excluir"
-                    id="btnExcluirSelecionados"
+                    id="btnFecharContextual"
+                    class="btn-contextual-fechar"
+                    title="Cancelar seleção"
                 >
-                    🗑 Excluir
+                    ×
                 </button>
 
             </div>
-
         </div>
+
     </main>
 
     <script>
