@@ -2709,7 +2709,6 @@ const selecaoTabela = {
 
     linhasSelecionadas: [],
 
-
     init(config) {
 
         this.tabela = document.querySelector(config.tabela);
@@ -2732,24 +2731,27 @@ const selecaoTabela = {
 
         this.linhasSelecionadas = [];
 
-
         if (!this.tabela) {
+            console.warn("Seleção: tabela não encontrada.");
             return;
         }
 
+        /*
+         * Event delegation:
+         * o listener fica na tabela, não nas linhas.
+         */
 
         this.tabela.addEventListener("click", e => {
 
             const linha = e.target.closest("tbody tr");
 
-            if (!linha) {
+            if (!linha || !this.tabela.contains(linha)) {
                 return;
             }
 
             this.alternarSelecao(linha);
 
         });
-
 
         if (this.botaoExcluir) {
 
@@ -2773,7 +2775,6 @@ const selecaoTabela = {
 
         }
 
-
         if (this.botaoFechar) {
 
             this.botaoFechar.addEventListener("click", () => {
@@ -2784,23 +2785,18 @@ const selecaoTabela = {
 
         }
 
-
         this.atualizarBarra();
 
     },
-
 
     alternarSelecao(linha) {
 
         const indice =
             this.linhasSelecionadas.indexOf(linha);
 
-
         if (indice !== -1) {
 
-            linha.classList.remove(
-                "linha-selecionada"
-            );
+            linha.classList.remove("linha-selecionada");
 
             this.linhasSelecionadas.splice(
                 indice,
@@ -2809,21 +2805,15 @@ const selecaoTabela = {
 
         } else {
 
-            linha.classList.add(
-                "linha-selecionada"
-            );
+            linha.classList.add("linha-selecionada");
 
-            this.linhasSelecionadas.push(
-                linha
-            );
+            this.linhasSelecionadas.push(linha);
 
         }
-
 
         this.atualizarBarra();
 
     },
-
 
     limparSelecao() {
 
@@ -2835,20 +2825,16 @@ const selecaoTabela = {
 
         });
 
-
         this.linhasSelecionadas = [];
-
 
         this.atualizarBarra();
 
     },
 
-
     atualizarBarra() {
 
         const quantidade =
             this.linhasSelecionadas.length;
-
 
         if (this.contador) {
 
@@ -2859,23 +2845,17 @@ const selecaoTabela = {
 
         }
 
-
         if (!this.barraContextual) {
             return;
         }
 
-
         if (quantidade > 0) {
 
-            this.barraContextual.classList.add(
-                "visivel"
-            );
+            this.barraContextual.classList.add("visivel");
 
         } else {
 
-            this.barraContextual.classList.remove(
-                "visivel"
-            );
+            this.barraContextual.classList.remove("visivel");
 
         }
 

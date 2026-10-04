@@ -2122,177 +2122,278 @@ h1 {
 }
 
 /* =========================================================
-  BUSCA
-========================================================= */
+   DATATABLES — GATMAN 2.0
+   ========================================================= */
 
-
-.toolbar-tabela {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 16px;
-
-    margin-bottom: 20px;
-
-}
-
-
-.busca-tabela {
-
-    position: relative;
-
-    flex: 1;
-
-}
-
-
-.busca-tabela input {
-
+.card-conteudo .dt-container {
     width: 100%;
-
-    height: 46px;
-
-    padding: 0 18px 0 46px;
-
-    border: 1px solid var(--cor-borda);
-
-    border-radius: 10px;
-
-    background: var(--cor-branco);
-
-    color: var(--cor-texto);
-
-    font-size: 14px;
-
-    outline: none;
-
-    transition: border-color .2s ease,
-                box-shadow .2s ease;
-
 }
 
-
-.busca-tabela input::placeholder {
-
-    color: #8a9ab0;
-
-}
-
-
-.busca-tabela input:focus {
-
-    border-color: var(--cor-primaria);
-
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, .08);
-
-}
-
-
-.icone-busca {
-
-    position: absolute;
-
-    left: 16px;
-
-    top: 50%;
-
-    transform: translateY(-50%);
-
-    color: #71839a;
-
-    font-size: 18px;
-
-    pointer-events: none;
-
-}
 
 /* =========================================================
-  FILTRO
-========================================================= */
+   LINHAS DE CONTROLE
+   ========================================================= */
 
-.filtros-tabela {
-
+.card-conteudo .dt-layout-row {
     display: flex;
-
     align-items: center;
+    gap: 16px;
+}
 
-    gap: 12px;
+.card-conteudo .dt-layout-row:first-child {
+    margin-bottom: 20px;
+}
 
+.card-conteudo .dt-layout-row:last-child {
+    margin-top: 20px;
 }
 
 
-.btn-filtro {
+/* =========================================================
+   BOTÕES — PRINT / EXCEL
+   ========================================================= */
 
-    height: 46px;
-
-    padding: 0 18px;
-
+.card-conteudo .dt-buttons {
     display: flex;
-
     align-items: center;
-
-    justify-content: center;
-
     gap: 8px;
+}
 
-    border: 1px solid var(--cor-borda);
+.card-conteudo .dt-button {
+    height: 40px !important;
+    padding: 0 15px !important;
 
-    border-radius: 10px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
 
-    background: var(--cor-branco);
+    border: 1px solid var(--cor-borda) !important;
+    border-radius: 9px !important;
 
-    color: var(--cor-texto);
+    background: var(--cor-branco) !important;
+    color: var(--cor-texto) !important;
 
-    font-size: 14px;
+    font-family: inherit;
+    font-size: 13px !important;
+    font-weight: 600;
 
     cursor: pointer;
 
-    transition: all .2s ease;
+    box-shadow: none !important;
 
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .15s ease;
+}
+
+.card-conteudo .dt-button:hover {
+    background: var(--cor-hover) !important;
+    border-color: #cfd8e3 !important;
+}
+
+.card-conteudo .dt-button:active {
+    transform: scale(.97);
 }
 
 
-.btn-filtro:hover {
+/* =========================================================
+   BUSCA
+   ========================================================= */
 
-    background: var(--cor-hover);
-
-    border-color: #cfd8e3;
-
+.card-conteudo .dt-search {
+    margin-left: auto;
 }
 
+.card-conteudo .dt-search label {
+    display: none;
+}
 
-.filtro-select {
+.card-conteudo .dt-search input {
+    width: 280px;
+    height: 40px;
 
-    min-width: 160px;
+    box-sizing: border-box;
 
-    height: 46px;
-
-    padding: 0 38px 0 16px;
+    padding: 0 15px;
 
     border: 1px solid var(--cor-borda);
-
-    border-radius: 10px;
+    border-radius: 9px;
 
     background: var(--cor-branco);
-
     color: var(--cor-texto);
 
+    font-family: inherit;
     font-size: 14px;
-
-    cursor: pointer;
 
     outline: none;
 
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.card-conteudo .dt-search input::placeholder {
+    color: #8a9ab0;
+}
+
+.card-conteudo .dt-search input:focus {
+    border-color: var(--cor-primaria);
+
+    box-shadow:
+        0 0 0 3px rgba(0, 123, 255, .08);
 }
 
 
-.filtro-select:focus {
+/* =========================================================
+   INFORMAÇÃO — "Mostrando X de Y"
+   ========================================================= */
 
+.card-conteudo .dt-info {
+    color: var(--cor-texto-secundario);
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   PAGINAÇÃO
+   ========================================================= */
+
+.card-conteudo .dt-paging {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.card-conteudo .dt-paging-button {
+    min-width: 36px !important;
+    height: 36px !important;
+
+    padding: 0 10px !important;
+
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--cor-borda) !important;
+    border-radius: 8px !important;
+
+    background: var(--cor-branco) !important;
+    color: var(--cor-texto) !important;
+
+    font-size: 13px !important;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        color .2s ease;
+}
+
+.card-conteudo .dt-paging-button:hover {
+    background: var(--cor-hover) !important;
+    border-color: #cfd8e3 !important;
+}
+
+.card-conteudo .dt-paging-button.current {
+    background: var(--cor-primaria) !important;
+    border-color: var(--cor-primaria) !important;
+    color: var(--cor-branco) !important;
+}
+
+
+/* =========================================================
+   QUANTIDADE DE REGISTROS
+   ========================================================= */
+
+.card-conteudo .dt-length {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--cor-texto-secundario);
+    font-size: 13px;
+}
+
+.card-conteudo .dt-length select {
+    height: 36px;
+
+    padding: 0 28px 0 10px;
+
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+
+    background: var(--cor-branco);
+    color: var(--cor-texto);
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+
+    cursor: pointer;
+}
+
+.card-conteudo .dt-length select:focus {
     border-color: var(--cor-primaria);
 
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, .08);
+    box-shadow:
+        0 0 0 3px rgba(0, 123, 255, .08);
+}
+
+
+/* =========================================================
+   TABELA — AJUSTE DE INTEGRAÇÃO
+   ========================================================= */
+
+.card-conteudo .dt-layout-table {
+    width: 100%;
+}
+
+.card-conteudo .dt-layout-table .tabela-gatman {
+    width: 100% !important;
+}
+
+
+/* =========================================================
+   RESPONSIVO
+   ========================================================= */
+
+@media (max-width: 800px) {
+
+    .card-conteudo .dt-layout-row {
+        flex-wrap: wrap;
+    }
+
+    .card-conteudo .dt-search {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .card-conteudo .dt-search input {
+        width: 100%;
+    }
+
+    .card-conteudo .dt-layout-row:last-child {
+        justify-content: space-between;
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .card-conteudo .dt-layout-row:last-child {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .card-conteudo .dt-paging {
+        width: 100%;
+        justify-content: center;
+    }
 
 }
 

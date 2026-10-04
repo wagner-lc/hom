@@ -36,7 +36,7 @@ const configGas = {
     }
 
 };
-
+let tabelaGas = null;
 // =====================================================
 // MODAL - CADASTRO
 // =====================================================
@@ -199,45 +199,6 @@ async function carregarHistoricoGas() {
         container.innerHTML = `
             <div class="card-conteudo">
 
-                <div class="toolbar-tabela">
-
-                    <div class="busca-tabela">
-                        <span class="icone-busca">⌕</span>
-                        <input
-                            type="text"
-                            id="buscaGas"
-                            placeholder="Buscar por data, observação ou usuário..."
-                        >
-                    </div>
-
-                    <div class="filtros-tabela">
-
-                        <select id="filtroPeriodoGas" class="filtro-select">
-                            <option value="">Período</option>
-                            <option value="hoje">Hoje</option>
-                            <option value="7dias">Últimos 7 dias</option>
-                            <option value="30dias">Últimos 30 dias</option>
-                        </select>
-
-                        <select id="filtroLocalGas" class="filtro-select">
-                            <option value="">Local</option>
-                            <option value="gat1">GAT 1</option>
-                            <option value="gat2">GAT 2</option>
-                        </select>
-
-                        <button
-                            type="button"
-                            id="btnFiltrosGas"
-                            class="btn-filtro"
-                        >
-                            ⚱ Filtros
-                        </button>
-
-                    </div>
-
-                </div>
-
-
                 <div class="tabela-container">
 
                     <table class="tabela-gatman" data-titulo="Medições de gás">
@@ -260,34 +221,111 @@ async function carregarHistoricoGas() {
 
                 </div>
 
-
-                <div class="paginacao">
-                    <!-- paginação entra aqui -->
-                </div>
-
             </div>
         `;
 
-        dataGrid.init(configGas);
+        tabelaGas = new DataTable(".tabela-gatman", {
 
-        selecaoTabela.init({
+            layout: {
+                topStart: {
+                    buttons: [
+                    {
+                        extend: "print",
+                        text: "🖨 Imprimir",
+                        title: "Leitura de Gás",
 
-            tabela: ".tabela-gatman",
+                        exportOptions: {
+                            modifier: {
+                                search: "applied"
+                            }
+                        },
 
-            barraContextual: "#barraContextual",
+                        customize: function (win) {
 
-            contador: "#contadorSelecionados",
+                            const doc = win.document;
 
-            botaoExcluir: "#btnExcluirSelecionados",
+                            doc.body.style.fontFamily = "Arial, sans-serif";
+                            doc.body.style.padding = "30px";
 
-            excluir: ids => {
+                            const cabecalho = doc.createElement("div");
 
-                excluirGas(ids);
+                            cabecalho.innerHTML = `
+                                <div style="
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 14px;
+                                    margin-bottom: 24px;
+                                    padding-bottom: 16px;
+                                    border-bottom: 2px solid #007bff;
+                                ">
 
+                                    <div style="
+                                        width: 46px;
+                                        height: 46px;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        border-radius: 10px;
+                                        background: #007bff;
+                                        color: #ffffff;
+                                        font-size: 24px;
+                                        font-weight: 700;
+                                    ">
+                                        G
+                                    </div>
+
+                                    <div>
+                                        <div style="
+                                            font-size: 22px;
+                                            font-weight: 700;
+                                            color: #222;
+                                        ">
+                                            GatMan
+                                        </div>
+
+                                        <div style="
+                                            margin-top: 3px;
+                                            font-size: 14px;
+                                            color: #777;
+                                        ">
+                                            Leitura de Gás
+                                        </div>
+                                    </div>
+
+                                </div>
+                            `;
+
+                            doc.body.prepend(cabecalho);
+
+                        }
+                    },
+                        {
+                            extend: "excel",
+                            text: "📊 Excel",
+                            title: "Leitura de Gás",
+                            exportOptions: {
+                                modifier: {
+                                    search: "applied"
+                                }
+                            }
+                        }
+                    ]
+                }
             }
 
         });
-
+    dataGrid.init(configGas);
+    
+    selecaoTabela.init({
+        tabela: ".tabela-gatman",
+        barraContextual: "#barraContextual",
+        contador: "#contadorSelecionados",
+        botaoExcluir: "#btnExcluirSelecionados",
+        botaoFechar: "#btnFecharContextual",
+        excluir: ids => {
+            excluirGas(ids);
+        }
+    });
     } catch (err) {
         console.error(err);
         container.innerHTML = 'Erro ao carregar histórico.';
