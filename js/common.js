@@ -2923,3 +2923,784 @@ const breadcrumbGatman = {
     }
 
 };
+
+
+// =====================================================
+// FILTROS
+// =====================================================
+
+const filtrosGatman = {
+
+    container: null,
+    tabela: null,
+    configuracao: [],
+    aberto: false,
+
+    iniciar(config) {
+
+        this.container = document.querySelector(
+            config.container || "#filtrosGatman"
+        );
+
+        this.tabela = config.tabela;
+        this.configuracao = config.filtros || [];
+
+        if (!this.container) {
+
+            console.warn(
+                "Filtros GatMan: container não encontrado."
+            );
+
+            return;
+        }
+
+        this.renderizar();
+
+        this.preencherOpcoes();
+
+    },
+
+
+    renderizar() {
+
+        this.container.innerHTML = "";
+
+        if (this.configuracao.length === 0) {
+            return;
+        }
+
+
+        const cabecalho = document.createElement("div");
+
+        cabecalho.className = "filtros-gatman-cabecalho";
+
+        cabecalho.innerHTML = `
+            <span class="filtros-gatman-titulo">
+                Filtros
+            </span>
+
+            <button
+                type="button"
+                class="filtros-gatman-limpar"
+                id="limparFiltrosGatman"
+            >
+                Limpar filtros
+            </button>
+        `;
+
+
+        const campos = document.createElement("div");
+
+        campos.className = "filtros-gatman-campos";
+
+
+        this.configuracao.forEach(filtro => {
+
+            const campo =
+                this.criarFiltro(filtro);
+
+            if (campo) {
+                campos.appendChild(campo);
+            }
+
+        });
+
+
+        const acoes = document.createElement("div");
+
+        acoes.className = "filtros-gatman-acoes";
+
+        acoes.innerHTML = `
+            <button
+                type="button"
+                class="btn-filtro-gatman btn-filtro-gatman-cancelar"
+                id="cancelarFiltrosGatman"
+            >
+                Cancelar
+            </button>
+
+            <button
+                type="button"
+                class="btn-filtro-gatman btn-filtro-gatman-aplicar"
+                id="aplicarFiltrosGatman"
+            >
+                Aplicar
+            </button>
+        `;
+
+
+        this.container.appendChild(cabecalho);
+        this.container.appendChild(campos);
+        this.container.appendChild(acoes);
+
+
+        this.adicionarEventos();
+
+    },
+
+
+    criarFiltro(filtro) {
+
+        const tipo =
+            typeof filtro === "string"
+                ? filtro
+                : filtro.tipo;
+
+
+        const campo =
+            document.createElement("div");
+
+        campo.className =
+            "filtro-gatman";
+
+
+        switch (tipo) {
+
+            case "mes":
+
+                campo.innerHTML = `
+                    <label for="filtroMesGatman">
+                        Mês
+                    </label>
+
+                    <select id="filtroMesGatman">
+                        <option value="">Todos</option>
+                        <option value="01">Janeiro</option>
+                        <option value="02">Fevereiro</option>
+                        <option value="03">Março</option>
+                        <option value="04">Abril</option>
+                        <option value="05">Maio</option>
+                        <option value="06">Junho</option>
+                        <option value="07">Julho</option>
+                        <option value="08">Agosto</option>
+                        <option value="09">Setembro</option>
+                        <option value="10">Outubro</option>
+                        <option value="11">Novembro</option>
+                        <option value="12">Dezembro</option>
+                    </select>
+                `;
+
+                break;
+
+
+            case "ano":
+
+                campo.innerHTML = `
+                    <label for="filtroAnoGatman">
+                        Ano
+                    </label>
+
+                    <select id="filtroAnoGatman">
+                        <option value="">Todos</option>
+                        <option value="2026">2026</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                    </select>
+                `;
+
+                break;
+
+
+            case "periodo":
+
+                campo.innerHTML = `
+                    <label for="filtroPeriodoGatman">
+                        Período
+                    </label>
+
+                    <select id="filtroPeriodoGatman">
+                        <option value="">Todos</option>
+                        <option value="hoje">Hoje</option>
+                        <option value="semana">Esta semana</option>
+                        <option value="mes">Este mês</option>
+                        <option value="3meses">Últimos 3 meses</option>
+                    </select>
+                `;
+
+                break;
+
+
+            case "usuario":
+
+                campo.innerHTML = `
+                    <label for="filtroUsuarioGatman">
+                        Usuário
+                    </label>
+
+                    <select id="filtroUsuarioGatman">
+                        <option value="">Todos</option>
+                    </select>
+                `;
+
+                break;
+
+
+            case "status":
+
+                campo.innerHTML = `
+                    <label for="filtroStatusGatman">
+                        Status
+                    </label>
+
+                    <select id="filtroStatusGatman">
+                        <option value="">Todos</option>
+                    </select>
+                `;
+
+                break;
+
+
+            case "local":
+
+                campo.innerHTML = `
+                    <label for="filtroLocalGatman">
+                        Local
+                    </label>
+
+                    <select id="filtroLocalGatman">
+                        <option value="">Todos</option>
+                    </select>
+                `;
+
+                break;
+
+
+            case "setor":
+
+                campo.innerHTML = `
+                    <label for="filtroSetorGatman">
+                        Setor
+                    </label>
+
+                    <select id="filtroSetorGatman">
+                        <option value="">Todos</option>
+                    </select>
+                `;
+
+                break;
+
+
+            default:
+
+                console.warn(
+                    "Filtro GatMan desconhecido:",
+                    tipo
+                );
+
+                return null;
+
+        }
+
+
+        return campo;
+
+    },
+
+    preencherOpcoes() {
+
+        if (!this.tabela) {
+            return;
+        }
+
+        this.configuracao.forEach(filtro => {
+
+            const tipo =
+                typeof filtro === "string"
+                    ? filtro
+                    : filtro.tipo;
+
+            if (tipo !== "usuario") {
+                return;
+            }
+
+            const coluna =
+                typeof filtro === "object"
+                    ? filtro.coluna
+                    : null;
+
+            if (coluna === null) {
+                return;
+            }
+
+            const select =
+                this.container.querySelector(
+                    "#filtroUsuarioGatman"
+                );
+
+            if (!select) {
+                return;
+            }
+
+            const usuarios = new Set();
+
+            this.tabela
+                .rows()
+                .every(function () {
+
+                    const dados =
+                        this.data();
+
+                    const usuario =
+                        dados[coluna];
+
+                    if (
+                        usuario !== undefined &&
+                        usuario !== null &&
+                        String(usuario).trim() !== ""
+                    ) {
+
+                        usuarios.add(
+                            String(usuario).trim()
+                        );
+
+                    }
+
+                });
+
+            Array.from(usuarios)
+                .sort()
+                .forEach(usuario => {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value = usuario;
+                    option.textContent = usuario;
+
+                    select.appendChild(option);
+
+                });
+
+        });
+
+    },
+
+    adicionarEventos() {
+
+        const limpar = this.container.querySelector(
+            "#limparFiltrosGatman"
+        );
+
+        const cancelar = this.container.querySelector(
+            "#cancelarFiltrosGatman"
+        );
+
+        const aplicar = this.container.querySelector(
+            "#aplicarFiltrosGatman"
+        );
+
+
+        if (limpar) {
+
+            limpar.addEventListener("click", () => {
+
+                this.limpar();
+
+            });
+
+        }
+
+
+        if (cancelar) {
+
+            cancelar.addEventListener("click", () => {
+
+                this.fechar();
+
+            });
+
+        }
+
+
+        if (aplicar) {
+
+            aplicar.addEventListener("click", () => {
+
+                this.aplicar();
+
+            });
+
+        }
+
+    },
+
+
+    abrir() {
+
+        if (!this.container) {
+            return;
+        }
+
+        this.container.classList.add(
+            "visivel"
+        );
+
+        this.aberto = true;
+
+    },
+
+
+    fechar() {
+
+        if (!this.container) {
+            return;
+        }
+
+        this.container.classList.remove(
+            "visivel"
+        );
+
+        this.aberto = false;
+
+    },
+
+
+    alternar() {
+
+        if (this.aberto) {
+
+            this.fechar();
+
+        } else {
+
+            this.abrir();
+
+        }
+
+    },
+
+
+    limpar() {
+
+        if (!this.container) {
+            return;
+        }
+
+        this.container
+            .querySelectorAll("select, input")
+            .forEach(campo => {
+                campo.value = "";
+            });
+
+        this.aplicar();
+
+    },
+
+
+    aplicar() {
+
+        if (!this.tabela) {
+            return;
+        }
+
+
+        const valores =
+            this.obterValores();
+
+
+        console.log(
+            "Filtros GatMan:",
+            valores
+        );
+
+
+        /* =====================================================
+        LOCALIZA A CONFIGURAÇÃO DO FILTRO DE PERÍODO
+        ===================================================== */
+
+        const filtroPeriodo =
+            this.configuracao.find(filtro => {
+
+                if (typeof filtro === "string") {
+                    return filtro === "periodo";
+                }
+
+                return filtro.tipo === "periodo";
+
+            });
+
+
+        /* =====================================================
+        COLUNA DA DATA
+        ===================================================== */
+
+        const colunaData =
+            filtroPeriodo &&
+            typeof filtroPeriodo === "object"
+                ? filtroPeriodo.coluna
+                : 0;
+
+
+        /* =====================================================
+        VALOR SELECIONADO
+        ===================================================== */
+
+        const periodo =
+            valores.filtroPeriodoGatman || "";
+
+
+        /* =====================================================
+        APLICA O FILTRO AO DATATABLES
+        ===================================================== */
+
+        this.tabela.search.fixed(
+            "filtroPeriodo",
+            function (searchString, rowData) {
+
+                /* ---------------------------------------------
+                SEM FILTRO
+                --------------------------------------------- */
+
+                if (!periodo) {
+                    return true;
+                }
+
+
+                /* ---------------------------------------------
+                DATA DA LINHA
+                --------------------------------------------- */
+
+                const dataTexto =
+                    rowData[colunaData];
+
+
+                if (!dataTexto) {
+                    return false;
+                }
+
+
+                /* ---------------------------------------------
+                CONVERTE A DATA
+                --------------------------------------------- */
+
+                const partes =
+                    String(dataTexto).trim().split("/");
+
+                if (partes.length !== 3) {
+                    return false;
+                }
+
+                const dia =
+                    Number(partes[0]);
+
+                const mes =
+                    Number(partes[1]) - 1;
+
+                const ano =
+                    Number(partes[2]);
+
+                const dataLinha =
+                    new Date(
+                        ano,
+                        mes,
+                        dia
+                    );
+
+
+                dataLinha.setHours(
+                    0,
+                    0,
+                    0,
+                    0
+                );
+
+
+                /* ---------------------------------------------
+                DATA DE HOJE
+                --------------------------------------------- */
+
+                const hoje =
+                    new Date();
+
+
+                hoje.setHours(
+                    0,
+                    0,
+                    0,
+                    0
+                );
+
+
+                /* ---------------------------------------------
+                HOJE
+                --------------------------------------------- */
+
+                if (periodo === "hoje") {
+
+                    return (
+                        dataLinha.getTime() ===
+                        hoje.getTime()
+                    );
+
+                }
+
+
+                /* ---------------------------------------------
+                ESTA SEMANA
+                --------------------------------------------- */
+
+                if (periodo === "semana") {
+
+                    const inicioSemana =
+                        new Date(hoje);
+
+
+                    const diaSemana =
+                        inicioSemana.getDay();
+
+
+                    const diferenca =
+                        diaSemana === 0
+                            ? 6
+                            : diaSemana - 1;
+
+
+                    inicioSemana.setDate(
+                        inicioSemana.getDate() -
+                        diferenca
+                    );
+
+
+                    inicioSemana.setHours(
+                        0,
+                        0,
+                        0,
+                        0
+                    );
+
+
+                    return (
+                        dataLinha >= inicioSemana &&
+                        dataLinha <= hoje
+                    );
+
+                }
+
+
+                /* ---------------------------------------------
+                ESTE MÊS
+                --------------------------------------------- */
+
+                if (periodo === "mes") {
+
+                    return (
+                        dataLinha.getMonth() ===
+                        hoje.getMonth()
+
+                        &&
+
+                        dataLinha.getFullYear() ===
+                        hoje.getFullYear()
+                    );
+
+                }
+
+
+                /* ---------------------------------------------
+                ÚLTIMOS 3 MESES
+                --------------------------------------------- */
+
+                if (periodo === "3meses") {
+
+                    const inicio =
+                        new Date(hoje);
+
+
+                    inicio.setMonth(
+                        inicio.getMonth() - 3
+                    );
+
+
+                    inicio.setHours(
+                        0,
+                        0,
+                        0,
+                        0
+                    );
+
+
+                    return (
+                        dataLinha >= inicio &&
+                        dataLinha <= hoje
+                    );
+
+                }
+
+
+                return true;
+
+            }
+        );
+
+        const filtroUsuario =
+            this.configuracao.find(filtro => {
+
+                if (typeof filtro === "string") {
+                    return filtro === "usuario";
+                }
+
+                return filtro.tipo === "usuario";
+
+            });
+
+        const colunaUsuario =
+            filtroUsuario &&
+            typeof filtroUsuario === "object"
+                ? filtroUsuario.coluna
+                : null;
+
+        const usuarioSelecionado =
+            valores.filtroUsuarioGatman || "";
+
+        this.tabela.search.fixed(
+            "filtroUsuario",
+            function (searchString, rowData) {
+
+                if (!usuarioSelecionado) {
+                    return true;
+                }
+
+                const usuarioLinha =
+                    rowData[colunaUsuario];
+
+                return (
+                    String(usuarioLinha).trim() ===
+                    usuarioSelecionado
+                );
+
+            }
+        );
+        /* =====================================================
+        REDESENHA A TABELA
+        ===================================================== */
+
+        this.tabela.draw();
+
+
+        this.fechar();
+
+    },
+
+    obterValores() {
+
+        const valores = {};
+
+        if (!this.container) {
+            return valores;
+        }
+
+
+        this.container
+            .querySelectorAll("select, input")
+            .forEach(campo => {
+
+                valores[campo.id] = campo.value;
+
+            });
+
+
+        return valores;
+
+    }
+
+};

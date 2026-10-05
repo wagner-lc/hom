@@ -2398,6 +2398,225 @@ h1 {
 }
 
 /* =========================================================
+   FILTROS GATMAN
+   ========================================================= */
+
+.filtros-gatman {
+    display: none;
+
+    width: 100%;
+    margin-top: 14px;
+
+    padding: 18px;
+
+    box-sizing: border-box;
+
+    border: 1px solid var(--cor-borda);
+    border-radius: 10px;
+
+    background: #fafbfc;
+}
+
+.filtros-gatman.visivel {
+    display: block;
+}
+
+
+/* =========================================================
+   CABEÇALHO
+   ========================================================= */
+
+.filtros-gatman-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 16px;
+}
+
+.filtros-gatman-titulo {
+    color: var(--cor-texto);
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.filtros-gatman-limpar {
+    padding: 0;
+
+    border: none;
+
+    background: transparent;
+
+    color: var(--cor-primaria);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.filtros-gatman-limpar:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================================
+   CAMPOS
+   ========================================================= */
+
+.filtros-gatman-campos {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+
+    gap: 14px;
+}
+
+.filtro-gatman {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+}
+
+.filtro-gatman label {
+    color: var(--cor-texto-secundario);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.filtro-gatman select,
+.filtro-gatman input {
+    width: 100%;
+    height: 40px;
+
+    box-sizing: border-box;
+
+    padding: 0 12px;
+
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+
+    background: var(--cor-branco);
+    color: var(--cor-texto);
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.filtro-gatman select:focus,
+.filtro-gatman input:focus {
+    border-color: var(--cor-primaria);
+
+    box-shadow:
+        0 0 0 3px rgba(0, 123, 255, .08);
+}
+
+
+/* =========================================================
+   RODAPÉ
+   ========================================================= */
+
+.filtros-gatman-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 8px;
+
+    margin-top: 16px;
+}
+
+.btn-filtro-gatman {
+    height: 38px;
+
+    padding: 0 16px;
+
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.btn-filtro-gatman-cancelar {
+    border: 1px solid var(--cor-borda);
+
+    background: var(--cor-branco);
+    color: var(--cor-texto);
+}
+
+.btn-filtro-gatman-aplicar {
+    border: 1px solid var(--cor-primaria);
+
+    background: var(--cor-primaria);
+    color: var(--cor-branco);
+}
+
+.btn-filtro-gatman:hover {
+    opacity: .9;
+}
+
+
+/* =========================================================
+   INDICADOR DE FILTRO ATIVO
+   ========================================================= */
+
+.btn-filtro-gatman-ativo {
+    position: relative;
+}
+
+.btn-filtro-gatman-ativo::after {
+    content: "";
+
+    position: absolute;
+
+    top: 6px;
+    right: 6px;
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: var(--cor-primaria);
+}
+
+
+/* =========================================================
+   RESPONSIVO
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .filtros-gatman-campos {
+        grid-template-columns: 1fr;
+    }
+
+    .filtros-gatman-acoes {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .btn-filtro-gatman {
+        width: 100%;
+    }
+
+}
+
+/* =========================================================
    BARRA CONTEXTUAL
 ========================================================= */
 

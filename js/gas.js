@@ -198,7 +198,7 @@ async function carregarHistoricoGas() {
         `}).join('');
         container.innerHTML = `
             <div class="card-conteudo">
-
+                <div id="filtrosGatman" class="filtros-gatman"></div>
                 <div class="tabela-container">
 
                     <table class="tabela-gatman" data-titulo="Medições de gás">
@@ -227,93 +227,149 @@ async function carregarHistoricoGas() {
         tabelaGas = new DataTable(".tabela-gatman", {
 
             layout: {
+
                 topStart: {
                     buttons: [
-                    {
-                        extend: "print",
-                        text: "🖨 Imprimir",
-                        title: "Leitura de Gás",
 
-                        exportOptions: {
-                            modifier: {
-                                search: "applied"
+                        {
+                            text: "⚙ Filtros",
+
+                            className: "btn-filtros-datatables",
+
+                            action: function () {
+
+                                filtrosGatman.alternar();
+
                             }
+
                         },
 
-                        customize: function (win) {
+                        {
+                            extend: "print",
 
-                            const doc = win.document;
+                            text: "🖨",
 
-                            doc.body.style.fontFamily = "Arial, sans-serif";
-                            doc.body.style.padding = "30px";
+                            title: "Leitura de Gás",
 
-                            const cabecalho = doc.createElement("div");
+                            exportOptions: {
+                                modifier: {
+                                    search: "applied"
+                                }
+                            },
 
-                            cabecalho.innerHTML = `
-                                <div style="
-                                    display: flex;
-                                    align-items: center;
-                                    gap: 14px;
-                                    margin-bottom: 24px;
-                                    padding-bottom: 16px;
-                                    border-bottom: 2px solid #007bff;
-                                ">
+                            customize: function (win) {
 
+                                const doc = win.document;
+
+                                doc.body.style.fontFamily =
+                                    "Arial, sans-serif";
+
+                                doc.body.style.padding = "30px";
+
+
+                                const cabecalho =
+                                    doc.createElement("div");
+
+
+                                cabecalho.innerHTML = `
                                     <div style="
-                                        width: 46px;
-                                        height: 46px;
                                         display: flex;
                                         align-items: center;
-                                        justify-content: center;
-                                        border-radius: 10px;
-                                        background: #007bff;
-                                        color: #ffffff;
-                                        font-size: 24px;
-                                        font-weight: 700;
+                                        gap: 14px;
+                                        margin-bottom: 24px;
+                                        padding-bottom: 16px;
+                                        border-bottom: 2px solid #007bff;
                                     ">
-                                        G
-                                    </div>
 
-                                    <div>
                                         <div style="
-                                            font-size: 22px;
+                                            width: 46px;
+                                            height: 46px;
+                                            display: flex;
+                                            align-items: center;
+                                            justify-content: center;
+                                            border-radius: 10px;
+                                            background: #007bff;
+                                            color: #ffffff;
+                                            font-size: 24px;
                                             font-weight: 700;
-                                            color: #222;
                                         ">
-                                            GatMan
+                                            G
                                         </div>
 
-                                        <div style="
-                                            margin-top: 3px;
-                                            font-size: 14px;
-                                            color: #777;
-                                        ">
-                                            Leitura de Gás
+                                        <div>
+
+                                            <div style="
+                                                font-size: 22px;
+                                                font-weight: 700;
+                                                color: #222;
+                                            ">
+                                                GatMan
+                                            </div>
+
+                                            <div style="
+                                                margin-top: 3px;
+                                                font-size: 14px;
+                                                color: #777;
+                                            ">
+                                                Leitura de Gás
+                                            </div>
+
                                         </div>
+
                                     </div>
+                                `;
 
-                                </div>
-                            `;
 
-                            doc.body.prepend(cabecalho);
+                                doc.body.prepend(cabecalho);
 
-                        }
-                    },
+                            }
+
+                        },
+
                         {
                             extend: "excel",
-                            text: "📊 Excel",
+
+                            text: "📊",
+
                             title: "Leitura de Gás",
+
                             exportOptions: {
                                 modifier: {
                                     search: "applied"
                                 }
                             }
+
                         }
+
                     ]
-                }
+                },
+
+                topEnd: "search",
+
+                bottomStart: "info",
+
+                bottomEnd: "paging"
+
             }
 
         });
+
+        filtrosGatman.iniciar({
+            container: "#filtrosGatman",
+            tabela: tabelaGas,
+
+            filtros: [
+                {
+                    tipo: "periodo",
+                    coluna: 0
+                },
+                {
+                    tipo: "usuario",
+                    coluna: 4
+                }
+            ]
+        });
+    
     dataGrid.init(configGas);
     
     selecaoTabela.init({
