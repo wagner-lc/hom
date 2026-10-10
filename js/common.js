@@ -3,9 +3,7 @@ function headerGat(){
     const container = document.getElementById('headerGat')
 
     let html = `
-                <button id="menuToggle" class="menu-btn" aria-label="Abrir menu de navegação">☰</button>
                 <img src="favicon.gif" alt="Logo do GatMan">
-                <div id="menuNav"></div>
                 <button id="toggleFull" title="Tela cheia"><i class="fas fa-expand"></i></button>
                 <figcaption class="headerName">
                     <span class="gat">Gat</span><span class="man">Man</span>
@@ -208,8 +206,8 @@ dataAtual();
 				<li><a href="inspecao.php"><i class="fa-solid fa-clipboard-check"></i> Inspeções</a></li>
                 <li><a href="#"><i class="fa-solid fa-bed"></i> Status</a>
                     <ul>
-                        <li><a href="quartos.php">Geral</a>
-                        <li><a href="#">Térreo</a>
+                        <li><a href="quartos.php"><i class="fa-solid fa-list-check"></i>Geral</a>
+                        <li><a href="#"><i class="fa-solid fa-building"></i>Térreo</a>
                             <ul>
                                 <li><a href="recepcao">Recepção</a></li>
                                 <li><a href="back">Back Office</a></li>
@@ -223,18 +221,18 @@ dataAtual();
                             </ul>
                         </li>
 
-                        <li><a href="#">1º Andar</a>
+                        <li><a href="#"><i class="fa-solid fa-building"></i>1º Andar</a>
                             <ul>
-                                <li><a href="quartos.php?quarto=101">101</a></li>
-                                <li><a href="quartos.php?quarto=102">102</a></li>
-                                <li><a href="quartos.php?quarto=103">103</a></li>
-                                <li><a href="quartos.php?quarto=104">104</a></li>
-                                <li><a href="quartos.php?quarto=105">105</a></li>
-                                <li><a href="quartos.php?quarto=113">113</a></li>
-                                <li><a href="quartos.php?quarto=114">114</a></li>
-                                <li><a href="quartos.php?quarto=115">115 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=116">116 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=117">117 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=101"><i class="fa-solid fa-door-closed"></i>101</a></li>
+                                <li><a href="quartos.php?quarto=102"><i class="fa-solid fa-door-closed"></i>102</a></li>
+                                <li><a href="quartos.php?quarto=103"><i class="fa-solid fa-door-closed"></i>103</a></li>
+                                <li><a href="quartos.php?quarto=104"><i class="fa-solid fa-door-closed"></i>104</a></li>
+                                <li><a href="quartos.php?quarto=105"><i class="fa-solid fa-door-closed"></i>105</a></li>
+                                <li><a href="quartos.php?quarto=113"><i class="fa-solid fa-door-closed"></i>113</a></li>
+                                <li><a href="quartos.php?quarto=114"><i class="fa-solid fa-door-closed"></i>114</a></li>
+                                <li><a href="quartos.php?quarto=115"><i class="fa-solid fa-door-closed"></i>115 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=116"><i class="fa-solid fa-door-closed"></i>116 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=117"><i class="fa-solid fa-door-closed"></i>117 - Gat 2</a></li>
                                 <li><a href="pequeno_almoco">Área de Pequeno almoço</a></li>
                                 <li><a href="oficio_1">Ofício Housekeeping</a></li>
                                 <li><a href="room_room">Room Room</a></li>
@@ -243,115 +241,115 @@ dataAtual();
                             </ul>
                         </li>
 
-                        <li><a href="#">2º Andar</a>
+                        <li><a href="#"><i class="fa-solid fa-building"></i>2º Andar</a>
                             <ul>
-                                <li><a href="quartos.php?quarto=201">201</a></li>
-                                <li><a href="quartos.php?quarto=202">202</a></li>
-                                <li><a href="quartos.php?quarto=203">203</a></li>
-                                <li><a href="quartos.php?quarto=204">204</a></li>
-                                <li><a href="quartos.php?quarto=205">205</a></li>
-                                <li><a href="quartos.php?quarto=206">206</a></li>
-                                <li><a href="quartos.php?quarto=207">207</a></li>
-                                <li><a href="quartos.php?quarto=208">208</a></li>
-                                <li><a href="quartos.php?quarto=209">209</a></li>
-                                <li><a href="quartos.php?quarto=210">210</a></li>
-                                <li><a href="quartos.php?quarto=211">211</a></li>
-                                <li><a href="quartos.php?quarto=212">212</a></li>
-                                <li><a href="quartos.php?quarto=213">213 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=214">214 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=215">215 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=216">216 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=217">217 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=201"><i class="fa-solid fa-door-closed"></i>201</a></li>
+                                <li><a href="quartos.php?quarto=202"><i class="fa-solid fa-door-closed"></i>202</a></li>
+                                <li><a href="quartos.php?quarto=203"><i class="fa-solid fa-door-closed"></i>203</a></li>
+                                <li><a href="quartos.php?quarto=204"><i class="fa-solid fa-door-closed"></i>204</a></li>
+                                <li><a href="quartos.php?quarto=205"><i class="fa-solid fa-door-closed"></i>205</a></li>
+                                <li><a href="quartos.php?quarto=206"><i class="fa-solid fa-door-closed"></i>206</a></li>
+                                <li><a href="quartos.php?quarto=207"><i class="fa-solid fa-door-closed"></i>207</a></li>
+                                <li><a href="quartos.php?quarto=208"><i class="fa-solid fa-door-closed"></i>208</a></li>
+                                <li><a href="quartos.php?quarto=209"><i class="fa-solid fa-door-closed"></i>209</a></li>
+                                <li><a href="quartos.php?quarto=210"><i class="fa-solid fa-door-closed"></i>210</a></li>
+                                <li><a href="quartos.php?quarto=211"><i class="fa-solid fa-door-closed"></i>211</a></li>
+                                <li><a href="quartos.php?quarto=212"><i class="fa-solid fa-door-closed"></i>212</a></li>
+                                <li><a href="quartos.php?quarto=213"><i class="fa-solid fa-door-closed"></i>213 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=214"><i class="fa-solid fa-door-closed"></i>214 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=215"><i class="fa-solid fa-door-closed"></i>215 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=216"><i class="fa-solid fa-door-closed"></i>216 - Gat 2</a></li>
+                                <li><a href="quartos.php?quarto=217"><i class="fa-solid fa-door-closed"></i>217 - Gat 2</a></li>
                                 <li><a href="vestiario_feminino">Vestiário feminino</a></li>
                                 <li><a href="vestiario_masculino">Vestiário masculino</a></li>
                                 <li><a href="refeitorio">Refeitório - Gat 2</a></li>
                             </ul>
                         </li>
 
-                        <li><a href="#">3º Andar</a>
+                        <li><a href="#"><i class="fa-solid fa-building"></i>3º Andar</a>
                             <ul>
-                                <li><a href="quartos.php?quarto=301">301</a></li>
-                                <li><a href="quartos.php?quarto=302">302</a></li>
-                                <li><a href="quartos.php?quarto=303">303</a></li>
-                                <li><a href="quartos.php?quarto=304">304</a></li>
-                                <li><a href="quartos.php?quarto=305">305</a></li>
-                                <li><a href="quartos.php?quarto=306">306</a></li>
-                                <li><a href="quartos.php?quarto=307">307</a></li>
-                                <li><a href="quartos.php?quarto=308">308</a></li>
-                                <li><a href="quartos.php?quarto=309">309</a></li>
-                                <li><a href="quartos.php?quarto=310">310</a></li>
-                                <li><a href="quartos.php?quarto=311">311</a></li>
-                                <li><a href="quartos.php?quarto=312">312</a></li>
+                                <li><a href="quartos.php?quarto=301"><i class="fa-solid fa-door-closed"></i>301</a></li>
+                                <li><a href="quartos.php?quarto=302"><i class="fa-solid fa-door-closed"></i>302</a></li>
+                                <li><a href="quartos.php?quarto=303"><i class="fa-solid fa-door-closed"></i>303</a></li>
+                                <li><a href="quartos.php?quarto=304"><i class="fa-solid fa-door-closed"></i>304</a></li>
+                                <li><a href="quartos.php?quarto=305"><i class="fa-solid fa-door-closed"></i>305</a></li>
+                                <li><a href="quartos.php?quarto=306"><i class="fa-solid fa-door-closed"></i>306</a></li>
+                                <li><a href="quartos.php?quarto=307"><i class="fa-solid fa-door-closed"></i>307</a></li>
+                                <li><a href="quartos.php?quarto=308"><i class="fa-solid fa-door-closed"></i>308</a></li>
+                                <li><a href="quartos.php?quarto=309"><i class="fa-solid fa-door-closed"></i>309</a></li>
+                                <li><a href="quartos.php?quarto=310"><i class="fa-solid fa-door-closed"></i>310</a></li>
+                                <li><a href="quartos.php?quarto=311"><i class="fa-solid fa-door-closed"></i>311</a></li>
+                                <li><a href="quartos.php?quarto=312"><i class="fa-solid fa-door-closed"></i>312</a></li>
                                 <li><a href="armazem">Armazém</a></li>
                                 <li><a href="oficio_3">Ofício Housekeeping</a></li>
                                 <li><a href="area_tecnica_gat2">Área Técnica - Gat 2</a></li>
                             </ul>
                         </li>
 
-                        <li><a href="#">4º Andar</a>
+                        <li><a href="#"><i class="fa-solid fa-building"></i>4º Andar</a>
                             <ul>
-                                <li><a href="quartos.php?quarto=401">401</a></li>
-                                <li><a href="quartos.php?quarto=402">402</a></li>
-                                <li><a href="quartos.php?quarto=403">403</a></li>
-                                <li><a href="quartos.php?quarto=404">404</a></li>
-                                <li><a href="quartos.php?quarto=405">405</a></li>
-                                <li><a href="quartos.php?quarto=406">406</a></li>
-                                <li><a href="quartos.php?quarto=407">407</a></li>
-                                <li><a href="quartos.php?quarto=408">408</a></li>
-                                <li><a href="quartos.php?quarto=409">409</a></li>
-                                <li><a href="quartos.php?quarto=410">410</a></li>
-                                <li><a href="quartos.php?quarto=411">411</a></li>
-                                <li><a href="quartos.php?quarto=412">412</a></li>
+                                <li><a href="quartos.php?quarto=401"><i class="fa-solid fa-door-closed"></i>401</a></li>
+                                <li><a href="quartos.php?quarto=402"><i class="fa-solid fa-door-closed"></i>402</a></li>
+                                <li><a href="quartos.php?quarto=403"><i class="fa-solid fa-door-closed"></i>403</a></li>
+                                <li><a href="quartos.php?quarto=404"><i class="fa-solid fa-door-closed"></i>404</a></li>
+                                <li><a href="quartos.php?quarto=405"><i class="fa-solid fa-door-closed"></i>405</a></li>
+                                <li><a href="quartos.php?quarto=406"><i class="fa-solid fa-door-closed"></i>406</a></li>
+                                <li><a href="quartos.php?quarto=407"><i class="fa-solid fa-door-closed"></i>407</a></li>
+                                <li><a href="quartos.php?quarto=408"><i class="fa-solid fa-door-closed"></i>408</a></li>
+                                <li><a href="quartos.php?quarto=409"><i class="fa-solid fa-door-closed"></i>409</a></li>
+                                <li><a href="quartos.php?quarto=410"><i class="fa-solid fa-door-closed"></i>410</a></li>
+                                <li><a href="quartos.php?quarto=411"><i class="fa-solid fa-door-closed"></i>411</a></li>
+                                <li><a href="quartos.php?quarto=412"><i class="fa-solid fa-door-closed"></i>412</a></li>
                                 <li><a href="oficio_manutencao">Ofício Manutenção</a></li>
                                 <li><a href="oficio_4">Ofício Housekeeping</a></li>
                             </ul>
                         </li>
 
-                        <li><a href="#">5º Andar</a>
+                        <li><a href="#"><i class="fa-solid fa-building"></i>5º Andar</a>
                             <ul>
-                                <li><a href="quartos.php?quarto=501">501</a></li>
-                                <li><a href="quartos.php?quarto=502">502</a></li>
-                                <li><a href="quartos.php?quarto=503">503</a></li>
-                                <li><a href="quartos.php?quarto=504">504</a></li>
-                                <li><a href="quartos.php?quarto=505">505</a></li>
-                                <li><a href="quartos.php?quarto=506">506</a></li>
-                                <li><a href="quartos.php?quarto=507">507</a></li>
-                                <li><a href="quartos.php?quarto=508">508</a></li>
-                                <li><a href="quartos.php?quarto=509">509</a></li>
-                                <li><a href="quartos.php?quarto=510">510</a></li>
-                                <li><a href="quartos.php?quarto=511">511</a></li>
-                                <li><a href="quartos.php?quarto=512">512</a></li>
+                                <li><a href="quartos.php?quarto=501"><i class="fa-solid fa-door-closed"></i>501</a></li>
+                                <li><a href="quartos.php?quarto=502"><i class="fa-solid fa-door-closed"></i>502</a></li>
+                                <li><a href="quartos.php?quarto=503"><i class="fa-solid fa-door-closed"></i>503</a></li>
+                                <li><a href="quartos.php?quarto=504"><i class="fa-solid fa-door-closed"></i>504</a></li>
+                                <li><a href="quartos.php?quarto=505"><i class="fa-solid fa-door-closed"></i>505</a></li>
+                                <li><a href="quartos.php?quarto=506"><i class="fa-solid fa-door-closed"></i>506</a></li>
+                                <li><a href="quartos.php?quarto=507"><i class="fa-solid fa-door-closed"></i>507</a></li>
+                                <li><a href="quartos.php?quarto=508"><i class="fa-solid fa-door-closed"></i>508</a></li>
+                                <li><a href="quartos.php?quarto=509"><i class="fa-solid fa-door-closed"></i>509</a></li>
+                                <li><a href="quartos.php?quarto=510"><i class="fa-solid fa-door-closed"></i>510</a></li>
+                                <li><a href="quartos.php?quarto=511"><i class="fa-solid fa-door-closed"></i>511</a></li>
+                                <li><a href="quartos.php?quarto=512"><i class="fa-solid fa-door-closed"></i>512</a></li>
                                 <li><a href="lavanderia">Lavanderia</a></li>
                                 <li><a href="oficio_chefia">Ofício Housekeeping chefia</a></li>
                             </ul>
                         </li>
 
-                        <li><a href="#">6º Andar</a>
+                        <li><a href="#"><i class="fa-solid fa-building"></i>6º Andar</a>
                             <ul>
-                                <li><a href="quartos.php?quarto=601">601</a></li>
-                                <li><a href="quartos.php?quarto=602">602</a></li>
-                                <li><a href="quartos.php?quarto=603">603</a></li>
-                                <li><a href="quartos.php?quarto=604">604</a></li>
-                                <li><a href="quartos.php?quarto=605">605</a></li>
-                                <li><a href="quartos.php?quarto=606">606</a></li>
-                                <li><a href="quartos.php?quarto=607">607</a></li>
-                                <li><a href="quartos.php?quarto=608">608</a></li>
+                                <li><a href="quartos.php?quarto=601"><i class="fa-solid fa-door-closed"></i>601</a></li>
+                                <li><a href="quartos.php?quarto=602"><i class="fa-solid fa-door-closed"></i>602</a></li>
+                                <li><a href="quartos.php?quarto=603"><i class="fa-solid fa-door-closed"></i>603</a></li>
+                                <li><a href="quartos.php?quarto=604"><i class="fa-solid fa-door-closed"></i>604</a></li>
+                                <li><a href="quartos.php?quarto=605"><i class="fa-solid fa-door-closed"></i>605</a></li>
+                                <li><a href="quartos.php?quarto=606"><i class="fa-solid fa-door-closed"></i>606</a></li>
+                                <li><a href="quartos.php?quarto=607"><i class="fa-solid fa-door-closed"></i>607</a></li>
+                                <li><a href="quartos.php?quarto=608"><i class="fa-solid fa-door-closed"></i>608</a></li>
                                 <li><a href="area_tecnica">Área Técnica</a></li>
-                                <li><a href="oficio_6">Ofício Housekeeping</a></li>
+                                <li><a href="oficio_6"><i class="fa-solid fa-door-closed"></i>Ofício Housekeeping</a></li>
                             </ul>
                         </li>
                     </ul>
                 </li>
                 <li><a href="#"><i class="fa-solid fa-clipboard-list"></i> Apontamentos</a>
                     <ul>
-                        <li><a href="legionella.php">Medidas de prevenção a Legionella</a></li>
-                        <li><a href="gas.php" id="menu-elevadores">Leitura de gás</a></li>
-                        <li><a href="filtros_hvac.php">Arciteg - Manutenção de filtros HVAC</a></li>
-                        <li><a href="sensor_incendio.php">Synclore - Manutenção de sensores de incêndio</a></li>
-        				<li><a href="elevadores.php">Enor - Manutenção de elevadores</a></li>
-						<li><a href="pragas.php">Prev & control - Controle de pragas</a></li>
-                        <li><a href="extintores.php">100 Fogo - Inspeção de extintores</a></li>
-                        <li><a href="maquinas.php">Inspeção de máquinas</a></li>
+                        <li><a href="legionella.php"><i class="fa-solid fa-shield-heart"></i>Medidas de prevenção a Legionella</a></li>
+                        <li><a href="gas.php" id="menu-elevadores"><i class="fa-solid fa-fire-flame-simple"></i>Leitura de gás</a></li>
+                        <li><a href="filtros_hvac.php"><i class="fa-solid fa-wind"></i>Arciteg - Manutenção de filtros HVAC</a></li>
+                        <li><a href="sensor_incendio.php"><i class="fa-solid fa-bell"></i>Synclore - Manutenção de sensores de incêndio</a></li>
+        				<li><a href="elevadores.php"><i class="fa-solid fa-elevator"></i>Enor - Manutenção de elevadores</a></li>
+						<li><a href="pragas.php"><i class="fa-solid fa-bug"></i>Prev & control - Controle de pragas</a></li>
+                        <li><a href="extintores.php"><i class="fa-solid fa-fire-extinguisher"></i>100 Fogo - Inspeção de extintores</a></li>
+                        <li><a href="maquinas.php"><i class="fa-solid fa-gears"></i>Inspeção de máquinas</a></li>
                     </ul>
                 </li>
                 <li><a href="galeria.php"><i class="fas fa-image"></i> Galeria</a></li>
@@ -863,7 +861,7 @@ function mostrarMensagem(texto, tipo = "success") {
     toggleBtn();
     
     });
-
+/*
     function inicializarFiltrosTabela(tabelaId, colunas = {}) {
         const prefix = tabelaId + "_";
 
@@ -1144,7 +1142,7 @@ function mostrarMensagem(texto, tipo = "success") {
 
     // cria o botão assim que o DOM carregar
     document.addEventListener("DOMContentLoaded", criarBotaoFiltrosGlobal);
-
+*/
 //Botões na top-bar
     /**
  * Insere dinamicamente um botão na barra superior (.top-bar)

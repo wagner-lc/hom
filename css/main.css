@@ -1,24 +1,69 @@
-/* --------------------------
-   Reset e configurações globais
--------------------------- */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+
+/* ========================================
+   GATMAN 2.0 — BASE GLOBAL
+======================================== */
+
+:root {
+    /* Cores */
+    --cor-primaria: #007bff;
+    --cor-verde: #3ab826;
+    --cor-verde-hover: #29801c;
+    --cor-vermelho: #dc3545;
+    --cor-vermelho-hover: #92242f;
+    --cor-amarelo: #ffc107;
+    --cor-amarelo-hover: #926f06;
+
+    --cor-preto: #222;
+    --cor-branco: #fff;
+    --cor-cinza: #f0f0f0;
+    --cor-header: #222;
+    --cor-form: #fff;
+    --cor-form2: #f0f0f0;
+    --cor-font: #222;
+
+    /* Layout */
+    --altura-header: 64px;
+    --menu-recolhido: 68px;
+    --menu-expandido: 240px;
+
+    /* Aparência */
+    --borda: #e5e7eb;
+    --fundo-pagina: #f5f6f8;
 }
 
-html, body {
-    font-family: 'Segoe UI', sans-serif;
-    font-size: 16px;
+/* ========================================
+   RESET
+======================================== */
 
-    color: #222;
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    min-height: 100%;
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 16px;
     line-height: 1.5;
-    height: 100%;
+
+    color: var(--cor-font);
+    background: var(--fundo-pagina);
+
+    overflow-x: hidden;
 }
 
 img {
-    max-width: 100%;
     display: block;
+    max-width: 100%;
 }
 
 a {
@@ -26,177 +71,231 @@ a {
     text-decoration: none;
 }
 
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
 button {
-    font-family: inherit;
     cursor: pointer;
-    border: transparent;
+    border: none;
     border-radius: 4px;
 }
 
-/* --------------------------
-   Layout base
--------------------------- */
-body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-    background-color: var(--cor-branco) !important;
-}
+/* ========================================
+   MODO ESCURO
+======================================== */
 
-.container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 16px;
-}
-
-/* --------------------------
-   Cabeçalhos fixos
--------------------------- */
-:root {
-  --cor-primaria: #007bff;
-  --cor-verde: #3ab826;
-  --cor-verde-hover: #29801c;
-  --cor-vermelho: #dc3545;
-  --cor-vermelho-hover: #92242f;
-  --cor-amarelo: #ffc107;
-  --cor-amarelo-hover: #926f06;
-  --cor-preto: #222;
-  --cor-branco: #ffffff;
-  --cor-cinza: #f0f0f0;
-  --cor-header: black;
-  --cor-form: white; 
-  --cor-form2: #f0f0f0;
-  --cor-font: #222;
-}
-
-/* 🌙 Paleta escura */
 body.dark-mode {
-  --cor-primaria: #4da3ff;
-  --cor-verde: #4adc4f;
-  --cor-verde-hover: #35a53a;
-  --cor-vermelho: #ff6b7a;
-  --cor-vermelho-hover: #c94b57;
-  --cor-amarelo: #ffd75f;
-  --cor-amarelo-hover: #bfa43c;
-  --cor-preto: #f0f0f0;
-  --cor-branco: #171714;
-  --cor-cinza: #1e1e1e;
-  --cor-header: #1e1e1e;  
-  --cor-form: #1e1e1e;
-  --cor-form2: #3a3737; 
-  --cor-font: #f0f0f0;
-    
-  background-color: var(--cor-branco);
-  color: var(--cor-preto);
+    --cor-primaria: #4da3ff;
+    --cor-verde: #4adc4f;
+    --cor-verde-hover: #35a53a;
+    --cor-vermelho: #ff6b7a;
+    --cor-vermelho-hover: #c94b57;
+    --cor-amarelo: #ffd75f;
+    --cor-amarelo-hover: #bfa43c;
+
+    --cor-preto: #f0f0f0;
+    --cor-branco: #171714;
+    --cor-cinza: #1e1e1e;
+    --cor-header: #1e1e1e;
+    --cor-form: #1e1e1e;
+    --cor-form2: #3a3737;
+    --cor-font: #f0f0f0;
+
+    --borda: #383838;
+    --fundo-pagina: #171714;
+
+    color: var(--cor-font);
+    background: var(--fundo-pagina);
 }
 
-/* ===== Toggle estilizado ===== */
-#tema-logoff {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.9rem;
-  color: var(--cor-preto);
-}
+/* ========================================
+   HEADER
+======================================== */
 
-/* base */
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 46px;
-  height: 24px;
-}
-
-/* esconder o checkbox */
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-/* fundo do toggle */
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #ccc;
-  transition: 0.4s;
-  border-radius: 24px;
-}
-
-/* bolinha */
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 18px;
-  width: 18px;
-  left: 3px;
-  bottom: 3px;
-  background-color: white;
-  transition: 0.4s;
-  border-radius: 50%;
-}
-
-/* ativo */
-input:checked + .slider {
-  background-color: var(--cor-primaria);
-}
-
-input:checked + .slider:before {
-  transform: translateX(22px);
-}
-
-
-header {
-  position: relative;
-  z-index: 12;
-  background-color: var(--cor-header);
-  color: white;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  margin: 0;
-  padding: 0;
-}
-/*Data e temperatura*/
-#infoLinha {
-  background: black;
-  color: white;
-  font-size: 0.9rem;
-  text-align: center;
-  padding: 4px 8px;
-  border-bottom: 2px solid var(--cor-branco);
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-}
-
-#dataAtual, #clima {
-  transition: opacity 1s ease;
-  opacity: 1;
-}
-
-.fade-out {
-  opacity: 0;
-}
-/*Olho e título*/
 #headerGat {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 16px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    width: 100%;
+    height: var(--altura-header);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 0 16px;
+
+    color: #fff;
+    background: var(--cor-header);
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+
+    z-index: 1000;
 }
 
 #headerGat img {
-  width: 60px;
-  height: auto;
+    width: 60px;
+    height: auto;
+    flex-shrink: 0;
 }
 
 .headerName {
-  font-size: 1.5rem;
-  margin-right: 0;
+    font-size: 1.5rem;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.gat {
+    color: #fff;
+    font-weight: 700;
+}
+
+.man {
+    color: var(--cor-verde);
+    font-weight: 700;
+}
+
+/* ========================================
+   MENU LATERAL — ESTRUTURA
+======================================== */
+
+.menuNav {
+    position: fixed;
+    top: var(--altura-header);
+    left: 0;
+    bottom: 0;
+
+    width: var(--menu-recolhido);
+    height: auto;
+
+    padding: 16px 8px;
+
+    color: #fff;
+    background: var(--cor-header);
+
+    z-index: 900;
+
+    overflow-x: visible;
+    overflow-y: auto;
+
+    transition: width 250ms ease;
+}
+
+/* Expansão do menu */
+
+.menuNav:hover,
+.menuNav:focus-within {
+    width: var(--menu-expandido);
+}
+
+/* ========================================
+   CONTEÚDO PRINCIPAL
+======================================== */
+
+main {
+    min-width: 0;
+    min-height: calc(100vh - var(--altura-header));
+
+    margin-top: var(--altura-header);
+    margin-left: var(--menu-recolhido);
+
+    padding: 24px;
+
+    transition: margin-left 250ms ease;
+}
+
+/* Acompanha a expansão do menu */
+
+body:has(.menuNav:hover) main,
+body:has(.menuNav:focus-within) main {
+    margin-left: var(--menu-expandido);
+}
+
+/* ========================================
+   CONTAINER OPCIONAL
+======================================== */
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 16px;
+}
+
+/* ========================================
+   TOGGLE DE TEMA
+======================================== */
+
+#tema-logoff {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+
+    font-size: 0.9rem;
+    color: inherit;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+
+    width: 46px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.switch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.slider {
+    position: absolute;
+    inset: 0;
+
+    cursor: pointer;
+    background: #ccc;
+    border-radius: 24px;
+
+    transition: background-color 250ms ease;
+}
+
+.slider::before {
+    content: "";
+
+    position: absolute;
+    left: 3px;
+    bottom: 3px;
+
+    width: 18px;
+    height: 18px;
+
+    background: #fff;
+    border-radius: 50%;
+
+    transition: transform 250ms ease;
+}
+
+.switch input:checked + .slider {
+    background: var(--cor-primaria);
+}
+
+.switch input:checked + .slider::before {
+    transform: translateX(22px);
+}
+
+.switch input:focus-visible + .slider {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 3px;
 }
 
 .gat {
@@ -208,7 +307,7 @@ header {
   font-weight: bold;
   color: var(--cor-verde);
 }
-/*MenuNav e Toggle*/
+/*MenuNav e Toggle
 #menuToggle {
   display: none;
 }
@@ -246,18 +345,18 @@ header {
   transition: color 0.2s, border-color 0.2s, background-color 0.2s;
 }
 
-/* Hover: texto e borda verdes */
+/* Hover: texto e borda verdes 
 #menuNav a:hover, #menuNav li:hover {
   color: var(--cor-verde);
   border-color: var(--cor-verde);
 }
 
-/* Remove a borda do primeiro item à esquerda */
+/* Remove a borda do primeiro item à esquerda 
 #menuNav li:first-child a {
   border: none;
 }
 
-/* Submenus */
+/* Submenus 
 #menuNav li ul {
   display: none;
   position: absolute;
@@ -1532,6 +1631,7 @@ body.menu-oculto main > section {
 #editImageReview, #ImageReview {
   max-width: 50vw;
 }
+/*------------------------------------------------------2.0---------------------------------------------------------------------------*/
 
 
 /* ------------------------------------------- Tabela GatMan -------------------------------------------- */
@@ -1983,6 +2083,303 @@ h1 {
 .tabela-gatman tbody tr.linha-selecionada:hover td {
     background: var(--cor-primaria);
     color: var(--cor-branca, #fff);
+}
+
+/* ========================================
+   GATMAN 2.0 — MENU LATERAL
+======================================== */
+
+.menuNav {
+    --menu-largura-recolhida: 68px;
+    --menu-largura-expandida: 240px;
+    --menu-largura-submenu: 250px;
+
+    --menu-fundo: var(--cor-header);
+    --menu-texto: #ffffff;
+    --menu-destaque: var(--cor-verde);
+
+    position: fixed;
+    top: 64px;
+    left: 0;
+    bottom: 0;
+
+    width: var(--menu-largura-recolhida);
+    height: calc(100vh - 64px);
+
+    box-sizing: border-box;
+    padding: 16px 8px;
+
+    background: var(--menu-fundo);
+    color: var(--menu-texto);
+
+    /* Permite que os submenus saiam lateralmente */
+    overflow: visible;
+
+    z-index: 900;
+
+    transition: width 250ms ease;
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+
+/* ========================================
+   EXPANSÃO DO MENU PRINCIPAL
+======================================== */
+
+.menuNav:hover,
+.menuNav:focus-within {
+    width: var(--menu-largura-expandida);
+}
+
+
+/* ========================================
+   DESLOCAMENTO DO CONTEÚDO
+======================================== */
+
+main {
+    margin-left: var(--menu-largura-recolhida, 68px);
+    transition: margin-left 250ms ease;
+}
+
+/* Quando o menu expande, o conteúdo acompanha */
+
+body:has(.menuNav:hover) main,
+body:has(.menuNav:focus-within) main {
+    margin-left: 240px;
+}
+
+
+/* ========================================
+   LISTAS
+======================================== */
+
+.menuNav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+}
+
+.menuNav > ul {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+}
+
+
+/* ========================================
+   ITENS
+======================================== */
+
+.menuNav li {
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: 9px;
+}
+
+
+/* ========================================
+   LINKS
+======================================== */
+
+.menuNav a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+
+    padding: 10px 13px;
+
+    border: 0;
+    border-radius: 9px;
+
+    color: var(--menu-texto);
+    background: transparent;
+
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+
+    white-space: nowrap;
+    overflow: hidden;
+
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+
+/* Ícones */
+
+.menuNav a i {
+    flex: 0 0 26px;
+    width: 26px;
+    min-width: 26px;
+
+    text-align: center;
+    font-size: 19px;
+}
+
+
+/* Hover e foco */
+
+.menuNav a:hover,
+.menuNav a:focus-visible {
+    color: var(--menu-destaque);
+    background: rgba(255, 255, 255, 0.08);
+    outline: none;
+}
+
+
+/* ========================================
+   SUBMENU — SEGUNDO NÍVEL
+   Abre para baixo
+======================================== */
+
+.menuNav li > ul {
+    display: none;
+
+    position: static;
+    width: 100%;
+    min-width: 0;
+
+    margin: 4px 0 0;
+    padding: 4px 0 4px 12px;
+
+    list-style: none;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+
+    /* Não criar uma área que corte o terceiro nível */
+    max-height: none;
+    overflow: visible;
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+/* Abrir o segundo nível */
+.menuNav li:hover > ul,
+.menuNav li:focus-within > ul {
+    display: block;
+}
+
+/* Links do segundo nível */
+.menuNav li > ul a {
+    min-height: 38px;
+    padding: 8px 12px;
+
+    font-size: 0.84rem;
+    font-weight: 400;
+}
+
+
+/* ========================================
+   TERCEIRO NÍVEL
+   Abre para a direita, em escada
+======================================== */
+
+/* Cada item que contém um submenu é a referência */
+.menuNav li > ul li {
+    position: relative;
+}
+
+/* Terceiro nível */
+.menuNav li > ul li > ul {
+    display: none;
+
+    position: absolute;
+    top: 0;
+    left: 100%;
+
+    width: var(--menu-largura-submenu);
+    max-height: calc(100vh - 50vh);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+
+    margin: 0;
+    padding: 8px;
+
+    background: var(--menu-fundo);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.20);
+
+    z-index: 1200;
+}
+
+/* Abrir somente o terceiro nível do item acionado */
+.menuNav li > ul li:hover > ul,
+.menuNav li > ul li:focus-within > ul {
+    display: block;
+}
+
+/* Links do terceiro nível */
+.menuNav li > ul li > ul a {
+    min-height: 38px;
+    padding: 8px 12px;
+
+    font-size: 0.84rem;
+    font-weight: 400;
+}
+
+
+/* ========================================
+   SCROLLBAR
+======================================== */
+
+.menuNav li > ul::-webkit-scrollbar {
+    width: 5px;
+}
+
+.menuNav li > ul::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+}
+
+.menuNav li > ul::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* ========================================
+   MENU RECOLHIDO
+======================================== */
+
+.menuNav:not(:hover):not(:focus-within) li > ul {
+    display: none;
+}
+
+
+
+/* ========================================
+   MOVIMENTO REDUZIDO
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .menuNav,
+    main {
+        transition: none;
+    }
 }
 
 /* =========================================================

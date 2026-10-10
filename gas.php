@@ -28,6 +28,7 @@ require_once "php/conexao.php";
         </div>
         <div id="headerGat"></div>
     </header>
+    <nav id="menuNav" class="menuNav"></nav>
     <main>
 
         <section id="apontamentos">
