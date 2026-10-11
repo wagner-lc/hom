@@ -1,5 +1,4 @@
 
-
 document.addEventListener("DOMContentLoaded", () => {
   
   // Carregar preferências iniciais vindas do PHP
@@ -8,21 +7,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("lang-select").value = currentLang;
   document.getElementById("theme-switch").checked = currentTheme === "dark";
-
-  // Mudar idioma
-document.querySelectorAll(".btn-lang").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const lang = btn.dataset.lang;
-
-    // marcar visualmente o botão ativo
-    document.querySelectorAll(".btn-lang").forEach(b => b.classList.remove("ativo"));
-    btn.classList.add("ativo");
-
-    // salvar e aplicar tradução
-    savePreference("language", lang);
-    doTranslate(lang);
-  });
-});
 
 // marcar botão ativo ao carregar
 document.addEventListener("DOMContentLoaded", () => {
@@ -51,109 +35,6 @@ function savePreference(key, value) {
   .catch(console.error);
 }
 
-
-
-function doTranslate(lang) {
-  const loader = document.getElementById("loader");
-  if (loader) loader.style.display = "flex";
-
-  const tryTranslate = () => {
-    const select = document.querySelector("select.goog-te-combo");
-    if (!select) {
-      // Google Translate ainda não carregou
-      setTimeout(tryTranslate, 800);
-      return;
-    }
-
-    try {
-      select.value = lang;
-      select.dispatchEvent(new Event("change"));
-      console.log("🌐 Tradução aplicada para:", lang);
-
-      // esconder o loader quando carregar
-      const check = setInterval(() => {
-        const frame = document.querySelector(".goog-te-banner-frame");
-        if (frame && frame.offsetHeight > 0) {
-          if (loader) loader.style.display = "none";
-          clearInterval(check);
-        }
-      }, 700);
-    } catch (err) {
-      console.warn("⚠️ Erro aplicando tradução:", err);
-      if (loader) loader.style.display = "none";
-    }
-  };
-
-  // Se o Google estiver bloqueado, não trava a página
-  try {
-    if (typeof google !== "undefined" && google.translate) {
-      tryTranslate();
-    } else {
-      console.warn("⚠️ Google Translate não disponível (bloqueador?)");
-      if (loader) loader.style.display = "none";
-    }
-  } catch (err) {
-    console.warn("⚠️ Google bloqueado:", err);
-    if (loader) loader.style.display = "none";
-  }
-}
-function reloadGoogleTranslate() {
-  const scriptId = "google-translate-script";
-  const oldScript = document.getElementById(scriptId);
-  if (oldScript) oldScript.remove();
-
-  const s = document.createElement("script");
-  s.id = scriptId;
-  s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-  document.body.appendChild(s);
-}
-document.querySelectorAll(".btn-lang").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const lang = btn.dataset.lang;
-
-    document.querySelectorAll(".btn-lang").forEach(b => b.classList.remove("ativo"));
-    btn.classList.add("ativo");
-
-    savePreference("language", lang);
-
-    // Recarrega o tradutor e aplica
-    reloadGoogleTranslate();
-    setTimeout(() => doTranslate(lang), 1200);
-  });
-});
-
-
-
-// Traduzindo...
-
-function hideLoaderWhenTranslated() {
-  const check = setInterval(() => {
-    const frame = document.querySelector(".goog-te-banner-frame");
-    if (frame) {
-      document.getElementById("loader").style.display = "none";
-      clearInterval(check);
-    }
-  }, 500);
-}
-
-hideLoaderWhenTranslated();
-
-// Remover o balão de tradução
-function disableTranslateTooltip() {
-    const iframes = document.querySelectorAll('iframe.goog-te-menu-frame, iframe.goog-te-banner-frame');
-    iframes.forEach(frame => {
-        frame.addEventListener('load', () => {
-            try {
-                frame.contentDocument.querySelectorAll('[title]').forEach(el => el.removeAttribute('title'));
-            } catch(e) { /* cross-origin, ignora */ }
-        });
-    });
-}
-
-// Chamar ao carregar a página
-document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(disableTranslateTooltip, 1500); // espera o Google carregar
-});
 
 document.addEventListener("DOMContentLoaded", () => {
   const switchInput = document.getElementById("theme-switch");

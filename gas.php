@@ -52,15 +52,12 @@ require_once "php/conexao.php";
                 <!-- TÍTULO -->
 
                 <div class="titulo-pagina">
+                    <i class="fa-solid fa-fire-flame-simple"></i>
 
-                    <h2>
-                        Leitura de Gás
-                    </h2>
-
-                    <p>
-                        Histórico das leituras de gás registradas no GatMan.
-                    </p>
-
+                    <div class="titulo-pagina-texto">
+                        <h2>Leitura de Gás</h2>
+                        <p>Histórico das leituras de gás registradas no GatMan.</p>
+                    </div>
                 </div>
 
 

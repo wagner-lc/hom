@@ -37,6 +37,7 @@ const configGas = {
 
 };
 let tabelaGas = null;
+
 // =====================================================
 // MODAL - CADASTRO
 // =====================================================
@@ -198,11 +199,28 @@ async function carregarHistoricoGas() {
         `}).join('');
         container.innerHTML = `
             <div class="card-conteudo">
+
+                <div class="barra-tabela">
+
+                    <div class="busca-tabela">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input
+                            type="search"
+                            id="buscaGas"
+                            placeholder="Pesquisar..."
+                            aria-label="Pesquisar na tabela"
+                        >
+                    </div>
+
+                    <div class="acoes-tabela" id="acoesGas"></div>
+
+                </div>
+
                 <div id="filtrosGatman" class="filtros-gatman"></div>
+
                 <div class="tabela-container">
 
-                    <table class="tabela-gatman" data-titulo="Medições de gás">
-
+                    <table class="tabela-gatman" data-titulo="Leitura de gás">
                         <thead>
                             <tr>
                                 <th>Data</th>
@@ -216,7 +234,6 @@ async function carregarHistoricoGas() {
                         <tbody>
                             ${linhas}
                         </tbody>
-
                     </table>
 
                 </div>
@@ -224,31 +241,28 @@ async function carregarHistoricoGas() {
             </div>
         `;
 
+
         tabelaGas = new DataTable(".tabela-gatman", {
 
             layout: {
+                topStart: null,
+                topEnd: null,
+                bottomStart: "info",
+                bottomEnd: "paging"
+            },
 
-                topStart: {
-                    buttons: [
-
+            buttons: [
                         {
                             text: "⚙ Filtros",
-
                             className: "btn-filtros-datatables",
-
                             action: function () {
-
                                 filtrosGatman.alternar();
-
                             }
-
                         },
 
                         {
                             extend: "print",
-
                             text: "🖨",
-
                             title: "Leitura de Gás",
 
                             exportOptions: {
@@ -258,79 +272,58 @@ async function carregarHistoricoGas() {
                             },
 
                             customize: function (win) {
-
                                 const doc = win.document;
 
-                                doc.body.style.fontFamily =
-                                    "Arial, sans-serif";
-
+                                doc.body.style.fontFamily = "Arial, sans-serif";
                                 doc.body.style.padding = "30px";
 
-
-                                const cabecalho =
-                                    doc.createElement("div");
-
+                                const cabecalho = doc.createElement("div");
 
                                 cabecalho.innerHTML = `
                                     <div style="
-                                        display: flex;
-                                        align-items: center;
-                                        gap: 14px;
-                                        margin-bottom: 24px;
-                                        padding-bottom: 16px;
-                                        border-bottom: 2px solid #007bff;
+                                        display:flex;
+                                        align-items:center;
+                                        gap:14px;
+                                        margin-bottom:24px;
+                                        padding-bottom:16px;
+                                        border-bottom:2px solid #007bff;
                                     ">
-
                                         <div style="
-                                            width: 46px;
-                                            height: 46px;
-                                            display: flex;
-                                            align-items: center;
-                                            justify-content: center;
-                                            border-radius: 10px;
-                                            background: #007bff;
-                                            color: #ffffff;
-                                            font-size: 24px;
-                                            font-weight: 700;
-                                        ">
-                                            G
-                                        </div>
+                                            width:46px;
+                                            height:46px;
+                                            display:flex;
+                                            align-items:center;
+                                            justify-content:center;
+                                            border-radius:10px;
+                                            background:#007bff;
+                                            color:#fff;
+                                            font-size:24px;
+                                            font-weight:700;
+                                        ">G</div>
 
                                         <div>
+                                            <div style="
+                                                font-size:22px;
+                                                font-weight:700;
+                                                color:#222;
+                                            ">GatMan</div>
 
                                             <div style="
-                                                font-size: 22px;
-                                                font-weight: 700;
-                                                color: #222;
-                                            ">
-                                                GatMan
-                                            </div>
-
-                                            <div style="
-                                                margin-top: 3px;
-                                                font-size: 14px;
-                                                color: #777;
-                                            ">
-                                                Leitura de Gás
-                                            </div>
-
+                                                margin-top:3px;
+                                                font-size:14px;
+                                                color:#777;
+                                            ">Leitura de Gás</div>
                                         </div>
-
                                     </div>
                                 `;
 
-
                                 doc.body.prepend(cabecalho);
-
                             }
-
                         },
 
                         {
                             extend: "excel",
-
                             text: "📊",
-
                             title: "Leitura de Gás",
 
                             exportOptions: {
@@ -338,21 +331,20 @@ async function carregarHistoricoGas() {
                                     search: "applied"
                                 }
                             }
-
                         }
-
                     ]
-                },
-
-                topEnd: "search",
-
-                bottomStart: "info",
-
-                bottomEnd: "paging"
-
-            }
 
         });
+
+        
+        /* Colocar os botões na barra superior personalizada */
+        tabelaGas.buttons().container().appendTo("#acoesGas");
+
+        /* Ligar a busca personalizada ao DataTables */
+        document.getElementById("buscaGas").addEventListener("input", function () {
+            tabelaGas.search(this.value).draw();
+        });
+
 
         filtrosGatman.iniciar({
             container: "#filtrosGatman",
