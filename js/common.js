@@ -2,6 +2,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     headerGat();
     iniciarTemaHeader();
+    mostrarClimaComFrase();
 });
 
 // HEADER GATMAN 2.0
@@ -26,7 +27,7 @@ function headerGat() {
         </div>
 
         <div class="header-acoes">
-            <div class="header-clima" id="clima" title="Carregando previsão do tempo...">
+            <div class="header-clima" id="climaHeader" title="Carregando previsão do tempo...">
                 <i class="fa-solid fa-cloud-sun"></i>
                 <span>--°</span>
             </div>
@@ -80,6 +81,8 @@ function iniciarTemaHeader() {
         const tema = document.body.classList.contains("dark-mode")
             ? "dark"
             : "light";
+
+        document.body.dataset.theme = tema;
 
         atualizarIcone();
 
@@ -212,7 +215,7 @@ dataAtual();
             const frase = obterFrase(temp, clima);
 
 
-            const el = document.getElementById("clima");
+            const el = document.getElementById("climaHeader");
 
             if (el) {
                 let iconeClima = "fa-cloud-sun";
@@ -237,8 +240,12 @@ dataAtual();
 
         })
         .catch(err => {
-            console.error("Erro ao obter clima:", err);
-            document.getElementById("clima").innerText = "Desculpe! Não foi possível obter o clima 😢";
+            const el = document.getElementById("climaHeader");
+
+            if (el) {
+                el.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>--°</span>`;
+                el.title = "Não foi possível obter o clima.";
+            }
         });
     }
 
@@ -261,50 +268,11 @@ dataAtual();
     }
     }
 
-    document.addEventListener("DOMContentLoaded", mostrarClimaComFrase);
 
     //Alternar data/clima
     const dataEl = document.getElementById('dataAtual');
     const climaEl = document.getElementById('clima');
     let mostrandoData = true;
-
-    function atualizarData() {
-        const agora = new Date();
-        const formatada = agora.toLocaleString('pt-BR', {
-        weekday: 'long',
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-        });
-        dataEl.textContent = formatada;
-    }
-
-    function alternar() {
-        const atual = mostrandoData ? dataEl : climaEl;
-        const proximo = mostrandoData ? climaEl : dataEl;
-
-        atual.classList.add('fade-out');
-
-        setTimeout(() => {
-        atual.style.display = 'none';
-        atual.classList.remove('fade-out');
-
-        proximo.style.display = 'inline';
-        proximo.classList.add('fade-out');
-
-        setTimeout(() => {
-            proximo.classList.remove('fade-out');
-        }, 50); // pequena pausa para o fade-in funcionar
-
-        mostrandoData = !mostrandoData;
-        }, 1000); // tempo para o fade-out terminar
-    }
-
-    atualizarData();
-    setInterval(atualizarData, 60000); // atualiza a data a cada minuto
-    setInterval(alternar, 7000); // alterna a cada 5 segundos
 
 //Menu nav com permissões
     function menuNav() {
