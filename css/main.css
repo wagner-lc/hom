@@ -458,57 +458,6 @@ body:has(.menuNav:focus-within) main {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* --------------------------
-   Filtros
--------------------------- */
-/* Garante que os filtros apareçam apenas em suas próprias páginas */
-body.tarefas #tarefasAndamento_filtros,
-body.manutencoes #tarefasFinalizadas_filtros,
-body.tarefas #manutencoesPendentes_filtros,
-body.tarefas #manutencoesFinalizadas_filtros {
-    display: none !important;
-}
-.filtros-container {
-    background: var(--cor-branco);
-    padding: 0.8rem;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    border-radius: 10px;
-    box-shadow: 0 0 10px var(--cor-preto) !important;
-    
-}
-
-.filtros-container label {
-    display: flex;
-    flex-direction: column;
-    font-size: 0.85rem;
-    color: var(--cor-preto);
-}
-
-.filtros-container input,
-.filtros-container select {
-    padding: 0.3rem;
-    border-radius: 0.3rem;
-    border: 1px solid var(--cor-cinza);
-    background: var(--cor-branco);
-    color:var(--cor-preto);
-}
-
-.filtros-container button {
-    background: var(--cor-verde);
-    color: black;
-    border: none;
-    padding: 0.4rem 0.8rem;
-    border-radius: 0.3rem;
-    cursor: pointer;
-}
-
-.filtros-container button:hover {
-    background: var(--cor-preto);
-    color: var(--cor-branco);
-}
-
-
 /* ========================================
    TÍTULO DA PÁGINA
 ======================================== */
@@ -592,14 +541,6 @@ body.tarefas #manutencoesFinalizadas_filtros {
     opacity: 0;
     visibility: hidden;
     transform: translateY(20px);
-}
-
-/* --------------------------
-   Expand button
--------------------------- */
-
-#toggleFull{
-    opacity: 0;
 }
 
 /* --------------------------
@@ -759,342 +700,6 @@ body.tarefas #manutencoesFinalizadas_filtros {
 .btn-expandir:hover span {
   opacity: 1;
 }
-/* ---------------------------
-    H2, H3
-----------------------------*/
-#divisorH2 {
-  position: sticky;
-  top: 0;
-  width: 100%;
-  background-color: var(--cor-branco);
-  padding: 0;
-  z-index: 8;
-  border-bottom: 2px solid var(--cor-preto);
-  box-shadow: 0 2px 4px var(--cor-preto);
-  margin: 0.2rem;
-}
-
-#divisorH2 h2 {
-  margin: 0;
-  color: var(--cor-branco);
-  background: var(--cor-preto);
-  border-radius: 6px 6px 0 0;                
-  display: inline-block;              
-  padding: 0 1rem 0 1rem;                   
-  border: 2px;
-
-}
-#divisorH3 {
-  display: none;
-  position: sticky;
-  top: 2.2rem;
-  z-index: 7;
-  background-color: var(--cor-branco);
-  margin-bottom: 0.2rem;
-}
-
-#divisorH3 h3 {
-  margin: 0;
-  color: var(--cor-preto);
-  border: 2px solid var(--cor-preto);
-  background: var(--cor-branco);
-  border-radius: 0 0 10px 10px;
-  display: none /*(inline-block)*/;
-  padding: 0.4rem 1rem;
-  transition: all 0.3s ease;
-}
-
-#divisorH3 h3.stuck {
-  color: var(--cor-azul);
-  background: var(--cor-vermelho);
-  border-radius: 10px;
-}
-@media (min-width: 769px) {
-  .top-bar {
-      gap: 10px;
-      margin-bottom: 20px;
-      justify-content: flex-end;
-      position: sticky;
-      flex-wrap: wrap;
-      z-index: 10;
-      display: flex;
-      padding-right: 15px;
-      transition: all 0.4s ease-in-out;
-      top: 0.2rem;
-  }
-}
-.top-bar button {
-    padding: 0.3rem 1.2rem 0.5rem;
-    border: none;
-    border-radius: 8px;
-    background-color: var(--cor-verde);
-    cursor: pointer;
-    font-weight: bold;
-    transition: background-color 0.3s;
-    z-index: 10;
-    height: 2rem;
-}
-
-.top-bar button.active {
-  background-color: black;
-  color: white;
-}
-
-/* ícones nunca ficam pretos */
-.top-bar button.btn-icon {
-  background-color: white;
-  color: inherit; /* ou a cor padrão */
-}
-/*.top-bar button.btn-icon i{
-}*/
-
-.top-bar button:hover {
-	background-color: var(--cor-preto);
-    color: var(--cor-branco);
-}
-.top-bar button.btn-icon:hover {
-    border: solid 2px var(--cor-preto);
-    background: none !important;
- 
-}
-.top-bar button.btn-icon:hover i{
-      background-color: white;
-
- 
-}
-/* --------------------------
-   Responsividade básica
--------------------------- */
-@media (max-width: 768px) {
-
-
-    #divisorH2 {
-        position: sticky;
-        top: 4rem !important;
-        height: 2rem !important;
-        display: none;
-    }
-    #divisorH2 h2{
-        height: 1.8rem !important;
-        margin-top: 0.2rem !important;
-        padding: 0;
-        display: none;
-    }
-    #divisorH3{
-        display: none;
-    }
-
-    .top-bar, .abas-edicao  {
-      display:flex;
-      position: fixed!important;
-      bottom: 4.2rem !important;
-      width: 100%;
-      height: 2.5rem;
-      background-color: var(--cor-branco);
-      z-index: 9;
-      justify-content: center;
-      margin-top: 1rem;
-      box-shadow: 0 0 10px var(--cor-preto);
-      gap: 10px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      padding-right: 15px;
-      transition: all 0.4s ease-in-out;
-        will-change: transform;
-      /* touch-action ajuda a evitar conflito com scroll vertical (permite scroll vertical normalmente) */
-      touch-action: pan-y;
-    }
-
-    .top-bar button, .abas-edicao button {
-      margin: 0.2rem;
-    }
-    
-#infoLinha {
-  display: none;
-}
-
-#headerGat {
-  display: flex;
-  position:fixed;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 16px;
-  width: 100%;
-  height: 1.2rem !important;
-  bottom: 0;
-  background-color: black;
-}
-
-#headerGat img {
-  width: auto;
-  height: 1rem;
-}
-
-.headerName {
-  font-size: 1rem;
-  margin-right: 0;
-}
-
-.gat {
-  font-weight: bold;
-  color: white;
-}
-
-.man {
-  font-weight: bold;
-  color: var(--cor-verde);
-}
-/*MenuNav e toggle*/
-#menuToggle {
-  background: var(--cor-preto);
-  color: var(--cor-branco);
-  cursor: pointer;
-  display: block;
-  padding: 8px 12px;
-  font-size: 1.2rem;
-  border-radius: 4px;
-  height: 100%;
-  border: solid var(--cor-branco);
-  transition: background 0.3s, color 0.3s;
-}
-
-#menuToggle.ativo {
-  color: var(--cor-preto);
-  background: var(--cor-verde);
-  border-color: var(--cor-verde);
-}
-
-#menuNav {
-  display: none;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 80vh; /* 80% da altura da viewport */
-  overflow-y: auto; /* rolamento geral do menu */
-  background-color: var(--cor-preto);
-  padding: 0;
-  margin: 0;
-  box-sizing: border-box;
-}
-
-#menuNav.show {
-  display: block;
-  width: 100%;
-}
-
-#menuNav > ul {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  box-sizing: border-box;
-}
-
-#menuNav a {
-  border: none;
-  width: 100%;
-  padding: 10px;
-  box-sizing: border-box;
-  color: var(--cor-branco);
-  display: block;
-  text-decoration: none;
-}
-
-/* Submenus */
-#menuNav li ul {
-  position: static; /* mantem fluxo normal */
-  max-height: 300px; /* altura máxima do submenu, ajuste conforme precisar */
-  overflow-y: auto; /* barra vertical para o submenu */
-  padding-left: 1rem;
-  margin: 0;
-  list-style: none;
-  border-left: 1px solid var(--cor-cinza);
-  box-sizing: border-box;
-}
-
-/* Mostrar submenu quando o item for clicado ou estiver ativo */
-/* Como você usa mobile, pode abrir via clique no JS, aqui deixo só visível sempre para testar */
-#menuNav li:hover > ul,
-#menuNav li:focus-within > ul {
-  display: block;
-}
-
-#menuNav li ul li a {
-  padding: 8px 10px;
-  font-size: 0.95rem;
-  white-space: nowrap;
-  width: 100%;
-  box-sizing: border-box;
-  display: block;
-  color: var(--cor-branco);
-}
-
-/* Opcional: para itens do submenu que passam o limite, o scroll será ativado */
-
-
-/* --------------------------
-   Botões padrão
--------------------------- */
-.botao {
-  padding: 8px 16px;
-  font-size: 1rem;
-  color: var(--cor-branco);
-  border: none;
-  border-radius: 6px;
-  transition: background-color 0.2s;
-}
-.botao.verde {
-  background-color: var(--cor-verde);
-}
-.botao.vermelho {
-  background-color: var(--cor-vermelho);
-}
-.botao.amarelo {
-  background-color: var(--cor-amarelo);
-}
-.botao.azul {
-  background-color: var(--cor-primaria);
-}
-.botao:hover {
-  filter: brightness(1.1);
-}
-/*UP*/
-.btn-topo {
-    right: 15px;
-    bottom: 15px;
-    width: 44px;
-    height: 44px;
-    font-size: 20px;
-}
-.top-bar button.btn-icon {
-  display: none;
-}
-    #btnToggleFiltrosGlobal{
-        display: flex !important;
-    }
-/* --------------------------
-   Expand button
--------------------------- */
-
-#toggleFull{
-    position: fixed;
-    right: 1rem;
-    bottom: 15rem;
-    width: 45px;
-    height: 45px;
-    background: var(--cor-preto);
-    color: var(--cor-branco);
-    border: none;
-    border-radius: 50%;
-    font-size: 24px;
-    cursor: pointer;
-    z-index: 12;
-    opacity: 0.3;
-}
-}
-
 
 /* --------------------------
    Utilitários
@@ -1504,30 +1109,7 @@ body.menu-oculto main > section {
     background-color: #dc3545;
     color: #fff;
 }
-    /*    
-#mensagemStatus {
-    bottom: 0;
-    left: 25%;
-    font-size: 1rem;
-    background: white;      
-    }
-    
-    .toast {
-        right: 25%;
-		padding: 0;
-    }   
-    .toast.success {
-      	background-color: black !important;
-        color: green !important;
-        border: solid 1px green !important;
-    }
 
-    .toast.error, .toast erro show {
-      background-color: var(--cor-vermelho)!important;
-        color: var(--cor-preto)!important;
-    }
-}
-*/
 }
 /* -----------------------------Galeria/Lightbox------------------------ */
 /* Fundo */
@@ -3591,6 +3173,115 @@ body.sidebar-recolhida .barra-contextual {
     max-height: 95vh;
   }
   .tabela-gatman {
-      min-width: 1000px;
+    min-width: 1000px;
   }
+  
+  #headerGat {
+    display: flex;
+    position: fixed;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    width: 100%;
+    height: 1.2rem !important;
+    bottom: 0;
+    background-color: black;
+    top: auto;
+    }
+
+    .header-acoes, .breadcrumb-gatman, .acoes-tabela, .titulo-pagina p, #infoLinha {
+        display: none;
+    }
+
+    
+/* ===== GATMAN 2.0 — MOBILE ===== */
+
+@media (max-width: 768px) {
+
+    /* Conteúdo principal ocupa a tela disponível */
+    main {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0.4rem;
+        padding-bottom: 7rem;
+        box-sizing: border-box;
+    }
+
+    /* Título compacto no topo */
+    .titulo-pagina {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin: 0 0 0.5rem;
+        padding: 0.2rem 0;
+    }
+
+    .titulo-pagina h1 {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.2;
+        font-weight: 600;
+    }
+
+    /* Símbolo do módulo */
+    .titulo-pagina > i,
+    .titulo-pagina > svg {
+        font-size: 0.95rem;
+        width: auto;
+        height: auto;
+        flex-shrink: 0;
+    }
+
+    /* Tabela ocupa toda a largura disponível */
+    .tabela-container,
+    .table-container,
+    .historico-container {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    /* Mantém a tabela utilizável em telas estreitas */
+    .tabela-container,
+    .table-container,
+    .historico-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    
+    /* Botão Novo — somente no mobile */
+    .barra-acoes .btn-novo {
+        position: fixed;
+        left: 0.75rem;
+        bottom: 8rem;
+        right: auto;
+        z-index: 20;
+
+        width: 44px;
+        height: 44px;
+        padding: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border: none;
+        border-radius: 50%;
+        font-size: 0; /* Esconde o texto "Novo" */
+        line-height: 1;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Mantém o símbolo + visível */
+    .barra-acoes .btn-novo span {
+        font-size: 1.6rem;
+        line-height: 1;
+    }
+
+
+}
+
 }
