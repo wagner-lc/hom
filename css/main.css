@@ -278,10 +278,6 @@ header {
         display: none;
     }
 
-    .header-acoes {
-        gap: 4px;
-    }
-
     .header-clima {
         padding: 8px 6px;
         gap: 5px;
@@ -1033,7 +1029,7 @@ body:has(.menuNav:focus-within) main {
 
 /* ======== CORREÇÃO DO ESPAÇO DO MENU ======== */
 main > section {
-  margin-bottom: 10rem; /* espaço igual à altura do mobile-nav */
+  margin-bottom: 3rem; /* espaço igual à altura do mobile-nav */
   transition: margin-bottom 0.3s ease;
 }
 
@@ -2937,7 +2933,9 @@ h1 {
    ========================================================= */
 
 @media (max-width: 800px) {
-
+    .card-conteudo {
+        padding: 0.5rem
+    }
     .card-conteudo .dt-layout-row {
         flex-wrap: wrap;
     }
@@ -3144,7 +3142,7 @@ body.sidebar-recolhida .barra-contextual {
 
         left: 16px;
 
-        bottom: 16px;
+        bottom: 6rem;
 
         width: calc(100% - 32px);
 
@@ -3160,18 +3158,11 @@ body.sidebar-recolhida .barra-contextual {
 
 @media (max-width: 700px) {
 
-  body {
-      padding: 15px;
-  }
 
   h1 {
       font-size: 20px;
   }
 
-  .tabela-container {
-    margin: 0;
-    max-height: 95vh;
-  }
   .tabela-gatman {
     min-width: 1000px;
   }
@@ -3189,10 +3180,37 @@ body.sidebar-recolhida .barra-contextual {
     top: auto;
     }
 
-    .header-acoes, .breadcrumb-gatman, .acoes-tabela, .titulo-pagina p, #infoLinha {
+    .breadcrumb-gatman, .acoes-tabela, .titulo-pagina p, #infoLinha {
         display: none;
     }
 
+    @media (max-width: 768px) {
+
+    /* DARK MODE — acima do botão Novo */
+    #toggleTemaHeader {
+        position: fixed;
+        left: 1rem;
+        bottom: 14rem;
+        z-index: 30;
+
+        width: 44px;
+        height: 44px;
+        padding: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 50%;
+    }
+
+    /* BOTÃO NOVO — abaixo do Dark Mode */
+    .barra-acoes .btn-novo {
+        left: 0.75rem;
+        bottom: 8rem;
+        z-index: 30;
+    }
+}
     
 /* ===== GATMAN 2.0 — MOBILE ===== */
 
@@ -3204,7 +3222,6 @@ body.sidebar-recolhida .barra-contextual {
         max-width: none;
         margin: 0;
         padding: 0.4rem;
-        padding-bottom: 7rem;
         box-sizing: border-box;
     }
 
@@ -3213,8 +3230,7 @@ body.sidebar-recolhida .barra-contextual {
         display: flex;
         align-items: center;
         gap: 0.4rem;
-        margin: 0 0 0.5rem;
-        padding: 0.2rem 0;
+        height: 0.5rem;
     }
 
     .titulo-pagina h1 {
@@ -3239,8 +3255,13 @@ body.sidebar-recolhida .barra-contextual {
     .historico-container {
         width: 100%;
         max-width: none;
+        height: 90dvh;
+        max-height: none;
+        min-height: 90dvh;
         margin: 0;
+        padding: 0;
         box-sizing: border-box;
+        overflow: auto;
     }
 
     /* Mantém a tabela utilizável em telas estreitas */
@@ -3251,12 +3272,19 @@ body.sidebar-recolhida .barra-contextual {
         -webkit-overflow-scrolling: touch;
     }
 
+        /* A tabela usa toda a largura disponível */
+    .tabela-gatman {
+        width: 100% !important;
+        max-width: none;
+        margin: 0;
+        height: 26rem;
+    }
     
     /* Botão Novo — somente no mobile */
     .barra-acoes .btn-novo {
         position: fixed;
-        left: 0.75rem;
-        bottom: 8rem;
+        left: 1rem;
+        bottom: 10rem;
         right: auto;
         z-index: 20;
 
@@ -3266,7 +3294,7 @@ body.sidebar-recolhida .barra-contextual {
 
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: end;
 
         border: none;
         border-radius: 50%;
