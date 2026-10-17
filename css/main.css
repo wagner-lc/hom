@@ -1,38 +1,89 @@
 
+
 /* ========================================
-   GATMAN 2.0 — BASE GLOBAL
+   GATMAN 2.0 — SISTEMA VISUAL
 ======================================== */
 
 :root {
-    /* Cores */
-    --cor-primaria: #007bff;
-    --cor-verde: #3ab826;
-    --cor-verde-hover: #29801c;
-    --cor-vermelho: #dc3545;
-    --cor-vermelho-hover: #92242f;
-    --cor-amarelo: #ffc107;
-    --cor-amarelo-hover: #926f06;
+    /* Identidade */
+    --gm-green: #007c4c;
+    --gm-green-hover: #009361;
+    --gm-green-soft: #dcebe2;
 
-    --cor-preto: #222;
-    --cor-branco: #fff;
-    --cor-cinza: #f0f0f0;
-    --cor-header: #222;
-    --cor-form: #fff;
-    --cor-form2: #f0f0f0;
-    --cor-font: #222;
+    /* Fundo e superfícies — modo claro */
+    --gm-bg: #f3f6f4;
+    --gm-surface: #ffffff;
+    --gm-surface-raised: #f7faf8;
+    --gm-surface-hover: #e9f0ec;
+
+    /* Textos */
+    --gm-text: #202a24;
+    --gm-text-muted: #64756b;
+
+    /* Bordas e divisórias */
+    --gm-border: #dce5df;
+    --gm-divider: #e7ede9;
+
+    /* Estados */
+    --gm-danger: #d64550;
+    --gm-warning: #d6a72c;
+    --gm-success: #178557;
+
+    /* Sombras */
+    --gm-shadow: 0 4px 14px rgba(24, 45, 33, 0.12);
+    --gm-shadow-hover: 0 7px 20px rgba(24, 45, 33, 0.18);
 
     /* Layout */
-    --altura-header: 64px;
-    --menu-recolhido: 68px;
-    --menu-expandido: 240px;
+    --gm-header-height: 64px;
+    --gm-menu-collapsed: 68px;
+    --gm-menu-expanded: 240px;
 
-    /* Aparência */
-    --borda: #e5e7eb;
-    --fundo-pagina: #f5f6f8;
+    /* Componentes */
+    --gm-radius: 12px;
+    --gm-radius-sm: 8px;
+}
+
+
+/* ========================================
+   GATMAN 2.0 — MODO ESCURO
+   Grafite frio + verde mineral
+======================================== */
+
+body.dark-mode {
+    /* Identidade */
+    --gm-green: #007c4c;
+    --gm-green-hover: #159567;
+    --gm-green-soft: #263f33;
+
+    /* Fundo e superfícies */
+    --gm-bg: #171d1b;
+    --gm-surface: #242e29;
+    --gm-surface-raised: #303d35;
+    --gm-surface-hover: #35463b;
+
+    /* Textos */
+    --gm-text: #dce8e0;
+    --gm-text-muted: #a9c4b4;
+
+    /* Bordas e divisórias */
+    --gm-border: #3a4a40;
+    --gm-divider: #303c35;
+
+    /* Estados */
+    --gm-danger: #ff7883;
+    --gm-warning: #e5c46b;
+    --gm-success: #70c99c;
+
+    /* Sombras */
+    --gm-shadow: 0 4px 14px rgba(0, 0, 0, 0.28),
+                 0 0 1px rgba(169, 196, 180, 0.22);
+
+    --gm-shadow-hover: 0 7px 20px rgba(0, 0, 0, 0.35),
+                       0 0 10px rgba(169, 196, 180, 0.12);
 }
 
 /* ========================================
-   RESET
+   RESET E CONFIGURAÇÕES GERAIS
 ======================================== */
 
 *,
@@ -55,8 +106,8 @@ body {
     font-size: 16px;
     line-height: 1.5;
 
-    color: var(--cor-font);
-    background: var(--fundo-pagina);
+    color: var(--gm-text);
+    background: var(--gm-bg);
 
     overflow-x: hidden;
 }
@@ -67,8 +118,14 @@ img {
 }
 
 a {
-    color: var(--cor-primaria);
+    color: var(--gm-green);
     text-decoration: none;
+
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--gm-green-hover);
 }
 
 button,
@@ -81,35 +138,40 @@ textarea {
 button {
     cursor: pointer;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--gm-radius-sm);
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
 }
 
-/* ========================================
-   MODO ESCURO
-======================================== */
+/* Efeito padrão dos botões */
 
-body.dark-mode {
-    --cor-primaria: #4da3ff;
-    --cor-verde: #4adc4f;
-    --cor-verde-hover: #35a53a;
-    --cor-vermelho: #ff6b7a;
-    --cor-vermelho-hover: #c94b57;
-    --cor-amarelo: #ffd75f;
-    --cor-amarelo-hover: #bfa43c;
+button:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
 
-    --cor-preto: #f0f0f0;
-    --cor-branco: #171714;
-    --cor-cinza: #1e1e1e;
-    --cor-header: #1e1e1e;
-    --cor-form: #1e1e1e;
-    --cor-form2: #3a3737;
-    --cor-font: #f0f0f0;
+button:active:not(:disabled) {
+    transform: translateY(0);
+}
 
-    --borda: #383838;
-    --fundo-pagina: #171714;
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
 
-    color: var(--cor-font);
-    background: var(--fundo-pagina);
+/* Acessibilidade pelo teclado */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--gm-green);
+    outline-offset: 3px;
 }
 
 
@@ -129,8 +191,7 @@ header {
     right: 0;
 
     width: 100%;
-    height: var(--altura-header);
-    box-sizing: border-box;
+    height: var(--gm-header-height);
     padding: 0 24px;
 
     display: flex;
@@ -138,11 +199,11 @@ header {
     justify-content: space-between;
     gap: 24px;
 
-    color: var(--cor-font);
-    background: var(--cor-form);
+    color: var(--gm-text);
+    background: var(--gm-surface);
 
-    border-bottom: 1px solid var(--borda);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid var(--gm-border);
+    box-shadow: var(--gm-shadow);
 
     z-index: 1000;
 }
@@ -177,16 +238,15 @@ header {
 }
 
 .gat {
-    color: var(--cor-font);
+    color: var(--gm-text);
 }
 
 .man {
-    color: var(--cor-verde);
+    color: var(--gm-green);
 }
 
 .header-subtitulo {
-    color: var(--cor-font);
-    opacity: 0.65;
+    color: var(--gm-text-muted);
     font-size: 0.75rem;
     white-space: nowrap;
 }
@@ -207,8 +267,9 @@ header {
     gap: 8px;
 
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: var(--gm-radius-sm);
 
+    color: var(--gm-text);
     font-size: 0.9rem;
     font-weight: 600;
     white-space: nowrap;
@@ -217,33 +278,35 @@ header {
 }
 
 .header-clima i {
-    color: #d99a00;
+    color: var(--gm-warning);
     font-size: 1.15rem;
 }
+
+/* Botões do cabeçalho */
 
 .header-botao {
     width: 40px;
     height: 40px;
+    flex-shrink: 0;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border: 1px solid var(--borda);
+    border: 1px solid var(--gm-border);
     border-radius: 10px;
 
-    color: var(--cor-font);
-    background: var(--cor-form);
+    color: var(--gm-text);
+    background: var(--gm-surface-raised);
 
     font-size: 1rem;
-    cursor: pointer;
 
-    transition: background 0.2s, transform 0.2s;
+    box-shadow: var(--gm-shadow);
 }
 
 .header-botao:hover {
-    background: var(--cor-form2);
-    transform: translateY(-1px);
+    background: var(--gm-surface-hover);
+    box-shadow: var(--gm-shadow-hover);
 }
 
 /* Espaço reservado para o tradutor */
@@ -253,9 +316,13 @@ header {
     flex-shrink: 0;
 }
 
-/* Ajuste para telas menores */
+
+/* ========================================
+   HEADER — TELAS MENORES
+======================================== */
 
 @media (max-width: 600px) {
+
     #headerGat {
         padding: 0 12px;
         gap: 8px;
@@ -288,38 +355,46 @@ header {
     }
 }
 
+
 /* ========================================
    MENU LATERAL — ESTRUTURA
 ======================================== */
 
 .menuNav {
     position: fixed;
-    top: var(--altura-header);
+    top: var(--gm-header-height);
     left: 0;
     bottom: 0;
 
-    width: var(--menu-recolhido);
+    width: var(--gm-menu-collapsed);
     height: auto;
 
     padding: 16px 8px;
 
-    color: #fff;
-    background: var(--cor-header);
+    color: var(--gm-text);
+    background: var(--gm-surface);
+
+    border-right: 1px solid var(--gm-border);
+    box-shadow: var(--gm-shadow);
 
     z-index: 900;
 
     overflow-x: visible;
     overflow-y: auto;
 
-    transition: width 250ms ease;
+    transition:
+        width 250ms ease,
+        background-color 200ms ease,
+        border-color 200ms ease;
 }
 
 /* Expansão do menu */
 
 .menuNav:hover,
 .menuNav:focus-within {
-    width: var(--menu-expandido);
+    width: var(--gm-menu-expanded);
 }
+
 
 /* ========================================
    CONTEÚDO PRINCIPAL
@@ -327,11 +402,12 @@ header {
 
 main {
     min-width: 0;
-    min-height: calc(100vh - var(--altura-header));
+    min-height: calc(100vh - var(--gm-header-height));
 
-    /*margin-top: var(--altura-header);*/
-    margin-left: var(--menu-recolhido);
+    /* Mantido conforme a estrutura atual:
+       margin-top: var(--gm-header-height); */
 
+    margin-left: var(--gm-menu-collapsed);
     padding: 24px;
 
     transition: margin-left 250ms ease;
@@ -341,8 +417,9 @@ main {
 
 body:has(.menuNav:hover) main,
 body:has(.menuNav:focus-within) main {
-    margin-left: var(--menu-expandido);
+    margin-left: var(--gm-menu-expanded);
 }
+
 
 /* ========================================
    CONTAINER OPCIONAL
@@ -355,10 +432,2611 @@ body:has(.menuNav:focus-within) main {
     padding: 16px;
 }
 
+
+
+/* ========================================
+   TÍTULO DA PÁGINA
+======================================== */
+
+.titulo-pagina {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.titulo-pagina > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 4rem;
+    height: 4rem;
+    padding: 0.5rem;
+
+    font-size: 2.5rem;
+    line-height: 1;
+
+    color: var(--gm-green);
+    background: var(--gm-green-soft);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius);
+}
+
+.titulo-pagina-texto {
+    min-width: 0;
+}
+
+.titulo-pagina-texto h2 {
+    margin: 0;
+    font-size: 1.6rem;
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--gm-text);
+}
+
+.titulo-pagina-texto p {
+    margin: 4px 0 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--gm-text-muted);
+}
+
+/* ========================================
+   BOTÃO VOLTAR AO TOPO
+======================================== */
+
+.btn-topo {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+
+    color: var(--gm-text);
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-radius: 50%;
+
+    font-size: 23px;
+    cursor: pointer;
+
+    box-shadow: var(--gm-shadow);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(20px);
+
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease,
+        transform 0.25s ease,
+        color 0.25s ease,
+        background 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.btn-topo.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.btn-topo.visible:hover {
+    color: var(--gm-green);
+    background: var(--gm-surface-raised);
+    border-color: var(--gm-green);
+    box-shadow:
+        var(--gm-shadow-hover),
+        0 0 0 3px var(--gm-green-soft);
+
+    transform: translateY(-3px);
+}
+
+.btn-topo.visible:active {
+    transform: translateY(0);
+}
+
+.btn-topo:focus-visible {
+    outline: 2px solid var(--gm-green);
+    outline-offset: 3px;
+}
+
+.btn-topo.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(20px);
+}
+
+/* Movimento reduzido, se solicitado pelo sistema */
+@media (prefers-reduced-motion: reduce) {
+    .btn-topo {
+        transition: none;
+    }
+}
+
+
+
+
+
+/*------------------------------------------------------2.0---------------------------------------------------------------------------*/
+
+
+/* ------------------------------------------- Tabela GatMan -------------------------------------------- */
+
+
+
+/* ========================================
+   GATMAN 2.0 — MENU LATERAL
+======================================== */
+
+.menuNav {
+    --menu-largura-recolhida: var(--gm-menu-collapsed, 68px);
+    --menu-largura-expandida: var(--gm-menu-expanded, 240px);
+    --menu-largura-submenu: 250px;
+
+    --menu-fundo: var(--gm-surface);
+    --menu-texto: var(--gm-text);
+    --menu-texto-secundario: var(--gm-text-muted);
+    --menu-destaque: var(--gm-green);
+    --menu-hover: var(--gm-surface-hover);
+    --menu-borda: var(--gm-border);
+
+    position: fixed;
+    top: var(--gm-header-height, 64px);
+    left: 0;
+    bottom: 0;
+
+    width: var(--menu-largura-recolhida);
+    height: calc(100vh - var(--gm-header-height, 64px));
+    height: calc(100dvh - var(--gm-header-height, 64px));
+
+    box-sizing: border-box;
+    padding: 16px 8px;
+
+    color: var(--menu-texto);
+    background: var(--menu-fundo);
+    border-right: 1px solid var(--menu-borda);
+
+    overflow: visible;
+    z-index: 900;
+
+    box-shadow: var(--gm-shadow);
+
+    transition:
+        width 250ms ease,
+        background-color 200ms ease,
+        box-shadow 200ms ease;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--menu-borda) transparent;
+}
+
+
+/* ========================================
+   EXPANSÃO DO MENU PRINCIPAL
+======================================== */
+
+.menuNav:hover,
+.menuNav:focus-within {
+    width: var(--menu-largura-expandida);
+}
+
+
+/* ========================================
+   DESLOCAMENTO DO CONTEÚDO
+======================================== */
+
+main {
+    margin-left: var(--gm-menu-collapsed, 68px);
+    min-width: 0;
+
+    transition: margin-left 250ms ease;
+}
+
+body:has(.menuNav:hover) main,
+body:has(.menuNav:focus-within) main {
+    margin-left: var(--gm-menu-expanded, 240px);
+}
+
+
+/* ========================================
+   LISTAS
+======================================== */
+
+.menuNav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+}
+
+.menuNav > ul {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+}
+
+
+/* ========================================
+   ITENS
+======================================== */
+
+.menuNav li {
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: var(--gm-radius-sm, 8px);
+}
+
+
+/* ========================================
+   LINKS
+======================================== */
+
+.menuNav a {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+
+    padding: 10px 13px;
+
+    color: var(--menu-texto);
+    background: transparent;
+
+    border: 1px solid transparent;
+    border-radius: var(--gm-radius-sm, 8px);
+
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+
+    white-space: nowrap;
+    overflow: hidden;
+
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+
+/* Ícones */
+
+.menuNav a i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 26px;
+    width: 26px;
+    min-width: 26px;
+
+    font-size: 19px;
+    text-align: center;
+
+    color: var(--menu-texto-secundario);
+
+    transition: color 180ms ease;
+}
+
+
+/* Hover e foco */
+
+.menuNav a:hover,
+.menuNav a:focus-visible {
+    color: var(--menu-destaque);
+    background: var(--menu-hover);
+    border-color: var(--menu-borda);
+    outline: none;
+}
+
+.menuNav a:hover i,
+.menuNav a:focus-visible i {
+    color: var(--menu-destaque);
+}
+
+
+/* ========================================
+   PÁGINA ATIVA
+   Aceita .ativo, .active ou aria-current
+======================================== */
+
+.menuNav a.ativo,
+.menuNav a.active,
+.menuNav a[aria-current="page"] {
+    color: var(--menu-destaque);
+    background: var(--gm-green-soft);
+    border-color: var(--menu-borda);
+    font-weight: 600;
+}
+
+/* Indicador lateral */
+
+.menuNav a.ativo::before,
+.menuNav a.active::before,
+.menuNav a[aria-current="page"]::before {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    top: 20%;
+    bottom: 20%;
+
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+
+    background: var(--menu-destaque);
+}
+
+.menuNav a.ativo i,
+.menuNav a.active i,
+.menuNav a[aria-current="page"] i {
+    color: var(--menu-destaque);
+}
+
+
+/* ========================================
+   SUBMENU — SEGUNDO NÍVEL
+   Abre para baixo
+======================================== */
+
+.menuNav li > ul {
+    display: none;
+
+    position: static;
+    width: 100%;
+    min-width: 0;
+
+    margin: 4px 0 0;
+    padding: 4px 0 4px 12px;
+
+    list-style: none;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+
+    max-height: none;
+    overflow: visible;
+}
+
+/* Abrir submenu */
+
+.menuNav li:hover > ul,
+.menuNav li:focus-within > ul {
+    display: block;
+}
+
+/* Links do segundo nível */
+
+.menuNav li > ul a {
+    min-height: 38px;
+    padding: 8px 12px;
+
+    font-size: 0.84rem;
+    font-weight: 400;
+}
+
+/* Ícones do segundo nível */
+
+.menuNav li > ul a i {
+    font-size: 16px;
+}
+
+
+/* ========================================
+   TERCEIRO NÍVEL
+   Abre para a direita
+======================================== */
+
+.menuNav li > ul li {
+    position: relative;
+}
+
+/* Painel do terceiro nível */
+
+.menuNav li > ul li > ul {
+    display: none;
+
+    position: absolute;
+    top: 0;
+    left: 100%;
+
+    width: var(--menu-largura-submenu);
+    max-height: calc(
+        100dvh - var(--gm-header-height, 64px) - 24px
+    );
+
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px;
+
+    background: var(--gm-surface-raised);
+    color: var(--menu-texto);
+
+    border: 1px solid var(--menu-borda);
+    border-radius: var(--gm-radius);
+
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    box-shadow: var(--gm-shadow-hover);
+
+    z-index: 1200;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--menu-borda) transparent;
+}
+
+/* Abrir o terceiro nível */
+
+.menuNav li > ul li:hover > ul,
+.menuNav li > ul li:focus-within > ul {
+    display: block;
+}
+
+/* Links do terceiro nível */
+
+.menuNav li > ul li > ul a {
+    min-height: 38px;
+    padding: 8px 12px;
+
+    font-size: 0.84rem;
+    font-weight: 400;
+}
+
+
+/* ========================================
+   SCROLLBAR DO TERCEIRO NÍVEL
+======================================== */
+
+.menuNav li > ul li > ul::-webkit-scrollbar {
+    width: 5px;
+}
+
+.menuNav li > ul li > ul::-webkit-scrollbar-thumb {
+    background: var(--menu-borda);
+    border-radius: 10px;
+}
+
+.menuNav li > ul li > ul::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+/* ========================================
+   MENU RECOLHIDO
+======================================== */
+
+.menuNav:not(:hover):not(:focus-within) li > ul {
+    display: none;
+}
+
+
+/* ========================================
+   MOVIMENTO REDUZIDO
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .menuNav,
+    .menuNav a,
+    .menuNav a i,
+    main {
+        transition: none;
+    }
+}
+
+
+/* =========================================================
+   BREADCRUMB
+========================================================= */
+
+.breadcrumb-gatman {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    width: fit-content;
+    max-width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+
+    padding: 6px 10px;
+    margin: 1rem;
+
+    color: var(--gm-text);
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius);
+
+    font-size: 0.9rem;
+    box-shadow: var(--gm-shadow);
+}
+
+/* Links das páginas anteriores */
+
+.breadcrumb-gatman a,
+.breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 6px 10px;
+
+    color: var(--gm-text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--gm-radius-sm);
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease;
+}
+
+/* Hover e foco */
+
+.breadcrumb-gatman a:hover,
+.breadcrumb a:hover,
+.breadcrumb-gatman a:focus-visible,
+.breadcrumb a:focus-visible {
+    color: var(--gm-green);
+    background: var(--gm-surface-hover);
+    border-color: var(--gm-border);
+    outline: none;
+}
+
+/* Setas entre os elementos */
+
+.breadcrumb-gatman .separador,
+.breadcrumb .separador {
+    flex-shrink: 0;
+
+    color: var(--gm-text-muted);
+    opacity: 0.7;
+    font-size: 0.65rem;
+}
+
+/* Página atual */
+
+.breadcrumb-gatman .breadcrumb-atual,
+.breadcrumb .breadcrumb-atual {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 6px 12px;
+
+    color: var(--gm-green);
+    background: var(--gm-green-soft);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius-sm);
+
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   CABEÇALHO DA PÁGINA
+========================================================= */
+
+.cabecalho-pagina {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 20px;
+    min-width: 0;
+
+    margin-bottom: 24px;
+}
+
+/* Evita que o título empurre o botão Novo */
+
+.cabecalho-pagina .titulo-pagina {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+
+/* =========================================================
+   TÍTULO DA PÁGINA
+========================================================= */
+
+.titulo-pagina h2 {
+    margin: 0 0 6px;
+
+    color: var(--gm-text);
+    font-size: 25px;
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+.titulo-pagina p {
+    margin: 0;
+
+    color: var(--gm-text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   BARRA DE AÇÕES
+========================================================= */
+
+.barra-acoes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   BOTÃO NOVO
+========================================================= */
+
+.btn-novo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    min-height: 46px;
+    padding: 0 20px;
+
+    color: #ffffff;
+    background: var(--gm-green);
+
+    border: 1px solid var(--gm-green);
+    border-radius: var(--gm-radius-sm);
+
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    box-shadow: var(--gm-shadow);
+
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+}
+
+.btn-novo:hover {
+    color: #ffffff;
+    background: var(--gm-green-hover);
+    border-color: var(--gm-green-hover);
+
+    box-shadow: var(--gm-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.btn-novo:active {
+    transform: translateY(0);
+}
+
+.btn-novo:focus-visible {
+    outline: 2px solid var(--gm-green);
+    outline-offset: 3px;
+}
+
+.btn-novo span {
+    font-size: 22px;
+    line-height: 1;
+}
+
+
+/* =========================================================
+   MOVIMENTO REDUZIDO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .breadcrumb-gatman a,
+    .breadcrumb a,
+    .btn-novo {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   GATMAN 2.0 — CARD DA TABELA
+========================================================= */
+
+.card-conteudo {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    padding: 22px;
+
+    color: var(--gm-text);
+    background: var(--gm-surface);
+
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius);
+
+    box-shadow: var(--gm-shadow);
+
+    transition:
+        background-color 200ms ease,
+        border-color 200ms ease,
+        box-shadow 200ms ease;
+}
+
+
+/* =========================================================
+   DATATABLES — ESTRUTURA
+========================================================= */
+
+.card-conteudo .dt-container {
+    width: 100%;
+    min-width: 0;
+    color: var(--gm-text);
+}
+
+.card-conteudo .dt-layout-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    min-width: 0;
+}
+
+.card-conteudo .dt-layout-row:first-child {
+    margin-bottom: 20px;
+}
+
+.card-conteudo .dt-layout-row:last-child {
+    margin-top: 20px;
+}
+
+/* Textos auxiliares do DataTables */
+
+.card-conteudo .dt-info,
+.card-conteudo .dt-length,
+.card-conteudo .dt-paging {
+    color: var(--gm-text-muted);
+    font-size: 0.85rem;
+}
+
+/* Seletor de quantidade de linhas */
+
+.card-conteudo .dt-length select {
+    min-height: 36px;
+    padding: 4px 28px 4px 10px;
+
+    color: var(--gm-text);
+    background-color: var(--gm-surface);
+
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius-sm);
+
+    font: inherit;
+}
+
+
+/* =========================================================
+   BARRA PADRONIZADA DAS TABELAS
+========================================================= */
+
+.barra-tabela {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 1rem;
+}
+
+
+/* =========================================================
+   BUSCA
+========================================================= */
+
+.busca-tabela {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+
+    width: min(340px, 100%);
+    min-width: 0;
+    box-sizing: border-box;
+
+    padding: 0.65rem 0.9rem;
+
+    color: var(--gm-text-muted);
+    background: var(--gm-surface-raised);
+
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius);
+
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.busca-tabela:focus-within {
+    background: var(--gm-surface);
+    border-color: var(--gm-green);
+    box-shadow: 0 0 0 3px var(--gm-green-soft);
+}
+
+.busca-tabela > i {
+    flex-shrink: 0;
+    color: var(--gm-text-muted);
+}
+
+.busca-tabela input {
+    width: 100%;
+    min-width: 0;
+
+    padding: 0;
+
+    color: var(--gm-text);
+    background: transparent;
+
+    border: 0;
+    outline: none;
+    box-shadow: none;
+
+    font: inherit;
+}
+
+.busca-tabela input::placeholder {
+    color: var(--gm-text-muted);
+    opacity: 0.8;
+}
+
+
+/* =========================================================
+   AÇÕES DA TABELA
+========================================================= */
+
+.acoes-tabela {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    min-width: 0;
+}
+
+.acoes-tabela .dt-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* Botões DataTables: impressão, Excel, filtros etc. */
+
+.acoes-tabela .dt-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+
+    min-width: 42px;
+    min-height: 42px;
+    box-sizing: border-box;
+
+    padding: 0.6rem 0.8rem;
+
+    color: var(--gm-text) !important;
+    background: var(--gm-surface-raised) !important;
+
+    border: 1px solid var(--gm-border) !important;
+    border-radius: var(--gm-radius-sm) !important;
+
+    box-shadow: none !important;
+
+    font: inherit;
+    cursor: pointer;
+
+    transition:
+        color 180ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+}
+
+.acoes-tabela .dt-button:hover:not(:disabled) {
+    color: var(--gm-green) !important;
+    background: var(--gm-surface-hover) !important;
+
+    border-color: var(--gm-green) !important;
+
+    box-shadow: 0 0 0 2px var(--gm-green-soft) !important;
+    transform: translateY(-2px);
+}
+
+.acoes-tabela .dt-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.acoes-tabela .dt-button:focus-visible {
+    outline: 2px solid var(--gm-green);
+    outline-offset: 2px;
+}
+
+.acoes-tabela .dt-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+
+/* =========================================================
+   FILTROS GATMAN
+========================================================= */
+
+.filtros-gatman {
+    display: none;
+
+    width: 100%;
+    box-sizing: border-box;
+
+    margin-top: 14px;
+    padding: 18px;
+
+    color: var(--gm-text);
+    background: var(--gm-surface-raised);
+
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius);
+
+    box-shadow: var(--gm-shadow);
+}
+
+.filtros-gatman.visivel {
+    display: block;
+}
+
+
+/* =========================================================
+   CABEÇALHO DOS FILTROS
+========================================================= */
+
+.filtros-gatman-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-bottom: 16px;
+}
+
+.filtros-gatman-titulo {
+    color: var(--gm-text);
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.filtros-gatman-limpar {
+    padding: 4px 0;
+
+    color: var(--gm-green);
+    background: transparent;
+
+    border: 0;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: color 180ms ease;
+}
+
+.filtros-gatman-limpar:hover {
+    color: var(--gm-green-hover);
+    text-decoration: underline;
+}
+
+
+/* =========================================================
+   CAMPOS DOS FILTROS
+========================================================= */
+
+.filtros-gatman-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+}
+
+.filtro-gatman {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    min-width: 0;
+}
+
+.filtro-gatman label {
+    color: var(--gm-text-muted);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.filtro-gatman select,
+.filtro-gatman input {
+    width: 100%;
+    height: 40px;
+    min-width: 0;
+    box-sizing: border-box;
+
+    padding: 0 12px;
+
+    color: var(--gm-text);
+    background: var(--gm-surface);
+
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius-sm);
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.filtro-gatman select:focus,
+.filtro-gatman input:focus {
+    border-color: var(--gm-green);
+    box-shadow: 0 0 0 3px var(--gm-green-soft);
+}
+
+
+/* =========================================================
+   AÇÕES DOS FILTROS
+========================================================= */
+
+.filtros-gatman-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-top: 16px;
+}
+
+.btn-filtro-gatman {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 38px;
+    box-sizing: border-box;
+
+    padding: 0 16px;
+
+    border-radius: var(--gm-radius-sm);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+}
+
+/* Cancelar */
+
+.btn-filtro-gatman-cancelar {
+    color: var(--gm-text);
+    background: var(--gm-surface);
+
+    border: 1px solid var(--gm-border);
+}
+
+.btn-filtro-gatman-cancelar:hover {
+    background: var(--gm-surface-hover);
+    border-color: var(--gm-text-muted);
+}
+
+/* Aplicar */
+
+.btn-filtro-gatman-aplicar {
+    color: #ffffff;
+    background: var(--gm-green);
+
+    border: 1px solid var(--gm-green);
+}
+
+.btn-filtro-gatman-aplicar:hover {
+    color: #ffffff;
+    background: var(--gm-green-hover);
+    border-color: var(--gm-green-hover);
+}
+
+.btn-filtro-gatman:active {
+    transform: translateY(0);
+}
+
+.btn-filtro-gatman:focus-visible {
+    outline: 2px solid var(--gm-green);
+    outline-offset: 3px;
+}
+
+
+/* =========================================================
+   INDICADOR DE FILTRO ATIVO
+========================================================= */
+
+.btn-filtro-gatman-ativo {
+    position: relative;
+}
+
+/* Ponto de indicação */
+
+.btn-filtro-gatman-ativo::after {
+    content: "";
+
+    position: absolute;
+    top: 5px;
+    right: 5px;
+
+    width: 7px;
+    height: 7px;
+
+    border: 1px solid var(--gm-surface);
+    border-radius: 50%;
+
+    background: var(--gm-green);
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .card-conteudo {
+        padding: 12px;
+        border-radius: var(--gm-radius-sm);
+    }
+
+    .card-conteudo .dt-layout-row {
+        gap: 12px;
+    }
+
+    .card-conteudo .dt-layout-row:first-child {
+        margin-bottom: 14px;
+    }
+
+    .card-conteudo .dt-layout-row:last-child {
+        margin-top: 14px;
+    }
+
+    .barra-tabela {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .busca-tabela {
+        width: 100%;
+    }
+
+    .acoes-tabela,
+    .acoes-tabela .dt-buttons {
+        justify-content: flex-start;
+    }
+
+    .filtros-gatman {
+        padding: 14px;
+    }
+
+    .filtros-gatman-campos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .filtros-gatman-acoes {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .btn-filtro-gatman {
+        width: 100%;
+    }
+}
+
+
+/* =========================================================
+   MOVIMENTO REDUZIDO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .card-conteudo,
+    .busca-tabela,
+    .acoes-tabela .dt-button,
+    .filtros-gatman-limpar,
+    .filtro-gatman select,
+    .filtro-gatman input,
+    .btn-filtro-gatman {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   GATMAN - PADRÃO DE TABELA
+   ========================================================= */
+/*
+:root {
+    --cor-primaria: #f2f0f0;
+    --cor-primaria-hover: #0056b3;
+    --cor-fundo: #f0f0f0;
+    --cor-branco: #fff;
+    --cor-texto: #222;
+    --cor-borda: #dcdcdc;
+    --cor-hover: #b4b6bb;
+    --cor-verde: #009e60;
+
+    /* Cores das linhas 
+    --cor-linha-clara: #eeeeee;
+    --cor-linha-escura: #ffffff;
+    --cor-divisoria: #d2d2d2;
+}
+
+/* =========================================================
+   GATMAN 2.0 — CONTAINER DA TABELA
+========================================================= */
+
+.tabela-container {
+    width: 100%;
+    max-height: 85vh;
+    max-height: 85dvh;
+    min-width: 0;
+
+    margin: 1rem 0;
+
+    overflow-x: auto;
+    overflow-y: auto;
+
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius);
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--gm-border) transparent;
+}
+
+/* Scrollbar discreta */
+
+.tabela-container::-webkit-scrollbar {
+    width: 6px;
+    height: 8px;
+}
+
+.tabela-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.tabela-container::-webkit-scrollbar-thumb {
+    background: var(--gm-border);
+    border-radius: 10px;
+}
+
+
+/* =========================================================
+   TABELA
+========================================================= */
+
+.tabela-gatman {
+    width: 100%;
+    min-width: 1100px;
+
+    margin: 0;
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    table-layout: auto;
+
+    color: var(--gm-text);
+    background: var(--gm-surface);
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   CABEÇALHO FIXO
+========================================================= */
+
+.tabela-gatman thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    padding: 13px 10px;
+
+    color: var(--gm-green);
+    background: var(--gm-green-soft);
+
+    border: 0;
+    border-bottom: 2px solid var(--gm-green);
+
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Cantos superiores */
+
+.tabela-gatman thead th:first-child {
+    border-top-left-radius: 8px;
+}
+
+.tabela-gatman thead th:last-child {
+    border-top-right-radius: 8px;
+}
+
+
+/* =========================================================
+   CÉLULAS
+========================================================= */
+
+.tabela-gatman tbody td {
+    position: relative;
+
+    padding: 11px 10px;
+
+    color: var(--gm-text);
+    border: 0;
+
+    font-size: 13px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* Conteúdo acima das divisórias decorativas */
+
+.tabela-gatman thead th > *,
+.tabela-gatman tbody td > * {
+    position: relative;
+}
+
+
+/* =========================================================
+   DIVISÓRIAS VERTICAIS
+========================================================= */
+
+.tabela-gatman thead th + th::before,
+.tabela-gatman tbody td + td::before {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    top: 25%;
+
+    width: 1px;
+    height: 50%;
+
+    background: var(--gm-border);
+    pointer-events: none;
+}
+
+/* Evita que o cabeçalho perca o destaque */
+
+.tabela-gatman thead th + th::before {
+    background: color-mix(
+        in srgb,
+        var(--gm-green) 25%,
+        transparent
+    );
+}
+
+
+/* =========================================================
+   LINHAS ALTERNADAS
+========================================================= */
+
+.tabela-gatman tbody tr:nth-child(odd) {
+    background: var(--gm-surface-raised);
+}
+
+.tabela-gatman tbody tr:nth-child(even) {
+    background: var(--gm-surface);
+}
+
+/* Transição suave */
+
+.tabela-gatman tbody tr {
+    transition: background-color 150ms ease;
+}
+
+/* Hover por linha */
+
+.tabela-gatman tbody tr:hover {
+    background: var(--gm-surface-hover);
+}
+
+/* Hover consistente nas células */
+
+.tabela-gatman tbody tr:hover td {
+    color: var(--gm-text);
+}
+
+
+/* =========================================================
+   CANTOS INFERIORES
+========================================================= */
+
+.tabela-gatman tbody tr:last-child td:first-child {
+    border-bottom-left-radius: 8px;
+}
+
+.tabela-gatman tbody tr:last-child td:last-child {
+    border-bottom-right-radius: 8px;
+}
+
+
+/* =========================================================
+   LARGURAS DAS COLUNAS
+   Mantidas conforme a estrutura atual de 8 colunas
+========================================================= */
+
+.tabela-gatman th:nth-child(1),
+.tabela-gatman td:nth-child(1) {
+    width: 105px;
+    white-space: nowrap;
+}
+
+.tabela-gatman th:nth-child(2),
+.tabela-gatman td:nth-child(2) {
+    width: 130px;
+    white-space: nowrap;
+}
+
+.tabela-gatman th:nth-child(3),
+.tabela-gatman td:nth-child(3),
+.tabela-gatman th:nth-child(4),
+.tabela-gatman td:nth-child(4) {
+    min-width: 180px;
+}
+
+.tabela-gatman th:nth-child(5),
+.tabela-gatman td:nth-child(5) {
+    min-width: 260px;
+}
+
+.tabela-gatman th:nth-child(6),
+.tabela-gatman td:nth-child(6) {
+    width: 100px;
+}
+
+.tabela-gatman th:nth-child(7),
+.tabela-gatman td:nth-child(7) {
+    width: 120px;
+    white-space: nowrap;
+}
+
+.tabela-gatman th:nth-child(8),
+.tabela-gatman td:nth-child(8) {
+    width: 105px;
+}
+
+
+/* =========================================================
+   BOTÕES DA TABELA
+========================================================= */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    padding: 6px 9px;
+
+    color: var(--gm-text);
+    background: var(--gm-surface);
+
+    border: 1px solid var(--gm-border);
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-family: inherit;
+
+    cursor: pointer;
+
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease,
+        transform 150ms ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--gm-green);
+    outline-offset: 2px;
+}
+
+
+/* Anexo */
+
+.btn-anexo {
+    color: var(--gm-green);
+    background: var(--gm-green-soft);
+    border-color: var(--gm-border);
+}
+
+.btn-anexo:hover {
+    background: var(--gm-surface-hover);
+    border-color: var(--gm-green);
+}
+
+
+/* =========================================================
+   AÇÕES
+========================================================= */
+
+.acoes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+
+/* Editar */
+
+.btn-editar {
+    color: var(--gm-text);
+    background: var(--gm-surface-raised);
+    border-color: var(--gm-warning);
+}
+
+.btn-editar:hover {
+    background: var(--gm-surface-hover);
+    border-color: var(--gm-warning);
+}
+
+
+/* Excluir */
+
+.btn-excluir {
+    color: var(--gm-danger);
+    background: var(--gm-surface);
+    border-color: var(--gm-danger);
+}
+
+.btn-excluir:hover {
+    color: var(--gm-danger);
+    background: var(--gm-surface-hover);
+    border-color: var(--gm-danger);
+}
+
+/* ========================================
+   GATMAN — ALINHAMENTO E LARGURA
+======================================== */
+
+/* Centralizar cabeçalhos e células */
+.tabela-gatman thead th,
+.tabela-gatman tbody td {
+    text-align: center !important;
+    vertical-align: middle;
+}
+
+/* Controlar a distribuição das larguras */
+.tabela-gatman {
+    width: 100%;
+    table-layout: fixed;
+}
+
+/* Sobrescrever as larguras inline geradas pelo DataTables */
+.tabela-gatman colgroup col {
+    width: auto !important;
+}
+
+/* Permitir que textos longos quebrem a linha */
+.tabela-gatman th,
+.tabela-gatman td {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* Centralizar também elementos textuais internos */
+.tabela-gatman td span,
+.tabela-gatman td p,
+.tabela-gatman th span {
+    text-align: center;
+}
+
+/* ========================================
+   GATMAN — LINHA SELECIONADA
+======================================== */
+
+
+
+/*Seleção de linha de tabela*/
+.tabela-gatman tbody tr.linha-selecionada td {
+    background-color: var(--gm-green-soft);
+    color: var(--gm-text);
+}
+.tabela-gatman tbody tr.linha-selecionada:hover td {
+    background-color: var(--gm-surface-hover);
+}
+
+/* INDICADOR DA LINHA SELECIONADA */
+.tabela-gatman tbody tr.linha-selecionada td:first-child {
+    box-shadow: inset 4px 0 0 var(--gm-green) !important;
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 600px) {
+    .tabela-container {
+        max-height: 85dvh;
+        border-radius: var(--gm-radius-sm);
+    }
+
+    .tabela-gatman {
+        min-width: 1100px;
+    }
+
+    .tabela-gatman thead th {
+        padding: 11px 9px;
+    }
+
+    .tabela-gatman tbody td {
+        padding: 10px 9px;
+    }
+}
+
+
+/* =========================================================
+   MOVIMENTO REDUZIDO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .tabela-gatman tbody tr,
+    .btn {
+        transition: none;
+    }
+}
+
+/* =====================================================
+   MODAL GATMAN 2.0
+   ===================================================== */
+
+/* FUNDO */
+.modal-gatman {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 1rem;
+
+    background: rgba(0, 0, 0, .55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+
+    animation: fundoModalGatman .2s ease;
+}
+
+/* CONTEÚDO */
+.modal-gatman-conteudo {
+    display: flex;
+    flex-direction: column;
+
+    width: min(520px, 100%);
+    max-height: 90vh;
+    max-height: 90dvh;
+    min-height: 0;
+
+    overflow: hidden;
+
+    color: var(--gm-text);
+    background: var(--gm-surface);
+
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius);
+
+    box-shadow: var(--gm-shadow-hover);
+
+    animation: abrirModalGatman .25s ease;
+}
+
+/* CABEÇALHO */
+.modal-gatman-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    padding: 1.1rem 1.4rem;
+
+    background: var(--gm-surface);
+    border-bottom: 1px solid var(--gm-divider);
+}
+
+.modal-gatman-header h3 {
+    margin: 0;
+
+    color: var(--gm-text);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+/* BOTÃO FECHAR */
+.modal-gatman-fechar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    color: var(--gm-text-muted);
+    background: var(--gm-surface-raised);
+
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius-sm);
+
+    font-size: 1.5rem;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background-color .2s ease,
+        color .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
+}
+
+.modal-gatman-fechar:hover {
+    color: var(--gm-danger);
+    background: var(--gm-surface-hover);
+    border-color: var(--gm-danger);
+    transform: rotate(90deg);
+}
+
+.modal-gatman-fechar:focus-visible {
+    outline: 2px solid var(--gm-green);
+    outline-offset: 3px;
+}
+
+/* CORPO */
+.modal-gatman-body {
+    padding: 1.4rem;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--gm-border) transparent;
+    scrollbar-width: thin;
+}
+
+.modal-gatman-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-gatman-body::-webkit-scrollbar-thumb {
+    background: var(--gm-border);
+    border-radius: 10px;
+}
+
+/* FORMULÁRIO */
+#formModalGatman {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+
+    width: 100%;
+    min-width: 0;
+}
+
+/* CAMPOS EMPILHADOS */
+#formModalGatman .linha-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+
+    width: 100%;
+    min-width: 0;
+}
+
+#formModalGatman .linha-form > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* RÓTULOS */
+#formModalGatman label {
+    display: block;
+    margin-bottom: .4rem;
+
+    color: var(--gm-text);
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+/* CAMPOS DE ENTRADA */
+#formModalGatman input:not([type="checkbox"]):not([type="radio"]),
+#formModalGatman select,
+#formModalGatman textarea {
+    display: block;
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+    padding: .75rem .9rem;
+
+    color: var(--gm-text);
+    background: var(--gm-surface);
+
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius-sm);
+
+    font: inherit;
+    outline: none;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease,
+        background-color .2s ease;
+}
+
+/* PLACEHOLDER */
+#formModalGatman input::placeholder,
+#formModalGatman textarea::placeholder {
+    color: var(--gm-text-muted);
+    opacity: .8;
+}
+
+/* FOCO */
+#formModalGatman input:not([type="checkbox"]):not([type="radio"]):focus,
+#formModalGatman select:focus,
+#formModalGatman textarea:focus {
+    border-color: var(--gm-green);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gm-green) 16%, transparent);
+}
+
+/* ÁREA DE TEXTO */
+#formModalGatman textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* CHECKBOX E RADIO */
+#formModalGatman input[type="checkbox"],
+#formModalGatman input[type="radio"] {
+    accent-color: var(--gm-green);
+}
+
+/* BOTÕES DO FORMULÁRIO */
+#formModalGatman .botoes-form {
+    display: flex;
+    flex-direction: column;
+    gap: .7rem;
+
+    width: 100%;
+    padding-top: 1rem;
+
+    border-top: 1px solid var(--gm-divider);
+}
+
+/* BASE DOS BOTÕES */
+#formModalGatman .botoes-form .salvar-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+
+    width: 100%;
+    min-height: 44px;
+    padding: .75rem 1rem;
+
+    border: 1px solid transparent;
+    border-radius: var(--gm-radius-sm);
+
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color .2s ease,
+        color .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
+}
+
+#formModalGatman .botoes-form .salvar-btn:hover {
+    transform: translateY(-1px);
+}
+
+#formModalGatman .botoes-form .salvar-btn:active {
+    transform: scale(.99);
+}
+
+/* CANCELAR */
+#formModalGatman .botoes-form [data-acao="cancelar"] {
+    color: var(--gm-text);
+    background: var(--gm-surface-raised);
+    border-color: var(--gm-border);
+}
+
+#formModalGatman .botoes-form [data-acao="cancelar"]:hover {
+    background: var(--gm-surface-hover);
+}
+
+/* SALVAR */
+#formModalGatman .botoes-form button[type="submit"] {
+    color: #fff;
+    background: var(--gm-green);
+    border-color: var(--gm-green);
+}
+
+#formModalGatman .botoes-form button[type="submit"]:hover {
+    background: var(--gm-green-hover);
+    border-color: var(--gm-green-hover);
+}
+
+/* ANIMAÇÕES */
+@keyframes fundoModalGatman {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes abrirModalGatman {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ACESSIBILIDADE */
+@media (prefers-reduced-motion: reduce) {
+    .modal-gatman,
+    .modal-gatman-conteudo,
+    .modal-gatman-fechar,
+    #formModalGatman input,
+    #formModalGatman select,
+    #formModalGatman textarea,
+    #formModalGatman .botoes-form .salvar-btn {
+        animation: none;
+        transition: none;
+    }
+}
+
+/* CELULARES */
+@media (max-width: 480px) {
+    .modal-gatman {
+        padding: .65rem;
+    }
+
+    .modal-gatman-conteudo {
+        max-height: 94vh;
+        max-height: 94dvh;
+        border-radius: var(--gm-radius);
+    }
+
+    .modal-gatman-header {
+        padding: 1rem;
+    }
+
+    .modal-gatman-body {
+        padding: 1rem;
+    }
+}
+/*
+.historico-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+#btnExcluirGas {
+    display: none;
+}
+*/
+
+
+/* =====================================================
+   INFORMAÇÃO — "Mostrando X de Y"
+   ===================================================== */
+
+.card-conteudo .dt-info {
+    color: var(--gm-text-muted);
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   PAGINAÇÃO
+   ===================================================== */
+
+.card-conteudo .dt-paging {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.card-conteudo .dt-paging-button {
+    min-width: 36px !important;
+    height: 36px !important;
+    padding: 0 10px !important;
+
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--gm-border) !important;
+    border-radius: 8px !important;
+
+    background: var(--gm-surface) !important;
+    color: var(--gm-text) !important;
+
+    font-size: 13px;
+    cursor: pointer;
+
+    transition:
+        background-color .2s ease,
+        border-color .2s ease,
+        color .2s ease;
+}
+
+.card-conteudo .dt-paging-button:hover:not(.disabled) {
+    background: var(--gm-surface-hover) !important;
+    border-color: var(--gm-green) !important;
+    color: var(--gm-text) !important;
+}
+
+.card-conteudo .dt-paging-button.current {
+    background: var(--gm-green) !important;
+    border-color: var(--gm-green) !important;
+    color: #fff !important;
+}
+
+.card-conteudo .dt-paging-button.disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+
+/* =====================================================
+   QUANTIDADE DE REGISTROS
+   ===================================================== */
+
+.card-conteudo .dt-length {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--gm-text-muted);
+    font-size: 13px;
+}
+
+.card-conteudo .dt-length select {
+    height: 36px;
+    padding: 0 28px 0 10px;
+
+    border: 1px solid var(--gm-border);
+    border-radius: 8px;
+
+    background: var(--gm-surface);
+    color: var(--gm-text);
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+    cursor: pointer;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.card-conteudo .dt-length select:focus {
+    border-color: var(--gm-green);
+    box-shadow: 0 0 0 3px var(--gm-green-soft);
+}
+
+
+/* =====================================================
+   TABELA — INTEGRAÇÃO COM DATATABLES
+   ===================================================== */
+
+.card-conteudo .dt-layout-table {
+    width: 100%;
+    min-width: 0;
+}
+
+.card-conteudo .dt-layout-table .tabela-gatman {
+    width: 100% !important;
+}
+
+
+/* =====================================================
+   RESPONSIVO — DATATABLES
+   ===================================================== */
+
+@media (max-width: 800px) {
+    .card-conteudo {
+        padding: .5rem;
+    }
+
+    .card-conteudo .dt-layout-row {
+        flex-wrap: wrap;
+    }
+
+    .card-conteudo .dt-search {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .card-conteudo .dt-search input {
+        width: 100%;
+    }
+
+    .card-conteudo .dt-layout-row:last-child {
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 550px) {
+    .card-conteudo .dt-layout-row:last-child {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .card-conteudo .dt-paging {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+}
+
+
+/* =====================================================
+   BARRA CONTEXTUAL
+   ===================================================== */
+
+.barra-contextual {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    z-index: 900;
+
+    width: min(700px, calc(100% - 40px));
+    padding: 10px 16px 10px 20px;
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-radius: 14px;
+
+    box-shadow: var(--gm-shadow);
+
+    transform: translate(-50%, 120px);
+    opacity: 0;
+    pointer-events: none;
+
+    transition:
+        transform .25s ease,
+        opacity .25s ease;
+}
+
+.barra-contextual.visivel {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+
+/* INFORMAÇÃO DA SELEÇÃO */
+
+.barra-contextual-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-right: auto;
+
+    color: var(--gm-green);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.barra-contextual-info::before {
+    content: "✓";
+    flex-shrink: 0;
+
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: var(--gm-green-soft);
+    color: var(--gm-green);
+
+    font-weight: 700;
+}
+
+
+/* AÇÕES */
+
+.barra-contextual-acoes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+/* BOTÕES CONTEXTUAIS */
+
+.btn-contextual {
+    min-height: 38px;
+    padding: 0 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    border: 1px solid var(--gm-border);
+    border-radius: 9px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color .2s ease,
+        border-color .2s ease,
+        color .2s ease,
+        transform .2s ease;
+}
+
+
+/* EXCLUIR */
+
+.btn-contextual-excluir {
+    background: var(--gm-surface);
+    color: var(--gm-danger);
+    border-color: var(--gm-border);
+}
+
+.btn-contextual-excluir:hover {
+    background: var(--gm-surface-hover);
+    border-color: var(--gm-danger);
+}
+
+.btn-contextual-excluir:active {
+    transform: scale(.98);
+}
+
+
+/* FECHAR */
+
+.btn-contextual-fechar {
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--gm-text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+
+    cursor: pointer;
+}
+
+.btn-contextual-fechar:hover {
+    color: var(--gm-text);
+    background: var(--gm-surface-hover);
+}
+
+
+/* =====================================================
+   RESPONSIVO — BARRA CONTEXTUAL
+   ===================================================== */
+
+@media (max-width: 700px) {
+    .barra-contextual {
+        left: 16px;
+        bottom: 6rem;
+
+        width: calc(100% - 32px);
+        padding: 12px;
+
+        transform: translateY(120px);
+    }
+
+    .barra-contextual.visivel {
+        transform: translateY(0);
+    }
+
+    .barra-contextual-acoes {
+        gap: 6px;
+    }
+
+    .btn-contextual {
+        padding: 0 12px;
+    }
+}
+
+
+/* =====================================================
+   ACESSIBILIDADE
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .card-conteudo .dt-paging-button,
+    .card-conteudo .dt-length select,
+    .barra-contextual,
+    .btn-contextual {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+
+  h1 {
+      font-size: 20px;
+  }
+
+  .tabela-gatman {
+    min-width: 1000px;
+  }
+  
+  #headerGat {
+    display: flex;
+    position: fixed;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    width: 100%;
+    height: 1.2rem !important;
+    bottom: 0;
+    background-color: black;
+    top: auto;
+    }
+
+    .breadcrumb-gatman, .acoes-tabela, .titulo-pagina p, #infoLinha {
+        display: none;
+    }
+
+    @media (max-width: 768px) {
+
+    /* DARK MODE — acima do botão Novo */
+    #toggleTemaHeader {
+        position: fixed;
+        left: 1rem;
+        bottom: 14rem;
+        z-index: 30;
+
+        width: 44px;
+        height: 44px;
+        padding: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 50%;
+    }
+
+    /* BOTÃO NOVO — abaixo do Dark Mode */
+    .barra-acoes .btn-novo {
+        left: 0.75rem;
+        bottom: 8rem;
+        z-index: 30;
+    }
+}
+    
+/* ===== GATMAN 2.0 — MOBILE ===== */
+
+@media (max-width: 768px) {
+
+    /* Conteúdo principal ocupa a tela disponível */
+    main {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0.4rem;
+        box-sizing: border-box;
+    }
+
+    /* Título compacto no topo */
+    .titulo-pagina {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        height: 0.5rem;
+    }
+
+    .titulo-pagina h1 {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.2;
+        font-weight: 600;
+    }
+
+    /* Símbolo do módulo */
+    .titulo-pagina > i,
+    .titulo-pagina > svg {
+        font-size: 0.95rem;
+        width: auto;
+        height: auto;
+        flex-shrink: 0;
+    }
+
+    /* Tabela ocupa toda a largura disponível */
+    .tabela-container,
+    .table-container,
+    .historico-container {
+        width: 100%;
+        max-width: none;
+        height: 90dvh;
+        max-height: none;
+        min-height: 90dvh;
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        overflow: auto;
+    }
+
+    /* Mantém a tabela utilizável em telas estreitas */
+    .tabela-container,
+    .table-container,
+    .historico-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+        /* A tabela usa toda a largura disponível */
+    .tabela-gatman {
+        width: 100% !important;
+        max-width: none;
+        margin: 0;
+        height: 26rem;
+    }
+    
+    /* Botão Novo — somente no mobile */
+    .barra-acoes .btn-novo {
+        position: fixed;
+        left: 1rem;
+        bottom: 10rem;
+        right: auto;
+        z-index: 20;
+
+        width: 44px;
+        height: 44px;
+        padding: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: end;
+
+        border: none;
+        border-radius: 50%;
+        font-size: 0; /* Esconde o texto "Novo" */
+        line-height: 1;
+        box-shadow: var(--sombra);
+    }
+
+    /* Mantém o símbolo + visível */
+    .barra-acoes .btn-novo span {
+        font-size: 1.6rem;
+        line-height: 1;
+    }
+
+
+}
+
+}
 /* ========================================
    TOGGLE DE TEMA
 ======================================== */
-
+/*
 #tema-logoff {
     display: flex;
     align-items: center;
@@ -443,7 +3121,7 @@ body:has(.menuNav:focus-within) main {
   border: 1px solid #ffeeba;
   padding: 15px 20px;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  box-shadow: var(--sombra);
   font-size: 14px;
   z-index: 9999;
   animation: aparecer 0.5s ease;
@@ -454,97 +3132,12 @@ body:has(.menuNav:focus-within) main {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ========================================
-   TÍTULO DA PÁGINA
-======================================== */
-
-.titulo-pagina {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    align-items: center;
-    gap: 16px;
-
-    margin-bottom: 24px;
-}
-
-/* Ícone à esquerda */
-.titulo-pagina > i {
-    font-size: 3rem;
-    line-height: 1;
-    color: black;
-    background-color: #d2cccc;
-    border-radius: 50%;
-    width: 4rem;
-    height: 4rem;
-    justify-content: center;
-    display: flex;
-    padding: 0.5rem;
-}
-
-/* Título e subtítulo à direita */
-.titulo-pagina-texto {
-    min-width: 0;
-}
-
-.titulo-pagina-texto h2 {
-    margin: 0;
-    font-size: 1.6rem;
-    line-height: 1.3;
-    font-weight: 700;
-    color: var(--cor-font);
-}
-
-.titulo-pagina-texto p {
-    margin: 4px 0 0;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    color: var(--cor-font);
-    opacity: 0.7;
-}
-
-/* --------------------------
-   Botão UP
--------------------------- */
-.btn-topo {
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    width: 50px;
-    height: 50px;
-    background: rgba(0,0,0,0.8);
-    color: var(--cor-branco);
-    border: none;
-    border-radius: 50%;
-    font-size: 24px;
-    cursor: pointer;
-    z-index: 10;
-    transition: all 0.3s ease;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(10rem);
-}
-
-.btn-topo.visible {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-}
-.btn-topo.visible:hover {
-    color: var(--cor-verde);
-}
-
-.btn-topo.hidden {
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(20px);
-}
-
 /* --------------------------
    Toast
 -------------------------- */
 /* BASE DO TOAST */
 
-
+/*
 #mensagemStatus.toast {
     position: fixed;
     bottom: 30px;
@@ -568,6 +3161,7 @@ body:has(.menuNav:focus-within) main {
 }
 
 /* ÍCONE 💾 */
+/*
 #mensagemStatus .save-icon {
     position: relative;
     width: 48px;
@@ -581,13 +3175,13 @@ body:has(.menuNav:focus-within) main {
     animation: piscar 1s infinite;
 }
 
-/* só o emoji pisca */
+/* só o emoji pisca 
 @keyframes piscar {
     0%,100% { opacity: 1 }
     50% { opacity: .3 }
 }
 
-/* BORDA */
+/* BORDA 
 #mensagemStatus .save-icon::before {
     content: "";
     position: absolute;
@@ -618,7 +3212,7 @@ body:has(.menuNav:focus-within) main {
     }
 }
 
-/* TEXTO */
+/* TEXTO 
 #mensagemStatus .save-text {
     margin-left: 0;
     white-space: nowrap;
@@ -631,20 +3225,20 @@ body:has(.menuNav:focus-within) main {
     font-weight: 600;
 }
 
-/* ESTADO FINAL */
+/* ESTADO FINAL 
 #mensagemStatus.done .save-icon {
     animation: none;
 }
 
 #mensagemStatus.done .save-text {
-    max-width: 90vw;          /* nunca ultrapassa a tela */
-    width: fit-content;       /* cresce conforme o texto */
+    max-width: 90vw;          /* nunca ultrapassa a tela 
+    width: fit-content;       /* cresce conforme o texto 
     min-width: 120px;
     margin-left: 10px;
     opacity: 1;
 }
 
-/* FUNDO QUANDO FINALIZA */
+/* FUNDO QUANDO FINALIZA 
 #mensagemStatus.done.success {
     background-color: #00c853;
     color: #fff;
@@ -730,7 +3324,7 @@ body:has(.menuNav:focus-within) main {
   max-width: 90%;
   max-height: 90%;
   border-radius: 10px;
-  box-shadow: 0 0 15px rgba(255,255,255,0.3);
+  box-shadow: var(--sombra);
   transition: transform 0.3s;
 }
 
@@ -990,7 +3584,7 @@ body:has(.menuNav:focus-within) main {
   border-radius: 20px;
   text-decoration: none;
   font-size: 14px;
-  box-shadow: 0 2px 6px var(--cor-preto);
+  box-shadow: var(--sombra);
   transition: 0.2s ease;
 }
 
@@ -1297,2019 +3891,4 @@ body.menu-oculto main > section {
 
 #editImageReview, #ImageReview {
   max-width: 50vw;
-}
-/*------------------------------------------------------2.0---------------------------------------------------------------------------*/
-
-
-/* ------------------------------------------- Tabela GatMan -------------------------------------------- */
-
-
-/* ========================================
-   GATMAN 2.0 — MENU LATERAL
-======================================== */
-
-.menuNav {
-    --menu-largura-recolhida: 68px;
-    --menu-largura-expandida: 240px;
-    --menu-largura-submenu: 250px;
-
-    --menu-fundo: var(--cor-header);
-    --menu-texto: #ffffff;
-    --menu-destaque: var(--cor-verde);
-
-    position: fixed;
-    top: 64px;
-    left: 0;
-    bottom: 0;
-
-    width: var(--menu-largura-recolhida);
-    height: calc(100vh - 64px);
-
-    box-sizing: border-box;
-    padding: 16px 8px;
-
-    background: var(--menu-fundo);
-    color: var(--menu-texto);
-
-    /* Permite que os submenus saiam lateralmente */
-    overflow: visible;
-
-    z-index: 900;
-
-    transition: width 250ms ease;
-
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-}
-
-
-/* ========================================
-   EXPANSÃO DO MENU PRINCIPAL
-======================================== */
-
-.menuNav:hover,
-.menuNav:focus-within {
-    width: var(--menu-largura-expandida);
-}
-
-
-/* ========================================
-   DESLOCAMENTO DO CONTEÚDO
-======================================== */
-
-main {
-    margin-left: var(--menu-largura-recolhida, 68px);
-    transition: margin-left 250ms ease;
-}
-
-/* Quando o menu expande, o conteúdo acompanha */
-
-body:has(.menuNav:hover) main,
-body:has(.menuNav:focus-within) main {
-    margin-left: 240px;
-}
-
-
-/* ========================================
-   LISTAS
-======================================== */
-
-.menuNav ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    font-size: 0.9rem;
-}
-
-.menuNav > ul {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 5px;
-}
-
-
-/* ========================================
-   ITENS
-======================================== */
-
-.menuNav li {
-    position: relative;
-
-    width: 100%;
-    min-width: 0;
-
-    margin: 0;
-    padding: 0;
-
-    border: 0;
-    border-radius: 9px;
-}
-
-
-/* ========================================
-   LINKS
-======================================== */
-
-.menuNav a {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-
-    width: 100%;
-    min-height: 44px;
-    box-sizing: border-box;
-
-    padding: 10px 13px;
-
-    border: 0;
-    border-radius: 9px;
-
-    color: var(--menu-texto);
-    background: transparent;
-
-    text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 500;
-
-    white-space: nowrap;
-    overflow: hidden;
-
-    transition:
-        background-color 0.15s ease,
-        color 0.15s ease;
-}
-
-
-/* Ícones */
-
-.menuNav a i {
-    flex: 0 0 26px;
-    width: 26px;
-    min-width: 26px;
-
-    text-align: center;
-    font-size: 19px;
-}
-
-
-/* Hover e foco */
-
-.menuNav a:hover,
-.menuNav a:focus-visible {
-    color: var(--menu-destaque);
-    background: rgba(255, 255, 255, 0.08);
-    outline: none;
-}
-
-
-/* ========================================
-   SUBMENU — SEGUNDO NÍVEL
-   Abre para baixo
-======================================== */
-
-.menuNav li > ul {
-    display: none;
-
-    position: static;
-    width: 100%;
-    min-width: 0;
-
-    margin: 4px 0 0;
-    padding: 4px 0 4px 12px;
-
-    list-style: none;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-
-    /* Não criar uma área que corte o terceiro nível */
-    max-height: none;
-    overflow: visible;
-
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-}
-
-/* Abrir o segundo nível */
-.menuNav li:hover > ul,
-.menuNav li:focus-within > ul {
-    display: block;
-}
-
-/* Links do segundo nível */
-.menuNav li > ul a {
-    min-height: 38px;
-    padding: 8px 12px;
-
-    font-size: 0.84rem;
-    font-weight: 400;
-}
-
-
-/* ========================================
-   TERCEIRO NÍVEL
-   Abre para a direita, em escada
-======================================== */
-
-/* Cada item que contém um submenu é a referência */
-.menuNav li > ul li {
-    position: relative;
-}
-
-/* Terceiro nível */
-.menuNav li > ul li > ul {
-    display: none;
-
-    position: absolute;
-    top: 0;
-    left: 100%;
-
-    width: var(--menu-largura-submenu);
-    max-height: calc(100vh - 50vh);
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    box-sizing: border-box;
-
-    margin: 0;
-    padding: 8px;
-
-    background: var(--menu-fundo);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 10px;
-
-    overflow-x: hidden;
-    overflow-y: auto;
-
-    box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.20);
-
-    z-index: 1200;
-}
-
-/* Abrir somente o terceiro nível do item acionado */
-.menuNav li > ul li:hover > ul,
-.menuNav li > ul li:focus-within > ul {
-    display: block;
-}
-
-/* Links do terceiro nível */
-.menuNav li > ul li > ul a {
-    min-height: 38px;
-    padding: 8px 12px;
-
-    font-size: 0.84rem;
-    font-weight: 400;
-}
-
-
-/* ========================================
-   SCROLLBAR
-======================================== */
-
-.menuNav li > ul::-webkit-scrollbar {
-    width: 5px;
-}
-
-.menuNav li > ul::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.25);
-    border-radius: 10px;
-}
-
-.menuNav li > ul::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-/* ========================================
-   MENU RECOLHIDO
-======================================== */
-
-.menuNav:not(:hover):not(:focus-within) li > ul {
-    display: none;
-}
-
-
-
-/* ========================================
-   MOVIMENTO REDUZIDO
-======================================== */
-
-@media (prefers-reduced-motion: reduce) {
-    .menuNav,
-    main {
-        transition: none;
-    }
-}
-
-/* =========================================================
-   BREADCRUMB
-========================================================= */
-
-
-/* BREADCRUMB */
-.breadcrumb-gatman {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-
-    width: fit-content;
-    max-width: 100%;
-    min-height: 44px;
-
-    padding: 6px 10px;
-    margin: 1rem;
-
-    background: var(--cor-branco);
-    border: 1px solid var(--borda);
-    border-radius: 14px;
-
-    color: var(--cor-font);
-    font-size: .9rem;
-}
-
-/* Links das páginas anteriores */
-.breadcrumb a {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-
-    padding: 6px 10px;
-    border-radius: 9px;
-
-    color: var(--cor-font);
-    text-decoration: none;
-    white-space: nowrap;
-
-    transition:
-        background-color 180ms ease,
-        color 180ms ease;
-}
-
-/* Efeito ao passar o rato */
-.breadcrumb a:hover {
-    background: var(--cor-cinza);
-    color: var(--cor-primaria);
-}
-
-/* Setas entre os elementos */
-.breadcrumb .separador {
-    font-size: .65rem;
-    color: #999;
-    flex-shrink: 0;
-}
-
-/* Página atual */
-.breadcrumb-atual {
-    display: inline-flex;
-    align-items: center;
-
-    padding: 6px 12px;
-    border-radius: 9px;
-
-    background: var(--cor-primaria);
-    color: #fff;
-
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-
-
-/* =========================================================
-   CABEÇALHO DA PÁGINA
-========================================================= */
-
-.cabecalho-pagina {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-
-    gap: 20px;
-
-    margin-bottom: 24px;
-}
-
-
-/* =========================================================
-   TÍTULO DA PÁGINA
-========================================================= */
-
-.titulo-pagina {
-    margin: 0;
-}
-
-.titulo-pagina h2 {
-    font-size: 25px;
-    margin-bottom: 6px;
-}
-
-.titulo-pagina p {
-    font-size: 14px;
-    color: var(--cor-texto-secundario);
-}
-
-
-/* =========================================================
-   BARRA DE AÇÕES
-========================================================= */
-
-.barra-acoes {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 10px;
-
-    flex-shrink: 0;
-
-}
-
-
-/* =========================================================
-   BOTÃO NOVO
-========================================================= */
-
-.btn-novo {
-
-    height: 46px;
-
-    padding: 0 20px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 9px;
-
-    border: none;
-
-    border-radius: 10px;
-
-    background: var(--cor-primaria);
-
-    color: #fff;
-
-    font-size: 14px;
-
-    font-weight: 600;
-
-    cursor: pointer;
-
-    box-shadow: 0 5px 12px rgba(0, 123, 255, .18);
-
-    transition: all .2s ease;
-
-}
-
-
-.btn-novo:hover {
-
-    filter: brightness(.94);
-
-    transform: translateY(-1px);
-
-}
-
-
-.btn-novo span {
-
-    font-size: 22px;
-
-    line-height: 1;
-
-}
-/* =========================================================
-  TABELA-CARD
-========================================================= */
-
-.card-conteudo {
-    width: 100%;
-
-    background: var(--cor-branco);
-
-    border: 1px solid #e5eaf1;
-
-    border-radius: 14px;
-
-    padding: 22px;
-
-    box-sizing: border-box;
-
-    box-shadow: 0 4px 16px rgba(20, 50, 90, 0.05);
-}
-
-/* =========================================================
-   DATATABLES — GATMAN 2.0
-   ========================================================= */
-
-.card-conteudo .dt-container {
-    width: 100%;
-}
-
-
-/* =========================================================
-   LINHAS DE CONTROLE
-   ========================================================= */
-
-.card-conteudo .dt-layout-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.card-conteudo .dt-layout-row:first-child {
-    margin-bottom: 20px;
-}
-
-.card-conteudo .dt-layout-row:last-child {
-    margin-top: 20px;
-}
-
-
-
-/* =====================================================
-   BARRA PADRONIZADA DAS TABELAS
-   ===================================================== */
-
-.barra-tabela {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-
-    width: 100%;
-    margin-bottom: 1rem;
-}
-
-/* BUSCA À ESQUERDA */
-.busca-tabela {
-    display: flex;
-    align-items: center;
-    gap: .65rem;
-
-    width: min(340px, 100%);
-    min-width: 0;
-    padding: .65rem .9rem;
-
-    color: var(--cor-font);
-    background: var(--cor-form);
-
-    border: 1px solid var(--borda);
-    border-radius: 12px;
-
-    transition: border-color .2s ease, box-shadow .2s ease;
-}
-
-.busca-tabela:focus-within {
-    border-color: var(--cor-primaria);
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, .10);
-}
-
-.busca-tabela > i {
-    color: var(--cor-font);
-    opacity: .55;
-}
-
-.busca-tabela input {
-    width: 100%;
-    min-width: 0;
-
-    color: var(--cor-font);
-    background: transparent;
-
-    border: 0;
-    outline: 0;
-    box-shadow: none;
-}
-
-.busca-tabela input::placeholder {
-    color: var(--cor-font);
-    opacity: .5;
-}
-
-/* AÇÕES À DIREITA */
-.acoes-tabela {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: .5rem;
-}
-
-/* BOTÕES DO DATATABLES */
-.acoes-tabela .dt-buttons {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: .5rem;
-}
-
-.acoes-tabela .dt-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    min-width: 42px;
-    min-height: 42px;
-    padding: .6rem .8rem;
-
-    color: var(--cor-font) !important;
-    background: var(--cor-form) !important;
-
-    border: 1px solid var(--borda) !important;
-    border-radius: 10px !important;
-
-    box-shadow: none !important;
-    cursor: pointer;
-
-    transition: background-color .2s ease, border-color .2s ease;
-}
-
-.acoes-tabela .dt-button:hover {
-    background: var(--cor-cinza) !important;
-    border-color: var(--cor-primaria) !important;
-}
-
-/* =========================================================
-   FILTROS GATMAN
-   ========================================================= */
-
-.filtros-gatman {
-    display: none;
-
-    width: 100%;
-    margin-top: 14px;
-
-    padding: 18px;
-
-    box-sizing: border-box;
-
-    border: 1px solid var(--cor-borda);
-    border-radius: 10px;
-
-    background: #fafbfc;
-}
-
-.filtros-gatman.visivel {
-    display: block;
-}
-
-/* =========================================================
-   CABEÇALHO
-   ========================================================= */
-
-.filtros-gatman-cabecalho {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    margin-bottom: 16px;
-}
-
-.filtros-gatman-titulo {
-    color: var(--cor-texto);
-
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.filtros-gatman-limpar {
-    padding: 0;
-
-    border: none;
-
-    background: transparent;
-
-    color: var(--cor-primaria);
-
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-
-    cursor: pointer;
-}
-
-.filtros-gatman-limpar:hover {
-    text-decoration: underline;
-}
-
-
-/* =========================================================
-   CAMPOS
-   ========================================================= */
-
-.filtros-gatman-campos {
-    display: grid;
-
-    grid-template-columns:
-        repeat(auto-fit, minmax(180px, 1fr));
-
-    gap: 14px;
-}
-
-.filtro-gatman {
-    display: flex;
-    flex-direction: column;
-
-    gap: 6px;
-}
-
-.filtro-gatman label {
-    color: var(--cor-texto-secundario);
-
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.filtro-gatman select,
-.filtro-gatman input {
-    width: 100%;
-    height: 40px;
-
-    box-sizing: border-box;
-
-    padding: 0 12px;
-
-    border: 1px solid var(--cor-borda);
-    border-radius: 8px;
-
-    background: var(--cor-branco);
-    color: var(--cor-texto);
-
-    font-family: inherit;
-    font-size: 13px;
-
-    outline: none;
-
-    transition:
-        border-color .2s ease,
-        box-shadow .2s ease;
-}
-
-.filtro-gatman select:focus,
-.filtro-gatman input:focus {
-    border-color: var(--cor-primaria);
-
-    box-shadow:
-        0 0 0 3px rgba(0, 123, 255, .08);
-}
-
-
-/* =========================================================
-   RODAPÉ
-   ========================================================= */
-
-.filtros-gatman-acoes {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-
-    gap: 8px;
-
-    margin-top: 16px;
-}
-
-.btn-filtro-gatman {
-    height: 38px;
-
-    padding: 0 16px;
-
-    border-radius: 8px;
-
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-
-    cursor: pointer;
-}
-
-.btn-filtro-gatman-cancelar {
-    border: 1px solid var(--cor-borda);
-
-    background: var(--cor-branco);
-    color: var(--cor-texto);
-}
-
-.btn-filtro-gatman-aplicar {
-    border: 1px solid var(--cor-primaria);
-
-    background: var(--cor-primaria);
-    color: var(--cor-branco);
-}
-
-.btn-filtro-gatman:hover {
-    opacity: .9;
-}
-
-
-/* =========================================================
-   INDICADOR DE FILTRO ATIVO
-   ========================================================= */
-
-.btn-filtro-gatman-ativo {
-    position: relative;
-}
-
-.btn-filtro-gatman-ativo::after {
-    content: "";
-
-    position: absolute;
-
-    top: 6px;
-    right: 6px;
-
-    width: 7px;
-    height: 7px;
-
-    border-radius: 50%;
-
-    background: var(--cor-primaria);
-}
-
-
-/* =========================================================
-   RESPONSIVO
-   ========================================================= */
-
-@media (max-width: 600px) {
-
-    .filtros-gatman-campos {
-        grid-template-columns: 1fr;
-    }
-
-    .filtros-gatman-acoes {
-        flex-direction: column-reverse;
-        align-items: stretch;
-    }
-
-    .btn-filtro-gatman {
-        width: 100%;
-    }
-
-}
-
-/* RESPONSIVIDADE */
-@media (max-width: 600px) {
-    .barra-tabela {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .busca-tabela {
-        width: 100%;
-    }
-
-    .acoes-tabela,
-    .acoes-tabela .dt-buttons {
-        justify-content: flex-start;
-    }
-}
-
-/* =========================================================
-   GATMAN - PADRÃO DE TABELA
-   ========================================================= */
-
-:root {
-    --cor-primaria: #f2f0f0;
-    --cor-primaria-hover: #0056b3;
-    --cor-fundo: #f0f0f0;
-    --cor-branco: #fff;
-    --cor-texto: #222;
-    --cor-borda: #dcdcdc;
-    --cor-hover: #b4b6bb;
-    --cor-verde: #009e60;
-
-    /* Cores das linhas */
-    --cor-linha-clara: #eeeeee;
-    --cor-linha-escura: #ffffff;
-    --cor-divisoria: #d2d2d2;
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    padding: 0.5rem;
-    background: var(--cor-fundo);
-    color: var(--cor-texto);
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-.container {
-    max-width: 1600px;
-    margin: 0 auto;
-}
-
-h1 {
-    margin: 0 0 20px;
-    font-size: 24px;
-}
-
-
-/* =========================================================
-   CONTAINER DA TABELA
-   ========================================================= */
-
-.tabela-container {
-    width: 100%;
-    margin: 1rem 0;
-
-    max-height: 85vh;
-
-    overflow-x: auto;
-    overflow-y: auto;
-
-    background: var(--cor-branco);
-    border-radius: 10px;
-
-}
-
-.tabela-container::-webkit-scrollbar {
-    width: 0;
-    height: 8px;
-}
-
-.tabela-container::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.tabela-container::-webkit-scrollbar-thumb {
-    background: #bbb;
-    border-radius: 10px;
-}    
-/* =========================================================
-   TABELA
-   ========================================================= */
-
-.tabela-gatman {
-    width: 100%;
-    min-width: 1100px;
-
-    border-collapse: separate;
-    border-spacing: 0;
-
-    table-layout: auto;
-    margin: 0.5rem;
-}
-
-
-/* =========================================================
-   CABEÇALHO
-   ========================================================= */
-
-.tabela-gatman thead th {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-
-    padding: 12px 10px;
-
-    background: var(--cor-primaria);
-    color: var(--cor-verde);
-
-    border-bottom: 2px solid black;
-
-    font-size: 13px;
-    font-weight: 700;
-
-    text-align: center;
-    white-space: nowrap;
-}
-
-
-/* Cantos superiores */
-
-.tabela-gatman thead th:first-child {
-    border-top-left-radius: 9px;
-}
-
-.tabela-gatman thead th:last-child {
-    border-top-right-radius: 9px;
-}
-
-
-/* =========================================================
-   CÉLULAS
-   ========================================================= */
-
-.tabela-gatman tbody td {
-    position: relative;
-
-    padding: 10px;
-
-    border: none;
-
-    font-size: 13px;
-
-    text-align: center;
-    vertical-align: middle;
-}
-
-
-/* =========================================================
-   DIVISÓRIA ENTRE COLUNAS
-   ========================================================= */
-
-/*
-   A linha começa em 25% da altura da célula
-   e termina em 75%.
-
-   Assim ela não encosta nem no teto
-   nem no piso da linha.
-*/
-
-/* Divisórias das colunas */
-.tabela-gatman thead th + th::before,
-.tabela-gatman tbody td + td::before {
-    content: "";
-
-    position: absolute;
-
-    left: 0;
-    top: 25%;
-
-    width: 1px;
-    height: 50%;
-
-    background: var(--cor-divisoria);
-}
-
-/* =========================================================
-   LINHAS ALTERNADAS
-   ========================================================= */
-
-.tabela-gatman tbody tr:nth-child(odd) {
-    background: var(--cor-linha-escura);
-}
-
-.tabela-gatman tbody tr:nth-child(even) {
-    background: var(--cor-linha-clara);
-}
-
-
-/* =========================================================
-   HOVER
-   ========================================================= */
-
-.tabela-gatman tbody tr {
-    transition: background-color 0.15s ease;
-}
-
-.tabela-gatman tbody tr:hover {
-    background: var(--cor-hover);
-}
-
-
-/* =========================================================
-   CANTOS INFERIORES
-   ========================================================= */
-
-.tabela-gatman tbody tr:last-child td:first-child {
-    border-bottom-left-radius: 9px;
-}
-
-.tabela-gatman tbody tr:last-child td:last-child {
-    border-bottom-right-radius: 9px;
-}
-
-
-/* =========================================================
-   COLUNAS
-   ========================================================= */
-
-.tabela-gatman th:nth-child(1),
-.tabela-gatman td:nth-child(1) {
-    width: 105px;
-    white-space: nowrap;
-}
-
-.tabela-gatman th:nth-child(2),
-.tabela-gatman td:nth-child(2) {
-    width: 130px;
-    white-space: nowrap;
-}
-
-.tabela-gatman th:nth-child(3),
-.tabela-gatman td:nth-child(3) {
-    min-width: 180px;
-}
-
-.tabela-gatman th:nth-child(4),
-.tabela-gatman td:nth-child(4) {
-    min-width: 180px;
-}
-
-.tabela-gatman th:nth-child(5),
-.tabela-gatman td:nth-child(5) {
-    min-width: 260px;
-}
-
-.tabela-gatman th:nth-child(6),
-.tabela-gatman td:nth-child(6) {
-    width: 100px;
-}
-
-.tabela-gatman th:nth-child(7),
-.tabela-gatman td:nth-child(7) {
-    width: 120px;
-    white-space: nowrap;
-}
-
-.tabela-gatman th:nth-child(8),
-.tabela-gatman td:nth-child(8) {
-    width: 105px;
-}
-
-
-/* =========================================================
-   BOTÕES
-   ========================================================= */
-
-.btn {
-    border: none;
-    border-radius: 5px;
-
-    padding: 6px 9px;
-
-    cursor: pointer;
-
-    font-size: 12px;
-
-    transition: 0.15s ease;
-}
-
-.btn:hover {
-    transform: translateY(-1px);
-}
-
-
-/* Anexo */
-
-.btn-anexo {
-    background: #e9f2ff;
-    color: var(--cor-primaria);
-}
-
-.btn-anexo:hover {
-    background: #d7e8ff;
-}
-
-
-/* =========================================================
-   AÇÕES
-   ========================================================= */
-
-.acoes {
-    display: flex;
-
-    justify-content: center;
-    align-items: center;
-
-    gap: 5px;
-}
-
-
-/* Editar */
-
-.btn-editar {
-    background: #fff3cd;
-    color: #856404;
-}
-
-.btn-editar:hover {
-    background: #ffe69c;
-}
-
-
-/* Excluir */
-
-.btn-excluir {
-    background: #f8d7da;
-    color: #721c24;
-}
-
-.btn-excluir:hover {
-    background: #f1b0b7;
-}
-
-
-/* =====================================================
-   MODAL GATMAN 2.0
-   ===================================================== */
-
-.modal-gatman {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 1rem;
-
-    background: rgba(0, 0, 0, .55);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-
-    animation: fundoModalGatman .2s ease;
-}
-
-/* CONTEÚDO DO MODAL */
-.modal-gatman-conteudo {
-    display: flex;
-    flex-direction: column;
-
-    width: min(520px, 100%);
-    max-height: 90vh;
-    min-height: 0;
-
-    overflow: hidden;
-
-    color: var(--cor-font);
-    background: var(--cor-form);
-
-    border: 1px solid var(--borda);
-    border-radius: 18px;
-
-    box-shadow: 0 20px 60px rgba(0, 0, 0, .22);
-
-    animation: abrirModalGatman .25s ease;
-}
-
-/* CABEÇALHO */
-.modal-gatman-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-
-    padding: 1.1rem 1.4rem;
-
-    background: var(--cor-form);
-    border-bottom: 1px solid var(--borda);
-}
-
-.modal-gatman-header h3 {
-    margin: 0;
-
-    color: var(--cor-font);
-    font-size: 1.15rem;
-    font-weight: 700;
-    line-height: 1.4;
-}
-
-/* BOTÃO FECHAR (×) */
-.modal-gatman-fechar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-
-    width: 36px;
-    height: 36px;
-    padding: 0;
-
-    color: var(--cor-font);
-    background: var(--cor-form2);
-
-    border: 1px solid var(--borda);
-    border-radius: 10px;
-
-    font-size: 1.5rem;
-    line-height: 1;
-
-    transition:
-        background-color .2s ease,
-        color .2s ease,
-        transform .2s ease;
-}
-
-.modal-gatman-fechar:hover {
-    color: var(--cor-vermelho);
-    background: var(--cor-cinza);
-    transform: rotate(90deg);
-}
-
-.modal-gatman-fechar:focus-visible {
-    outline: 2px solid var(--cor-primaria);
-    outline-offset: 3px;
-}
-
-/* CORPO DO MODAL */
-.modal-gatman-body {
-    padding: 1.4rem;
-
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
-
-/* FORMULÁRIO */
-#formModalGatman {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-
-    width: 100%;
-    min-width: 0;
-}
-
-/* CAMPOS: UM ABAIXO DO OUTRO */
-#formModalGatman .linha-form {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1rem;
-
-    width: 100%;
-    min-width: 0;
-}
-
-/* CADA CAMPO GERADO PELO JAVASCRIPT */
-#formModalGatman .linha-form > * {
-    min-width: 0;
-    max-width: 100%;
-}
-
-/* RÓTULOS */
-#formModalGatman label {
-    display: block;
-    margin-bottom: .4rem;
-
-    color: var(--cor-font);
-    font-size: .9rem;
-    font-weight: 600;
-}
-
-/* CAMPOS DE ENTRADA */
-#formModalGatman input:not([type="checkbox"]):not([type="radio"]),
-#formModalGatman select,
-#formModalGatman textarea {
-    display: block;
-
-    width: 100%;
-    min-width: 0;
-    padding: .75rem .9rem;
-
-    color: var(--cor-font);
-    background: var(--cor-form);
-
-    border: 1px solid var(--borda);
-    border-radius: 10px;
-
-    outline: none;
-
-    transition:
-        border-color .2s ease,
-        box-shadow .2s ease;
-}
-
-/* ÁREA DE TEXTO */
-#formModalGatman textarea {
-    min-height: 100px;
-    resize: vertical;
-}
-
-/* FOCO */
-#formModalGatman input:focus,
-#formModalGatman select:focus,
-#formModalGatman textarea:focus {
-    border-color: var(--cor-primaria);
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, .12);
-}
-
-/* CHECKBOX E RADIO */
-#formModalGatman input[type="checkbox"],
-#formModalGatman input[type="radio"] {
-    accent-color: var(--cor-primaria);
-}
-
-/* BOTÕES: UM ABAIXO DO OUTRO */
-#formModalGatman .botoes-form {
-    display: flex;
-    flex-direction: column;
-    gap: .7rem;
-
-    width: 100%;
-    padding-top: 1rem;
-
-    border-top: 1px solid var(--borda);
-}
-
-/* BOTÕES */
-#formModalGatman .botoes-form .salvar-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: .5rem;
-
-    width: 100%;
-    min-height: 44px;
-    padding: .75rem 1rem;
-
-    border: 1px solid var(--borda);
-    border-radius: 10px;
-
-    font-size: .95rem;
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition:
-        filter .2s ease,
-        transform .2s ease;
-}
-
-#formModalGatman .botoes-form .salvar-btn:hover {
-    filter: brightness(.94);
-}
-
-#formModalGatman .botoes-form .salvar-btn:active {
-    transform: scale(.99);
-}
-
-/* CANCELAR */
-#formModalGatman .botoes-form [data-acao="cancelar"] {
-    color: var(--cor-font);
-    background: var(--cor-form2);
-}
-
-/* SALVAR: SEGUNDO BOTÃO */
-#formModalGatman .botoes-form button[type="submit"] {
-    color: #fff;
-    background: var(--cor-primaria);
-    border-color: var(--cor-primaria);
-}
-
-/* ANIMAÇÕES */
-@keyframes fundoModalGatman {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-}
-
-@keyframes abrirModalGatman {
-    from {
-        opacity: 0;
-        transform: translateY(12px) scale(.98);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-/* ACESSIBILIDADE */
-@media (prefers-reduced-motion: reduce) {
-    .modal-gatman,
-    .modal-gatman-conteudo,
-    .modal-gatman-fechar {
-        animation: none;
-        transition: none;
-    }
-}
-
-/* CELULARES */
-@media (max-width: 480px) {
-    .modal-gatman {
-        padding: .65rem;
-    }
-
-    .modal-gatman-conteudo {
-        max-height: 94vh;
-        border-radius: 14px;
-    }
-
-    .modal-gatman-header {
-        padding: 1rem;
-    }
-
-    .modal-gatman-body {
-        padding: 1rem;
-    }
-}
-
-.historico-cabecalho {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-#btnExcluirGas {
-    display: none;
-}
-/*Seleção de linha de tabela*/
-.tabela-gatman tbody tr.linha-selecionada td {
-    background: var(--cor-primaria);
-    color: var(--cor-branca, #fff);
-}
-.tabela-gatman tbody tr.linha-selecionada:hover td {
-    background: var(--cor-primaria);
-    color: var(--cor-branca, #fff);
-}
-
-/* =========================================================
-   INFORMAÇÃO — "Mostrando X de Y"
-   ========================================================= */
-
-.card-conteudo .dt-info {
-    color: var(--cor-texto-secundario);
-
-    font-size: 13px;
-}
-
-
-/* =========================================================
-   PAGINAÇÃO
-   ========================================================= */
-
-.card-conteudo .dt-paging {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.card-conteudo .dt-paging-button {
-    min-width: 36px !important;
-    height: 36px !important;
-
-    padding: 0 10px !important;
-
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-
-    border: 1px solid var(--cor-borda) !important;
-    border-radius: 8px !important;
-
-    background: var(--cor-branco) !important;
-    color: var(--cor-texto) !important;
-
-    font-size: 13px !important;
-
-    cursor: pointer;
-
-    transition:
-        background .2s ease,
-        border-color .2s ease,
-        color .2s ease;
-}
-
-.card-conteudo .dt-paging-button:hover {
-    background: var(--cor-hover) !important;
-    border-color: #cfd8e3 !important;
-}
-
-.card-conteudo .dt-paging-button.current {
-    background: var(--cor-primaria) !important;
-    border-color: var(--cor-primaria) !important;
-    color: var(--cor-branco) !important;
-}
-
-
-/* =========================================================
-   QUANTIDADE DE REGISTROS
-   ========================================================= */
-
-.card-conteudo .dt-length {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    color: var(--cor-texto-secundario);
-    font-size: 13px;
-}
-
-.card-conteudo .dt-length select {
-    height: 36px;
-
-    padding: 0 28px 0 10px;
-
-    border: 1px solid var(--cor-borda);
-    border-radius: 8px;
-
-    background: var(--cor-branco);
-    color: var(--cor-texto);
-
-    font-family: inherit;
-    font-size: 13px;
-
-    outline: none;
-
-    cursor: pointer;
-}
-
-.card-conteudo .dt-length select:focus {
-    border-color: var(--cor-primaria);
-
-    box-shadow:
-        0 0 0 3px rgba(0, 123, 255, .08);
-}
-
-
-/* =========================================================
-   TABELA — AJUSTE DE INTEGRAÇÃO
-   ========================================================= */
-
-.card-conteudo .dt-layout-table {
-    width: 100%;
-}
-
-.card-conteudo .dt-layout-table .tabela-gatman {
-    width: 100% !important;
-}
-
-
-/* =========================================================
-   RESPONSIVO
-   ========================================================= */
-
-@media (max-width: 800px) {
-    .card-conteudo {
-        padding: 0.5rem
-    }
-    .card-conteudo .dt-layout-row {
-        flex-wrap: wrap;
-    }
-
-    .card-conteudo .dt-search {
-        margin-left: 0;
-        width: 100%;
-    }
-
-    .card-conteudo .dt-search input {
-        width: 100%;
-    }
-
-    .card-conteudo .dt-layout-row:last-child {
-        justify-content: space-between;
-    }
-
-}
-
-@media (max-width: 550px) {
-
-    .card-conteudo .dt-layout-row:last-child {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .card-conteudo .dt-paging {
-        width: 100%;
-        justify-content: center;
-    }
-
-}
-
-
-
-/* =========================================================
-   BARRA CONTEXTUAL
-========================================================= */
-
-.barra-contextual {
-
-    position: fixed;
-
-    bottom: 10px;
-
-    width: 35%;
-
-    padding: 10px 16px 10px 20px;
-
-    display: flex;
-
-    align-items: center;
-
-    background: #dcecff;
-
-    border-radius: 14px;
-
-    box-shadow: 0 8px 24px rgba(30, 80, 130, .12);
-
-    transform: translateY(120px);
-
-    opacity: 0;
-
-    pointer-events: none;
-
-    transition:
-        transform .25s ease,
-        opacity .25s ease;
-
-    z-index: 900;
-
-}
-
-
-.barra-contextual.visivel {
-
-    transform: translateY(0);
-
-    opacity: 1;
-
-    pointer-events: auto;
-
-}
-
-
-.barra-contextual-info {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 10px;
-
-    margin-right: auto;
-
-    color: #0757b8;
-
-    font-size: 14px;
-
-    font-weight: 600;
-
-}
-
-
-.barra-contextual-info::before {
-
-    content: "✓";
-
-    width: 30px;
-
-    height: 30px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    border-radius: 50%;
-
-    background: var(--cor-primaria);
-
-    color: white;
-
-    font-weight: 700;
-
-}
-
-
-.barra-contextual-acoes {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 8px;
-
-}
-body.sidebar-recolhida .barra-contextual {
-
-    left: calc(var(--largura-sidebar-recolhida) + 24px);
-
-    width: calc(
-        100% - var(--largura-sidebar-recolhida) - 48px
-    );
-
-}
-
-.btn-contextual {
-
-    height: 38px;
-
-    padding: 0 18px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 8px;
-
-    border: none;
-
-    border-radius: 9px;
-
-    font-size: 14px;
-
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition: all .2s ease;
-
-}
-
-
-.btn-contextual-excluir {
-
-    background: #fff;
-
-    color: var(--cor-perigo);
-
-    border: 1px solid rgba(220, 53, 69, .18);
-
-}
-
-
-.btn-contextual-excluir:hover {
-
-    background: #fff5f5;
-
-    border-color: rgba(220, 53, 69, .3);
-
-}
-
-.btn-contextual-fechar {
-    width: 1.5rem;
-    height: 1.5rem;
-}
-@media (max-width: 700px) {
-
-    .barra-contextual {
-
-        left: 16px;
-
-        bottom: 6rem;
-
-        width: calc(100% - 32px);
-
-    }
-
-}
-
-
-
-/* =========================================================
-   RESPONSIVIDADE
-   ========================================================= */
-
-@media (max-width: 700px) {
-
-
-  h1 {
-      font-size: 20px;
-  }
-
-  .tabela-gatman {
-    min-width: 1000px;
-  }
-  
-  #headerGat {
-    display: flex;
-    position: fixed;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 16px;
-    width: 100%;
-    height: 1.2rem !important;
-    bottom: 0;
-    background-color: black;
-    top: auto;
-    }
-
-    .breadcrumb-gatman, .acoes-tabela, .titulo-pagina p, #infoLinha {
-        display: none;
-    }
-
-    @media (max-width: 768px) {
-
-    /* DARK MODE — acima do botão Novo */
-    #toggleTemaHeader {
-        position: fixed;
-        left: 1rem;
-        bottom: 14rem;
-        z-index: 30;
-
-        width: 44px;
-        height: 44px;
-        padding: 0;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        border-radius: 50%;
-    }
-
-    /* BOTÃO NOVO — abaixo do Dark Mode */
-    .barra-acoes .btn-novo {
-        left: 0.75rem;
-        bottom: 8rem;
-        z-index: 30;
-    }
-}
-    
-/* ===== GATMAN 2.0 — MOBILE ===== */
-
-@media (max-width: 768px) {
-
-    /* Conteúdo principal ocupa a tela disponível */
-    main {
-        width: 100%;
-        max-width: none;
-        margin: 0;
-        padding: 0.4rem;
-        box-sizing: border-box;
-    }
-
-    /* Título compacto no topo */
-    .titulo-pagina {
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-        height: 0.5rem;
-    }
-
-    .titulo-pagina h1 {
-        margin: 0;
-        font-size: 0.95rem;
-        line-height: 1.2;
-        font-weight: 600;
-    }
-
-    /* Símbolo do módulo */
-    .titulo-pagina > i,
-    .titulo-pagina > svg {
-        font-size: 0.95rem;
-        width: auto;
-        height: auto;
-        flex-shrink: 0;
-    }
-
-    /* Tabela ocupa toda a largura disponível */
-    .tabela-container,
-    .table-container,
-    .historico-container {
-        width: 100%;
-        max-width: none;
-        height: 90dvh;
-        max-height: none;
-        min-height: 90dvh;
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        overflow: auto;
-    }
-
-    /* Mantém a tabela utilizável em telas estreitas */
-    .tabela-container,
-    .table-container,
-    .historico-container {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-
-        /* A tabela usa toda a largura disponível */
-    .tabela-gatman {
-        width: 100% !important;
-        max-width: none;
-        margin: 0;
-        height: 26rem;
-    }
-    
-    /* Botão Novo — somente no mobile */
-    .barra-acoes .btn-novo {
-        position: fixed;
-        left: 1rem;
-        bottom: 10rem;
-        right: auto;
-        z-index: 20;
-
-        width: 44px;
-        height: 44px;
-        padding: 0;
-
-        display: flex;
-        align-items: center;
-        justify-content: end;
-
-        border: none;
-        border-radius: 50%;
-        font-size: 0; /* Esconde o texto "Novo" */
-        line-height: 1;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-    }
-
-    /* Mantém o símbolo + visível */
-    .barra-acoes .btn-novo span {
-        font-size: 1.6rem;
-        line-height: 1;
-    }
-
-
-}
-
 }
