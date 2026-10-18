@@ -189,7 +189,7 @@ dataAtual();
 
 
 //Temperatura e previsão
-    function mostrarClimaComFrase() {
+function mostrarClimaComFrase() {
     const apiKey = "1bb68855253f8adb058593cada006f69";
 
     function obterFrase(temp, clima) {
@@ -502,7 +502,7 @@ dataAtual();
     });
                 /*<li><a href="em_construcao.php">Manuais</a></li>*/
 //Menu hambúrguer
-    document.addEventListener('DOMContentLoaded', () => {
+/*    document.addEventListener('DOMContentLoaded', () => {
     const toggleBtn = document.getElementById('menuToggle');
     const menu = document.getElementById('menuNav');
 
@@ -530,7 +530,7 @@ dataAtual();
         });
     });
     });
-
+*/
 // --- MENU INFERIOR (apenas no mobile) ---
     function mobileNav() {
         if (window.innerWidth > 768) return; // só mostra em telas pequenas
@@ -850,60 +850,87 @@ const mapaLocais = {
 
 
 //Toasty
-/*    function mostrarMensagem(texto, tipo = "success") {
-        const toast = document.getElementById('mensagemStatus');
-        if (!toast) {
-            //console.warn('Elemento #mensagemStatus não encontrado.');
-            return;
-        }
 
-        toast.className = `toast ${tipo}`;
-        toast.innerText = texto;
-
-        // Aparece com animação
-        setTimeout(() => {
-            toast.classList.add('show');
-        }, 10);
-
-        // Some após 5s
-        setTimeout(() => {
-            toast.classList.remove('show');
-            setTimeout(() => {
-                toast.style.display = 'none';
-            }, 500);
-        }, 5000);
-
-        toast.style.display = 'block';
-    }*/
 function mostrarMensagem(texto, tipo = "success") {
-    const toast = document.getElementById('mensagemStatus');
+    const toast = document.getElementById("mensagemStatus");
     if (!toast) return;
 
+    // Evita que timers anteriores interfiram em uma nova mensagem.
+    if (toast._toastTimers) {
+        toast._toastTimers.forEach(clearTimeout);
+    }
+
+    toast._toastTimers = [];
+
+    const agendar = (callback, tempo) => {
+        const timer = setTimeout(callback, tempo);
+        toast._toastTimers.push(timer);
+    };
+
+    // Normaliza o tipo recebido.
+    tipo = tipo === "error" ? "error" : tipo;
+
+    // Reinicia o toast.
     toast.className = `toast ${tipo}`;
-    toast.innerHTML = `
-        <div class="save-icon">💾</div>
-        <span class="save-text">${texto}</span>
+    toast.replaceChildren();
+
+    // Ícone e anel de progresso.
+    const icone = document.createElement("div");
+    icone.className = "save-icon";
+
+    icone.innerHTML = `
+        <svg class="save-ring" viewBox="0 0 58 58"
+             aria-hidden="true">
+            <circle
+                class="save-ring-track"
+                cx="29"
+                cy="29"
+                r="25">
+            </circle>
+
+            <circle
+                class="save-ring-progress"
+                cx="29"
+                cy="29"
+                r="25">
+            </circle>
+        </svg>
+
+        <span class="save-symbol" aria-hidden="true">💾</span>
     `;
 
-    toast.style.display = 'flex';
+    // Texto seguro: não interpreta HTML recebido.
+    const mensagem = document.createElement("span");
+    mensagem.className = "save-text";
+    mensagem.textContent = texto;
 
-    setTimeout(() => {
-        toast.classList.add('show');
-    }, 10);
+    toast.append(icone, mensagem);
 
-    // quando terminar a borda → expande texto
-    setTimeout(() => {
-        toast.classList.add('done');
-    }, 1700);
+    // Mostra o toast.
+    toast.style.display = "flex";
 
-    // some depois (mantém seu comportamento)
-    setTimeout(() => {
-        toast.classList.remove('show', 'done');
-        setTimeout(() => {
-            toast.style.display = 'none';
-        }, 500);
-    }, 5000);
+    // Permite ao navegador registrar o estado inicial do anel.
+    void toast.offsetWidth;
+
+    requestAnimationFrame(() => {
+        toast.classList.add("show");
+    });
+
+    // Conclui o anel e revela a mensagem.
+    agendar(() => {
+        toast.classList.add("done");
+    }, 1200);
+
+    // Esconde o toast após a exibição.
+    agendar(() => {
+        toast.classList.remove("show", "done");
+
+        agendar(() => {
+            toast.style.display = "none";
+        }, 300);
+    }, 4500);
 }
+
 
 
 //Botão UP
@@ -945,288 +972,7 @@ function mostrarMensagem(texto, tipo = "success") {
     toggleBtn();
     
     });
-/*
-    function inicializarFiltrosTabela(tabelaId, colunas = {}) {
-        const prefix = tabelaId + "_";
 
-        // Evita duplicar filtros se já existirem
-        if (document.getElementById(prefix + "filtros")) return;
-
-        const tabela = document.getElementById(tabelaId);
-        if (!tabela) {
-            console.warn(`Tabela "${tabelaId}" não encontrada.`);
-            return;
-        }
-
-        // Espera a tabela ser preenchida se estiver vazia
-        if (!tabela.querySelector('tbody tr:first-child td')) {
-            console.warn('Tabela vazia - tentando novamente em 500ms...');
-            setTimeout(() => inicializarFiltrosTabela(tabelaId, colunas), 500);
-            return;
-        }
-
-        // Painel de filtros (sem criar botão aqui)
-        const filtrosDiv = document.createElement("div");
-        filtrosDiv.id = prefix + "filtros";
-        filtrosDiv.className = "filtros-container";
-        filtrosDiv.style.display = "none";
-        filtrosDiv.style.marginBottom = "1rem";
-        filtrosDiv.style.gap = "0.5rem";
-        filtrosDiv.style.alignItems = "center";
-        filtrosDiv.style.flexWrap = "wrap";
-        filtrosDiv.style.background = "transparent";
-        filtrosDiv.innerHTML = `
-            <label for="${prefix}filtroMes">Mês:
-                <select id="${prefix}filtroMes">
-                    <option value="">Todos</option>
-                    <option value="01">Janeiro</option>
-                    <option value="02">Fevereiro</option>
-                    <option value="03">Março</option>
-                    <option value="04">Abril</option>
-                    <option value="05">Maio</option>
-                    <option value="06">Junho</option>
-                    <option value="07">Julho</option>
-                    <option value="08">Agosto</option>
-                    <option value="09">Setembro</option>
-                    <option value="10">Outubro</option>
-                    <option value="11">Novembro</option>
-                    <option value="12">Dezembro</option>
-                </select>
-            </label>
-
-            <label for="${prefix}filtroAno">Ano:
-                <select id="${prefix}filtroAno"><option value="">Todos</option></select>
-            </label>
-
-            <label>De:
-                <input type="date" id="${prefix}filtroDataInicio">
-            </label>
-
-            <label>Até:
-                <input type="date" id="${prefix}filtroDataFim">
-            </label>
-
-            <span id="${prefix}containerLocal"></span>
-            <span id="${prefix}containerUsuario"></span>
-
-            <label for="${prefix}filtroAnexo">Anexo:
-                <select id="${prefix}filtroAnexo">
-                    <option value="">Todos</option>
-                    <option value="com">Com anexo</option>
-                    <option value="sem">Sem anexo</option>
-                </select>
-            </label>
-
-            <button type="button" id="${prefix}btnAplicarFiltros">Filtrar</button>
-            <button type="button" id="${prefix}btnLimparFiltros">Limpar</button>
-        `;
-
-        // insere o painel antes da tabela
-        tabela.insertAdjacentElement("beforebegin", filtrosDiv);
-
-        // Preencher anos (últimos 10)
-        const selectAno = document.getElementById(prefix + "filtroAno");
-        const anoAtual = new Date().getFullYear();
-        for (let a = anoAtual; a >= anoAtual - 10; a--) {
-            const opt = document.createElement("option");
-            opt.value = String(a);
-            opt.textContent = String(a);
-            selectAno.appendChild(opt);
-        }
-
-        // Parse de datas
-        function parseDateUniversal(dateStr) {
-            if (!dateStr) return null;
-            const [datePart] = dateStr.trim().split(/\s+/);
-            const formats = [
-                /^(\d{2})\/(\d{2})\/(\d{4})$/,  
-                /^(\d{2})-(\d{2})-(\d{4})$/,     
-                /^(\d{4})-(\d{2})-(\d{2})$/,     
-                /^(\d{2})\/(\d{2})\/(\d{2})$/,   
-            ];
-            for (const regex of formats) {
-                const match = datePart.match(regex);
-                if (match) {
-                    let day, month, year;
-                    if (regex === /^(\d{4})-(\d{2})-(\d{2})$/) {
-                        year = parseInt(match[1], 10);
-                        month = parseInt(match[2], 10) - 1;
-                        day = parseInt(match[3], 10);
-                    } else {
-                        day = parseInt(match[1], 10);
-                        month = parseInt(match[2], 10) - 1;
-                        year = parseInt(match[3], 10);
-                        if (year < 100) year += 2000;
-                    }
-                    const date = new Date(year, month, day);
-                    if (date.getFullYear() === year && date.getMonth() === month && date.getDate() === day)
-                        return date;
-                }
-            }
-            console.warn('Formato de data não reconhecido:', dateStr);
-            return null;
-        }
-
-        // Cria select Local/Usuário
-        function criarSelectOpcoesDaColuna(colIndex, nomeColuna) {
-            const valores = new Set();
-            tabela.querySelectorAll(`tbody tr td:nth-child(${colIndex + 1})`).forEach(cel => {
-                const valor = cel.innerText.trim();
-                if (valor && !valor.includes('Selecione')) valores.add(valor);
-            });
-            const select = document.createElement('select');
-            select.id = `${prefix}filtro${nomeColuna}`;
-            select.innerHTML = '<option value="">Todos</option>' + Array.from(valores).sort().map(v => `<option value="${v}">${v}</option>`).join('');
-            return select;
-        }
-
-        if (colunas.local !== undefined) {
-            const selLocal = criarSelectOpcoesDaColuna(colunas.local, "Local");
-            document.getElementById(`${prefix}containerLocal`).innerHTML = `<label>Local: ${selLocal.outerHTML}</label>`;
-        }
-
-        if (colunas.usuario !== undefined) {
-            const selUsuario = criarSelectOpcoesDaColuna(colunas.usuario, "Usuario");
-            document.getElementById(`${prefix}containerUsuario`).innerHTML = `<label>Usuário: ${selUsuario.outerHTML}</label>`;
-        }
-
-        // Aplicar filtros
-        function aplicarFiltrosTabela() {
-            const mes = document.getElementById(prefix + "filtroMes").value;
-            const ano = document.getElementById(prefix + "filtroAno").value;
-            const dataInicio = document.getElementById(prefix + "filtroDataInicio").value;
-            const dataFim = document.getElementById(prefix + "filtroDataFim").value;
-            const minDate = dataInicio ? new Date(dataInicio) : null;
-            const maxDate = dataFim ? new Date(dataFim + "T23:59:59") : null;
-
-            Array.from(tabela.querySelectorAll("tbody tr")).forEach(linha => {
-                let mostrar = true;
-
-                if (colunas.data !== undefined) {
-                    const cel = linha.cells[colunas.data];
-                    const dataObj = parseDateUniversal(cel ? cel.textContent.trim() : "");
-                    if (dataObj) {
-                        if (mes && String(dataObj.getMonth() + 1).padStart(2, "0") !== mes) mostrar = false;
-                        if (ano && String(dataObj.getFullYear()) !== ano) mostrar = false;
-                        if (minDate && dataObj < minDate) mostrar = false;
-                        if (maxDate && dataObj > maxDate) mostrar = false;
-                    } else if (mes || ano || minDate || maxDate) mostrar = false;
-                }
-
-                if (colunas.local !== undefined) {
-                    const filtroLocal = document.getElementById(prefix + "filtroLocal")?.value.toLowerCase() || "";
-                    const txtLocal = linha.cells[colunas.local]?.textContent.trim().toLowerCase() || "";
-                    if (filtroLocal && txtLocal !== filtroLocal) mostrar = false;
-                }
-
-                if (colunas.usuario !== undefined) {
-                    const filtroUsuario = document.getElementById(prefix + "filtroUsuario")?.value.toLowerCase() || "";
-                    const txtUsuario = linha.cells[colunas.usuario]?.textContent.trim().toLowerCase() || "";
-                    if (filtroUsuario && txtUsuario !== filtroUsuario) mostrar = false;
-                }
-
-                if (colunas.anexo !== undefined) {
-                    const filtroAnexo = document.getElementById(prefix + "filtroAnexo")?.value;
-                    const html = linha.cells[colunas.anexo]?.innerHTML || "";
-                    const temAnexo = /<(img|a href)/i.test(html);
-                    if ((filtroAnexo === "com" && !temAnexo) || (filtroAnexo === "sem" && temAnexo)) mostrar = false;
-                }
-
-                linha.style.display = mostrar ? "" : "none";
-            });
-        }
-
-        // Limpar filtros
-        function limparFiltros() {
-            Array.from(filtrosDiv.querySelectorAll("select, input")).forEach(el => el.value = "");
-            aplicarFiltrosTabela();
-        }
-
-        document.getElementById(prefix + "btnAplicarFiltros").addEventListener("click", aplicarFiltrosTabela);
-        document.getElementById(prefix + "btnLimparFiltros").addEventListener("click", limparFiltros);
-
-        if (window.innerWidth <= 768) filtrosDiv.style.display = "none";
-    }
-    // Encontra a TABELA da ABA visível
-    function getTabelaVisivel() {
-    // pega a tabela dentro da aba ativa
-    const ativa = document.querySelector(".tab-pane.active table");
-    if (ativa) return ativa;
-
-    // fallback: primeira tabela visível
-    const todas = document.querySelectorAll("table");
-    for (const t of todas) {
-        if (t.offsetParent !== null) return t;
-    }
-    return null;
-    }
-
-    // Mapeia índices de colunas por tabela (ajuste aqui se precisar)
-    function mapColunas(tabelaId) {
-    // personalize se suas tabelas tiverem índices diferentes por aba
-    const porId = {
-        // exemplo:
-        "manutencoes-pendentes": { data: 0, local: 1, usuario: 5, anexo: 6 },
-        "manutencoes-finalizadas": { data: 0, local: 1, usuario: 5, anexo: 6 },
-    };
-    return porId[tabelaId] || { data: 0, local: 1, usuario: 2, anexo: 3 };
-    }
-
-    function criarBotaoFiltrosGlobal() {
-    if (document.getElementById("btnToggleFiltrosGlobal")) return; // evita duplicar
-
-    const btnToggle = document.createElement("button");
-    btnToggle.type = "button";
-    btnToggle.id = "btnToggleFiltrosGlobal";
-    btnToggle.classList.add("btn-icon");
-    btnToggle.title = "Filtros";
-    btnToggle.innerHTML = `<img src="../imagens/upload/filtro.png" alt="Filtros" style="width:20px;height:20px;">`;
-
-    const topbar = document.querySelector(".top-bar");
-    if (topbar) {
-        topbar.appendChild(btnToggle); 
-    } else {
-        // se não existir .top-bar ainda, joga no início do body
-        document.body.insertAdjacentElement("afterbegin", btnToggle);
-    }
-
-    btnToggle.addEventListener("click", () => {
-        const tabela = getTabelaVisivel();
-        console.log("Tabela visível:", tabela?.id);
-
-        if (!tabela) {
-        console.warn("Nenhuma tabela visível encontrada.");
-        return;
-        }
-
-        // garante que a tabela tenha id
-        if (!tabela.id) tabela.id = "tbl_" + Date.now();
-        const tabelaId = tabela.id;
-
-        // cria o painel de filtros desta tabela (se ainda não existir)
-        if (!document.getElementById(tabelaId + "_filtros")) {
-        inicializarFiltrosTabela(tabelaId, mapColunas(tabelaId));
-        }
-
-        // esconde painéis de outras tabelas
-        document.querySelectorAll(".filtros-container").forEach(div => {
-        if (div.id !== tabelaId + "_filtros") div.style.display = "none";
-        });
-
-        // alterna o painel da tabela atual
-        const painel = document.getElementById(tabelaId + "_filtros");
-        if (!painel) {
-        console.warn("Painel de filtros não encontrado para:", tabelaId);
-        return;
-        }
-        const visivel = painel.style.display && painel.style.display !== "none";
-        painel.style.display = visivel ? "none" : "flex";
-    });
-    }
-
-    // cria o botão assim que o DOM carregar
-    document.addEventListener("DOMContentLoaded", criarBotaoFiltrosGlobal);
-*/
 //Botões na top-bar
     /**
  * Insere dinamicamente um botão na barra superior (.top-bar)
@@ -1638,7 +1384,7 @@ function imprimirTabelaVisivel() {
     })();
 
 // Tradutor
-
+/*
 function googleTranslateElementInit() {
   new google.translate.TranslateElement(
     {
@@ -1649,7 +1395,7 @@ function googleTranslateElementInit() {
     'google_translate_element'
   );
 }
-
+*/
 // Toast novidade
 
 const TOASTS = [
@@ -2009,6 +1755,7 @@ tabela.addEventListener("dblclick", e => {
 
             // Inicia o autosave
             this.autoSave();
+            mostrarMensagem("Célula editada!")
 
         });
 
@@ -2192,6 +1939,8 @@ tabela.addEventListener("dblclick", e => {
             value: oldValue
 
         });
+
+        
 
     },
 

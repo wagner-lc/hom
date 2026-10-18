@@ -109,7 +109,7 @@ const configModalGas = {
             console.log(
                 "Nova leitura salva com sucesso!"
             );
-
+            mostrarMensagem("Leitura salva!")
             modalGatman.fechar();
 
             carregarHistoricoGas();
