@@ -84,6 +84,45 @@ body.dark-mode {
 }
 
 /* ========================================
+   GATMAN 2.0 — PALETAS DE CORES
+======================================== */
+
+/* Verde — padrão */
+body[data-palette="verde"] {
+    --gm-green: #007c4c;
+    --gm-green-hover: #009361;
+    --gm-green-soft: #dcebe2;
+}
+
+/* Azul */
+body[data-palette="azul"] {
+    --gm-green: #1769aa;
+    --gm-green-hover: #2585d0;
+    --gm-green-soft: #dceafa;
+}
+
+/* Vermelho */
+body[data-palette="vermelho"] {
+    --gm-green: #bd3039;
+    --gm-green-hover: #d9444e;
+    --gm-green-soft: #f8e0e2;
+}
+
+/* Roxo */
+body[data-palette="roxo"] {
+    --gm-green: #7542a8;
+    --gm-green-hover: #905bc5;
+    --gm-green-soft: #eee2f8;
+}
+
+/* Laranja */
+body[data-palette="laranja"] {
+    --gm-green: #c56616;
+    --gm-green-hover: #e17c25;
+    --gm-green-soft: #fbe8d6;
+}
+
+/* ========================================
    RESET E CONFIGURAÇÕES GERAIS
 ======================================== */
 

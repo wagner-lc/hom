@@ -113,6 +113,42 @@ function iniciarTemaHeader() {
 iniciarTemaHeader();
 
 
+// ========================================
+// GATMAN 2.0 — CARREGAR PALETA GLOBAL
+// ========================================
+
+async function carregarPaletaGatman() {
+    try {
+        const resposta = await fetch("php/carregar_config.php");
+        const dados = await resposta.json();
+
+        if (!resposta.ok || dados.status !== "ok") {
+            throw new Error(
+                dados.mensagem || "Erro ao carregar a paleta."
+            );
+        }
+
+        const paletasPermitidas = [
+            "verde",
+            "azul",
+            "vermelho",
+            "roxo",
+            "laranja"
+        ];
+
+        const paleta = paletasPermitidas.includes(dados.color_palette)
+            ? dados.color_palette
+            : "verde";
+
+        document.body.dataset.palette = paleta;
+
+    } catch (erro) {
+        console.error("Erro ao carregar a paleta:", erro);
+        document.body.dataset.palette = "verde";
+    }
+}
+
+carregarPaletaGatman();
 
 document.addEventListener("DOMContentLoaded", () => {
     const toggleBtn = document.getElementById("toggleFull");

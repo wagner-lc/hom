@@ -23,7 +23,7 @@ if (!$userId) {
 
 try {
     $stmt = $pdo->prepare("
-        SELECT theme
+        SELECT theme, color_palette
         FROM user_preferences
         WHERE user_id = ?
         LIMIT 1
@@ -31,30 +31,45 @@ try {
 
     $stmt->execute([$userId]);
 
-    $tema = $stmt->fetchColumn();
+    $preferencias = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // Se não existir preferência, utilizar o tema claro
-    if ($tema === false) {
-        $tema = "light";
-    }
+    // Valores padrão caso o usuário ainda não tenha preferências
+    $tema = $preferencias["theme"] ?? "light";
+    $paleta = $preferencias["color_palette"] ?? "verde";
 
-    // Garantir que o valor retornado seja válido
+    // Validar o tema
     if (!in_array($tema, ["light", "dark"], true)) {
         $tema = "light";
     }
 
+    // Validar a paleta
+    $paletasPermitidas = [
+        "verde",
+        "azul",
+        "vermelho",
+        "roxo",
+        "laranja"
+    ];
+
+    if (!in_array($paleta, $paletasPermitidas, true)) {
+        $paleta = "verde";
+    }
+
     echo json_encode([
         "status" => "ok",
-        "theme" => $tema
+        "theme" => $tema,
+        "color_palette" => $paleta
     ]);
 
 } catch (PDOException $e) {
-    error_log("Erro ao carregar tema: " . $e->getMessage());
+    error_log(
+        "Erro ao carregar configurações: " . $e->getMessage()
+    );
 
     http_response_code(500);
 
     echo json_encode([
         "status" => "erro",
-        "mensagem" => "Não foi possível carregar o tema."
+        "mensagem" => "Não foi possível carregar as configurações."
     ]);
 }
