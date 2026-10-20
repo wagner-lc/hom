@@ -51,27 +51,27 @@ const configModalGas = {
         {
             id: "data",
             tipo: "date",
-            label: "Data"
+            label: ""
         },
 
         {
             id: "obs",
             tipo: "text",
-            label: "Observações",
+            label: "",
             placeholder: "Observações"
         },
 
         {
             id: "gas_gat1",
             tipo: "number",
-            label: "GAT 1",
+            label: "",
             placeholder: "Leitura do GAT 1"
         },
 
         {
             id: "gas_gat2",
             tipo: "number",
-            label: "GAT 2",
+            label: "",
             placeholder: "Leitura do GAT 2"
         }
 

@@ -1,8 +1,6 @@
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-    breadcrumbGatman.iniciar(configBreadcrumbConfig);
-
     try {
         const resposta = await fetch("php/carregar_config.php");
         const dados = await resposta.json();
@@ -43,82 +41,119 @@ document.addEventListener("DOMContentLoaded", async () => {
 // GATMAN 2.0 — SELETOR DE PALETA
 // ========================================
 
+
+/* ========================================
+   GATMAN 2.0 — SELETOR VISUAL DE PALETAS
+======================================== */
+
 document.addEventListener("DOMContentLoaded", async () => {
     const seletor = document.getElementById("paletaCores");
 
     if (!seletor) return;
+
+    const opcoes = [...seletor.querySelectorAll("[data-palette]")];
 
     const paletasPermitidas = [
         "verde",
         "azul",
         "vermelho",
         "roxo",
-        "laranja"
+        "laranja",
+        "cinza",
+        "amarelo"
     ];
 
+    function selecionarPaleta(paleta) {
+        document.body.dataset.palette = paleta;
+
+        opcoes.forEach(botao => {
+            const selecionado = botao.dataset.palette === paleta;
+
+            botao.setAttribute("aria-pressed", String(selecionado));
+        });
+    }
+
+    // Carregar a preferência salva
     try {
         const resposta = await fetch("php/carregar_config.php");
         const dados = await resposta.json();
 
-        if (resposta.ok && dados.status === "ok") {
-            const paleta = paletasPermitidas.includes(dados.color_palette)
-                ? dados.color_palette
-                : "verde";
-
-            seletor.value = paleta;
-            document.body.dataset.palette = paleta;
+        if (!resposta.ok || dados.status !== "ok") {
+            throw new Error(
+                dados.mensagem || "Erro ao carregar a paleta."
+            );
         }
+
+        const paleta = paletasPermitidas.includes(dados.color_palette)
+            ? dados.color_palette
+            : "verde";
+
+        selecionarPaleta(paleta);
+
     } catch (erro) {
         console.error("Erro ao carregar a paleta:", erro);
+
+        selecionarPaleta(
+            paletasPermitidas.includes(document.body.dataset.palette)
+                ? document.body.dataset.palette
+                : "verde"
+        );
     }
 
-    seletor.addEventListener("change", async () => {
-        const paletaAnterior = document.body.dataset.palette || "verde";
-        const novaPaleta = seletor.value;
+    // Escolher e salvar a paleta
+    opcoes.forEach(botao => {
+        botao.addEventListener("click", async () => {
+            const novaPaleta = botao.dataset.palette;
 
-        if (!paletasPermitidas.includes(novaPaleta)) {
-            seletor.value = paletaAnterior;
-            return;
-        }
+            if (!paletasPermitidas.includes(novaPaleta)) return;
 
-        // Aplicação imediata, sem recarregar a página.
-        document.body.dataset.palette = novaPaleta;
+            const paletaAnterior = document.body.dataset.palette || "verde";
 
-        try {
-            const resposta = await fetch("php/salvar_config.php", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                },
-                body: new URLSearchParams({
-                    color_palette: novaPaleta
-                })
+            selecionarPaleta(novaPaleta);
+
+            opcoes.forEach(opcao => {
+                opcao.disabled = true;
             });
 
-            const resultado = await resposta.json();
+            try {
+                const resposta = await fetch("php/salvar_config.php", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: new URLSearchParams({
+                        color_palette: novaPaleta
+                    })
+                });
 
-            if (!resposta.ok || resultado.status !== "ok") {
-                throw new Error(
-                    resultado.mensagem || "Erro ao salvar a paleta."
-                );
+                const resultado = await resposta.json();
+
+                if (!resposta.ok || resultado.status !== "ok") {
+                    throw new Error(
+                        resultado.mensagem || "Erro ao salvar a paleta."
+                    );
+                }
+
+            } catch (erro) {
+                console.error("Erro ao salvar a paleta:", erro);
+
+                selecionarPaleta(paletaAnterior);
+
+                if (typeof mostrarMensagem === "function") {
+                    mostrarMensagem(
+                        "Não foi possível salvar a paleta de cores.",
+                        "error"
+                    );
+                }
+            } finally {
+                opcoes.forEach(opcao => {
+                    opcao.disabled = false;
+                });
             }
-
-        } catch (erro) {
-            console.error("Erro ao salvar a paleta:", erro);
-
-            // Reverte a escolha se o salvamento falhar.
-            document.body.dataset.palette = paletaAnterior;
-            seletor.value = paletaAnterior;
-
-            if (typeof mostrarMensagem === "function") {
-                mostrarMensagem(
-                    "Não foi possível salvar a paleta de cores.",
-                    "error"
-                );
-            }
-        }
+        });
     });
 });
+
 
 // =====================================================
 // BREADCRUMB

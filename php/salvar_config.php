@@ -29,7 +29,9 @@ try {
             "azul",
             "vermelho",
             "roxo",
-            "laranja"
+            "laranja",
+            "cinza",
+            "amarelo"
         ]
     ];
 

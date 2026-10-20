@@ -89,7 +89,7 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <meta name="description" content="Leitura de gás - Gatman"/>
+    <meta name="description" content="Configurações - Gatman"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">  
     <link rel="stylesheet" href="css/config.css">
@@ -111,75 +111,115 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
 
       <section id="configuracoes">
 
-            <!-- =====================================================
-                BREADCRUMB
-            ====================================================== -->
+          <!-- =====================================================
+              BREADCRUMB
+          ====================================================== -->
 
-            <div class="breadcrumb-gatman"></div>
+          <div class="breadcrumb-gatman"></div>
 
-            <!-- =====================================================
-                CABEÇALHO DA PÁGINA
-            ====================================================== -->
+          <!-- =====================================================
+              CABEÇALHO DA PÁGINA
+          ====================================================== -->
 
-            <div class="cabecalho-pagina">
-
-
-                <!-- TÍTULO -->
-
-                <div class="titulo-pagina">
-                    <i class="fa-solid fa-gear"></i>
-
-                    <div class="titulo-pagina-texto">
-                        <h2>Configurações</h2>
-                        <p>Configurações, alterações e dados do GatMan.</p>
-                    </div>
-                </div>
+          <div class="cabecalho-pagina">
 
 
+              <!-- TÍTULO -->
 
-                <!-- BARRA DE AÇÕES -->
+              <div class="titulo-pagina">
+                  <i class="fa-solid fa-gear"></i>
 
-                <div class="barra-acoes">
+                  <div class="titulo-pagina-texto">
+                      <h2>Configurações</h2>
+                      <p>Configurações, alterações e dados do GatMan.</p>
+                  </div>
+              </div>
 
-                    <?php if ($nivel === 'admin'): ?>
+          </div>
 
-                        <button
-                            type="button"
-                            class="btn-novo"
-                            title="Nova leitura de gás"
-                            onclick="abrirModalGas()"
-                        >
-                            <span>＋</span>
-                            Novo
-                        </button>
-
-                    <?php endif; ?>
-
-                </div>
-
-            </div>
-
-        <div class="config-box">
+          <div class="config-box">
           <!-- Paleta de cores -->
 
           <div class="config-paleta">
-              <h3>🎨 Personalização</h3>
+            <h3>🎨 Personalização</h3>
 
-              <div class="config-coluna">
-                  <label for="paletaCores">Cor principal do sistema</label>
 
-                  <select id="paletaCores">
-                      <option value="verde">Verde</option>
-                      <option value="azul">Azul</option>
-                      <option value="vermelho">Vermelho</option>
-                      <option value="roxo">Roxo</option>
-                      <option value="laranja">Laranja</option>
-                  </select>
+            <div class="config-coluna">
+                <label>Cor principal do sistema</label>
 
-                  <small>
-                      Altera a cor principal da interface sem modificar o tema claro ou escuro.
-                  </small>
-              </div>
+                <div id="paletaCores" class="paletas-gatman"
+                    role="group" aria-label="Escolha a paleta de cores">
+
+                    <button type="button" class="paleta-opcao"
+                            data-palette="verde" aria-pressed="false">
+                        <span class="paleta-amostra paleta-verde">
+                            <span></span><span></span><span></span>
+                        </span>
+                        <span class="paleta-nome">Verde</span>
+                        <i class="fa-solid fa-check paleta-check"></i>
+                    </button>
+
+                    <button type="button" class="paleta-opcao"
+                            data-palette="azul" aria-pressed="false">
+                        <span class="paleta-amostra paleta-azul">
+                            <span></span><span></span><span></span>
+                        </span>
+                        <span class="paleta-nome">Azul</span>
+                        <i class="fa-solid fa-check paleta-check"></i>
+                    </button>
+
+                    <button type="button" class="paleta-opcao"
+                            data-palette="vermelho" aria-pressed="false">
+                        <span class="paleta-amostra paleta-vermelho">
+                            <span></span><span></span><span></span>
+                        </span>
+                        <span class="paleta-nome">Vermelho</span>
+                        <i class="fa-solid fa-check paleta-check"></i>
+                    </button>
+
+                    <button type="button" class="paleta-opcao"
+                            data-palette="roxo" aria-pressed="false">
+                        <span class="paleta-amostra paleta-roxo">
+                            <span></span><span></span><span></span>
+                        </span>
+                        <span class="paleta-nome">Roxo</span>
+                        <i class="fa-solid fa-check paleta-check"></i>
+                    </button>
+
+                    <button type="button" class="paleta-opcao"
+                            data-palette="laranja" aria-pressed="false">
+                        <span class="paleta-amostra paleta-laranja">
+                            <span></span><span></span><span></span>
+                        </span>
+                        <span class="paleta-nome">Laranja</span>
+                        <i class="fa-solid fa-check paleta-check"></i>
+                    </button>
+
+                    <button type="button" class="paleta-opcao"
+                            data-palette="cinza" aria-pressed="false">
+                        <span class="paleta-amostra paleta-cinza">
+                            <span></span><span></span><span></span>
+                        </span>
+                        <span class="paleta-nome">Cinza</span>
+                        <i class="fa-solid fa-check paleta-check"></i>
+                    </button>
+
+                    <button type="button" class="paleta-opcao"
+                            data-palette="amarelo" aria-pressed="false">
+                        <span class="paleta-amostra paleta-amarelo">
+                            <span></span><span></span><span></span>
+                        </span>
+                        <span class="paleta-nome">Amarelo</span>
+                        <i class="fa-solid fa-check paleta-check"></i>
+                    </button>
+
+                </div>
+
+                <small>
+                    Escolha a identidade visual do GatMan. Sua preferência será salva automaticamente.
+                </small>
+            </div>
+
           </div>
           <!-- BLOCO DIÁRIO DE BORDO -->
           <div class="diario-bordo">
@@ -244,6 +284,11 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
     </script>
     <script src="js/common.js"></script>
     <script src="js/config.js" defer></script>
+    <script> 
+    document.addEventListener("DOMContentLoaded", async () => {
+
+    breadcrumbGatman.iniciar(configBreadcrumbConfig);
+    });</script>
 
 
     <div id="mensagemStatus" class="toast"></div>

@@ -48,7 +48,9 @@ try {
         "azul",
         "vermelho",
         "roxo",
-        "laranja"
+        "laranja",
+        "cinza",
+        "amarelo"
     ];
 
     if (!in_array($paleta, $paletasPermitidas, true)) {

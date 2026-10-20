@@ -133,7 +133,9 @@ async function carregarPaletaGatman() {
             "azul",
             "vermelho",
             "roxo",
-            "laranja"
+            "laranja",
+            "cinza",
+            "amarelo"
         ];
 
         const paleta = paletasPermitidas.includes(dados.color_palette)

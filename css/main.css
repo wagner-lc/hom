@@ -45,13 +45,13 @@
 }
 
 
+
 /* ========================================
    GATMAN 2.0 — MODO ESCURO
-   Grafite frio + verde mineral
 ======================================== */
 
 body.dark-mode {
-    /* Identidade */
+    /* Identidade: valores padrão da paleta verde */
     --gm-green: #007c4c;
     --gm-green-hover: #159567;
     --gm-green-soft: #263f33;
@@ -70,56 +70,299 @@ body.dark-mode {
     --gm-border: #3a4a40;
     --gm-divider: #303c35;
 
-    /* Estados */
+    /* Estados semânticos */
     --gm-danger: #ff7883;
     --gm-warning: #e5c46b;
     --gm-success: #70c99c;
 
     /* Sombras */
-    --gm-shadow: 0 4px 14px rgba(0, 0, 0, 0.28),
-                 0 0 1px rgba(169, 196, 180, 0.22);
+    --gm-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.28),
+        0 0 1px rgba(169, 196, 180, 0.22);
 
-    --gm-shadow-hover: 0 7px 20px rgba(0, 0, 0, 0.35),
-                       0 0 10px rgba(169, 196, 180, 0.12);
+    --gm-shadow-hover:
+        0 7px 20px rgba(0, 0, 0, 0.35),
+        0 0 10px rgba(169, 196, 180, 0.12);
 }
+
 
 /* ========================================
    GATMAN 2.0 — PALETAS DE CORES
+   Aplicadas conforme o tema ativo
 ======================================== */
 
-/* Verde — padrão */
-body[data-palette="verde"] {
+/* VERDE — CLARO */
+body:not(.dark-mode)[data-palette="verde"] {
     --gm-green: #007c4c;
     --gm-green-hover: #009361;
     --gm-green-soft: #dcebe2;
 }
 
-/* Azul */
-body[data-palette="azul"] {
+/* VERDE — ESCURO */
+body.dark-mode[data-palette="verde"] {
+    --gm-green: #007c4c;
+    --gm-green-hover: #159567;
+    --gm-green-soft: #263f33;
+}
+
+
+/* AZUL — CLARO */
+body:not(.dark-mode)[data-palette="azul"] {
     --gm-green: #1769aa;
     --gm-green-hover: #2585d0;
     --gm-green-soft: #dceafa;
 }
 
-/* Vermelho */
-body[data-palette="vermelho"] {
+/* AZUL — ESCURO */
+body.dark-mode[data-palette="azul"] {
+    --gm-green: #1769aa;
+    --gm-green-hover: #2585d0;
+    --gm-green-soft: #26394a;
+}
+
+
+/* VERMELHO — CLARO */
+body:not(.dark-mode)[data-palette="vermelho"] {
     --gm-green: #bd3039;
     --gm-green-hover: #d9444e;
     --gm-green-soft: #f8e0e2;
 }
 
-/* Roxo */
-body[data-palette="roxo"] {
+/* VERMELHO — ESCURO */
+body.dark-mode[data-palette="vermelho"] {
+    --gm-green: #bd3039;
+    --gm-green-hover: #e0525c;
+    --gm-green-soft: #482c30;
+}
+
+
+/* ROXO — CLARO */
+body:not(.dark-mode)[data-palette="roxo"] {
     --gm-green: #7542a8;
     --gm-green-hover: #905bc5;
     --gm-green-soft: #eee2f8;
 }
 
-/* Laranja */
-body[data-palette="laranja"] {
+/* ROXO — ESCURO */
+body.dark-mode[data-palette="roxo"] {
+    --gm-green: #7542a8;
+    --gm-green-hover: #9868c5;
+    --gm-green-soft: #392d49;
+}
+
+
+/* LARANJA — CLARO */
+body:not(.dark-mode)[data-palette="laranja"] {
     --gm-green: #c56616;
     --gm-green-hover: #e17c25;
     --gm-green-soft: #fbe8d6;
+}
+
+/* LARANJA — ESCURO */
+body.dark-mode[data-palette="laranja"] {
+    --gm-green: #c56616;
+    --gm-green-hover: #e17c25;
+    --gm-green-soft: #493326;
+}
+
+/* ========================================
+   GATMAN 2.0 — IDENTIDADE CROMÁTICA DARK
+   Preserva os tons, muda a tonalidade
+======================================== */
+
+/* AZUL */
+body.dark-mode[data-palette="azul"] {
+    --gm-green: #1769aa;
+    --gm-green-hover: #2585d0;
+    --gm-green-soft: #26394a;
+
+    --gm-bg: #171b1f;
+    --gm-surface: #242b32;
+    --gm-surface-raised: #303b45;
+    --gm-surface-hover: #354653;
+
+    --gm-text: #dce6ee;
+    --gm-text-muted: #a9bdcc;
+
+    --gm-border: #3a4a56;
+    --gm-divider: #303d47;
+
+    --gm-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.28),
+        0 0 1px rgba(169, 185, 196, 0.22);
+
+    --gm-shadow-hover:
+        0 7px 20px rgba(0, 0, 0, 0.35),
+        0 0 10px rgba(169, 185, 196, 0.12);
+}
+
+
+/* VERMELHO */
+body.dark-mode[data-palette="vermelho"] {
+    --gm-green: #bd3039;
+    --gm-green-hover: #e0525c;
+    --gm-green-soft: #482c30;
+
+    --gm-bg: #1d1718;
+    --gm-surface: #302426;
+    --gm-surface-raised: #3d3032;
+    --gm-surface-hover: #493538;
+
+    --gm-text: #eedcde;
+    --gm-text-muted: #c4a9ad;
+
+    --gm-border: #4a3a3d;
+    --gm-divider: #3c3033;
+
+    --gm-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.28),
+        0 0 1px rgba(196, 169, 173, 0.22);
+
+    --gm-shadow-hover:
+        0 7px 20px rgba(0, 0, 0, 0.35),
+        0 0 10px rgba(196, 169, 173, 0.12);
+}
+
+
+/* ROXO */
+body.dark-mode[data-palette="roxo"] {
+    --gm-green: #7542a8;
+    --gm-green-hover: #9868c5;
+    --gm-green-soft: #392d49;
+
+    --gm-bg: #1a171e;
+    --gm-surface: #292430;
+    --gm-surface-raised: #373043;
+    --gm-surface-hover: #423750;
+
+    --gm-text: #e5dced;
+    --gm-text-muted: #b9a9c9;
+
+    --gm-border: #453a50;
+    --gm-divider: #352e3d;
+
+    --gm-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.28),
+        0 0 1px rgba(185, 169, 201, 0.22);
+
+    --gm-shadow-hover:
+        0 7px 20px rgba(0, 0, 0, 0.35),
+        0 0 10px rgba(185, 169, 201, 0.12);
+}
+
+
+/* LARANJA */
+body.dark-mode[data-palette="laranja"] {
+    --gm-green: #c56616;
+    --gm-green-hover: #e17c25;
+    --gm-green-soft: #493326;
+
+    --gm-bg: #1d1915;
+    --gm-surface: #302821;
+    --gm-surface-raised: #3e3429;
+    --gm-surface-hover: #4a3b2c;
+
+    --gm-text: #eee4d8;
+    --gm-text-muted: #c7b39b;
+
+    --gm-border: #4b3e31;
+    --gm-divider: #3b3229;
+
+    --gm-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.28),
+        0 0 1px rgba(199, 179, 155, 0.22);
+
+    --gm-shadow-hover:
+        0 7px 20px rgba(0, 0, 0, 0.35),
+        0 0 10px rgba(199, 179, 155, 0.12);
+}
+
+
+/* ========================================
+   PALETA CINZA — TEMA CLARO
+======================================== */
+
+body:not(.dark-mode)[data-palette="cinza"] {
+    --gm-green: #626b73;
+    --gm-green-hover: #77828b;
+    --gm-green-soft: #e5e9ec;
+
+    --gm-border: #d9dfe3;
+    --gm-divider: #e8ecef;
+}
+
+
+/* ========================================
+   PALETA CINZA — TEMA ESCURO
+======================================== */
+
+body.dark-mode[data-palette="cinza"] {
+    --gm-green: #89949e;
+    --gm-green-hover: #a2adb6;
+    --gm-green-soft: #343d45;
+
+    --gm-bg: #191c1f;
+    --gm-surface: #252a2f;
+    --gm-surface-raised: #32383e;
+    --gm-surface-hover: #3b4249;
+
+    --gm-text: #e1e5e8;
+    --gm-text-muted: #b0b8be;
+
+    --gm-border: #424a51;
+    --gm-divider: #343b41;
+
+    --gm-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.28),
+        0 0 1px rgba(190, 198, 204, 0.22);
+
+    --gm-shadow-hover:
+        0 7px 20px rgba(0, 0, 0, 0.35),
+        0 0 10px rgba(190, 198, 204, 0.12);
+}
+
+
+/* ========================================
+   PALETA AMARELO — TEMA CLARO
+======================================== */
+
+body:not(.dark-mode)[data-palette="amarelo"] {
+    --gm-green: #a77b00;
+    --gm-green-hover: #c29100;
+    --gm-green-soft: #fff1c2;
+
+    --gm-border: #e8dfc5;
+    --gm-divider: #f0e8d4;
+}
+
+
+/* ========================================
+   PALETA AMARELO — TEMA ESCURO
+======================================== */
+
+body.dark-mode[data-palette="amarelo"] {
+    --gm-green: #d6ad3d;
+    --gm-green-hover: #edc75e;
+    --gm-green-soft: #493e25;
+
+    --gm-bg: #1d1b16;
+    --gm-surface: #302c22;
+    --gm-surface-raised: #3d3729;
+    --gm-surface-hover: #49412f;
+
+    --gm-text: #eee8d9;
+    --gm-text-muted: #c9bea1;
+
+    --gm-border: #4c4432;
+    --gm-divider: #3c3629;
+
+    --gm-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.28),
+        0 0 1px rgba(201, 190, 161, 0.22);
+
+    --gm-shadow-hover:
+        0 7px 20px rgba(0, 0, 0, 0.35),
+        0 0 10px rgba(201, 190, 161, 0.12);
 }
 
 /* ========================================
@@ -262,6 +505,8 @@ header {
     height: 42px;
     object-fit: contain;
     flex-shrink: 0;
+    background: black;
+    border-radius: 50%;
 }
 
 .header-titulos {
@@ -399,7 +644,7 @@ header {
 
 /* ========================================
    MENU LATERAL — ESTRUTURA
-======================================== */
+======================================== 
 
 .menuNav {
     position: fixed;
@@ -428,7 +673,7 @@ header {
         background-color 200ms ease,
         border-color 200ms ease;
 }
-
+*/
 /* Expansão do menu */
 
 .menuNav:hover,
@@ -3066,7 +3311,7 @@ body:has(.menuNav:focus-within) main {
     padding: 8px;
 
     color: var(--gm-text);
-    background: var(--gm-surface);
+    background: green;
 
     border: 1px solid var(--gm-border);
     border-radius: 40px;
@@ -3188,7 +3433,7 @@ body:has(.menuNav:focus-within) main {
 /* SUCESSO */
 #mensagemStatus.toast.done.success {
     color: #fff;
-    background: var(--gm-green);
+    background: green;
     border-color: var(--gm-green);
 }
 
@@ -3379,7 +3624,7 @@ body:has(.menuNav:focus-within) main {
 
 .gat {
   font-weight: bold;
-  color: white;
+  color: green;
 }
 
 .man {
