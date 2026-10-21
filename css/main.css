@@ -1225,6 +1225,70 @@ body:has(.menuNav:focus-within) main {
 }
 
 
+
+/* ========================================
+   TEXTO DESLIZANTE — VERSÃO CORRIGIDA
+======================================== */
+
+/* Link mantém ícone e texto lado a lado */
+.menuNav a {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* Ícones fixos */
+.menuNav a > i {
+    flex: 0 0 26px;
+    width: 26px;
+    min-width: 26px;
+    background: transparent;
+}
+
+/* Janela fixa do texto */
+.menuNav a > .menu-texto {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* Conteúdo que realmente se desloca */
+.menuNav .menu-texto-movel {
+    display: inline-block;
+    width: max-content;
+    max-width: none;
+    white-space: nowrap;
+    transform: translateX(0);
+}
+
+/* Ao passar o mouse, o conteúdo desliza dentro da janela */
+.menuNav a:hover .menu-texto.texto-deslizante-ativo .menu-texto-movel,
+.menuNav a:focus-visible .menu-texto.texto-deslizante-ativo .menu-texto-movel {
+    animation: gatman-texto-deslizante 4s ease-in-out infinite alternate;
+}
+
+@keyframes gatman-texto-deslizante {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(var(--menu-deslocamento-texto));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menuNav a:hover .menu-texto-movel,
+    .menuNav a:focus-visible .menu-texto-movel {
+        animation: none;
+        transform: none;
+    }
+}
+
 /* ========================================
    MOVIMENTO REDUZIDO
 ======================================== */
@@ -3142,18 +3206,142 @@ body:has(.menuNav:focus-within) main {
     min-width: 1000px;
   }
   
-  #headerGat {
-    display: flex;
-    position: fixed;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 16px;
-    width: 100%;
-    height: 1.2rem !important;
-    bottom: 0;
-    background-color: black;
-    top: auto;
+
+    /* ===== NAVEGAÇÃO MOBILE: PARTE SUPERIOR ===== */
+    .mobile-nav {
+        position: fixed;
+        left: 8px;
+        right: 8px;
+        bottom: calc(1.2rem + env(safe-area-inset-bottom));
+
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        gap: 2px;
+
+        height: 54px;
+        max-height: 54px;
+        box-sizing: border-box;
+        padding: 4px 5px;
+
+        background: var(--gm-surface);
+        color: var(--gm-text);
+        border: 1px solid #303640;
+        border-bottom: 0;
+        border-radius: 17px 17px 0 0;
+
+        z-index: 1000;
+        opacity: 1;
+        visibility: visible;
+
+        transition:
+            opacity 200ms ease,
+            transform 200ms ease;
     }
+
+    /* ===== HEADER: PARTE INFERIOR ===== */
+    #headerGat {
+        position: fixed !important;
+
+        left: 8px;
+        right: 8px;
+        bottom: env(safe-area-inset-bottom);
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        width: auto !important;
+        height: 1.2rem !important;
+        box-sizing: border-box;
+        padding: 4px 12px;
+
+        background: var(--gm-surface);
+        color: var(--gm-text-muted);
+
+        border: 1px solid #303640;
+        border-top: 1px solid #303640;
+        border-radius: 0 0 17px 17px;
+
+        z-index: 1000;
+        top: auto !important;
+    }
+
+    /* ===== IDENTIDADE COMPACTA ===== */
+    #headerGat .header-identidade {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    #headerGat .header-identidade img {
+        width: 27px;
+        height: 27px;
+        object-fit: contain;
+    }
+
+    #headerGat .header-titulos {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    #headerGat .headerName {
+        font-size: 16px;
+        line-height: 1.1;
+    }
+
+    #headerGat .header-subtitulo {
+        display: none;
+    }
+
+    /* ===== AÇÕES DO HEADER ===== */
+    #headerGat .header-acoes {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    #headerGat .header-clima {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+    }
+
+    #headerGat .header-botao {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        border-radius: 9px;
+        background: #252b34;
+        color: #fff;
+    }
+
+    /* ===== PAINEL DE APONTAMENTOS ===== */
+    .apontamentos-dropdown {
+        bottom: calc(3.2rem + 54px + 12px + env(safe-area-inset-bottom));
+        left: 8px;
+        right: 8px;
+        z-index: 1001;
+    }
+
+    /* ===== ESPAÇO PARA O CONJUNTO FIXO ===== */
+    body {
+        padding-bottom: calc(110px + env(safe-area-inset-bottom));
+    }
+
+    /* ===== NAV OCULTA ===== */
+    .mobile-nav.oculto {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(8px);
+        pointer-events: none;
+    }
+
+
 
     .breadcrumb-gatman, .acoes-tabela, .titulo-pagina p, #infoLinha {
         display: none;
@@ -3839,29 +4027,101 @@ body:has(.menuNav:focus-within) main {
 @media (max-width: 768px) {
 
 /* ===== MOBILE NAV ===== */
-.mobile-nav {
-  position: fixed;
-  bottom: 1.2rem;
-  left: 0;
-  right: 0;
-  background: black;
-  color: var(--cor-branco);
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  padding: 0.3rem;
-  z-index: 10;
-  height: 4.2rem;
-  max-height: 80px; /* altura real do menu */
-  opacity: 1;
-  transition: max-height 0.4s ease, opacity 0.4s ease, padding 0.4s ease;
+
+/* ========================================
+   GATMAN 2.0 — MOBILE NAV MODERNO
+======================================== */
+
+/* Links da barra */
+
+.mobile-nav > a,
+.mobile-nav > button,
+.mobile-nav > .apontamentos-trigger {
+    position: relative;
+
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+
+    min-width: 0;
+    min-height: 52px;
+    padding: 4px 2px;
+
+    color: var(--gm-text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 13px;
+
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+
+    transition:
+        color 180ms ease,
+        background 180ms ease,
+        transform 180ms ease;
 }
 
-.mobile-nav.oculto {
-  max-height: 0;
-  opacity: 0;
-  padding: 0;
+/* Ícones */
+
+.mobile-nav > a i,
+.mobile-nav > button i,
+.mobile-nav > .apontamentos-trigger i {
+    font-size: 20px;
+    line-height: 1;
 }
+
+/* Rótulos */
+
+.mobile-nav > a span,
+.mobile-nav > button span,
+.mobile-nav > .apontamentos-trigger span {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+/* Item ativo */
+
+.mobile-nav > a.active,
+.mobile-nav > button.active,
+.mobile-nav > .apontamentos-trigger.active {
+    color: var(--gm-green);
+    background: var(--gm-green-soft);
+}
+
+/* Retiramos o círculo pulsante da versão antiga */
+.mobile-nav a.active i,
+.apontamentos-menu button.active i {
+    border: 0;
+    padding: 0;
+    animation: none;
+}
+
+.mobile-nav > a:active,
+.mobile-nav > button:active,
+.mobile-nav > .apontamentos-trigger:active {
+    transform: scale(0.95);
+}
+
+.mobile-nav a:focus-visible,
+.mobile-nav button:focus-visible {
+    outline: 2px solid var(--gm-green);
+    outline-offset: 2px;
+}
+
+/* Conteúdo não fica escondido atrás da barra */
+body {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+}
+
 
 /* ===== TOP BAR ===== */
 .top-bar {
@@ -3892,41 +4152,6 @@ body:has(.menuNav:focus-within) main {
   padding: 0;
 }
 
-/* ===== LINKS DO NAV ===== */
-.mobile-nav a {
-  color: white;
-  font-size: 18px;
-  text-decoration: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transition: transform 0.2s ease;
-}
-
-.mobile-nav a span {
-  font-size: 12px;
-  margin-top: 2px;
-}
-
-/* ===== ÍCONE ATIVO ===== */
-.mobile-nav a.active i,
-.apontamentos-menu button.active i {
-  border: 2px solid #fff;
-  border-radius: 50%;
-  padding: 6px;
-  animation: pulse 1.2s infinite;
-}
-
-.mobile-nav a:hover {
-  transform: scale(1.1);
-}
-
-@keyframes pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(255,255,255,0.6); }
-  70%  { box-shadow: 0 0 0 8px rgba(255,255,255,0); }
-  100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
-}
-
 /* ===== BOTÕES DE NÍVEL ===== */
 .nivel-control {
   display: flex;
@@ -3946,61 +4171,131 @@ body:has(.menuNav:focus-within) main {
   color: #007bff;
 }
 
-/* ===== APONTAMENTOS ===== */
-.apontamentos-menu {
-  position: relative;
-  flex: 0;
-  text-align: center;
-  z-index: 10;
+
+
+/* ========================================
+   APONTAMENTOS — MOBILE
+======================================== */
+
+/* Contêiner do botão dentro da navegação */
+.mobile-nav > .apontamentos-menu {
+    position: static;
+    display: flex;
+    flex: 1 1 0;
+    align-items: stretch;
+    justify-content: center;
+    min-width: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
 }
 
-.apontamentos-menu button {
-  display: flex;
-  background: none;
-  color: var(--cor-branco);
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-    color: white;
+/* Botão Apontamentos */
+.mobile-nav > .apontamentos-menu > #apontBtn {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 2px;
+
+    color: var(--gm-text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 13px;
+
+    font: inherit;
+    cursor: pointer;
 }
 
-.apontamentos-menu button i {
-  font-size: 20px;
-  display: block;
-  margin-bottom: 3px;
-    color: white;
+/* Apontamentos ativo na página atual ou aberto */
+.mobile-nav > .apontamentos-menu.pagina-ativa > #apontBtn,
+.mobile-nav > .apontamentos-menu.show > #apontBtn {
+    color: var(--gm-green);
+    background: var(--gm-green-soft);
 }
 
-.apontamentos-dropdown {
-  position: absolute;
-  bottom: 50px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: none;
-  flex-direction: column;
-  gap: 10px;
-  z-index: 10;
+/* Painel flutuante: somente o dropdown */
+.mobile-nav > .apontamentos-menu > .apontamentos-dropdown {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: calc(3.2rem + 54px + 12px + env(safe-area-inset-bottom));
+
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    box-sizing: border-box;
+    max-height: min(60dvh, 460px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px;
+
+    color: var(--gm-text);
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-radius: 18px;
+    box-shadow: var(--gm-shadow-hover);
+
+    z-index: 1001;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gm-border) transparent;
 }
 
-.apontamentos-dropdown a {
-  background: var(--cor-preto);
-  color: var(--cor-branco);
-  padding: 8px 12px;
-  border-radius: 20px;
-  text-decoration: none;
-  font-size: 14px;
-  box-shadow: var(--sombra);
-  transition: 0.2s ease;
+/* Abre o painel */
+.mobile-nav > .apontamentos-menu.show > .apontamentos-dropdown {
+    display: grid;
+    animation: painel-apontamentos-entrada 180ms ease-out;
 }
 
-.apontamentos-dropdown a:hover {
-  background: var(--cor-cinza);
+/* Links */
+.mobile-nav > .apontamentos-menu > .apontamentos-dropdown > a {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+
+    color: var(--gm-text);
+    background: var(--gm-surface-raised);
+    border: 1px solid var(--gm-border);
+    border-radius: 12px;
+
+    font: inherit;
+    font-size: 13px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
 }
 
-.apontamentos-menu.show .apontamentos-dropdown {
-  display: flex;
+.mobile-nav > .apontamentos-menu > .apontamentos-dropdown > a.active {
+    color: var(--gm-green);
+    background: var(--gm-green-soft);
+    border-color: var(--gm-green);
+}
+
+@keyframes painel-apontamentos-entrada {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-nav > .apontamentos-menu > .apontamentos-dropdown {
+        animation: none;
+    }
 }
 
 /* ===== BOTÃO TOPO ===== */

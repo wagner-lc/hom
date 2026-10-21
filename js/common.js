@@ -482,6 +482,103 @@ function mostrarClimaComFrase() {
         html += `<li><a href="teste.php">🔑 Teste</a></li>`;
         }*/
         container.innerHTML = html; 
+                
+        /* ========================================
+        TEXTO DESLIZANTE — PREPARAÇÃO E MEDIÇÃO
+        ======================================== */
+
+        container._observadorTextoMenu?.disconnect();
+
+        container.querySelectorAll('a').forEach(link => {
+
+            // Junta todos os nós de texto, preservando os ícones.
+            const textos = Array.from(link.childNodes)
+                .filter(no =>
+                    no.nodeType === Node.TEXT_NODE &&
+                    no.textContent.trim() !== ''
+                );
+
+            textos.forEach(no => {
+                const janela = document.createElement('span');
+                janela.className = 'menu-texto';
+
+                const movel = document.createElement('span');
+                movel.className = 'menu-texto-movel';
+                movel.textContent = no.textContent.trim();
+
+                janela.appendChild(movel);
+                no.replaceWith(janela);
+            });
+
+            // Compatibilidade com o span de Configurações.
+            link.querySelectorAll(':scope > span:not(.menu-texto)').forEach(span => {
+                const janela = document.createElement('span');
+                janela.className = 'menu-texto';
+
+                const movel = document.createElement('span');
+                movel.className = 'menu-texto-movel';
+                movel.textContent = span.textContent.trim();
+
+                janela.appendChild(movel);
+                span.replaceWith(janela);
+            });
+        });
+
+        function atualizarTextosDeslizantes() {
+
+            container.querySelectorAll('a > .menu-texto').forEach(janela => {
+
+                const movel = janela.querySelector('.menu-texto-movel');
+                if (!movel) return;
+
+                janela.classList.remove('texto-deslizante-ativo');
+                movel.style.animation = 'none';
+
+                const larguraJanela = janela.clientWidth;
+                const larguraTexto = movel.scrollWidth;
+
+                if (larguraJanela > 0 && larguraTexto > larguraJanela + 3) {
+
+                    const distancia = larguraJanela - larguraTexto;
+
+                    janela.style.setProperty(
+                        '--menu-deslocamento-texto',
+                        `${distancia}px`
+                    );
+
+                    janela.classList.add('texto-deslizante-ativo');
+
+                } else {
+
+                    janela.classList.remove('texto-deslizante-ativo');
+                    janela.style.removeProperty('--menu-deslocamento-texto');
+                }
+
+                movel.style.removeProperty('animation');
+            });
+        }
+
+        if ('ResizeObserver' in window) {
+
+            const observador = new ResizeObserver(() => {
+                atualizarTextosDeslizantes();
+            });
+
+            observador.observe(container);
+
+            container.querySelectorAll('.menu-texto').forEach(janela => {
+                observador.observe(janela);
+            });
+
+            container._observadorTextoMenu = observador;
+        }
+
+        window.addEventListener('resize', atualizarTextosDeslizantes);
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(atualizarTextosDeslizantes);
+        });
+
     }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -538,37 +635,7 @@ function mostrarClimaComFrase() {
             document.body.appendChild(script);
         }
     });
-                /*<li><a href="em_construcao.php">Manuais</a></li>*/
-//Menu hambúrguer
-/*    document.addEventListener('DOMContentLoaded', () => {
-    const toggleBtn = document.getElementById('menuToggle');
-    const menu = document.getElementById('menuNav');
 
-    toggleBtn.addEventListener('click', () => {
-        menu.classList.toggle('show');
-
-        // Troca o ícone entre hambúrguer e X
-        if (menu.classList.contains('show')) {
-        toggleBtn.textContent = '✖';
-        toggleBtn.classList.add('ativo');
-        } else {
-        toggleBtn.textContent = '☰';
-        toggleBtn.classList.remove('ativo');
-        }
-    });
-
-    // Fecha o menu ao clicar em qualquer link (em telas pequenas)
-    document.querySelectorAll('#menuNav a').forEach(link => {
-        link.addEventListener('click', () => {
-        if (window.innerWidth <= 768) {
-            menu.classList.remove('show');
-            toggleBtn.textContent = '☰';
-            toggleBtn.classList.remove('ativo');
-        }
-        });
-    });
-    });
-*/
 // --- MENU INFERIOR (apenas no mobile) ---
     function mobileNav() {
         if (window.innerWidth > 768) return; // só mostra em telas pequenas
@@ -597,21 +664,21 @@ function mostrarClimaComFrase() {
             <a href="quartos.php" class="${isActive("quartos.php")}">
             <i class="fa-solid fa-bed"></i><span>Status</span>
             </a>
-            <div class="apontamentos-menu ${isApontamentoActive ? "active" : ""}">
+            <div class="apontamentos-menu ${isApontamentoActive ? "pagina-ativa" : ""}">
             <button id="apontBtn" class="${isApontamentoActive ? "active" : ""}">
                 <i class="fa-solid fa-clipboard-list"></i>
                 <span>Apontamentos</span>
             </button>
 
             <div class="apontamentos-dropdown">
-                <a href="legionella.php">Legionella</a>
-                <a href="gas.php">Gás</a>
-                <a href="filtros_hvac.php">Filtros HVAC</a>
-                <a href="sensor_incendio.php">Sensores</a>
-                <a href="elevadores.php">Elevadores</a>
-                <a href="pragas.php">Pragas</a>
-                <a href="extintores.php">Extintores</a>
-                <a href="maquinas.php">Máquinas</a>
+                <a href="legionella.php" class="${isActive("legionella.php")}">Legionella</a>
+                <a href="gas.php" class="${isActive("gas.php")}">Gás</a>
+                <a href="filtros_hvac.php" class="${isActive("filtros_hvac.php")}">Filtros HVAC</a>
+                <a href="sensor_incendio.php" class="${isActive("sensor_incendio.php")}">Sensores</a>
+                <a href="elevadores.php" class="${isActive("elevadores.php")}">Elevadores</a>
+                <a href="pragas.php" class="${isActive("pragas.php")}">Pragas</a>
+                <a href="extintores.php" class="${isActive("extintores.php")}">Extintores</a>
+                <a href="maquinas.php" class="${isActive("maquinas.php")}">Máquinas</a>
             </div>
             </div>
             <a href="galeria.php"class="${isActive("galeria.php")}">
