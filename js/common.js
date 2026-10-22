@@ -665,7 +665,7 @@ function mostrarClimaComFrase() {
             <i class="fa-solid fa-bed"></i><span>Status</span>
             </a>
             <div class="apontamentos-menu ${isApontamentoActive ? "pagina-ativa" : ""}">
-            <button id="apontBtn" class="${isApontamentoActive ? "active" : ""}">
+            <button id="apontBtn" type="button">
                 <i class="fa-solid fa-clipboard-list"></i>
                 <span>Apontamentos</span>
             </button>
@@ -1488,19 +1488,6 @@ function imprimirTabelaVisivel() {
     }
     })();
 
-// Tradutor
-/*
-function googleTranslateElementInit() {
-  new google.translate.TranslateElement(
-    {
-      pageLanguage: 'pt',
-      includedLanguages: 'pt,en,es',
-      layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-    },
-    'google_translate_element'
-  );
-}
-*/
 // Toast novidade
 
 const TOASTS = [
@@ -2493,199 +2480,324 @@ const breadcrumbGatman = {
 // =====================================================
 // MODAL - MOTOR GENÉRICO
 // =====================================================
-
 const modalGatman = {
 
-    elemento: null,
+elemento: null,
 
-    abrir(config) {
+abrir(config) {
 
-        // Se já existir um modal, remove
-        if (this.elemento) {
+    // Fecha o modal anterior, se existir
+    if (this.elemento) {
+        this.fechar();
+    }
+
+    const modal = document.createElement("div");
+    modal.className = "modal-gatman";
+
+    modal.innerHTML = `
+        <div class="modal-gatman-conteudo">
+
+            <div class="modal-gatman-header">
+                <h3>${this.escaparHTML(config.titulo || "Novo registro")}</h3>
+
+                <button
+                    type="button"
+                    class="modal-gatman-fechar"
+                    title="Fechar"
+                    aria-label="Fechar modal"
+                >×</button>
+            </div>
+
+            <div class="modal-gatman-body">
+
+                <form id="formModalGatman">
+
+                    <div class="linha-form">
+                        ${this.criarCampos(config.campos || [])}
+                    </div>
+
+                    <div class="botoes-form">
+
+                        <button
+                            type="button"
+                            class="salvar-btn"
+                            data-acao="cancelar"
+                        >
+                            ❌ Cancelar
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="salvar-btn"
+                            data-acao="salvar"
+                        >
+                            💾 Salvar
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+    this.elemento = modal;
+
+    const form = modal.querySelector("#formModalGatman");
+    const botaoSalvar = form.querySelector('[data-acao="salvar"]');
+
+    // Atualiza os campos condicionais
+    const atualizarCondicionais = () => {
+
+        modal.querySelectorAll("[data-condicional]").forEach(campo => {
+
+            const controleId = campo.dataset.campoControle;
+            const valorEsperado = campo.dataset.valorControle;
+            const controle = form.elements.namedItem(controleId);
+
+            if (!controle) {
+                return;
+            }
+
+            const visivel = controle.value === valorEsperado;
+
+            campo.hidden = !visivel;
+
+            campo.querySelectorAll("input, select, textarea").forEach(input => {
+
+                if (visivel) {
+                    input.required = input.dataset.required === "true";
+                } else {
+                    input.required = false;
+                }
+
+            });
+
+        });
+
+    };
+
+    form.addEventListener("change", atualizarCondicionais);
+    atualizarCondicionais();
+
+    // Salvar
+    form.addEventListener("submit", async e => {
+
+        e.preventDefault();
+
+        if (botaoSalvar.disabled) {
+            return;
+        }
+
+        const dados = {};
+
+        new FormData(form).forEach((valor, campo) => {
+            dados[campo] = valor;
+        });
+
+        if (typeof config.salvar !== "function") {
+            console.error("Modal GatMan: função salvar não configurada.");
+            return;
+        }
+
+        botaoSalvar.disabled = true;
+
+        try {
+
+            await config.salvar(dados);
+
+        } catch (erro) {
+
+            console.error("Erro ao salvar formulário:", erro);
+
+            if (typeof mostrarMensagem === "function") {
+                mostrarMensagem("Erro ao salvar. Verifique o console.");
+            } else {
+                alert("Erro ao salvar. Tente novamente.");
+            }
+
+        } finally {
+
+            // O modal pode ter sido fechado durante o salvamento
+            if (this.elemento === modal && botaoSalvar.isConnected) {
+                botaoSalvar.disabled = false;
+            }
+
+        }
+
+    });
+
+    // Botão X
+    modal
+        .querySelector(".modal-gatman-fechar")
+        .addEventListener("click", () => this.fechar());
+
+    // Botão Cancelar
+    modal
+        .querySelector('[data-acao="cancelar"]')
+        .addEventListener("click", () => this.fechar());
+
+    // Clicar fora do conteúdo
+    modal.addEventListener("click", e => {
+
+        if (e.target === modal) {
             this.fechar();
         }
 
-        // Cria o modal
-        const modal = document.createElement("div");
+    });
 
-        modal.className = "modal-gatman";
+    // ESC
+    document.addEventListener("keydown", this.fecharComEsc);
 
-        modal.innerHTML = `
-            <div class="modal-gatman-conteudo">
+},
 
-                <div class="modal-gatman-header">
-                    <h3>${config.titulo || "Novo registro"}</h3>
+criarCampos(campos) {
 
-                    <button
-                        type="button"
-                        class="modal-gatman-fechar"
-                        title="Fechar"
-                    >×</button>
-                </div>
+    return campos.map(campo => {
 
-                <div class="modal-gatman-body">
+        const id = this.escaparHTML(campo.id);
+        const label = this.escaparHTML(campo.label || "");
+        const placeholder = this.escaparHTML(campo.placeholder || "");
+        const valor = this.escaparHTML(campo.value ?? "");
+        const required = campo.required ? "required" : "";
+        const requiredData = campo.required ? "true" : "false";
 
-                    <form id="formModalGatman">
+        let input = "";
 
-                        <div class="linha-form">
+        if (campo.tipo === "textarea") {
 
-                            ${this.criarCampos(config.campos || [])}
+            input = `
+                <textarea
+                    id="${id}"
+                    name="${id}"
+                    placeholder="${placeholder}"
+                    ${required}
+                    data-required="${requiredData}"
+                >${valor}</textarea>
+            `;
 
-                        </div>
+        } else if (campo.tipo === "select") {
 
-                        <div class="botoes-form">
+            const opcoes = (campo.opcoes || []).map(opcao => {
 
-                            <button
-                                type="button"
-                                class="salvar-btn"
-                                data-acao="cancelar"
-                            >
-                                ❌ Cancelar
-                            </button>
+                const item = typeof opcao === "object"
+                    ? opcao
+                    : { value: opcao, label: opcao };
 
-                            <button
-                                type="submit"
-                                class="salvar-btn"
-                            >
-                                💾 Salvar
-                            </button>
+                const valorOpcao = this.escaparHTML(item.value ?? "");
+                const textoOpcao = this.escaparHTML(item.label ?? item.value ?? "");
+                const selecionado = String(item.value ?? "") === String(campo.value ?? "")
+                    ? "selected"
+                    : "";
 
-                        </div>
+                return `
+                    <option value="${valorOpcao}" ${selecionado}>
+                        ${textoOpcao}
+                    </option>
+                `;
 
-                    </form>
+            }).join("");
 
-                </div>
+            input = `
+                <select
+                    id="${id}"
+                    name="${id}"
+                    ${required}
+                    data-required="${requiredData}"
+                >
+                    ${campo.placeholder
+                        ? `<option value="">${placeholder}</option>`
+                        : ""}
+                    ${opcoes}
+                </select>
+            `;
+
+        } else {
+
+            const tipo = this.escaparHTML(campo.tipo || "text");
+
+            input = `
+                <input
+                    type="${tipo}"
+                    id="${id}"
+                    name="${id}"
+                    value="${valor}"
+                    placeholder="${placeholder}"
+                    ${required}
+                    data-required="${requiredData}"
+                >
+            `;
+
+        }
+
+        const condicao = campo.mostrarQuando;
+        const condicional = condicao
+            ? `data-condicional
+                data-campo-controle="${this.escaparHTML(condicao.campo)}"
+                data-valor-controle="${this.escaparHTML(condicao.valor)}"`
+            : "";
+
+        return `
+            <div
+                class="campo-form"
+                ${condicional}
+                ${condicao ? "hidden" : ""}
+            >
+
+                <label for="${id}">
+                    ${label}
+                </label>
+
+                ${input}
 
             </div>
         `;
 
-        document.body.appendChild(modal);
+    }).join("");
 
-        this.elemento = modal;
+},
 
-        const form = modal.querySelector("#formModalGatman");
+escaparHTML(valor) {
 
-        form.addEventListener("submit", e => {
+    return String(valor).replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caractere]);
 
-            e.preventDefault();
+},
 
-            const dados = {};
+fechar() {
 
-            new FormData(form).forEach((valor, campo) => {
-
-                dados[campo] = valor;
-
-            });
-
-            if (typeof config.salvar === "function") {
-
-                config.salvar(dados);
-
-            }
-
-        });
-        // Botão X
-        modal
-            .querySelector(".modal-gatman-fechar")
-            .addEventListener("click", () => {
-                this.fechar();
-            });
-
-        // Botão Cancelar
-        modal
-            .querySelector('[data-acao="cancelar"]')
-            .addEventListener("click", () => {
-                this.fechar();
-            });
-
-        // Clicar fora do conteúdo fecha
-        modal.addEventListener("click", e => {
-
-            if (e.target === modal) {
-                this.fechar();
-            }
-
-        });
-
-        // ESC fecha
-        document.addEventListener(
-            "keydown",
-            this.fecharComEsc
-        );
-
-    },
-
-    criarCampos(campos) {
-
-        return campos.map(campo => {
-
-            let input = "";
-
-            if (campo.tipo === "textarea") {
-
-                input = `
-                    <textarea
-                        id="${campo.id}"
-                        name="${campo.id}"
-                        placeholder="${campo.placeholder || ""}"
-                    ></textarea>
-                `;
-
-            } else {
-
-                input = `
-                    <input
-                        type="${campo.tipo || "text"}"
-                        id="${campo.id}"
-                        name="${campo.id}"
-                        placeholder="${campo.placeholder || ""}"
-                    >
-                `;
-
-            }
-
-            return `
-                <div class="campo-form">
-
-                    <label for="${campo.id}">
-                        ${campo.label}
-                    </label>
-
-                    ${input}
-
-                </div>
-            `;
-
-        }).join("");
-
-    },
-
-    fechar() {
-
-        if (!this.elemento) {
-            return;
-        }
-
-        this.elemento.remove();
-
-        this.elemento = null;
-
-        document.removeEventListener(
-            "keydown",
-            this.fecharComEsc
-        );
-
-    },
-
-    fecharComEsc(e) {
-
-        if (e.key === "Escape") {
-            modalGatman.fechar();
-        }
-
+    if (!this.elemento) {
+        return;
     }
 
+    this.elemento.remove();
+    this.elemento = null;
+
+    document.removeEventListener(
+        "keydown",
+        this.fecharComEsc
+    );
+
+},
+
+fecharComEsc(e) {
+
+    if (e.key === "Escape") {
+        modalGatman.fechar();
+    }
+
+}
+
 };
+
 
 // =====================================================
 // EXCLUIR DADOS

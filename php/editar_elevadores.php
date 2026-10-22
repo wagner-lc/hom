@@ -9,6 +9,113 @@ require_once 'log.php';
 $usuarioId = $_SESSION['usuario_id'] ?? '';
 $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
 
+/* =========================================================
+   EDIÇÃO PELO DATAGRID
+   Recebe alterações em JSON
+   ========================================================= */
+
+$entradaJson = json_decode(file_get_contents('php://input'), true);
+
+if (isset($entradaJson['alteracoes']) && is_array($entradaJson['alteracoes'])) {
+
+    try {
+
+        $pdo->beginTransaction();
+
+        $colunasPermitidas = [
+            'data'   => 'data',
+            'tipo'   => 'tipo',
+            'local'  => 'local',
+            'motivo' => 'motivo',
+            'obs'    => 'obs'
+        ];
+
+        foreach ($entradaJson['alteracoes'] as $alteracao) {
+
+            $id = filter_var($alteracao['id'] ?? null, FILTER_VALIDATE_INT);
+            $coluna = $alteracao['coluna'] ?? '';
+            $valor = $alteracao['valor'] ?? '';
+
+            if (!$id || !isset($colunasPermitidas[$coluna])) {
+                throw new Exception('Registro ou coluna inválidos.');
+            }
+
+            /* Converter os rótulos da tabela para os valores do banco */
+
+            if ($coluna === 'tipo') {
+                $tipos = [
+                    'preventiva' => 'preventiva',
+                    'corretiva'  => 'corretiva'
+                ];
+
+                $chave = strtolower(trim($valor));
+
+                if (!isset($tipos[$chave])) {
+                    throw new Exception('Tipo de manutenção inválido.');
+                }
+
+                $valor = $tipos[$chave];
+            }
+
+            if ($coluna === 'local') {
+                $locais = [
+                    'gat 1' => 'gat1Elevador',
+                    'gat 2' => 'gat2Elevador',
+                    'gat1elevador' => 'gat1Elevador',
+                    'gat2elevador' => 'gat2Elevador'
+                ];
+
+                $chave = strtolower(trim($valor));
+
+                if (!isset($locais[$chave])) {
+                    throw new Exception('Local inválido.');
+                }
+
+                $valor = $locais[$chave];
+            }
+
+            $nomeColuna = $colunasPermitidas[$coluna];
+
+            $stmt = $pdo->prepare("
+                UPDATE elevadores
+                SET `$nomeColuna` = ?
+                WHERE id = ?
+            ");
+
+            $stmt->execute([$valor, $id]);
+        }
+
+        $pdo->commit();
+
+        registrarLog(
+            $pdo,
+            $usuarioId,
+            $nome,
+            "UPDATE",
+            "Apontamentos - Manutenção de elevadores",
+            "editou registros da tabela de manutenção de elevadores."
+        );
+
+        echo json_encode([
+            'success' => true,
+            'message' => 'Alterações salvas com sucesso.'
+        ]);
+
+    } catch (Throwable $e) {
+
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Erro ao salvar alterações: ' . $e->getMessage()
+        ]);
+    }
+
+    exit;
+}
+
 /* Pegar dados do JS */
 $acao = $_POST['acao'] ?? '';
 

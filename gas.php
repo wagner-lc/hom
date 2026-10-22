@@ -14,7 +14,6 @@ require_once "php/conexao.php";
     <meta name="description" content="Leitura de gás - Gatman"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">  
-    <link rel="stylesheet" href="css/apontamentos.css">
     <link rel="icon" type="image/gif" href="favicon.gif">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
