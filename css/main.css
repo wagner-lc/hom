@@ -2773,6 +2773,23 @@ body:has(.menuNav:focus-within) main {
     border-color: var(--gm-green-hover);
 }
 
+/* Prévia de imagem nos modais */
+.modal-gatman-preview {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    max-height: 220px;
+    margin-top: 12px;
+    object-fit: contain;
+    border: 1px solid var(--gm-border, #d0d7de);
+    border-radius: 8px;
+    background: var(--gm-surface, #f5f5f5);
+}
+
+.modal-gatman-preview[hidden] {
+    display: none;
+}
+
 /* ANIMAÇÕES */
 @keyframes fundoModalGatman {
     from { opacity: 0; }

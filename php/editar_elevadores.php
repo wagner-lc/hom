@@ -22,13 +22,16 @@ if (isset($entradaJson['alteracoes']) && is_array($entradaJson['alteracoes'])) {
 
         $pdo->beginTransaction();
 
+
         $colunasPermitidas = [
-            'data'   => 'data',
-            'tipo'   => 'tipo',
-            'local'  => 'local',
-            'motivo' => 'motivo',
-            'obs'    => 'obs'
+            'data'    => 'data',
+            'tipo'    => 'tipo',
+            'local'   => 'local',
+            'motivo'  => 'motivo',
+            'tecnico' => 'tecnico',
+            'obs'     => 'obs'
         ];
+
 
         foreach ($entradaJson['alteracoes'] as $alteracao) {
 
@@ -124,10 +127,10 @@ $data = $_POST['data'] ?? '';
 $tipo = $_POST['tipo'] ?? '';
 $local = $_POST['local'] ?? '';
 $motivo = $_POST['motivo'] ?? '';
+$tecnico = $_POST['tecnico'] ?? '';
 $obs = $_POST['obs'] ?? '';
 $imagem = $_POST['imagem'] ?? '';
 $removerImagem = $_POST['removerImagem'] ?? '0';
-
 
 /* =========================================================
    BUSCAR
@@ -138,7 +141,7 @@ if ($acao == "buscar") {
     try {
 
         $stmt = $pdo->prepare("
-            SELECT data, tipo, local, motivo, obs, imagem
+            SELECT data, tipo, local, motivo, tecnico, usuario, obs, imagem
             FROM elevadores
             WHERE id = ?
         ");
@@ -259,12 +262,14 @@ if ($acao == "editar") {
            ATUALIZAR BANCO
            ------------------------------------------------- */
 
+
         $sql = "
             UPDATE elevadores
             SET data = ?,
                 tipo = ?,
                 local = ?,
                 motivo = ?,
+                tecnico = ?,
                 obs = ?,
                 imagem = ?
             WHERE id = ?
@@ -275,12 +280,14 @@ if ($acao == "editar") {
             $tipo,
             $local,
             $motivo,
+            $tecnico,
             $obs,
             $imagem,
             $id
         ];
 
         $stmt = $pdo->prepare($sql);
+
 
         if (!$stmt->execute($params)) {
 

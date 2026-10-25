@@ -2477,6 +2477,21 @@ const breadcrumbGatman = {
     }
 
 };
+
+
+// =====================================================
+// CARACTERES ESPECIAIS - GLOBAL
+// =====================================================
+function escaparHTML(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caractere]);
+}
+
 // =====================================================
 // MODAL - MOTOR GENÉRICO
 // =====================================================
@@ -2546,6 +2561,46 @@ abrir(config) {
     document.body.appendChild(modal);
     this.elemento = modal;
 
+    modal.querySelectorAll('input[type="file"][data-preview]').forEach(input => {
+        input.addEventListener("change", () => {
+            const id = input.id;
+            const preview = modal.querySelector(
+                `[data-preview-for="${id}"]`
+            );
+
+            if (!preview) return;
+
+            // Libera a URL anterior, caso outra imagem tenha sido escolhida
+            if (preview.dataset.urlTemporaria) {
+                URL.revokeObjectURL(preview.dataset.urlTemporaria);
+                delete preview.dataset.urlTemporaria;
+            }
+
+            const arquivo = input.files?.[0];
+
+            if (!arquivo) {
+                preview.removeAttribute("src");
+                preview.hidden = true;
+                return;
+            }
+
+            // Evita exibir arquivos que não sejam imagens
+            if (!arquivo.type.startsWith("image/")) {
+                input.value = "";
+                preview.removeAttribute("src");
+                preview.hidden = true;
+                mostrarMensagem("Selecione um arquivo de imagem.", "erro");
+                return;
+            }
+
+            const url = URL.createObjectURL(arquivo);
+
+            preview.src = url;
+            preview.dataset.urlTemporaria = url;
+            preview.hidden = false;
+        });
+    });
+
     const form = modal.querySelector("#formModalGatman");
     const botaoSalvar = form.querySelector('[data-acao="salvar"]');
 
@@ -2580,8 +2635,33 @@ abrir(config) {
 
     };
 
-    form.addEventListener("change", atualizarCondicionais);
-    atualizarCondicionais();
+
+    form.addEventListener("change", () => {
+        form.querySelectorAll("[data-condicional]").forEach(campo => {
+            const controle = form.querySelector(
+                `[name="${campo.dataset.campoControle}"]`
+            );
+
+            const deveMostrar =
+                controle &&
+                controle.value === campo.dataset.valorControle;
+
+            campo.hidden = !deveMostrar;
+
+            const input = campo.querySelector("input, select, textarea");
+
+            if (input) {
+                input.required =
+                    deveMostrar &&
+                    input.dataset.required === "true";
+
+                if (!deveMostrar) {
+                    input.value = "";
+                }
+            }
+        });
+    });
+
 
     // Salvar
     form.addEventListener("submit", async e => {
@@ -2592,18 +2672,23 @@ abrir(config) {
             return;
         }
 
-        const dados = {};
 
-        new FormData(form).forEach((valor, campo) => {
-            dados[campo] = valor;
-        });
+        const formularioTemArquivo = form.querySelector('input[type="file"]');
 
-        if (typeof config.salvar !== "function") {
-            console.error("Modal GatMan: função salvar não configurada.");
-            return;
+        let dados;
+
+        if (formularioTemArquivo) {
+            // Mantém o arquivo original para o envio ao PHP
+            dados = new FormData(form);
+        } else {
+            // Preserva o funcionamento dos outros modais
+            dados = {};
+
+            new FormData(form).forEach((valor, campo) => {
+                dados[campo] = valor;
+            });
         }
 
-        botaoSalvar.disabled = true;
 
         try {
 
@@ -2654,111 +2739,131 @@ abrir(config) {
 
 },
 
+
 criarCampos(campos) {
-
     return campos.map(campo => {
+        const id = escaparHTML(campo.id);
+        const nome = escaparHTML(campo.nome || campo.id);
+        const label = campo.label
+            ? `<label for="${id}">${escaparHTML(campo.label)}</label>`
+            : "";
 
-        const id = this.escaparHTML(campo.id);
-        const label = this.escaparHTML(campo.label || "");
-        const placeholder = this.escaparHTML(campo.placeholder || "");
-        const valor = this.escaparHTML(campo.value ?? "");
-        const required = campo.required ? "required" : "";
-        const requiredData = campo.required ? "true" : "false";
+        const obrigatorio = campo.required && !campo.mostrarQuando
+            ? "required"
+            : "";
 
-        let input = "";
+        const condicional = campo.mostrarQuando
+            ? `data-condicional
+            data-campo-controle="${escaparHTML(campo.mostrarQuando.campo)}"
+            data-valor-controle="${escaparHTML(campo.mostrarQuando.valor)}"
+            hidden`
+            : "";
 
+        const valor = escaparHTML(campo.value || "");
+        const placeholder = escaparHTML(campo.placeholder || "");
+
+        // Campo de texto longo
         if (campo.tipo === "textarea") {
-
-            input = `
-                <textarea
-                    id="${id}"
-                    name="${id}"
-                    placeholder="${placeholder}"
-                    ${required}
-                    data-required="${requiredData}"
-                >${valor}</textarea>
+            return `
+                <div class="campo-form" ${condicional}>
+                    ${label}
+                    <textarea
+                        id="${id}"
+                        name="${nome}"
+                        placeholder="${placeholder}"
+                        ${obrigatorio}
+                        ${campo.required ? 'data-required="true"' : ""}
+                    >${valor}</textarea>
+                </div>
             `;
+        }
 
-        } else if (campo.tipo === "select") {
-
+        // Campo de seleção
+        if (campo.tipo === "select") {
             const opcoes = (campo.opcoes || []).map(opcao => {
+                const valorOpcao = typeof opcao === "object"
+                    ? opcao.value
+                    : opcao;
 
-                const item = typeof opcao === "object"
-                    ? opcao
-                    : { value: opcao, label: opcao };
+                const textoOpcao = typeof opcao === "object"
+                    ? opcao.label
+                    : opcao;
 
-                const valorOpcao = this.escaparHTML(item.value ?? "");
-                const textoOpcao = this.escaparHTML(item.label ?? item.value ?? "");
-                const selecionado = String(item.value ?? "") === String(campo.value ?? "")
+                const selecionado = String(valorOpcao) === String(campo.value)
                     ? "selected"
                     : "";
 
                 return `
-                    <option value="${valorOpcao}" ${selecionado}>
-                        ${textoOpcao}
+                    <option value="${escaparHTML(valorOpcao)}" ${selecionado}>
+                        ${escaparHTML(textoOpcao)}
                     </option>
                 `;
-
             }).join("");
 
-            input = `
-                <select
-                    id="${id}"
-                    name="${id}"
-                    ${required}
-                    data-required="${requiredData}"
-                >
-                    ${campo.placeholder
-                        ? `<option value="">${placeholder}</option>`
-                        : ""}
-                    ${opcoes}
-                </select>
+            return `
+                <div class="campo-form" ${condicional}>
+                    ${label}
+                    <select
+                        id="${id}"
+                        name="${nome}"
+                        ${obrigatorio}
+                        ${campo.required ? 'data-required="true"' : ""}
+                    >
+                        ${campo.placeholder
+                            ? `<option value="">${placeholder}</option>`
+                            : ""}
+                        ${opcoes}
+                    </select>
+                </div>
             `;
-
-        } else {
-
-            const tipo = this.escaparHTML(campo.tipo || "text");
-
-            input = `
-                <input
-                    type="${tipo}"
-                    id="${id}"
-                    name="${id}"
-                    value="${valor}"
-                    placeholder="${placeholder}"
-                    ${required}
-                    data-required="${requiredData}"
-                >
-            `;
-
         }
 
-        const condicao = campo.mostrarQuando;
-        const condicional = condicao
-            ? `data-condicional
-                data-campo-controle="${this.escaparHTML(condicao.campo)}"
-                data-valor-controle="${this.escaparHTML(condicao.valor)}"`
-            : "";
+        // NOVO: campo para selecionar uma imagem
+        if (campo.tipo === "file") {
+            const accept = escaparHTML(campo.accept || "image/*");
 
-        return `
-            <div
-                class="campo-form"
-                ${condicional}
-                ${condicao ? "hidden" : ""}
-            >
-
-                <label for="${id}">
+            return `
+                <div class="campo-form campo-arquivo">
                     ${label}
-                </label>
 
-                ${input}
+                    <input
+                        type="file"
+                        id="${id}"
+                        name="${nome}"
+                        accept="${accept}"
+                        data-preview
+                        ${obrigatorio}
+                        ${campo.required ? 'data-required="true"' : ""}
+                    >
 
+                    <img
+                        class="modal-gatman-preview"
+                        data-preview-for="${id}"
+                        alt="Prévia da imagem selecionada"
+                        hidden
+                    >
+                </div>
+            `;
+        }
+
+        // Campos comuns: texto, data, número etc.
+        return `
+            <div class="campo-form" ${condicional}>
+                ${label}
+                <input
+                    type="${escaparHTML(campo.tipo || "text")}"
+                    id="${id}"
+                    name="${nome}"
+                    value="${valor}"
+                    placeholder="${placeholder}"
+                    ${obrigatorio}
+                    ${campo.required ? 'data-required="true"' : ""}
+                >
             </div>
         `;
-
     }).join("");
-
 },
+
 
 escaparHTML(valor) {
 

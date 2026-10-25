@@ -6,230 +6,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
-function mostrarSecao(secao) {
-    document.getElementById('cadastro').style.display = secao === 'cadastro' ? 'block' : 'none';
-    document.getElementById('historico').style.display = secao === 'historico' ? 'block' : 'none';
-
-    const botoes = document.querySelectorAll('.top-bar button');
-    botoes.forEach(btn => btn.classList.remove('active'));
-
-    const ativo = secao === 'cadastro' ? botoes[0] : botoes[1];
-    ativo.classList.add('active');
-
-    if (secao === 'historico') {
-        carregarHistoricoElevadores();
-    }
-}
-
-/* Campos extras Corretiva */
-function mostrarCamposExtras() {
-    const tipo = document.getElementById("tipoElevadores").value;
-    const divCorretiva = document.getElementById("camposCorretiva");
-    divCorretiva.style.display = (tipo === "corretiva") ? "block" : "none";
-}
-
-/*Salvar */
-async function salvarInspecao() {
-    const data = document.getElementById("data").value;
-    const tipo = document.getElementById("tipoElevadores").value;
-    const motivo = document.getElementById("motivo")?.value || "";
-    const local = document.getElementById("localElevadores")?.value || "";
-    const obs = document.getElementById("obs")?.value || "";
-    const fotoInput = document.getElementById("fotoElevadores");
-
-if (!tipo) {
-    mostrarMensagem("Selecione o tipo de inspeção!", "erro");
-    return;
-}
-
-// Se for corretiva, motivo e empresa são obrigatórios
-if (tipo === "corretiva") {
-    if (!motivo.trim()) {
-        mostrarMensagem("Por favor preencha os campos Motivo e Local", "erro");
-        return;
-    }
-    if (!local.trim()) {
-        mostrarMensagem("Por favor preencha os campos Motivo e Local", "erro");
-        return;
-    }
-}
-
-    const formData = new FormData();
-    formData.append("data", data);
-    formData.append("tipo", tipo);
-    formData.append("motivo", motivo);
-    formData.append("local", local);
-    formData.append("obs", obs);
-    if (fotoInput.files && fotoInput.files[0]) {
-        formData.append("fotoElevadores", fotoInput.files[0]);
-    }
-
-    try {
-        const res = await fetch("php/salvar_elevadores.php", { method: "POST", body: formData });
-        const json = await res.json();
-
-        mostrarMensagem(json.message, json.success ? "sucesso" : "erro");
-
-        if (json.success) {
-            // limpa os campos
-            document.getElementById("data").value = "";            
-            document.getElementById("tipoElevadores").value = "";
-            document.getElementById("motivo").value = "";
-            document.getElementById("localElevadores").value = "";
-            document.getElementById("obs").value = "";
-            document.getElementById("camposCorretiva").style.display = "none";
-            const fotoEl = document.getElementById("fotoElevadores");
-            if (fotoEl) fotoEl.value = "";
-            const imgPrev = document.getElementById("imageReview");
-            if (imgPrev) imgPrev.src = "default.jpg";
-            const form = document.getElementById("formCadastro");
-            if (form) form.reset();
-
-            // atualiza histórico
-            carregarHistoricoElevadores();
-        }
-    } catch (err) {
-        console.error(err);
-        mostrarMensagem("Erro ao salvar registro.", "erro");
-    }
-}
-
-function formatarDataCompleta(ymd) {
-  if (!ymd) return '-';
-  // ymd é "YYYY-MM-DD" ou "YYYY-MM-DD HH:MM:SS"
-  const d = new Date(ymd);
-  if (isNaN(d)) return ymd;
-  const day = String(d.getDate()).padStart(2, '0');
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const year = d.getFullYear();
-  return `${day}/${month}/${year}`;
-}
-
-
-
-
-
-async function editarElevadores(id) {
-    const display = document.getElementById("editFormContainer");
-    display.style.display = (display) ? "block" : "none";
-
-    document.getElementById("editId").value = id;
-    const acao = "buscar";
-    
-    const formData = new FormData();
-
-
-    formData.append("acao", acao);
-    formData.append("id", id);
-
-    try {
-        //Solicita os dados
-        const res = await fetch("php/editar_elevadores.php", {method: "POST", body: formData});
-        //Recebe os dados
-        const json = await res.json();
-        const editImagem = document.getElementById("editImageReview");
-        editImagem.src = json.dados.imagem;        
-
-        document.getElementById("editData").value = json.dados.data;
-        document.getElementById("editTipoElevadores").value = json.dados.tipo;
-        document.getElementById("editLocalElevadores").value = json.dados.local;
-        document.getElementById("editMotivo").value = json.dados.motivo;
-        document.getElementById("editObs").value = json.dados.obs;
-        //document.getElementById("editImageReview") = editImagem;
-
-    } catch (error) {
-        console.error(error);
-        mostrarMensagem("Erro ao salvar registro", "error");
-    }
-}
-
-function fecharEditInspecao(){
-    const form = document.getElementById("editFormContainer");
-    if (form) form.style.display = "none";
-    resetEditForm();
-}
-async function editSalvarInspecao() {
-    const id = document.getElementById("editId").value;
-    const data = document.getElementById("editData").value;
-    const tipo = document.getElementById("editTipoElevadores").value;
-    const motivo = document.getElementById("editMotivo")?.value || "";
-    const local = document.getElementById("editLocalElevadores")?.value || "";
-    const obs = document.getElementById("editObs")?.value || "";
-    const imagem = document.getElementById("editFotoElevadores");
-    const removerImagem = document.getElementById("removerImagem").value;
-    const acao = "editar";
-
-    if (!tipo) {
-        mostrarMensagem("Selecione o tipo de inspeção!", "erro");
-        return;
-    }
-
-    // Se for corretiva, motivo e empresa são obrigatórios
-    if (tipo === "corretiva") {
-        if (!motivo.trim()) {
-            mostrarMensagem("Por favor preencha os campos Motivo e Local", "erro");
-            return;
-        }
-
-        if (!local.trim()) {
-            mostrarMensagem("Por favor preencha os campos Motivo e Local", "erro");
-            return;
-        }
-    }
-
-    const formData = new FormData();
-    formData.append("id", id);
-    formData.append("acao", acao);
-    formData.append("data", data);
-    formData.append("tipo", tipo);
-    formData.append("motivo", motivo);
-    formData.append("local", local);
-    formData.append("obs", obs);
-    formData.append("removerImagem", removerImagem);
-    if (imagem.files && imagem.files[0]) {
-        formData.append("editFotoElevadores", imagem.files[0]);
-    }
-    try {
-        const res = await fetch("php/editar_elevadores.php", { method: "POST", body: formData});
-        const json = await res.json();        
-        mostrarMensagem(json.message, json.success ? "success" : "error");
-
-        
-        if (json.success) {
-            // limpa os campos
-            document.getElementById("editId").value = "";
-            document.getElementById("editData").value = "";
-            document.getElementById("editTipoElevadores").value = "";
-            document.getElementById("editMotivo").value = "";
-            document.getElementById("editLocalElevadores").value = "";
-            document.getElementById("editObs").value = "";
-            document.getElementById("removerImagem").value = "0";
-
-            // atualiza histórico
-            carregarHistoricoElevadores();
-            fecharEditInspecao();
-        }
-    } catch (error) {
-        console.error(error);
-        mostrarMensagem("Erro ao salvar registro.", "error");
-    }
-}
-function resetEditForm(){
-    const form = document.getElementById("editFormContainer");
-
-    const ids = [
-        "editId",
-        "editData",
-        "editTipoElevadores",
-        "editMotivo",
-        "editLocalElevadores",
-        "editObs",
-        "editImageReview"
-    ];
-
-    ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = "";}); 
-}
-
 /////////////////////////////////////////////////////2.0/////////////////////////////////
 // =====================================================
 // ABASTECE O DATAGRID
@@ -260,6 +36,10 @@ const configElevadores = {
             tipo: "texto"
         },
 
+        tecnico: { 
+            tipo: "texto" 
+        },
+
         obs: {
             tipo: "texto"
         }
@@ -286,6 +66,7 @@ const configModalElevadores = {
             label: ""
         },
 
+        
         {
             id: "tipo",
             tipo: "select",
@@ -293,29 +74,21 @@ const configModalElevadores = {
             required: true,
             placeholder: "Selecione o tipo",
             opcoes: [
-                {
-                    value: "preventiva",
-                    label: "Preventiva"
-                },
-                {
-                    value: "corretiva",
-                    label: "Corretiva"
-                }
+                { value: "preventiva", label: "Preventiva" },
+                { value: "corretiva", label: "Corretiva" }
             ]
         },
-
         {
             id: "motivo",
             tipo: "text",
             label: "",
-            placeholder: "Descreva o motivo",
+            placeholder: "Descreva o motivo da corretiva",
             required: true,
             mostrarQuando: {
                 campo: "tipo",
                 valor: "corretiva"
             }
         },
-
         {
             id: "local",
             tipo: "select",
@@ -323,14 +96,8 @@ const configModalElevadores = {
             required: true,
             placeholder: "Selecione o elevador",
             opcoes: [
-                {
-                    value: "gat1Elevador",
-                    label: "GAT 1"
-                },
-                {
-                    value: "gat2Elevador",
-                    label: "GAT 2"
-                }
+                { value: "gat1Elevador", label: "GAT 1" },
+                { value: "gat2Elevador", label: "GAT 2" }
             ],
             mostrarQuando: {
                 campo: "tipo",
@@ -339,39 +106,72 @@ const configModalElevadores = {
         },
 
         {
+            id: "tecnico",
+            tipo: "text",
+            label: "",
+            placeholder: "Nome do técnico da Enor"
+        },
+
+        {
             id: "obs",
             tipo: "textarea",
             label: "",
             placeholder: "Observações"
-        }
+        },
 
+        
+        {
+            id: "fotoElevadores",
+            tipo: "file",
+            label: "Foto da manutenção",
+            accept: "image/*"
+        },
+
+    
     ],
 
-    salvar: async dados => {
 
-        const resposta = await fetch("php/salvar_elevadores.php", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: new URLSearchParams(dados)
-        });
 
-        const resultado = await resposta.json();
+salvar: async dados => {
+    const resposta = await fetch("php/salvar_elevadores.php", {
+        method: "POST",
+        body: dados
+    });
 
-        if (!resposta.ok || !resultado.success) {
-            throw new Error(
-                resultado.message ||
-                resultado.mensagem ||
-                "Não foi possível salvar a manutenção."
-            );
-        }
+    const textoResposta = await resposta.text();
 
-        modalGatman.fechar();
+    let resultado;
 
-        mostrarMensagem("Manutenção de elevadores salva!");
+    try {
+        resultado = JSON.parse(textoResposta);
+    } catch (erro) {
+        console.error(
+            "Resposta inválida do PHP ao salvar elevadores:",
+            textoResposta
+        );
 
+        throw new Error(
+            "O PHP retornou uma resposta inválida. " +
+            "Confira o Console para ver o erro recebido."
+        );
     }
+
+    if (!resposta.ok || !resultado.success) {
+        throw new Error(
+            resultado.message ||
+            resultado.error ||
+            "Erro ao salvar a manutenção."
+        );
+    }
+
+    modalGatman.fechar();
+
+    mostrarMensagem("Manutenção de elevadores salva!");
+
+    await carregarHistoricoElevadores();
+}
+
+
 
 };
 
@@ -416,9 +216,13 @@ async function carregarHistoricoElevadores() {
         imagens = dados.filter(item => item.imagem);
 
         const linhas = dados.map(item => {
-
+            /*
             const indiceGaleria = imagens.findIndex(
                 img => img.imagem === item.imagem
+            );
+            */
+            const indiceGaleria = imagens.findIndex(
+                imagem => String(imagem.id) === String(item.id)
             );
 
             return `
@@ -438,6 +242,14 @@ async function carregarHistoricoElevadores() {
 
                     <td class="editavel" data-coluna="motivo">
                         ${item.motivo || "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="tecnico">
+                        ${item.tecnico || "-"}
+                    </td>
+
+                    <td>
+                        ${item.usuario || "-"}
                     </td>
 
                     <td class="editavel" data-coluna="obs">
@@ -494,6 +306,8 @@ async function carregarHistoricoElevadores() {
                                 <th>Tipo</th>
                                 <th>Local</th>
                                 <th>Motivo</th>
+                                <th>Técnico</th>
+                                <th>Usuário</th>
                                 <th>Observações</th>
                                 <th>Anexos</th>
                             </tr>
