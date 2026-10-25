@@ -5,7 +5,6 @@ session_start();
 require_once "log.php";
 
 
-
 $usuarioId = $_SESSION['usuario_id'] ?? 0;
 $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
 header("Content-Type: application/json; charset=utf-8");
