@@ -13,8 +13,8 @@ require_once "php/conexao.php";
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Manutenção de elevadores - GatMan">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <!--<link rel="stylesheet" href="css/config.css"> -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
     <link rel="stylesheet" href="css/main.css">  
     <link rel="stylesheet" href="css/apontamentos.css">
     <link rel="icon" type="image/gif" href="favicon.gif">
@@ -137,6 +137,45 @@ require_once "php/conexao.php";
 
             </div>
 
+        </div>
+
+        <!-- Galeria global do GatMan -->
+        <div id="modalGaleria" class="galeria-gatman" onclick="fecharImagem(event)">
+            <div class="galeria-conteudo">
+
+                <button
+                    type="button"
+                    class="galeria-fechar"
+                    onclick="fecharImagem()"
+                    aria-label="Fechar galeria"
+                >&times;</button>
+
+                <button
+                    type="button"
+                    id="btnAnterior"
+                    class="galeria-seta galeria-anterior"
+                    onclick="trocarImagem(-1)"
+                    aria-label="Imagem anterior"
+                >&#10094;</button>
+
+                <img
+                    id="imagemGaleria"
+                    class="galeria-imagem-principal"
+                    src=""
+                    alt="Foto da manutenção"
+                >
+
+                <button
+                    type="button"
+                    id="btnProximo"
+                    class="galeria-seta galeria-proximo"
+                    onclick="trocarImagem(1)"
+                    aria-label="Próxima imagem"
+                >&#10095;</button>
+
+                <div id="miniaturasGaleria" class="galeria-miniaturas"></div>
+
+            </div>
         </div>
 
     </main>

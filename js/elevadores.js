@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /////////////////////////////////////////////////////2.0/////////////////////////////////
+
 // =====================================================
 // ABASTECE O DATAGRID
 // =====================================================
@@ -263,7 +264,7 @@ async function carregarHistoricoElevadores() {
                                     src="${item.imagem}"
                                     class="thumb-img"
                                     alt="Anexo da manutenção"
-                                    onclick="abrirImagem(${indiceGaleria})"
+                                    onclick="abrirPhotoSwipe(${indiceGaleria})"
                                 >`
                                 : "Sem anexo"
                         }
@@ -533,3 +534,125 @@ const configBreadcrumbElevadores = {
     ]
 
 };
+
+
+function abrirPhotoSwipe(indice) {
+    abrirGaleriaGatman(imagens, indice, {
+        admin: nivelAcesso === "admin",
+
+        onEditar: (registro) => {
+            abrirEditorImagemGatman(registro, async (blob, registroAtual) => {
+                const dados = new FormData();
+
+                dados.append("id", registroAtual.id);
+                dados.append(
+                    "foto",
+                    blob,
+                    `elevador-${registroAtual.id}.jpg`
+                );
+
+                const resposta = await fetch(
+                    "php/substituir_foto_elevadores.php",
+                    {
+                        method: "POST",
+                        body: dados,
+                        credentials: "same-origin"
+                    }
+                );
+
+                const resultado = await resposta.json();
+
+                if (!resposta.ok || !resultado.sucesso) {
+                    throw new Error(
+                        resultado.mensagem || "Não foi possível substituir a foto."
+                    );
+                }
+
+                // Atualiza a imagem do registro na lista local
+                registroAtual.imagem = resultado.imagem;
+
+                // Atualiza o array usado pela galeria
+                imagens = imagens.map(item =>
+                    String(item.id) === String(resultado.id)
+                        ? { ...item, imagem: resultado.imagem }
+                        : item
+                );
+
+                mostrarMensagem(resultado.mensagem, "sucesso");
+
+                // Atualiza o histórico para refletir a nova imagem
+                await carregarHistoricoElevadores();
+            });
+        },
+
+
+        onExcluir: async (registro) => {
+            if (nivelAcesso !== "admin") {
+                mostrarMensagem("Apenas administradores podem excluir fotos.", "erro");
+                return;
+            }
+
+            const confirmar = typeof Swal !== "undefined"
+                ? await Swal.fire({
+                    title: "Excluir esta foto?",
+                    text: "A foto será excluída, mas a manutenção continuará no histórico.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Excluir foto",
+                    cancelButtonText: "Cancelar",
+                    reverseButtons: true,
+                    focusCancel: true
+                }).then(resultado => resultado.isConfirmed)
+                : window.confirm(
+                    "Excluir esta foto? A manutenção será preservada."
+                );
+
+            if (!confirmar) return;
+
+            try {
+                const dados = new FormData();
+                dados.append("id", registro.id);
+
+                const resposta = await fetch(
+                    "/php/excluir_foto_elevadores.php",
+                    {
+                        method: "POST",
+                        body: dados,
+                        credentials: "same-origin"
+                    }
+                );
+
+                const texto = await resposta.text();
+                let resultado;
+
+                try {
+                    resultado = JSON.parse(texto);
+                } catch {
+                    console.error("Resposta bruta do PHP:", texto);
+                    throw new Error("O PHP retornou uma resposta inválida.");
+                }
+
+                if (!resposta.ok || !resultado.sucesso) {
+                    throw new Error(
+                        resultado.mensagem || "Não foi possível excluir a foto."
+                    );
+                }
+
+                // Atualizar a galeria local
+                imagens = imagens.filter(
+                    item => String(item.id) !== String(registro.id)
+                );
+
+                // Recarregar histórico sem excluir a manutenção
+                await carregarHistoricoElevadores();
+
+                mostrarMensagem(resultado.mensagem, "sucesso");
+
+            } catch (erro) {
+                console.error("Erro ao excluir foto:", erro);
+                mostrarMensagem(erro.message || "Erro ao excluir a foto.", "erro");
+            }
+        },
+
+    });
+}

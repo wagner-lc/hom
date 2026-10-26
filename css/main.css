@@ -4595,3 +4595,462 @@ body.menu-oculto main > section {
 #editImageReview, #ImageReview {
   max-width: 50vw;
 }
+
+
+/* Galeria de imagens do GatMan */
+.galeria-gatman {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    padding: 20px;
+    overflow-y: auto;
+    background: rgb(0 0 0 / 90%);
+}
+
+.galeria-conteudo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100%;
+    gap: 16px;
+}
+
+.galeria-imagem-principal {
+    display: block;
+    max-width: min(85vw, 1100px);
+    max-height: 72vh;
+    object-fit: contain;
+    opacity: 1;
+    transition: opacity 280ms ease;
+}
+
+.galeria-fechar,
+.galeria-seta {
+    position: fixed;
+    z-index: 2;
+    border: 0;
+    color: #fff;
+    background: rgb(35 35 35 / 85%);
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.galeria-fechar {
+    top: 16px;
+    right: 22px;
+    padding: 4px 14px;
+    font-size: 36px;
+}
+
+.galeria-seta {
+    top: 45%;
+    padding: 12px;
+    font-size: 24px;
+}
+
+.galeria-anterior {
+    left: 18px;
+}
+
+.galeria-proximo {
+    right: 18px;
+}
+
+.galeria-miniaturas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.galeria-miniaturas .thumb-img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid transparent;
+    border-radius: 6px;
+}
+
+.galeria-miniaturas .thumb-img.ativa {
+    border-color: var(--gm-green, #007c4c);
+}
+
+@media (max-width: 600px) {
+    .galeria-gatman {
+        padding: 12px;
+    }
+
+    .galeria-imagem-principal {
+        max-width: 94vw;
+        max-height: 65vh;
+    }
+
+    .galeria-anterior {
+        left: 4px;
+    }
+
+    .galeria-proximo {
+        right: 4px;
+    }
+}
+
+/* Faixa de miniaturas do PhotoSwipe — GatMan */
+.gm-photoswipe-thumbs {
+    position: absolute;
+    z-index: 1000;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    width: min(90vw, 760px);
+    max-width: 90vw;
+    padding: 10px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    background: rgba(20, 20, 20, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.gm-photoswipe-thumbs::-webkit-scrollbar {
+    display: none;
+}
+
+.gm-photoswipe-thumb {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 52px;
+    padding: 0;
+
+    overflow: hidden;
+    cursor: pointer;
+
+    background: #222;
+    border: 2px solid transparent;
+    border-radius: 6px;
+
+    opacity: 0.65;
+    transition:
+        opacity 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.gm-photoswipe-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gm-photoswipe-thumb:hover {
+    opacity: 1;
+    transform: translateY(-2px);
+}
+
+.gm-photoswipe-thumb.ativa {
+    border-color: var(--gm-green, #007c4c);
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+/* Ajustes para celular */
+@media (max-width: 600px) {
+    .gm-photoswipe-thumbs {
+        bottom: 10px;
+        width: 94vw;
+        max-width: 94vw;
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .gm-photoswipe-thumb {
+        flex-basis: 54px;
+        width: 54px;
+        height: 44px;
+    }
+}
+
+/* Ações da galeria global */
+.gm-photoswipe-acoes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+}
+
+.gm-photoswipe-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 8px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+
+    color: #fff;
+    background: rgba(40, 40, 40, 0.85);
+
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.gm-photoswipe-btn:hover {
+    background: rgba(80, 80, 80, 0.95);
+}
+
+.gm-photoswipe-editar {
+    border-color: var(--gm-green, #007c4c);
+}
+
+.gm-photoswipe-editar:hover {
+    background: var(--gm-green, #007c4c);
+}
+
+.gm-photoswipe-excluir {
+    border-color: #dc3545;
+}
+
+.gm-photoswipe-excluir:hover {
+    background: #dc3545;
+}
+
+@media (max-width: 600px) {
+    .gm-photoswipe-acoes {
+        gap: 5px;
+        padding: 0 5px;
+    }
+
+    .gm-photoswipe-btn {
+        padding: 7px 8px;
+        font-size: 11px;
+    }
+}
+
+
+/* Editor global de imagens GatMan */
+.gm-editor-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.78);
+}
+
+.gm-editor-modal {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 1000px);
+    max-height: 94vh;
+    overflow: hidden;
+    color: var(--gm-text, #222);
+    background: var(--gm-surface, #fff);
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.gm-editor-header,
+.gm-editor-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+}
+
+.gm-editor-header {
+    border-bottom: 1px solid var(--gm-border, #ddd);
+}
+
+.gm-editor-header h2 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.gm-editor-header p {
+    margin: 4px 0 0;
+    opacity: 0.7;
+    font-size: 0.85rem;
+}
+
+.gm-editor-fechar {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.gm-editor-area {
+    height: min(48vh, 480px);
+    min-height: 220px;
+    padding: 12px;
+    background: #202020;
+}
+
+.gm-editor-area > img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.gm-editor-ferramentas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: 14px 18px;
+    overflow-y: auto;
+}
+
+.gm-editor-botoes {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.gm-editor-botoes button,
+.gm-editor-cancelar,
+.gm-editor-salvar {
+    padding: 9px 12px;
+    border: 1px solid var(--gm-border, #ccc);
+    border-radius: 8px;
+    cursor: pointer;
+    color: inherit;
+    background: var(--gm-surface, #fff);
+}
+
+.gm-editor-botoes button:hover,
+.gm-editor-cancelar:hover {
+    background: var(--gm-surface-hover, #eee);
+}
+
+.gm-editor-controle {
+    display: grid;
+    gap: 7px;
+    font-size: 0.9rem;
+}
+
+.gm-editor-controle span {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.gm-editor-controle input {
+    width: 100%;
+    accent-color: var(--gm-green, #007c4c);
+}
+
+.gm-editor-footer {
+    border-top: 1px solid var(--gm-border, #ddd);
+}
+
+.gm-editor-salvar {
+    color: #fff;
+    background: var(--gm-green, #007c4c);
+    border-color: var(--gm-green, #007c4c);
+}
+
+.gm-editor-salvar:hover {
+    filter: brightness(1.08);
+}
+
+.gm-editor-salvar:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+body.gm-editor-aberto {
+    overflow: hidden;
+}
+
+@media (max-width: 600px) {
+    .gm-editor-overlay {
+        padding: 6px;
+    }
+
+    .gm-editor-modal {
+        max-height: 97vh;
+        border-radius: 10px;
+    }
+
+    .gm-editor-area {
+        height: 38vh;
+        min-height: 180px;
+    }
+
+    .gm-editor-ferramentas {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .gm-editor-botoes {
+        grid-column: auto;
+    }
+
+    .gm-editor-botoes button {
+        flex: 1 1 30%;
+        padding: 8px 5px;
+        font-size: 0.8rem;
+    }
+}
+.gm-editor-overlay {
+    z-index: 200000;
+}
+
+.gm-editor-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.gm-editor-recortar {
+    padding: 9px 12px;
+    border: 1px solid var(--gm-green, #007c4c);
+    border-radius: 8px;
+    color: var(--gm-green, #007c4c);
+    background: transparent;
+    cursor: pointer;
+}
+
+.gm-editor-recortar:hover {
+    color: #fff;
+    background: var(--gm-green, #007c4c);
+}
+
+.gm-editor-recortar:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+@media (max-width: 600px) {
+    .gm-editor-acoes {
+        flex: 1;
+    }
+
+    .gm-editor-acoes button {
+        flex: 1;
+    }
+}

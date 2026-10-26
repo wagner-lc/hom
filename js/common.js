@@ -1550,49 +1550,58 @@ function criarMiniatura(imagem) {
  /*!imagem = não existe imagem*/
 }
 
+
 function abrirImagem(indice) {
-
+    const modal = document.getElementById("modalGaleria");
     const imagemModal = document.getElementById("imagemGaleria");
-
-    modal.style.display = (modal) ? "block" : "none";
-    imagemModal.src = imagens[indice].imagem; //<- Atribuição, similar a document.getElementById("editData").value = json.dados.data; .value = .src;
-    indiceAtual = indice;
-    imagemModal.style.opacity = 0;
-
-    setTimeout(() => {
-        imagemModal.style.opacity = 1;
-    }, 280);
-
-    //Miniaturas
     const miniaturas = document.getElementById("miniaturasGaleria");
 
-    miniaturas.innerHTML = imagens.map((img, i)=>{
-
-        return `
-            <img
-                src="${img.imagem}"
-                class="thumb-img ${i==indiceAtual ? "ativa" : ""}"
-                onclick="abrirImagem(${i})">
-        `;
-
-    }).join("");
-
-    //Seta só aparece quando tem mais de 1 imagem
-    if(imagens.length<=1){
-
-        document.getElementById("btnAnterior").style.display="none";
-
-        document.getElementById("btnProximo").style.display="none";
-
-    }else{
-
-        document.getElementById("btnAnterior").style.display="block";
-
-        document.getElementById("btnProximo").style.display="block";
-
+    if (!modal || !imagemModal || !miniaturas) {
+        console.error("Galeria GatMan: elementos HTML não encontrados.");
+        return;
     }
 
+    if (!imagens[indice]?.imagem) {
+        console.error("Galeria GatMan: imagem ou índice inválido.", {
+            indice,
+            imagens
+        });
+        return;
+    }
+
+    indiceAtual = indice;
+
+    modal.style.display = "block";
+    imagemModal.style.opacity = 0;
+    imagemModal.src = imagens[indice].imagem;
+
+    imagemModal.onload = () => {
+        imagemModal.style.opacity = 1;
+    };
+
+    imagemModal.onerror = () => {
+        console.error("Não foi possível carregar a imagem:", imagemModal.src);
+        imagemModal.style.opacity = 1;
+    };
+
+    miniaturas.innerHTML = imagens.map((img, i) => `
+        <img
+            src="${img.imagem}"
+            class="thumb-img ${i === indiceAtual ? "ativa" : ""}"
+            alt="Miniatura ${i + 1}"
+            onclick="abrirImagem(${i})"
+        >
+    `).join("");
+
+    const btnAnterior = document.getElementById("btnAnterior");
+    const btnProximo = document.getElementById("btnProximo");
+
+    const exibirSetas = imagens.length > 1 ? "block" : "none";
+
+    if (btnAnterior) btnAnterior.style.display = exibirSetas;
+    if (btnProximo) btnProximo.style.display = exibirSetas;
 }
+
 
 function fecharImagem(event) {
 
@@ -3855,3 +3864,650 @@ const filtrosGatman = {
     }
 
 };
+
+/* ==========================================================
+   GALERIA GLOBAL GATMAN — PhotoSwipe
+   ========================================================== */
+
+let lightboxGatman = null;
+
+let estadoGaleriaGatman = {
+    registros: [],
+    itens: []
+};
+
+async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
+    if (!Array.isArray(registros) || !registros[indice]?.imagem) {
+        console.error("Galeria GatMan: imagem ou índice inválido.", indice);
+        return;
+    }
+
+    try {
+        // Garante o CSS do PhotoSwipe em qualquer página
+        if (!document.querySelector("#photoswipe-css-gatman")) {
+            const css = document.createElement("link");
+
+            css.id = "photoswipe-css-gatman";
+            css.rel = "stylesheet";
+            css.href =
+                "https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css";
+
+            document.head.appendChild(css);
+        }
+
+        const { default: PhotoSwipeLightbox } = await import(
+            "https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js"
+        );
+
+        const { default: PhotoSwipe } = await import(
+            "https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.esm.min.js"
+        );
+
+        // Prepara as fotos com suas dimensões reais
+        const itens = await Promise.all(
+            registros.map(async registro => {
+                const img = new Image();
+
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = () => reject(
+                        new Error(`Falha ao carregar a imagem do registro ${registro.id}`)
+                    );
+
+                    img.src = registro.imagem;
+
+                    if (img.complete && img.naturalWidth > 0) {
+                        resolve();
+                    }
+                });
+
+                return {
+                    src: registro.imagem,
+                    width: img.naturalWidth,
+                    height: img.naturalHeight,
+                    alt: `Foto do registro ${registro.id ?? ""}`
+                };
+            })
+        );
+
+        // Atualiza os dados da galeria global
+        estadoGaleriaGatman = {
+            registros,
+            itens,
+            ...opcoes
+        };
+
+        // Cria a instância somente uma vez
+        if (!lightboxGatman) {
+            lightboxGatman = new PhotoSwipeLightbox({
+                dataSource: [],
+                pswpModule: PhotoSwipe,
+                showHideAnimationType: "zoom",
+                initialZoomLevel: "fit",
+                secondaryZoomLevel: 2,
+                maxZoomLevel: 4
+            });
+
+            // Faixa global de miniaturas
+            lightboxGatman.on("uiRegister", () => {
+
+                lightboxGatman.pswp.ui.registerElement({
+                    name: "miniaturasGatman",
+                    className: "gm-photoswipe-thumbs",
+                    appendTo: "root",
+
+                    onInit: (element, galeria) => {
+                        const miniaturas = [];
+
+                        estadoGaleriaGatman.itens.forEach((item, i) => {
+                            const botao = document.createElement("button");
+
+                            botao.type = "button";
+                            botao.className = "gm-photoswipe-thumb";
+                            botao.title = `Ver foto ${i + 1}`;
+                            botao.setAttribute(
+                                "aria-label",
+                                `Ver foto ${i + 1}`
+                            );
+
+                            const img = document.createElement("img");
+
+                            img.src = item.src;
+                            img.alt = `Miniatura ${i + 1}`;
+                            img.loading = "lazy";
+
+                            botao.appendChild(img);
+
+                            botao.addEventListener("click", event => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                galeria.goTo(i);
+                            });
+
+                            element.appendChild(botao);
+                            miniaturas.push(botao);
+                        });
+
+                        function atualizarMiniatura() {
+                            miniaturas.forEach((botao, i) => {
+                                const ativa = i === galeria.currIndex;
+
+                                botao.classList.toggle("ativa", ativa);
+
+                                if (ativa) {
+                                    botao.setAttribute("aria-current", "true");
+
+                                    botao.scrollIntoView({
+                                        block: "nearest",
+                                        inline: "nearest",
+                                        behavior: "smooth"
+                                    });
+                                } else {
+                                    botao.removeAttribute("aria-current");
+                                }
+                            });
+                        }
+
+                        galeria.on("change", atualizarMiniatura);
+                        atualizarMiniatura();
+                    }
+                });
+                // Botões de ação da galeria
+                lightboxGatman.pswp.ui.registerElement({
+                    name: "acoesGatman",
+                    className: "gm-photoswipe-acoes",
+                    appendTo: "bar",
+                    onInit: (element) => {
+                        const btnEditar = document.createElement("button");
+                        btnEditar.type = "button";
+                        btnEditar.className = "gm-photoswipe-btn gm-photoswipe-editar";
+                        btnEditar.innerHTML = '<span aria-hidden="true">✎</span> Editar foto';
+                        btnEditar.title = "Editar foto";
+                        btnEditar.setAttribute("aria-label", "Editar foto");
+
+                        const btnExcluir = document.createElement("button");
+                        btnExcluir.type = "button";
+                        btnExcluir.className = "gm-photoswipe-btn gm-photoswipe-excluir";
+                        btnExcluir.innerHTML = '<span aria-hidden="true">×</span> Excluir foto';
+                        btnExcluir.title = "Excluir foto";
+                        btnExcluir.setAttribute("aria-label", "Excluir foto");
+
+                        btnEditar.addEventListener("click", () => {
+                            const indice = lightboxGatman.pswp.currIndex;
+
+                            const registro = estadoGaleriaGatman.registros[indice];
+                            const callback = estadoGaleriaGatman.onEditar;
+
+                            if (!registro || typeof callback !== "function") return;
+
+                            // Fecha a galeria antes de abrir o editor
+                            lightboxGatman.pswp.close();
+
+                            callback(registro, indice);
+                        });
+
+                        btnExcluir.addEventListener("click", () => {
+                            const registro =
+                                estadoGaleriaGatman.registros[
+                                    lightboxGatman.pswp.currIndex
+                                ];
+
+                            if (typeof estadoGaleriaGatman.onExcluir === "function") {
+                                estadoGaleriaGatman.onExcluir(
+                                    registro,
+                                    lightboxGatman.pswp.currIndex
+                                );
+                            }
+                        });
+
+                        element.append(btnEditar, btnExcluir);
+
+                        // Guarda os botões para controlar a visibilidade
+                        estadoGaleriaGatman.atualizarBotoes = (admin) => {
+                            element.style.display = admin ? "flex" : "none";
+                        };
+
+                        estadoGaleriaGatman.atualizarBotoes(
+                            estadoGaleriaGatman.admin === true
+                        );
+                    }
+                });                
+            });
+
+            lightboxGatman.init();
+        }
+
+        // Abre a imagem solicitada
+        lightboxGatman.loadAndOpen(indice, itens);
+
+    } catch (erro) {
+        console.error("Erro na galeria global GatMan:", erro);
+
+        if (typeof mostrarMensagem === "function") {
+            mostrarMensagem(
+                "Não foi possível abrir a galeria de imagens.",
+                "erro"
+            );
+        }
+    }
+}
+
+// Disponibiliza a função para todos os módulos
+window.abrirGaleriaGatman = abrirGaleriaGatman;
+
+
+/* ==========================================================
+   EDITOR GLOBAL DE IMAGENS — GATMAN
+   ========================================================== */
+
+let cropperGatman = null;
+let registroEditorGatman = null;
+let callbackSalvarEditorGatman = null;
+
+async function carregarCropperGatman() {
+    if (window.Cropper) return;
+
+    if (!document.querySelector("#cropper-css-gatman")) {
+        const css = document.createElement("link");
+        css.id = "cropper-css-gatman";
+        css.rel = "stylesheet";
+        css.href =
+            "https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css";
+
+        document.head.appendChild(css);
+    }
+
+    await new Promise((resolve, reject) => {
+        const existente = document.querySelector("#cropper-js-gatman");
+
+        if (existente) {
+            existente.addEventListener("load", resolve, { once: true });
+            existente.addEventListener("error", reject, { once: true });
+
+            if (window.Cropper) resolve();
+            return;
+        }
+
+        const script = document.createElement("script");
+        script.id = "cropper-js-gatman";
+        script.src =
+            "https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js";
+        script.onload = resolve;
+        script.onerror = () => reject(
+            new Error("Não foi possível carregar o Cropper.js.")
+        );
+
+        document.head.appendChild(script);
+    });
+}
+
+function criarModalEditorGatman() {
+    if (document.getElementById("gmEditorImagem")) return;
+
+    const modal = document.createElement("div");
+    modal.id = "gmEditorImagem";
+    modal.className = "gm-editor-overlay";
+
+    modal.innerHTML = `
+        <section class="gm-editor-modal" role="dialog"
+            aria-modal="true" aria-labelledby="gmEditorTitulo">
+
+            <header class="gm-editor-header">
+                <div>
+                    <h2 id="gmEditorTitulo">Editar foto</h2>
+                    <p>Recorte, gire e ajuste a imagem</p>
+                </div>
+
+                <button type="button" id="gmEditorFechar"
+                    class="gm-editor-fechar" aria-label="Fechar editor">
+                    &times;
+                </button>
+            </header>
+
+            <div class="gm-editor-area">
+                <img id="gmEditorImagemOriginal" src="" alt="Imagem em edição">
+            </div>
+
+            <div class="gm-editor-ferramentas">
+                <div class="gm-editor-botoes">
+                    <button type="button" data-editor-acao="girar-esquerda">
+                        ↶ Girar
+                    </button>
+                    <button type="button" data-editor-acao="girar-direita">
+                        ↷ Girar
+                    </button>
+                    <button type="button" data-editor-acao="zoom-menos">
+                        − Zoom
+                    </button>
+                    <button type="button" data-editor-acao="zoom-mais">
+                        + Zoom
+                    </button>
+                    <button type="button" data-editor-acao="espelhar">
+                        ⇄ Espelhar
+                    </button>
+                    <button type="button" data-editor-acao="resetar">
+                        Restaurar
+                    </button>
+                </div>
+
+                <label class="gm-editor-controle">
+                    <span>Brilho <output id="gmEditorBrilhoValor">100%</output></span>
+                    <input id="gmEditorBrilho" type="range"
+                        min="50" max="150" value="100">
+                </label>
+
+                <label class="gm-editor-controle">
+                    <span>Contraste <output id="gmEditorContrasteValor">100%</output></span>
+                    <input id="gmEditorContraste" type="range"
+                        min="50" max="150" value="100">
+                </label>
+            </div>
+
+            <footer class="gm-editor-footer">
+                <button type="button" id="gmEditorCancelar"
+                    class="gm-editor-cancelar">
+                    Cancelar
+                </button>
+
+                <div class="gm-editor-acoes">
+                    <button type="button" id="gmEditorRecortar"
+                        class="gm-editor-recortar">
+                        ✂ Recortar
+                    </button>
+
+                    <button type="button" id="gmEditorSalvar"
+                        class="gm-editor-salvar">
+                        Preparar imagem
+                    </button>
+                </div>
+            </footer>
+        </section>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.querySelector("#gmEditorFechar")
+        .addEventListener("click", fecharEditorImagemGatman);
+
+    modal.querySelector("#gmEditorCancelar")
+        .addEventListener("click", fecharEditorImagemGatman);
+
+    modal.querySelector("#gmEditorRecortar")
+        .addEventListener("click", recortarImagemEditorGatman);
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal) fecharEditorImagemGatman();
+    });
+
+    modal.querySelectorAll("[data-editor-acao]").forEach(botao => {
+        botao.addEventListener("click", () => {
+            if (!cropperGatman) return;
+
+            switch (botao.dataset.editorAcao) {
+                case "girar-esquerda":
+                    cropperGatman.rotate(-90);
+                    break;
+
+                case "girar-direita":
+                    cropperGatman.rotate(90);
+                    break;
+
+                case "zoom-menos":
+                    cropperGatman.zoom(-0.1);
+                    break;
+
+                case "zoom-mais":
+                    cropperGatman.zoom(0.1);
+                    break;
+
+                case "espelhar":
+                    cropperGatman.scaleX(
+                        cropperGatman.getData().scaleX === -1 ? 1 : -1
+                    );
+                    break;
+
+                case "resetar":
+                    cropperGatman.reset();
+                    modal.querySelector("#gmEditorBrilho").value = 100;
+                    modal.querySelector("#gmEditorContraste").value = 100;
+                    atualizarAjustesEditorGatman();
+                    break;
+            }
+        });
+    });
+
+    modal.querySelector("#gmEditorBrilho")
+        .addEventListener("input", atualizarAjustesEditorGatman);
+
+    modal.querySelector("#gmEditorContraste")
+        .addEventListener("input", atualizarAjustesEditorGatman);
+
+    modal.querySelector("#gmEditorSalvar")
+        .addEventListener("click", prepararImagemEditorGatman);
+}
+
+function atualizarAjustesEditorGatman() {
+    const modal = document.getElementById("gmEditorImagem");
+    if (!modal) return;
+
+    const brilho = Number(modal.querySelector("#gmEditorBrilho").value);
+    const contraste = Number(modal.querySelector("#gmEditorContraste").value);
+
+    modal.querySelector("#gmEditorBrilhoValor").textContent = `${brilho}%`;
+    modal.querySelector("#gmEditorContrasteValor").textContent = `${contraste}%`;
+
+    modal.querySelectorAll(
+        ".cropper-canvas img, .cropper-view-box img"
+    ).forEach(img => {
+        img.style.filter =
+            `brightness(${brilho}%) contrast(${contraste}%)`;
+    });
+}
+
+async function abrirEditorImagemGatman(registro, aoSalvar) {
+    if (!registro?.imagem) {
+        mostrarMensagem?.("O registro não possui uma foto.", "erro");
+        return;
+    }
+
+    try {
+        await carregarCropperGatman();
+        criarModalEditorGatman();
+
+        registroEditorGatman = registro;
+        callbackSalvarEditorGatman =
+            typeof aoSalvar === "function" ? aoSalvar : null;
+
+        const modal = document.getElementById("gmEditorImagem");
+        const imagem = modal.querySelector("#gmEditorImagemOriginal");
+
+        if (cropperGatman) {
+            cropperGatman.destroy();
+            cropperGatman = null;
+        }
+
+        modal.style.display = "flex";
+        document.body.classList.add("gm-editor-aberto");
+
+        imagem.onload = () => {
+            cropperGatman = new Cropper(imagem, {
+                viewMode: 1,
+                dragMode: "move",
+                autoCropArea: 0.9,
+                responsive: true,
+                restore: false,
+                guides: true,
+                center: true,
+                background: false,
+                movable: true,
+                zoomable: true,
+                rotatable: true,
+                scalable: true,
+                cropBoxMovable: true,
+                cropBoxResizable: true,
+                toggleDragModeOnDblclick: false
+            });
+        };
+
+        imagem.onerror = () => {
+            mostrarMensagem?.("Não foi possível carregar a foto.", "erro");
+            fecharEditorImagemGatman();
+        };
+
+        imagem.src = registro.imagem;
+
+    } catch (erro) {
+        console.error("Erro ao abrir editor:", erro);
+        mostrarMensagem?.("Não foi possível carregar o editor de imagens.", "erro");
+    }
+}
+
+function fecharEditorImagemGatman() {
+    const modal = document.getElementById("gmEditorImagem");
+
+    if (cropperGatman) {
+        cropperGatman.destroy();
+        cropperGatman = null;
+    }
+
+    if (modal) modal.style.display = "none";
+
+    document.body.classList.remove("gm-editor-aberto");
+
+    registroEditorGatman = null;
+    callbackSalvarEditorGatman = null;
+}
+
+async function prepararImagemEditorGatman() {
+    if (!cropperGatman || !registroEditorGatman) return;
+
+    const modal = document.getElementById("gmEditorImagem");
+    const botao = modal.querySelector("#gmEditorSalvar");
+
+    const brilho = Number(modal.querySelector("#gmEditorBrilho").value);
+    const contraste = Number(modal.querySelector("#gmEditorContraste").value);
+
+    botao.disabled = true;
+    botao.textContent = "Preparando...";
+
+    try {
+        const recorte = cropperGatman.getCroppedCanvas({
+            maxWidth: 2400,
+            maxHeight: 2400,
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: "high"
+        });
+
+        const resultado = document.createElement("canvas");
+        resultado.width = recorte.width;
+        resultado.height = recorte.height;
+
+        const contexto = resultado.getContext("2d");
+        contexto.filter =
+            `brightness(${brilho}%) contrast(${contraste}%)`;
+
+        contexto.drawImage(recorte, 0, 0);
+
+        const blob = await new Promise((resolve, reject) => {
+            resultado.toBlob(
+                arquivo => arquivo
+                    ? resolve(arquivo)
+                    : reject(new Error("Falha ao gerar a imagem.")),
+                "image/jpeg",
+                0.92
+            );
+        });
+
+        if (!callbackSalvarEditorGatman) {
+            console.info("Imagem preparada para salvar:", {
+                registro: registroEditorGatman.id,
+                tamanho: blob.size,
+                tipo: blob.type
+            });
+
+            mostrarMensagem?.(
+                "Edição pronta. A próxima etapa conectará o salvamento seguro.",
+                "info"
+            );
+
+            return;
+        }
+
+        await callbackSalvarEditorGatman(blob, registroEditorGatman);
+
+        fecharEditorImagemGatman();
+
+    } catch (erro) {
+        console.error("Erro ao preparar imagem:", erro);
+        mostrarMensagem?.("Não foi possível preparar a imagem.", "erro");
+    } finally {
+        botao.disabled = false;
+        botao.textContent = "Preparar imagem";
+    }
+}
+
+window.abrirEditorImagemGatman = abrirEditorImagemGatman;
+window.fecharEditorImagemGatman = fecharEditorImagemGatman;
+
+function recortarImagemEditorGatman() {
+    if (!cropperGatman) return;
+
+    const modal = document.getElementById("gmEditorImagem");
+    const imagem = modal.querySelector("#gmEditorImagemOriginal");
+    const botao = modal.querySelector("#gmEditorRecortar");
+
+    try {
+        const canvas = cropperGatman.getCroppedCanvas({
+            maxWidth: 2400,
+            maxHeight: 2400,
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: "high"
+        });
+
+        if (!canvas) {
+            throw new Error("Não foi possível gerar o recorte.");
+        }
+
+        // Preserva o recorte atual para continuar editando
+        const imagemRecortada = canvas.toDataURL("image/png");
+
+        cropperGatman.destroy();
+        cropperGatman = null;
+
+        imagem.onload = () => {
+            cropperGatman = new Cropper(imagem, {
+                viewMode: 1,
+                dragMode: "move",
+                autoCropArea: 0.9,
+                responsive: true,
+                background: false,
+                movable: true,
+                zoomable: true,
+                rotatable: true,
+                scalable: true,
+                cropBoxMovable: true,
+                cropBoxResizable: true,
+                toggleDragModeOnDblclick: false
+            });
+
+            botao.disabled = false;
+            botao.textContent = "✂ Recortar";
+        };
+
+        botao.disabled = true;
+        botao.textContent = "Recortando...";
+
+        imagem.src = imagemRecortada;
+
+    } catch (erro) {
+        console.error("Erro ao recortar imagem:", erro);
+
+        mostrarMensagem(
+            "Não foi possível recortar a imagem.",
+            "erro"
+        );
+
+        botao.disabled = false;
+        botao.textContent = "✂ Recortar";
+    }
+}
