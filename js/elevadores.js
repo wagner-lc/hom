@@ -6,8 +6,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
-/////////////////////////////////////////////////////2.0/////////////////////////////////
-
 // =====================================================
 // ABASTECE O DATAGRID
 // =====================================================
@@ -469,7 +467,15 @@ async function carregarHistoricoElevadores() {
             botaoFechar: "#btnFecharContextual",
 
             excluir: ids => {
-                excluirElevadores(ids);
+                console.log("IDS DA SELEÇÃO:", ids);
+
+                excluirRegistros({
+                    ids,
+                    url: "php/excluir_elevadores.php",
+                    mensagem: "manutenções",
+                    recarregar: carregarHistoricoElevadores
+                });
+
             }
 
         });
@@ -483,80 +489,6 @@ async function carregarHistoricoElevadores() {
 
 }
 
-
-// =====================================================
-// EXCLUIR DADOS
-// =====================================================
-
-window.excluirElevadores = function excluirElevadores(ids) {
-
-    console.log("VERSÃO NOVA — excluirElevadores recebeu:", ids);
-
-    if (!Array.isArray(ids)) {
-        ids = [ids];
-    }
-
-    if (ids.length === 0) {
-        return;
-    }
-
-    const confirmar = confirm(
-        ids.length === 1
-            ? "Tem certeza que deseja excluir esta manutenção?"
-            : `Tem certeza que deseja excluir ${ids.length} manutenções?`
-    );
-
-    if (!confirmar) {
-        return;
-    }
-
-    console.log("IDs selecionados para excluir:", ids);
-
-    fetch("php/excluir_elevadores.php", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            ids: ids
-        })
-    })
-    .then(response => response.text())
-    .then(text => {
-
-        console.log("Resposta bruta:", text);
-
-        const data = JSON.parse(text);
-
-        if (data.success) {
-
-            mostrarMensagem(
-                data.message || "Manutenção excluída com sucesso!",
-                "sucesso"
-            );
-            
-            carregarHistoricoElevadores();
-
-        } else {
-
-            mostrarMensagem(
-                data.message || data.error || "Erro desconhecido",
-                "erro"
-            );
-        }
-
-    })
-    .catch(error => {
-
-        console.error("Erro:", error);
-
-        mostrarMensagem(
-            "Erro ao excluir manutenção, por favor tente mais tarde!",
-            "erro"
-        );
-
-    });
-};
 
 // =====================================================
 // BREADCRUMB

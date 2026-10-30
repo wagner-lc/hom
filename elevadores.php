@@ -1,34 +1,34 @@
-<?php
-require_once "php/verifica_login.php"; 
-//session_start();
-$nivel = $_SESSION['nivel_acesso'] ?? '';
-$nome = $_SESSION['usuario_nome'] ?? '';
-require_once "php/conexao.php";
+    <?php
+    require_once "php/verifica_login.php"; 
+    //session_start();
+    $nivel = $_SESSION['nivel_acesso'] ?? '';
+    $nome = $_SESSION['usuario_nome'] ?? '';
+    require_once "php/conexao.php";
 
-?>
+    ?>
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Manutenção de elevadores - GatMan">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">    
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
-    <link rel="stylesheet" href="css/main.css">  
-    <link rel="stylesheet" href="css/apontamentos.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
-    <title>GatMan - Manutenção de elevadores</title>
-</head>
-<body>
-    <header>
-        <div id="infoLinha">
-            <span id="dataAtual">Carregando data...</span>
-            <span id="clima" style="display: none;">Carregando clima...</span>
-        </div>
-        <div id="headerGat"></div>
-    </header>
-    <nav id="menuNav" class="menuNav"></nav>
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Manutenção de elevadores - GatMan">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
+        <link rel="stylesheet" href="css/main.css">  
+        <link rel="stylesheet" href="css/apontamentos.css">
+        <link rel="icon" type="image/gif" href="favicon.gif">
+        <title>GatMan - Manutenção de elevadores</title>
+    </head>
+    <body>
+        <header>
+            <div id="infoLinha">
+                <span id="dataAtual">Carregando data...</span>
+                <span id="clima" style="display: none;">Carregando clima...</span>
+            </div>
+            <div id="headerGat"></div>
+        </header>
+        <nav id="menuNav" class="menuNav"></nav>
 
     <main>
 

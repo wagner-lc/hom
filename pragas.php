@@ -1,29 +1,10 @@
 <?php
 require_once "php/verifica_login.php"; 
-//require_once "php/verifica_admin.php";
-session_start();
+//session_start();
 $nivel = $_SESSION['nivel_acesso'] ?? '';
 $nome = $_SESSION['usuario_nome'] ?? '';
-
-
-// Conecta ao banco de dados
 require_once "php/conexao.php";
 
-// Buscar preferências do usuário
-$user_id = $_SESSION['usuario_id'] ?? null;
-
-if ($user_id) {
-    $stmt = $pdo->prepare("SELECT language, theme FROM user_preferences WHERE user_id = ?");
-    $stmt->execute([$user_id]);
-    $userPref = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    // Criar registro se não existir
-    if (!$userPref) {
-        $stmt = $pdo->prepare("INSERT INTO user_preferences (user_id, language, theme, updated_at) VALUES (?, 'pt', 'light', NOW())");
-        $stmt->execute([$user_id]);
-        $userPref = ["language" => "pt", "theme" => "light"];
-    }
-}
 ?>
 
 <!DOCTYPE html>
@@ -31,25 +12,173 @@ if ($user_id) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="GatMan - Controle de pragas">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <!--<link rel="stylesheet" href="css/config.css"> -->
+    <meta name="description" content="Controle de pragas - GatMan">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
     <link rel="stylesheet" href="css/main.css">  
     <link rel="stylesheet" href="css/apontamentos.css">
     <link rel="icon" type="image/gif" href="favicon.gif">
     <title>GatMan - Controle de pragas</title>
 </head>
-<body data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
-      data-theme="<?php echo $userPref['theme'] ?? 'light'; ?>">
+<body>
     <header>
         <div id="infoLinha">
             <span id="dataAtual">Carregando data...</span>
             <span id="clima" style="display: none;">Carregando clima...</span>
         </div>
-        <div id="headerGat"><!--js --></div>
+        <div id="headerGat"></div>
     </header>
-	<div id="google_translate_element" style="display: none;"></div>
+    <nav id="menuNav" class="menuNav"></nav>
+    <main>
 
+        <section id="apontamentos">
+
+            <!-- =====================================================
+                BREADCRUMB
+            ====================================================== -->
+
+            <div class="breadcrumb-gatman"></div>
+
+
+            <!-- =====================================================
+                CABEÇALHO DA PÁGINA
+            ====================================================== -->
+
+            <div class="cabecalho-pagina">
+
+                <!-- TÍTULO -->
+
+                <div class="titulo-pagina">
+
+                    <i class="fa-solid fa-bug"></i>
+
+                    <div class="titulo-pagina-texto">
+                        <h2>Controle de pragas</h2>
+                        <p>Histórico das inspeções preventivas e corretivas registradas no GatMan.</p>
+                    </div>
+
+                </div>
+
+
+                <!-- BARRA DE AÇÕES -->
+
+                <div class="barra-acoes">
+
+                    <?php if ($nivel === 'admin'): ?>
+
+                        <button
+                            type="button"
+                            class="btn-novo"
+                            title="Controle de pragas"
+                            onclick="abrirModalElevadores()"
+                        >
+                            <span>＋</span>
+                            Novo
+                        </button>
+
+                    <?php endif; ?>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                CONTEÚDO
+            ====================================================== -->
+
+            <div id="historico">
+
+                <div id="historico"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================================================
+            BARRA CONTEXTUAL
+        ========================================================= -->
+
+        <div id="barraContextual" class="barra-contextual">
+
+            <div class="barra-contextual-info">
+
+                <span id="contadorSelecionados">
+                    0 selecionados
+                </span>
+
+            </div>
+
+            <div class="barra-contextual-acoes">
+
+                <?php if ($nivel === 'admin'): ?>
+
+                    <button
+                        type="button"
+                        id="btnExcluirSelecionados"
+                        class="btn-contextual btn-contextual-excluir"
+                        title="Excluir selecionados"
+                    >
+                        🗑 Excluir
+                    </button>
+
+                <?php endif; ?>
+
+                <button
+                    type="button"
+                    id="btnFecharContextual"
+                    class="btn-contextual-fechar"
+                    title="Cancelar seleção"
+                >
+                    ×
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- Galeria global do GatMan -->
+        <div id="modalGaleria" class="galeria-gatman" onclick="fecharImagem(event)">
+            <div class="galeria-conteudo">
+
+                <button
+                    type="button"
+                    class="galeria-fechar"
+                    onclick="fecharImagem()"
+                    aria-label="Fechar galeria"
+                >&times;</button>
+
+                <button
+                    type="button"
+                    id="btnAnterior"
+                    class="galeria-seta galeria-anterior"
+                    onclick="trocarImagem(-1)"
+                    aria-label="Imagem anterior"
+                >&#10094;</button>
+
+                <img
+                    id="imagemGaleria"
+                    class="galeria-imagem-principal"
+                    src=""
+                    alt="Foto da manutenção"
+                >
+
+                <button
+                    type="button"
+                    id="btnProximo"
+                    class="galeria-seta galeria-proximo"
+                    onclick="trocarImagem(1)"
+                    aria-label="Próxima imagem"
+                >&#10095;</button>
+
+                <div id="miniaturasGaleria" class="galeria-miniaturas"></div>
+
+            </div>
+        </div>
+
+    </main>
+<!-- 
     <main>
         <section id="pragas">
             <div id="divisorH2">
@@ -255,9 +384,9 @@ if ($user_id) {
                     </div> <!-- fecha camposCorretiva -->
                 </div> <!-- fecha form-container -->
                 <?php endif; ?>
-            </div> <!-- fecha cadastro -->
+            </div> <!-- fecha cadastro 
 
-                <!-- edit form -->
+                <!-- edit form 
                 <div id= "editFormContainer"class="editFormContainer" style= "display:none;">
                     <h3 style="text-align:center; margin-top:0;"><i class="fas fa-tools"></i> Alterar Inspeção de pragas</h3>
                     <!-- Linha principal -->
@@ -444,10 +573,10 @@ if ($user_id) {
                         <img id="editImageReview" src="default.jpg"><br>
                         <button type=button class="salvar-btn" value="0"  id="removerImagem" onclick="removerPreview('editFotoPragas', 'editImageReview', 'removerImagem')">Remover imagem</button>
                     </div> <!-- fecha camposCorretiva -->
-                </div> <!-- fecha form-container -->
+                </div> <!-- fecha form-container 
             <div id="historico" style="display: none;"></div>
 
-            <!-- Galeria -->
+            <!-- Galeria 
             <div id="modalGaleria" class="modalGaleria" onclick="fecharImagem(event)">
                 <img id="imagemGaleria" class="imagemGaleria">
                 <button id="fecharGaleria" class="fecharGaleria" onclick="fecharImagem()">✕</button>
@@ -461,7 +590,7 @@ if ($user_id) {
     </main>
 
     <div id="mensagemStatus" class="toast"></div>
-    <div id="gatman-toast-container"><!-- Popup de Novidades GatMan -->
+    <div id="gatman-toast-container">Popup de Novidades GatMan -->
 
     <!-- Scripts -->
     <script>

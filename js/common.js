@@ -47,7 +47,6 @@ function headerGat() {
     `;
 }
 
-
 // BOTÃO DE TEMA DO HEADER
 
 function iniciarTemaHeader() {
@@ -313,386 +312,386 @@ function mostrarClimaComFrase() {
     let mostrandoData = true;
 
 //Menu nav com permissões
-    function menuNav() {
-        const container = document.getElementById('menuNav');
-             
-        /*Retirados -  <li><a href="painel.php">Home</a></li> <li><a href="index.php">Tarefas</a></li>
-        */
-        let html = `
-            <ul>
-                <li><a href="manutencoes.php"><i class="fa-solid fa-screwdriver-wrench"></i> Manutenções</a></li>                
-				<li><a href="inspecao.php"><i class="fa-solid fa-clipboard-check"></i> Inspeções</a></li>
-                <li><a href="#"><i class="fa-solid fa-bed"></i> Status</a>
-                    <ul>
-                        <li><a href="quartos.php"><i class="fa-solid fa-list-check"></i>Geral</a>
-                        <li><a href="#"><i class="fa-solid fa-hotel"></i><i class="fa-solid fa-building"></i>Térreo</a>
-                            <ul>
-                                <li><a href="recepcao"><i class="fa-solid fa-bell-concierge"></i>Recepção</a></li>
-                                <li><a href="back"><i class="fa-solid fa-users"></i>Back Office</a></li>
-                                <li><a href="oficio_0"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
-                                <li><a href="servidores"><i class="fa-solid fa-server"></i>Servidores</a></li>
-                                <li><a href="waiting_room"><i class="fa-solid fa-couch"></i>Waiting Room</a></li>
-                                <li><a href="escritorio"><i class="fa-solid fa-briefcase"></i>Escritório gerência</a></li>
-                                <li><a href="casas_banho_handcap"><i class="fa-solid fa-restroom"></i>C/B clientes Handcap</a></li>
-                                <li><a href="casas_banho_masculina"><i class="fa-solid fa-restroom"></i>C/B clientes Masculino</a></li>
-                                <li><a href="casas_banho_feminina"><i class="fa-solid fa-restroom"></i>C/B clientes Feminino</a></li>
-                                <li><a href="bastidor_malagata"><i class="fa-solid fa-server"></i>Bastidor da Malagata</a></li>
-                                <li><a href="malagata"><i class="fa-solid fa-people-roof"></i>Malagata</a></li>
-                            </ul>
-                        </li>
+function menuNav() {
+    const container = document.getElementById('menuNav');
+            
+    /*Retirados -  <li><a href="painel.php">Home</a></li> <li><a href="index.php">Tarefas</a></li>
+    */
+    let html = `
+        <ul>
+            <li><a href="manutencoes.php"><i class="fa-solid fa-screwdriver-wrench"></i> Manutenções</a></li>                
+            <li><a href="inspecao.php"><i class="fa-solid fa-clipboard-check"></i> Inspeções</a></li>
+            <li><a href="#"><i class="fa-solid fa-bed"></i> Status</a>
+                <ul>
+                    <li><a href="quartos.php"><i class="fa-solid fa-list-check"></i>Geral</a>
+                    <li><a href="#"><i class="fa-solid fa-hotel"></i><i class="fa-solid fa-building"></i>Térreo</a>
+                        <ul>
+                            <li><a href="recepcao"><i class="fa-solid fa-bell-concierge"></i>Recepção</a></li>
+                            <li><a href="back"><i class="fa-solid fa-users"></i>Back Office</a></li>
+                            <li><a href="oficio_0"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
+                            <li><a href="servidores"><i class="fa-solid fa-server"></i>Servidores</a></li>
+                            <li><a href="waiting_room"><i class="fa-solid fa-couch"></i>Waiting Room</a></li>
+                            <li><a href="escritorio"><i class="fa-solid fa-briefcase"></i>Escritório gerência</a></li>
+                            <li><a href="casas_banho_handcap"><i class="fa-solid fa-restroom"></i>C/B clientes Handcap</a></li>
+                            <li><a href="casas_banho_masculina"><i class="fa-solid fa-restroom"></i>C/B clientes Masculino</a></li>
+                            <li><a href="casas_banho_feminina"><i class="fa-solid fa-restroom"></i>C/B clientes Feminino</a></li>
+                            <li><a href="bastidor_malagata"><i class="fa-solid fa-server"></i>Bastidor da Malagata</a></li>
+                            <li><a href="malagata"><i class="fa-solid fa-people-roof"></i>Malagata</a></li>
+                        </ul>
+                    </li>
 
-                        <li><a href="#"><i class="fa-solid fa-hotel"></i><i class="fa-solid fa-building"></i>1º Andar</a>
-                            <ul>
-                                <li><a href="quartos.php?quarto=101"><i class="fa-solid fa-door-closed"></i>101</a></li>
-                                <li><a href="quartos.php?quarto=102"><i class="fa-solid fa-door-closed"></i>102</a></li>
-                                <li><a href="quartos.php?quarto=103"><i class="fa-solid fa-door-closed"></i>103</a></li>
-                                <li><a href="quartos.php?quarto=104"><i class="fa-solid fa-door-closed"></i>104</a></li>
-                                <li><a href="quartos.php?quarto=105"><i class="fa-solid fa-door-closed"></i>105</a></li>
-                                <li><a href="quartos.php?quarto=113"><i class="fa-solid fa-door-open"></i>113 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=114"><i class="fa-solid fa-door-open"></i>114 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=115"><i class="fa-solid fa-door-open"></i>115 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=116"><i class="fa-solid fa-door-open"></i>116 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=117"><i class="fa-solid fa-door-open"></i>117 - Gat 2</a></li>
-                                <li><a href="copa_suja"><i class="fa-solid fa-utensils"></i>Copa suja</a></li>
-                                <li><a href="copa_limpa"><i class="fa-solid fa-utensils"></i>Copa limpa</a></li>
-                                <li><a href="pequeno_almoco"><i class="fa-solid fa-utensils"></i>Área de Pequeno almoço</a></li>
-                                <li><a href="oficio_1"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
-                                <li><a href="room_room"><i class="fa-solid fa-couch"></i>Room Room</a></li>
-                                <li><a href="terracogat1"><i class="fa-solid fa-umbrella-beach"></i>Terraço</a></li>
-                                <li><a href="terracogat2"><i class="fa-solid fa-sun"></i>Terraço - Gat 2</a></li>
-                            </ul>
-                        </li>
+                    <li><a href="#"><i class="fa-solid fa-hotel"></i><i class="fa-solid fa-building"></i>1º Andar</a>
+                        <ul>
+                            <li><a href="quartos.php?quarto=101"><i class="fa-solid fa-door-closed"></i>101</a></li>
+                            <li><a href="quartos.php?quarto=102"><i class="fa-solid fa-door-closed"></i>102</a></li>
+                            <li><a href="quartos.php?quarto=103"><i class="fa-solid fa-door-closed"></i>103</a></li>
+                            <li><a href="quartos.php?quarto=104"><i class="fa-solid fa-door-closed"></i>104</a></li>
+                            <li><a href="quartos.php?quarto=105"><i class="fa-solid fa-door-closed"></i>105</a></li>
+                            <li><a href="quartos.php?quarto=113"><i class="fa-solid fa-door-open"></i>113 - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=114"><i class="fa-solid fa-door-open"></i>114 - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=115"><i class="fa-solid fa-door-open"></i>115 - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=116"><i class="fa-solid fa-door-open"></i>116 - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=117"><i class="fa-solid fa-door-open"></i>117 - Gat 2</a></li>
+                            <li><a href="copa_suja"><i class="fa-solid fa-utensils"></i>Copa suja</a></li>
+                            <li><a href="copa_limpa"><i class="fa-solid fa-utensils"></i>Copa limpa</a></li>
+                            <li><a href="pequeno_almoco"><i class="fa-solid fa-utensils"></i>Área de Pequeno almoço</a></li>
+                            <li><a href="oficio_1"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
+                            <li><a href="room_room"><i class="fa-solid fa-couch"></i>Room Room</a></li>
+                            <li><a href="terracogat1"><i class="fa-solid fa-umbrella-beach"></i>Terraço</a></li>
+                            <li><a href="terracogat2"><i class="fa-solid fa-sun"></i>Terraço - Gat 2</a></li>
+                        </ul>
+                    </li>
 
-                        <li><a href="#"><i class="fa-solid fa-hotel"></i><i class="fa-solid fa-building"></i>2º Andar</a>
-                            <ul>
-                                <li><a href="quartos.php?quarto=201"><i class="fa-solid fa-door-closed"></i>201</a></li>
-                                <li><a href="quartos.php?quarto=202"><i class="fa-solid fa-door-closed"></i>202</a></li>
-                                <li><a href="quartos.php?quarto=203"><i class="fa-solid fa-door-closed"></i>203</a></li>
-                                <li><a href="quartos.php?quarto=204"><i class="fa-solid fa-door-closed"></i>204</a></li>
-                                <li><a href="quartos.php?quarto=205"><i class="fa-solid fa-door-closed"></i>205</a></li>
-                                <li><a href="quartos.php?quarto=206"><i class="fa-solid fa-door-closed"></i>206</a></li>
-                                <li><a href="quartos.php?quarto=207"><i class="fa-solid fa-door-closed"></i>207</a></li>
-                                <li><a href="quartos.php?quarto=208"><i class="fa-solid fa-door-closed"></i>208</a></li>
-                                <li><a href="quartos.php?quarto=209"><i class="fa-solid fa-door-closed"></i>209</a></li>
-                                <li><a href="quartos.php?quarto=210"><i class="fa-solid fa-door-closed"></i>210</a></li>
-                                <li><a href="quartos.php?quarto=211"><i class="fa-solid fa-door-closed"></i>211</a></li>
-                                <li><a href="quartos.php?quarto=212"><i class="fa-solid fa-door-closed"></i>212</a></li>
-                                <li><a href="quartos.php?quarto=213"><i class="fa-solid fa-door-open"></i>213 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=214"><i class="fa-solid fa-door-open"></i>214 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=215"><i class="fa-solid fa-door-open"></i>215 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=216"><i class="fa-solid fa-door-open"></i>216 - Gat 2</a></li>
-                                <li><a href="quartos.php?quarto=217"><i class="fa-solid fa-door-open"></i>217 - Gat 2</a></li>
-                                <li><a href="vestiario_feminino"><i class="fa-solid fa-restroom"></i>Vestiário feminino</a></li>
-                                <li><a href="vestiario_masculino"><i class="fa-solid fa-restroom"></i>Vestiário masculino</a></li>
-                                <li><a href="refeitorio"><i class="fa-solid fa-utensils"></i>Refeitório - Gat 2</a></li>
-                            </ul>
-                        </li>
+                    <li><a href="#"><i class="fa-solid fa-hotel"></i><i class="fa-solid fa-building"></i>2º Andar</a>
+                        <ul>
+                            <li><a href="quartos.php?quarto=201"><i class="fa-solid fa-door-closed"></i>201</a></li>
+                            <li><a href="quartos.php?quarto=202"><i class="fa-solid fa-door-closed"></i>202</a></li>
+                            <li><a href="quartos.php?quarto=203"><i class="fa-solid fa-door-closed"></i>203</a></li>
+                            <li><a href="quartos.php?quarto=204"><i class="fa-solid fa-door-closed"></i>204</a></li>
+                            <li><a href="quartos.php?quarto=205"><i class="fa-solid fa-door-closed"></i>205</a></li>
+                            <li><a href="quartos.php?quarto=206"><i class="fa-solid fa-door-closed"></i>206</a></li>
+                            <li><a href="quartos.php?quarto=207"><i class="fa-solid fa-door-closed"></i>207</a></li>
+                            <li><a href="quartos.php?quarto=208"><i class="fa-solid fa-door-closed"></i>208</a></li>
+                            <li><a href="quartos.php?quarto=209"><i class="fa-solid fa-door-closed"></i>209</a></li>
+                            <li><a href="quartos.php?quarto=210"><i class="fa-solid fa-door-closed"></i>210</a></li>
+                            <li><a href="quartos.php?quarto=211"><i class="fa-solid fa-door-closed"></i>211</a></li>
+                            <li><a href="quartos.php?quarto=212"><i class="fa-solid fa-door-closed"></i>212</a></li>
+                            <li><a href="quartos.php?quarto=213"><i class="fa-solid fa-door-open"></i>213 - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=214"><i class="fa-solid fa-door-open"></i>214 - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=215"><i class="fa-solid fa-door-open"></i>215 - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=216"><i class="fa-solid fa-door-open"></i>216 - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=217"><i class="fa-solid fa-door-open"></i>217 - Gat 2</a></li>
+                            <li><a href="vestiario_feminino"><i class="fa-solid fa-restroom"></i>Vestiário feminino</a></li>
+                            <li><a href="vestiario_masculino"><i class="fa-solid fa-restroom"></i>Vestiário masculino</a></li>
+                            <li><a href="refeitorio"><i class="fa-solid fa-utensils"></i>Refeitório - Gat 2</a></li>
+                        </ul>
+                    </li>
 
-                        <li><a href="#"><i class="fa-solid fa-hotel"></i><i class="fa-solid fa-building"></i>3º Andar</a>
-                            <ul>
-                                <li><a href="quartos.php?quarto=301"><i class="fa-solid fa-door-closed"></i>301</a></li>
-                                <li><a href="quartos.php?quarto=302"><i class="fa-solid fa-door-closed"></i>302</a></li>
-                                <li><a href="quartos.php?quarto=303"><i class="fa-solid fa-door-closed"></i>303</a></li>
-                                <li><a href="quartos.php?quarto=304"><i class="fa-solid fa-door-closed"></i>304</a></li>
-                                <li><a href="quartos.php?quarto=305"><i class="fa-solid fa-door-closed"></i>305</a></li>
-                                <li><a href="quartos.php?quarto=306"><i class="fa-solid fa-door-closed"></i>306</a></li>
-                                <li><a href="quartos.php?quarto=307"><i class="fa-solid fa-door-closed"></i>307</a></li>
-                                <li><a href="quartos.php?quarto=308"><i class="fa-solid fa-door-closed"></i>308</a></li>
-                                <li><a href="quartos.php?quarto=309"><i class="fa-solid fa-door-closed"></i>309</a></li>
-                                <li><a href="quartos.php?quarto=310"><i class="fa-solid fa-door-closed"></i>310</a></li>
-                                <li><a href="quartos.php?quarto=311"><i class="fa-solid fa-door-closed"></i>311</a></li>
-                                <li><a href="quartos.php?quarto=312"><i class="fa-solid fa-door-closed"></i>312</a></li>
-                                <li><a href="armazem"><i class="fa-solid fa-boxes-stacked"></i>Armazém</a></li>
-                                <li><a href="oficio_3"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
-                                <li><a href="area_tecnica_gat2"><i class="fa-solid fa-screwdriver-wrench"></i>Área Técnica - Gat 2</a></li>
-                            </ul>
-                        </li>
+                    <li><a href="#"><i class="fa-solid fa-hotel"></i><i class="fa-solid fa-building"></i>3º Andar</a>
+                        <ul>
+                            <li><a href="quartos.php?quarto=301"><i class="fa-solid fa-door-closed"></i>301</a></li>
+                            <li><a href="quartos.php?quarto=302"><i class="fa-solid fa-door-closed"></i>302</a></li>
+                            <li><a href="quartos.php?quarto=303"><i class="fa-solid fa-door-closed"></i>303</a></li>
+                            <li><a href="quartos.php?quarto=304"><i class="fa-solid fa-door-closed"></i>304</a></li>
+                            <li><a href="quartos.php?quarto=305"><i class="fa-solid fa-door-closed"></i>305</a></li>
+                            <li><a href="quartos.php?quarto=306"><i class="fa-solid fa-door-closed"></i>306</a></li>
+                            <li><a href="quartos.php?quarto=307"><i class="fa-solid fa-door-closed"></i>307</a></li>
+                            <li><a href="quartos.php?quarto=308"><i class="fa-solid fa-door-closed"></i>308</a></li>
+                            <li><a href="quartos.php?quarto=309"><i class="fa-solid fa-door-closed"></i>309</a></li>
+                            <li><a href="quartos.php?quarto=310"><i class="fa-solid fa-door-closed"></i>310</a></li>
+                            <li><a href="quartos.php?quarto=311"><i class="fa-solid fa-door-closed"></i>311</a></li>
+                            <li><a href="quartos.php?quarto=312"><i class="fa-solid fa-door-closed"></i>312</a></li>
+                            <li><a href="armazem"><i class="fa-solid fa-boxes-stacked"></i>Armazém</a></li>
+                            <li><a href="oficio_3"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
+                            <li><a href="area_tecnica_gat2"><i class="fa-solid fa-screwdriver-wrench"></i>Área Técnica - Gat 2</a></li>
+                        </ul>
+                    </li>
 
-                        <li><a href="#"><i class="fa-solid fa-hotel"></i>4º Andar</a>
-                            <ul>
-                                <li><a href="quartos.php?quarto=401"><i class="fa-solid fa-door-closed"></i>401</a></li>
-                                <li><a href="quartos.php?quarto=402"><i class="fa-solid fa-door-closed"></i>402</a></li>
-                                <li><a href="quartos.php?quarto=403"><i class="fa-solid fa-door-closed"></i>403</a></li>
-                                <li><a href="quartos.php?quarto=404"><i class="fa-solid fa-door-closed"></i>404</a></li>
-                                <li><a href="quartos.php?quarto=405"><i class="fa-solid fa-door-closed"></i>405</a></li>
-                                <li><a href="quartos.php?quarto=406"><i class="fa-solid fa-door-closed"></i>406</a></li>
-                                <li><a href="quartos.php?quarto=407"><i class="fa-solid fa-door-closed"></i>407</a></li>
-                                <li><a href="quartos.php?quarto=408"><i class="fa-solid fa-door-closed"></i>408</a></li>
-                                <li><a href="quartos.php?quarto=409"><i class="fa-solid fa-door-closed"></i>409</a></li>
-                                <li><a href="quartos.php?quarto=410"><i class="fa-solid fa-door-closed"></i>410</a></li>
-                                <li><a href="quartos.php?quarto=411"><i class="fa-solid fa-door-closed"></i>411</a></li>
-                                <li><a href="quartos.php?quarto=412"><i class="fa-solid fa-door-closed"></i>412</a></li>
-                                <li><a href="oficio_manutencao"><i class="fa-solid fa-screwdriver-wrench"></i>Ofício Manutenção</a></li>
-                                <li><a href="oficio_4"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
-                            </ul>
-                        </li>
+                    <li><a href="#"><i class="fa-solid fa-hotel"></i>4º Andar</a>
+                        <ul>
+                            <li><a href="quartos.php?quarto=401"><i class="fa-solid fa-door-closed"></i>401</a></li>
+                            <li><a href="quartos.php?quarto=402"><i class="fa-solid fa-door-closed"></i>402</a></li>
+                            <li><a href="quartos.php?quarto=403"><i class="fa-solid fa-door-closed"></i>403</a></li>
+                            <li><a href="quartos.php?quarto=404"><i class="fa-solid fa-door-closed"></i>404</a></li>
+                            <li><a href="quartos.php?quarto=405"><i class="fa-solid fa-door-closed"></i>405</a></li>
+                            <li><a href="quartos.php?quarto=406"><i class="fa-solid fa-door-closed"></i>406</a></li>
+                            <li><a href="quartos.php?quarto=407"><i class="fa-solid fa-door-closed"></i>407</a></li>
+                            <li><a href="quartos.php?quarto=408"><i class="fa-solid fa-door-closed"></i>408</a></li>
+                            <li><a href="quartos.php?quarto=409"><i class="fa-solid fa-door-closed"></i>409</a></li>
+                            <li><a href="quartos.php?quarto=410"><i class="fa-solid fa-door-closed"></i>410</a></li>
+                            <li><a href="quartos.php?quarto=411"><i class="fa-solid fa-door-closed"></i>411</a></li>
+                            <li><a href="quartos.php?quarto=412"><i class="fa-solid fa-door-closed"></i>412</a></li>
+                            <li><a href="oficio_manutencao"><i class="fa-solid fa-screwdriver-wrench"></i>Ofício Manutenção</a></li>
+                            <li><a href="oficio_4"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
+                        </ul>
+                    </li>
 
-                        <li><a href="#"><i class="fa-solid fa-hotel"></i>5º Andar</a>
-                            <ul>
-                                <li><a href="quartos.php?quarto=501"><i class="fa-solid fa-door-closed"></i>501</a></li>
-                                <li><a href="quartos.php?quarto=502"><i class="fa-solid fa-door-closed"></i>502</a></li>
-                                <li><a href="quartos.php?quarto=503"><i class="fa-solid fa-door-closed"></i>503</a></li>
-                                <li><a href="quartos.php?quarto=504"><i class="fa-solid fa-door-closed"></i>504</a></li>
-                                <li><a href="quartos.php?quarto=505"><i class="fa-solid fa-door-closed"></i>505</a></li>
-                                <li><a href="quartos.php?quarto=506"><i class="fa-solid fa-door-closed"></i>506</a></li>
-                                <li><a href="quartos.php?quarto=507"><i class="fa-solid fa-door-closed"></i>507</a></li>
-                                <li><a href="quartos.php?quarto=508"><i class="fa-solid fa-door-closed"></i>508</a></li>
-                                <li><a href="quartos.php?quarto=509"><i class="fa-solid fa-door-closed"></i>509</a></li>
-                                <li><a href="quartos.php?quarto=510"><i class="fa-solid fa-door-closed"></i>510</a></li>
-                                <li><a href="quartos.php?quarto=511"><i class="fa-solid fa-door-closed"></i>511</a></li>
-                                <li><a href="quartos.php?quarto=512"><i class="fa-solid fa-door-closed"></i>512</a></li>
-                                <li><a href="lavanderia"><i class="fa-solid fa-soap"></i>Lavanderia</a></li>
-                                <li><a href="oficio_chefia"><i class="fa-solid fa-briefcase"></i>Ofício Housekeeping chefia</a></li>
-                            </ul>
-                        </li>
+                    <li><a href="#"><i class="fa-solid fa-hotel"></i>5º Andar</a>
+                        <ul>
+                            <li><a href="quartos.php?quarto=501"><i class="fa-solid fa-door-closed"></i>501</a></li>
+                            <li><a href="quartos.php?quarto=502"><i class="fa-solid fa-door-closed"></i>502</a></li>
+                            <li><a href="quartos.php?quarto=503"><i class="fa-solid fa-door-closed"></i>503</a></li>
+                            <li><a href="quartos.php?quarto=504"><i class="fa-solid fa-door-closed"></i>504</a></li>
+                            <li><a href="quartos.php?quarto=505"><i class="fa-solid fa-door-closed"></i>505</a></li>
+                            <li><a href="quartos.php?quarto=506"><i class="fa-solid fa-door-closed"></i>506</a></li>
+                            <li><a href="quartos.php?quarto=507"><i class="fa-solid fa-door-closed"></i>507</a></li>
+                            <li><a href="quartos.php?quarto=508"><i class="fa-solid fa-door-closed"></i>508</a></li>
+                            <li><a href="quartos.php?quarto=509"><i class="fa-solid fa-door-closed"></i>509</a></li>
+                            <li><a href="quartos.php?quarto=510"><i class="fa-solid fa-door-closed"></i>510</a></li>
+                            <li><a href="quartos.php?quarto=511"><i class="fa-solid fa-door-closed"></i>511</a></li>
+                            <li><a href="quartos.php?quarto=512"><i class="fa-solid fa-door-closed"></i>512</a></li>
+                            <li><a href="lavanderia"><i class="fa-solid fa-soap"></i>Lavanderia</a></li>
+                            <li><a href="oficio_chefia"><i class="fa-solid fa-briefcase"></i>Ofício Housekeeping chefia</a></li>
+                        </ul>
+                    </li>
 
-                        <li><a href="#"><i class="fa-solid fa-hotel"></i>6º Andar</a>
-                            <ul>
-                                <li><a href="quartos.php?quarto=601"><i class="fa-solid fa-door-closed"></i>601</a></li>
-                                <li><a href="quartos.php?quarto=602"><i class="fa-solid fa-door-closed"></i>602</a></li>
-                                <li><a href="quartos.php?quarto=603"><i class="fa-solid fa-door-closed"></i>603</a></li>
-                                <li><a href="quartos.php?quarto=604"><i class="fa-solid fa-door-closed"></i>604</a></li>
-                                <li><a href="quartos.php?quarto=605"><i class="fa-solid fa-door-closed"></i>605</a></li>
-                                <li><a href="quartos.php?quarto=606"><i class="fa-solid fa-door-closed"></i>606</a></li>
-                                <li><a href="quartos.php?quarto=607"><i class="fa-solid fa-door-closed"></i>607</a></li>
-                                <li><a href="quartos.php?quarto=608"><i class="fa-solid fa-door-closed"></i>608</a></li>
-                                <li><a href="area_tecnica"><i class="fa-solid fa-screwdriver-wrench"></i>Área Técnica</a></li>
-                                <li><a href="oficio_6"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </li>
-                <li><a href="#"><i class="fa-solid fa-clipboard-list"></i> Apontamentos</a>
-                    <ul>
-                        <li><a href="legionella.php"><i class="fa-solid fa-shield-heart"></i>Medidas de prevenção a Legionella</a></li>
-                        <li><a href="gas.php"><i class="fa-solid fa-fire-flame-simple"></i>Leitura de gás</a></li>
-                        <li><a href="filtros_hvac.php"><i class="fa-solid fa-wind"></i>Arciteg - Manutenção de filtros HVAC</a></li>
-                        <li><a href="sensor_incendio.php"><i class="fa-solid fa-bell"></i>Synclore - Manutenção de sensores de incêndio</a></li>
-        				<li><a href="elevadores.php"><i class="fa-solid fa-elevator"></i>Enor - Manutenção de elevadores</a></li>
-						<li><a href="pragas.php"><i class="fa-solid fa-bug"></i>Prev & control - Controle de pragas</a></li>
-                        <li><a href="extintores.php"><i class="fa-solid fa-fire-extinguisher"></i>100 Fogo - Inspeção de extintores</a></li>
-                        <li><a href="maquinas.php"><i class="fa-solid fa-gears"></i>Inspeção de máquinas</a></li>
-                    </ul>
-                </li>
-                <li><a href="galeria.php"><i class="fas fa-image"></i> Galeria</a></li>
-                <li><a href="config.php"><i class="fa-solid fa-gear"></i><span> Configurações</span></a></li>
-            </ul>
-        `;
-        /*if (nomeUsuario === "Wagner Cardoso") {  
-        html += `<li><a href="teste.php">🔑 Teste</a></li>`;
-        }*/
-        container.innerHTML = html; 
-                
-        /* ========================================
-        TEXTO DESLIZANTE — PREPARAÇÃO E MEDIÇÃO
-        ======================================== */
+                    <li><a href="#"><i class="fa-solid fa-hotel"></i>6º Andar</a>
+                        <ul>
+                            <li><a href="quartos.php?quarto=601"><i class="fa-solid fa-door-closed"></i>601</a></li>
+                            <li><a href="quartos.php?quarto=602"><i class="fa-solid fa-door-closed"></i>602</a></li>
+                            <li><a href="quartos.php?quarto=603"><i class="fa-solid fa-door-closed"></i>603</a></li>
+                            <li><a href="quartos.php?quarto=604"><i class="fa-solid fa-door-closed"></i>604</a></li>
+                            <li><a href="quartos.php?quarto=605"><i class="fa-solid fa-door-closed"></i>605</a></li>
+                            <li><a href="quartos.php?quarto=606"><i class="fa-solid fa-door-closed"></i>606</a></li>
+                            <li><a href="quartos.php?quarto=607"><i class="fa-solid fa-door-closed"></i>607</a></li>
+                            <li><a href="quartos.php?quarto=608"><i class="fa-solid fa-door-closed"></i>608</a></li>
+                            <li><a href="area_tecnica"><i class="fa-solid fa-screwdriver-wrench"></i>Área Técnica</a></li>
+                            <li><a href="oficio_6"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+            <li><a href="#"><i class="fa-solid fa-clipboard-list"></i> Apontamentos</a>
+                <ul>
+                    <li><a href="legionella.php"><i class="fa-solid fa-shield-heart"></i>Medidas de prevenção a Legionella</a></li>
+                    <li><a href="gas.php"><i class="fa-solid fa-fire-flame-simple"></i>Leitura de gás</a></li>
+                    <li><a href="filtros_hvac.php"><i class="fa-solid fa-wind"></i>Arciteg - Manutenção de filtros HVAC</a></li>
+                    <li><a href="sensor_incendio.php"><i class="fa-solid fa-bell"></i>Synclore - Manutenção de sensores de incêndio</a></li>
+                    <li><a href="elevadores.php"><i class="fa-solid fa-elevator"></i>Enor - Manutenção de elevadores</a></li>
+                    <li><a href="pragas.php"><i class="fa-solid fa-bug"></i>Prev & control - Controle de pragas</a></li>
+                    <li><a href="extintores.php"><i class="fa-solid fa-fire-extinguisher"></i>100 Fogo - Inspeção de extintores</a></li>
+                    <li><a href="maquinas.php"><i class="fa-solid fa-gears"></i>Inspeção de máquinas</a></li>
+                </ul>
+            </li>
+            <li><a href="galeria.php"><i class="fas fa-image"></i> Galeria</a></li>
+            <li><a href="config.php"><i class="fa-solid fa-gear"></i><span> Configurações</span></a></li>
+        </ul>
+    `;
+    /*if (nomeUsuario === "Wagner Cardoso") {  
+    html += `<li><a href="teste.php">🔑 Teste</a></li>`;
+    }*/
+    container.innerHTML = html; 
+            
+    /* ========================================
+    TEXTO DESLIZANTE — PREPARAÇÃO E MEDIÇÃO
+    ======================================== */
 
-        container._observadorTextoMenu?.disconnect();
+    container._observadorTextoMenu?.disconnect();
 
-        container.querySelectorAll('a').forEach(link => {
+    container.querySelectorAll('a').forEach(link => {
 
-            // Junta todos os nós de texto, preservando os ícones.
-            const textos = Array.from(link.childNodes)
-                .filter(no =>
-                    no.nodeType === Node.TEXT_NODE &&
-                    no.textContent.trim() !== ''
-                );
+        // Junta todos os nós de texto, preservando os ícones.
+        const textos = Array.from(link.childNodes)
+            .filter(no =>
+                no.nodeType === Node.TEXT_NODE &&
+                no.textContent.trim() !== ''
+            );
 
-            textos.forEach(no => {
-                const janela = document.createElement('span');
-                janela.className = 'menu-texto';
+        textos.forEach(no => {
+            const janela = document.createElement('span');
+            janela.className = 'menu-texto';
 
-                const movel = document.createElement('span');
-                movel.className = 'menu-texto-movel';
-                movel.textContent = no.textContent.trim();
+            const movel = document.createElement('span');
+            movel.className = 'menu-texto-movel';
+            movel.textContent = no.textContent.trim();
 
-                janela.appendChild(movel);
-                no.replaceWith(janela);
-            });
-
-            // Compatibilidade com o span de Configurações.
-            link.querySelectorAll(':scope > span:not(.menu-texto)').forEach(span => {
-                const janela = document.createElement('span');
-                janela.className = 'menu-texto';
-
-                const movel = document.createElement('span');
-                movel.className = 'menu-texto-movel';
-                movel.textContent = span.textContent.trim();
-
-                janela.appendChild(movel);
-                span.replaceWith(janela);
-            });
+            janela.appendChild(movel);
+            no.replaceWith(janela);
         });
 
-        function atualizarTextosDeslizantes() {
+        // Compatibilidade com o span de Configurações.
+        link.querySelectorAll(':scope > span:not(.menu-texto)').forEach(span => {
+            const janela = document.createElement('span');
+            janela.className = 'menu-texto';
 
-            container.querySelectorAll('a > .menu-texto').forEach(janela => {
+            const movel = document.createElement('span');
+            movel.className = 'menu-texto-movel';
+            movel.textContent = span.textContent.trim();
 
-                const movel = janela.querySelector('.menu-texto-movel');
-                if (!movel) return;
-
-                janela.classList.remove('texto-deslizante-ativo');
-                movel.style.animation = 'none';
-
-                const larguraJanela = janela.clientWidth;
-                const larguraTexto = movel.scrollWidth;
-
-                if (larguraJanela > 0 && larguraTexto > larguraJanela + 3) {
-
-                    const distancia = larguraJanela - larguraTexto;
-
-                    janela.style.setProperty(
-                        '--menu-deslocamento-texto',
-                        `${distancia}px`
-                    );
-
-                    janela.classList.add('texto-deslizante-ativo');
-
-                } else {
-
-                    janela.classList.remove('texto-deslizante-ativo');
-                    janela.style.removeProperty('--menu-deslocamento-texto');
-                }
-
-                movel.style.removeProperty('animation');
-            });
-        }
-
-        if ('ResizeObserver' in window) {
-
-            const observador = new ResizeObserver(() => {
-                atualizarTextosDeslizantes();
-            });
-
-            observador.observe(container);
-
-            container.querySelectorAll('.menu-texto').forEach(janela => {
-                observador.observe(janela);
-            });
-
-            container._observadorTextoMenu = observador;
-        }
-
-        window.addEventListener('resize', atualizarTextosDeslizantes);
-
-        requestAnimationFrame(() => {
-            requestAnimationFrame(atualizarTextosDeslizantes);
+            janela.appendChild(movel);
+            span.replaceWith(janela);
         });
-
-    }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            let nivelAcesso = 'visitante'; // valor padrão
-
-            fetch('php/obter_nivel.php')
-                .then(res => res.json())
-                .then(data => {
-                    nivelAcesso = data.nivel;
-                    menuNav(); // só chama o menu depois de saber o nível
-                })
-                .catch(err => {
-                    console.error("Erro ao obter nível de acesso:", err);
-                    menuNav(); // ainda assim chama, com menu mínimo
-                });
-        //menuNav();
-
-        const main = document.getElementById('main');
-        const pathname = window.location.pathname;
-        const isIndex = pathname.includes('quartos.php') || pathname === '/';
-        const isQuartos = pathname.includes('quartos.php');
-
-        const params = new URLSearchParams(window.location.search);
-        const quartoId = params.get('quarto');
-
-        // Se estiver na quartos.php com parâmetro, carrega quartos.php dinamicamente
-        if (quartoId && isIndex && main) {
-            fetch('/quartos.php')
-                .then(res => res.text())
-                .then(html => {
-                    main.innerHTML = html;
-
-                    const script = document.createElement('script');
-                    script.src = '/js/quartos.js';
-                    script.onload = () => {
-                        if (typeof inicializarQuartos === 'function') {
-                            inicializarQuartos(quartoId);
-                        }
-                    };
-                    document.body.appendChild(script);
-                })
-                .catch(err => console.error('Erro ao carregar quartos.php:', err));
-        }
-
-        // Se já estiver na quartos.php, só inicializa diretamente
-        if (quartoId && isQuartos) {
-            const script = document.createElement('script');
-            script.src = '/js/quartos.js';
-            script.onload = () => {
-                if (typeof inicializarQuartos === 'function') {
-                    inicializarQuartos(quartoId);
-                }
-            };
-            document.body.appendChild(script);
-        }
     });
 
-// --- MENU INFERIOR (apenas no mobile) ---
-    function mobileNav() {
-        if (window.innerWidth > 768) return; // só mostra em telas pequenas
-        if (document.querySelector(".mobile-nav")) return; // já existe
+    function atualizarTextosDeslizantes() {
 
-        const nav = document.createElement("nav");
-        nav.className = "mobile-nav";
+        container.querySelectorAll('a > .menu-texto').forEach(janela => {
 
-        const pathname = window.location.pathname;
+            const movel = janela.querySelector('.menu-texto-movel');
+            if (!movel) return;
 
-        function isActive(page) {
-            return pathname.includes(page) ? "active" : "";
-        }
+            janela.classList.remove('texto-deslizante-ativo');
+            movel.style.animation = 'none';
 
-        // Detecta se a página atual é uma das de apontamentos
-        const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php"];
-        const isApontamentoActive = apontPages.some(p => pathname.includes(p));
+            const larguraJanela = janela.clientWidth;
+            const larguraTexto = movel.scrollWidth;
 
-        nav.innerHTML = `
-            <a href="manutencoes.php" class="${isActive("manutencoes.php")}">
-            <i class="fa-solid fa-screwdriver-wrench"></i><span>Manutenções</span>
-            </a>
-            <a href="inspecao.php" class="${isActive("inspecao.php")}">
-            <i class="fa-solid fa-clipboard-check"></i><span>Inspeções</span>
-            </a>
-            <a href="quartos.php" class="${isActive("quartos.php")}">
-            <i class="fa-solid fa-bed"></i><span>Status</span>
-            </a>
-            <div class="apontamentos-menu ${isApontamentoActive ? "pagina-ativa" : ""}">
-            <button id="apontBtn" type="button">
-                <i class="fa-solid fa-clipboard-list"></i>
-                <span>Apontamentos</span>
-            </button>
+            if (larguraJanela > 0 && larguraTexto > larguraJanela + 3) {
 
-            <div class="apontamentos-dropdown">
-                <a href="legionella.php" class="${isActive("legionella.php")}">Legionella</a>
-                <a href="gas.php" class="${isActive("gas.php")}">Gás</a>
-                <a href="filtros_hvac.php" class="${isActive("filtros_hvac.php")}">Filtros HVAC</a>
-                <a href="sensor_incendio.php" class="${isActive("sensor_incendio.php")}">Sensores</a>
-                <a href="elevadores.php" class="${isActive("elevadores.php")}">Elevadores</a>
-                <a href="pragas.php" class="${isActive("pragas.php")}">Pragas</a>
-                <a href="extintores.php" class="${isActive("extintores.php")}">Extintores</a>
-                <a href="maquinas.php" class="${isActive("maquinas.php")}">Máquinas</a>
-            </div>
-            </div>
-            <a href="galeria.php"class="${isActive("galeria.php")}">
-            <i class="fas fa-image"></i><span>Galeria</span></a>
-            <a href="config.php"class="${isActive("config.php")}">
-            <i class="fa-solid fa-gear"></i><span>Config</span>
-            </a>
-        `;
+                const distancia = larguraJanela - larguraTexto;
 
-        document.body.appendChild(nav);
+                janela.style.setProperty(
+                    '--menu-deslocamento-texto',
+                    `${distancia}px`
+                );
+
+                janela.classList.add('texto-deslizante-ativo');
+
+            } else {
+
+                janela.classList.remove('texto-deslizante-ativo');
+                janela.style.removeProperty('--menu-deslocamento-texto');
+            }
+
+            movel.style.removeProperty('animation');
+        });
     }
 
+    if ('ResizeObserver' in window) {
 
-    document.addEventListener("DOMContentLoaded", () => {
+        const observador = new ResizeObserver(() => {
+            atualizarTextosDeslizantes();
+        });
+
+        observador.observe(container);
+
+        container.querySelectorAll('.menu-texto').forEach(janela => {
+            observador.observe(janela);
+        });
+
+        container._observadorTextoMenu = observador;
+    }
+
+    window.addEventListener('resize', atualizarTextosDeslizantes);
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(atualizarTextosDeslizantes);
+    });
+
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+        let nivelAcesso = 'visitante'; // valor padrão
+
+        fetch('php/obter_nivel.php')
+            .then(res => res.json())
+            .then(data => {
+                nivelAcesso = data.nivel;
+                menuNav(); // só chama o menu depois de saber o nível
+            })
+            .catch(err => {
+                console.error("Erro ao obter nível de acesso:", err);
+                menuNav(); // ainda assim chama, com menu mínimo
+            });
+    //menuNav();
+
+    const main = document.getElementById('main');
+    const pathname = window.location.pathname;
+    const isIndex = pathname.includes('quartos.php') || pathname === '/';
+    const isQuartos = pathname.includes('quartos.php');
+
+    const params = new URLSearchParams(window.location.search);
+    const quartoId = params.get('quarto');
+
+    // Se estiver na quartos.php com parâmetro, carrega quartos.php dinamicamente
+    if (quartoId && isIndex && main) {
+        fetch('/quartos.php')
+            .then(res => res.text())
+            .then(html => {
+                main.innerHTML = html;
+
+                const script = document.createElement('script');
+                script.src = '/js/quartos.js';
+                script.onload = () => {
+                    if (typeof inicializarQuartos === 'function') {
+                        inicializarQuartos(quartoId);
+                    }
+                };
+                document.body.appendChild(script);
+            })
+            .catch(err => console.error('Erro ao carregar quartos.php:', err));
+    }
+
+    // Se já estiver na quartos.php, só inicializa diretamente
+    if (quartoId && isQuartos) {
+        const script = document.createElement('script');
+        script.src = '/js/quartos.js';
+        script.onload = () => {
+            if (typeof inicializarQuartos === 'function') {
+                inicializarQuartos(quartoId);
+            }
+        };
+        document.body.appendChild(script);
+    }
+});
+
+// --- MENU INFERIOR (apenas no mobile) ---
+function mobileNav() {
+    if (window.innerWidth > 768) return; // só mostra em telas pequenas
+    if (document.querySelector(".mobile-nav")) return; // já existe
+
+    const nav = document.createElement("nav");
+    nav.className = "mobile-nav";
+
+    const pathname = window.location.pathname;
+
+    function isActive(page) {
+        return pathname.includes(page) ? "active" : "";
+    }
+
+    // Detecta se a página atual é uma das de apontamentos
+    const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php"];
+    const isApontamentoActive = apontPages.some(p => pathname.includes(p));
+
+    nav.innerHTML = `
+        <a href="manutencoes.php" class="${isActive("manutencoes.php")}">
+        <i class="fa-solid fa-screwdriver-wrench"></i><span>Manutenções</span>
+        </a>
+        <a href="inspecao.php" class="${isActive("inspecao.php")}">
+        <i class="fa-solid fa-clipboard-check"></i><span>Inspeções</span>
+        </a>
+        <a href="quartos.php" class="${isActive("quartos.php")}">
+        <i class="fa-solid fa-bed"></i><span>Status</span>
+        </a>
+        <div class="apontamentos-menu ${isApontamentoActive ? "pagina-ativa" : ""}">
+        <button id="apontBtn" type="button">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>Apontamentos</span>
+        </button>
+
+        <div class="apontamentos-dropdown">
+            <a href="legionella.php" class="${isActive("legionella.php")}">Legionella</a>
+            <a href="gas.php" class="${isActive("gas.php")}">Gás</a>
+            <a href="filtros_hvac.php" class="${isActive("filtros_hvac.php")}">Filtros HVAC</a>
+            <a href="sensor_incendio.php" class="${isActive("sensor_incendio.php")}">Sensores</a>
+            <a href="elevadores.php" class="${isActive("elevadores.php")}">Elevadores</a>
+            <a href="pragas.php" class="${isActive("pragas.php")}">Pragas</a>
+            <a href="extintores.php" class="${isActive("extintores.php")}">Extintores</a>
+            <a href="maquinas.php" class="${isActive("maquinas.php")}">Máquinas</a>
+        </div>
+        </div>
+        <a href="galeria.php"class="${isActive("galeria.php")}">
+        <i class="fas fa-image"></i><span>Galeria</span></a>
+        <a href="config.php"class="${isActive("config.php")}">
+        <i class="fa-solid fa-gear"></i><span>Config</span>
+        </a>
+    `;
+
+    document.body.appendChild(nav);
+}
+
+
+document.addEventListener("DOMContentLoaded", () => {
     mobileNav();
 
     const apontBtn = document.getElementById("apontBtn");
@@ -1077,7 +1076,7 @@ function mostrarMensagem(texto, tipo = "success") {
     toggleBtn();
     
     });
-
+/*
 //Botões na top-bar
     /**
  * Insere dinamicamente um botão na barra superior (.top-bar)
@@ -1088,6 +1087,7 @@ function mostrarMensagem(texto, tipo = "success") {
  * @param {Function} options.callback - Função a executar no clique
  * @param {string} [options.posicao="inicio"] - Onde inserir: "inicio", "fim" ou "antesCadastro"
  */
+/*
     function inserirBotaoNaTopBar({ icone, titulo, callback, posicao = "inicio" }) {
     const topbar = document.querySelector(".top-bar");
     if (!topbar) {
@@ -1397,7 +1397,7 @@ function imprimirTabelaVisivel() {
         };
     }
 }
-
+*/
 //Compressão de imagens
     (function () {
     const DEFAULTS = {
@@ -2238,32 +2238,48 @@ tabela.addEventListener("dblclick", e => {
 
         const select = document.createElement("select");
 
+        let encontrou = false;
 
         options.forEach(opcao => {
 
+            const valor = typeof opcao === "object"
+                ? opcao.value
+                : opcao;
+
+            const texto = typeof opcao === "object"
+                ? opcao.label
+                : opcao;
+
             const option = document.createElement("option");
 
-            option.value = opcao;
+            option.value = valor;
+            option.text = texto;
 
-            option.text = opcao;
-
-
-            if (opcao === selected) {
-
+            if (String(valor) === String(selected)) {
                 option.selected = true;
-
+                encontrou = true;
             }
-
 
             select.appendChild(option);
 
         });
 
+        // Mantém empresas personalizadas já cadastradas
+        if (selected && !encontrou) {
+
+            const option = document.createElement("option");
+
+            option.value = selected;
+            option.text = selected;
+            option.selected = true;
+
+            select.appendChild(option);
+
+        }
 
         return select;
 
     },
-
 
     // =====================================================
     // CONVERTER DATA VISUAL PARA INPUT DATE
@@ -2912,11 +2928,6 @@ fecharComEsc(e) {
 
 };
 
-
-// =====================================================
-// EXCLUIR DADOS
-// =====================================================
-
 // =====================================================
 // SELEÇÃO DE LINHAS - MOTOR GENÉRICO
 // =====================================================
@@ -3084,6 +3095,104 @@ const selecaoTabela = {
     }
 
 };
+
+// =====================================================
+// EXCLUSÃO GLOBAL DE REGISTROS
+// =====================================================
+
+async function excluirRegistros(config) {
+
+    console.log("CONFIG RECEBIDA:", config);
+    console.log("IDS RECEBIDOS:", config.ids);
+    const {
+        ids,
+        url,
+        mensagem = "registros",
+        recarregar = null
+    } = config;
+
+    // Normaliza os IDs
+    const idsValidos = [...new Set(
+        (Array.isArray(ids) ? ids : [ids])
+            .map(Number)
+            .filter(id => Number.isInteger(id) && id > 0)
+    )];
+
+    if (idsValidos.length === 0) {
+        mostrarMensagem("Nenhum registro válido selecionado.", "erro");
+        return;
+    }
+
+    if (!confirm(
+        `Deseja realmente excluir ${idsValidos.length} ${mensagem}?`
+    )) {
+        return;
+    }
+
+    try {
+
+        const resposta = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                ids: idsValidos
+            })
+        });
+
+        const texto = await resposta.text();
+
+        console.log("STATUS HTTP:", resposta.status);
+        console.log("RESPOSTA DO PHP:", texto);
+
+        let dados;
+
+        try {
+            dados = JSON.parse(texto);
+        } catch (erro) {
+            throw new Error("O PHP não retornou um JSON válido. Confira o console.");
+        }
+
+        console.log("DADOS RECEBIDOS:", dados);
+
+        if (!resposta.ok || !dados.success) {
+            throw new Error(
+                dados.message || `Erro HTTP ${resposta.status}`
+            );
+        }
+
+        if (!resposta.ok || !dados.success) {
+            throw new Error(
+                dados.message || "Erro ao excluir registros."
+            );
+        }
+
+        mostrarMensagem(
+            dados.message || "Registros excluídos com sucesso!",
+            "sucesso"
+        );
+
+        // Atualiza a tabela
+        if (typeof recarregar === "function") {
+            await recarregar();
+        }
+
+        // Limpa a seleção
+        selecaoTabela.limparSelecao();
+
+    } catch (erro) {
+
+        console.error("Erro ao excluir registros:", erro);
+
+        mostrarMensagem(
+            erro.message || "Erro ao excluir registros.",
+            "erro"
+        );
+
+    }
+
+}
 
 // =====================================================
 // FILTROS
