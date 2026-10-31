@@ -254,15 +254,15 @@ async function carregarHistoricoGas() {
             buttons: [
                         {
                             text: `
-                                        <span class="icone-botao">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                                <path d="M4 7h16M7 12h10m-7 5h4"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    stroke-width="2"
-                                                    stroke-linecap="round"/>
-                                            </svg>
-                                        </span>
+                                    <span class="icone-botao">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M4 7h16M7 12h10m-7 5h4"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"/>
+                                        </svg>
+                                    </span>
                                     `,
                             className: "btn-filtros-datatables",
                             attr: {

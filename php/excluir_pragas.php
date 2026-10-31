@@ -1,81 +1,153 @@
+
 <?php
-header('Content-Type: application/json');
-require_once __DIR__ . '/conexao.php';
+
 session_start();
+
+header("Content-Type: application/json; charset=utf-8");
+
+require_once "conexao.php";
 require_once "log.php";
+
 $usuarioId = $_SESSION['usuario_id'] ?? 0;
 $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
 
-
 try {
-    // Verifica se a conexão com o banco está ativa
-    if (!$pdo) {
-        throw new Exception("Erro na conexão com o banco de dados");
+
+    // =========================================
+    // RECEBER IDS DO JSON
+    // =========================================
+
+    $dados = json_decode(file_get_contents("php://input"), true);
+
+    $ids = $dados['ids'] ?? [];
+
+    if (!is_array($ids) || empty($ids)) {
+        throw new Exception("Nenhum registro foi informado.");
     }
 
-    // Pega o ID da URL (GET) em vez do corpo (POST) para compatibilidade com o fetch do JavaScript
-    $id = $_GET['id'] ?? null;
+    $ids = array_values(array_unique(
+        array_filter(
+            array_map('intval', $ids),
+            fn($id) => $id > 0
+        )
+    ));
 
-    if (!$id || !is_numeric($id)) {
-        throw new Exception("ID inválido ou não fornecido");
+    if (empty($ids)) {
+        throw new Exception("ID inválido ou não fornecido.");
     }
 
-    // Prepara e executa a exclusão
-    $stmtBusca = $pdo->prepare("SELECT motivo, tipo, imagem FROM pragas WHERE id = :id");
-    $stmtBusca->bindParam(':id', $id, PDO::PARAM_INT);
-    $stmtBusca->execute();
+    // =========================================
+    // BUSCAR REGISTROS
+    // =========================================
 
-    $pragas = $stmtBusca->fetch(PDO::FETCH_ASSOC);
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
 
-    if (!$pragas) {
-        throw new Exception("Registro não encontrado");
-    }
+    $stmtBusca = $pdo->prepare("
+        SELECT id, motivo, tipo, imagem
+        FROM pragas
+        WHERE id IN ($placeholders)
+    ");
 
-    $motivo = $pragas['motivo'] ?? '';
-    $tipo = $pragas['tipo'] ?? '';
-    
-    if (!empty($pragas['imagem'])) {
-        $caminho = __DIR__ . "/../" . $pragas['imagem'];
-    }
-    if (file_exists($caminho)) {
-        unlink($caminho);
-    }
-    $stmt = $pdo->prepare("DELETE FROM pragas WHERE id = :id");
-    $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-    
-    if (!$stmt->execute()) {
-        $errorInfo = $stmt->errorInfo();
-        throw new Exception("Erro ao executar a exclusão: " . $errorInfo[2]);
+    $stmtBusca->execute($ids);
+
+    $registros = $stmtBusca->fetchAll(PDO::FETCH_ASSOC);
+
+    if (empty($registros)) {
+        throw new Exception("Nenhum registro encontrado.");
     }
 
-    // Verifica se alguma linha foi afetada
-    if ($stmt->rowCount() === 0) {
-        throw new Exception("Nenhuma inspeção encontrada com o ID fornecido");
+    // =========================================
+    // EXCLUIR REGISTROS
+    // =========================================
+
+    $pdo->beginTransaction();
+
+    $stmtExcluir = $pdo->prepare("
+        DELETE FROM pragas
+        WHERE id = ?
+    ");
+
+    foreach ($registros as $registro) {
+
+        $stmtExcluir->execute([$registro['id']]);
+
+        if ($stmtExcluir->rowCount() !== 1) {
+            throw new Exception(
+                "Não foi possível excluir o registro ID " . $registro['id']
+            );
+        }
+
+        registrarLog(
+            $pdo,
+            $usuarioId,
+            $nome,
+            "DELETE",
+            "Apontamentos - Controle de pragas",
+            "deletou a inspeção de pragas " .
+            ($registro['motivo'] ?? '') .
+            " do tipo " .
+            ($registro['tipo'] ?? '') . "."
+        );
     }
-    registrarLog(
-        $pdo,
-        $usuarioId,
-        $nome,
-        "DELETE",
-        "Apontamentos - Controle de pragas",
-        "deletou a inspeção de pragas $motivo do tipo $tipo."
-    );
-    
-    // Retorna sucesso
+
+    $pdo->commit();
+
+    // =========================================
+    // REMOVER IMAGENS
+    // =========================================
+
+    $pasta = realpath(__DIR__ . '/../imagens/pragas');
+
+    foreach ($registros as $registro) {
+
+        $imagem = $registro['imagem'] ?? '';
+
+        if (
+            $pasta &&
+            str_starts_with($imagem, 'imagens/pragas/') &&
+            !str_contains($imagem, '..') &&
+            !str_contains($imagem, '\\')
+        ) {
+
+            $arquivo = realpath(__DIR__ . '/../' . $imagem);
+
+            if (
+                $arquivo &&
+                is_file($arquivo) &&
+                dirname($arquivo) === $pasta
+            ) {
+                @unlink($arquivo);
+            }
+        }
+    }
+
+    // =========================================
+    // RESPOSTA
+    // =========================================
+
+    $quantidade = count($registros);
+
     echo json_encode([
-        'success' => true,
-        'message' => 'Inspeção excluída'
-    ]);
+        "success" => true,
+        "sucesso" => true,
+        "message" => $quantidade . " registro(s) excluído(s) com sucesso!",
+        "mensagem" => $quantidade . " registro(s) excluído(s) com sucesso!"
+    ], JSON_UNESCAPED_UNICODE);
 
-} catch (PDOException $e) {
+} catch (Throwable $e) {
+
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    error_log("Erro ao excluir pragas: " . $e->getMessage());
+
     echo json_encode([
-        'success' => false,
-        'error' => 'Erro no banco de dados: ' . $e->getMessage()
-    ]);
-} catch (Exception $e) {
-    echo json_encode([
-        'success' => false,
-        'error' => $e->getMessage()
-    ]);
+        "success" => false,
+        "sucesso" => false,
+        "message" => $e->getMessage(),
+        "mensagem" => $e->getMessage()
+    ], JSON_UNESCAPED_UNICODE);
 }
+
 ?>

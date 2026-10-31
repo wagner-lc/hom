@@ -2102,7 +2102,6 @@ tabela.addEventListener("dblclick", e => {
             lista
         );
 
-
         try {
 
             const resposta = await fetch(
@@ -2628,6 +2627,7 @@ abrir(config) {
 
     const form = modal.querySelector("#formModalGatman");
     const botaoSalvar = form.querySelector('[data-acao="salvar"]');
+    this.configurarCampoOutro(form);
 
     // Atualiza os campos condicionais
     const atualizarCondicionais = () => {
@@ -2703,16 +2703,54 @@ abrir(config) {
         let dados;
 
         if (formularioTemArquivo) {
-            // Mantém o arquivo original para o envio ao PHP
+
             dados = new FormData(form);
+
         } else {
-            // Preserva o funcionamento dos outros modais
+
             dados = {};
 
             new FormData(form).forEach((valor, campo) => {
                 dados[campo] = valor;
             });
+
         }
+
+
+        // =================================================
+        // SUBSTITUIR VALOR "OUTRO" PELO TEXTO INFORMADO
+        // =================================================
+
+        form.querySelectorAll("[data-campo-outro]").forEach(campo => {
+
+            const idPrincipal = campo.dataset.campoPrincipal;
+            const valorOutro = campo.dataset.valorOutro;
+
+            const select = form.elements.namedItem(idPrincipal);
+
+            const input = campo.querySelector("[data-input-outro]");
+
+            if (!select || !input) {
+                return;
+            }
+
+            if (select.value === valorOutro) {
+
+                const valorPersonalizado = input.value.trim();
+
+                if (dados instanceof FormData) {
+
+                    dados.set(select.name, valorPersonalizado);
+
+                } else {
+
+                    dados[select.name] = valorPersonalizado;
+
+                }
+
+            }
+
+        });
 
 
         try {
@@ -2766,9 +2804,12 @@ abrir(config) {
 
 
 criarCampos(campos) {
+
     return campos.map(campo => {
+
         const id = escaparHTML(campo.id);
         const nome = escaparHTML(campo.nome || campo.id);
+
         const label = campo.label
             ? `<label for="${id}">${escaparHTML(campo.label)}</label>`
             : "";
@@ -2779,19 +2820,65 @@ criarCampos(campos) {
 
         const condicional = campo.mostrarQuando
             ? `data-condicional
-            data-campo-controle="${escaparHTML(campo.mostrarQuando.campo)}"
-            data-valor-controle="${escaparHTML(campo.mostrarQuando.valor)}"
-            hidden`
+               data-campo-controle="${escaparHTML(campo.mostrarQuando.campo)}"
+               data-valor-controle="${escaparHTML(campo.mostrarQuando.valor)}"
+               hidden`
             : "";
 
         const valor = escaparHTML(campo.value || "");
         const placeholder = escaparHTML(campo.placeholder || "");
 
-        // Campo de texto longo
+        // =================================================
+        // CAMPO COMPLEMENTAR "OUTRO"
+        // =================================================
+
+        const criarCampoOutro = () => {
+
+            if (!campo.outro) {
+                return "";
+            }
+
+            const outro = campo.outro;
+
+            const idOutro = `${id}_outro`;
+
+            return `
+                <div
+                    class="campo-form"
+                    data-campo-outro
+                    data-campo-principal="${id}"
+                    data-valor-outro="${escaparHTML(outro.valor)}"
+                    hidden
+                >
+
+                    <label for="${idOutro}">
+                        ${escaparHTML(outro.label || "Especifique")}
+                    </label>
+
+                    <input
+                        type="text"
+                        id="${idOutro}"
+                        data-input-outro="${id}"
+                        placeholder="${escaparHTML(outro.placeholder || "Informe outro")}"
+                        ${outro.required === false ? "" : "required"}
+                    >
+
+                </div>
+            `;
+
+        };
+
+
+        // =================================================
+        // TEXTAREA
+        // =================================================
+
         if (campo.tipo === "textarea") {
+
             return `
                 <div class="campo-form" ${condicional}>
                     ${label}
+
                     <textarea
                         id="${id}"
                         name="${nome}"
@@ -2799,13 +2886,21 @@ criarCampos(campos) {
                         ${obrigatorio}
                         ${campo.required ? 'data-required="true"' : ""}
                     >${valor}</textarea>
+
                 </div>
             `;
+
         }
 
-        // Campo de seleção
+
+        // =================================================
+        // SELECT
+        // =================================================
+
         if (campo.tipo === "select") {
+
             const opcoes = (campo.opcoes || []).map(opcao => {
+
                 const valorOpcao = typeof opcao === "object"
                     ? opcao.value
                     : opcao;
@@ -2823,32 +2918,49 @@ criarCampos(campos) {
                         ${escaparHTML(textoOpcao)}
                     </option>
                 `;
+
             }).join("");
+
 
             return `
                 <div class="campo-form" ${condicional}>
+
                     ${label}
+
                     <select
                         id="${id}"
                         name="${nome}"
                         ${obrigatorio}
                         ${campo.required ? 'data-required="true"' : ""}
                     >
+
                         ${campo.placeholder
                             ? `<option value="">${placeholder}</option>`
                             : ""}
+
                         ${opcoes}
+
                     </select>
+
+                    ${criarCampoOutro()}
+
                 </div>
             `;
+
         }
 
-        // NOVO: campo para selecionar uma imagem
+
+        // =================================================
+        // ARQUIVO
+        // =================================================
+
         if (campo.tipo === "file") {
+
             const accept = escaparHTML(campo.accept || "image/*");
 
             return `
                 <div class="campo-form campo-arquivo">
+
                     ${label}
 
                     <input
@@ -2867,14 +2979,22 @@ criarCampos(campos) {
                         alt="Prévia da imagem selecionada"
                         hidden
                     >
+
                 </div>
             `;
+
         }
 
-        // Campos comuns: texto, data, número etc.
+
+        // =================================================
+        // CAMPOS COMUNS
+        // =================================================
+
         return `
             <div class="campo-form" ${condicional}>
+
                 ${label}
+
                 <input
                     type="${escaparHTML(campo.tipo || "text")}"
                     id="${id}"
@@ -2884,11 +3004,64 @@ criarCampos(campos) {
                     ${obrigatorio}
                     ${campo.required ? 'data-required="true"' : ""}
                 >
+
             </div>
         `;
+
     }).join("");
+
 },
 
+// =====================================================
+// CONFIGURAR CAMPOS "OUTRO"
+// =====================================================
+
+configurarCampoOutro(form) {
+
+    const atualizar = () => {
+
+        form.querySelectorAll("[data-campo-outro]").forEach(campo => {
+
+            const idPrincipal = campo.dataset.campoPrincipal;
+            const valorOutro = campo.dataset.valorOutro;
+
+            const select = form.elements.namedItem(idPrincipal);
+
+            const input = campo.querySelector("[data-input-outro]");
+
+            if (!select || !input) {
+                return;
+            }
+
+            const mostrar = select.value === valorOutro;
+
+            campo.hidden = !mostrar;
+
+            input.required = mostrar;
+
+            if (!mostrar) {
+                input.value = "";
+            }
+
+        });
+
+    };
+
+
+    // Mudança nas opções
+    form.addEventListener("change", e => {
+
+        if (e.target.matches("select")) {
+            atualizar();
+        }
+
+    });
+
+
+    // Estado inicial
+    atualizar();
+
+},
 
 escaparHTML(valor) {
 
@@ -3198,12 +3371,26 @@ async function excluirRegistros(config) {
 // FILTROS
 // =====================================================
 
+
 const filtrosGatman = {
 
     container: null,
     tabela: null,
     configuracao: [],
     aberto: false,
+
+    // IDs dos campos
+    ids: {
+        periodo: "filtroPeriodoGatman",
+        mes: "filtroMesGatman",
+        ano: "filtroAnoGatman",
+        tipo: "filtroTipoGatman",
+        local: "filtroLocalGatman",
+        usuario: "filtroUsuarioGatman",
+        status: "filtroStatusGatman",
+        setor: "filtroSetorGatman",
+        anexo: "filtroAnexoGatman"
+    },
 
     iniciar(config) {
 
@@ -3215,38 +3402,36 @@ const filtrosGatman = {
         this.configuracao = config.filtros || [];
 
         if (!this.container) {
+            console.warn("Filtros GatMan: container não encontrado.");
+            return;
+        }
 
-            console.warn(
-                "Filtros GatMan: container não encontrado."
-            );
-
+        if (!this.tabela) {
+            console.warn("Filtros GatMan: tabela não informada.");
             return;
         }
 
         this.renderizar();
-
         this.preencherOpcoes();
 
     },
 
+    // =====================================================
+    // RENDERIZAÇÃO
+    // =====================================================
 
     renderizar() {
 
         this.container.innerHTML = "";
 
-        if (this.configuracao.length === 0) {
-            return;
-        }
-
+        if (!this.configuracao.length) return;
 
         const cabecalho = document.createElement("div");
 
         cabecalho.className = "filtros-gatman-cabecalho";
 
         cabecalho.innerHTML = `
-            <span class="filtros-gatman-titulo">
-                Filtros
-            </span>
+            <span class="filtros-gatman-titulo">Filtros</span>
 
             <button
                 type="button"
@@ -3257,23 +3442,16 @@ const filtrosGatman = {
             </button>
         `;
 
-
         const campos = document.createElement("div");
-
         campos.className = "filtros-gatman-campos";
-
 
         this.configuracao.forEach(filtro => {
 
-            const campo =
-                this.criarFiltro(filtro);
+            const campo = this.criarFiltro(filtro);
 
-            if (campo) {
-                campos.appendChild(campo);
-            }
+            if (campo) campos.appendChild(campo);
 
         });
-
 
         const acoes = document.createElement("div");
 
@@ -3297,246 +3475,324 @@ const filtrosGatman = {
             </button>
         `;
 
-
-        this.container.appendChild(cabecalho);
-        this.container.appendChild(campos);
-        this.container.appendChild(acoes);
-
+        this.container.append(
+            cabecalho,
+            campos,
+            acoes
+        );
 
         this.adicionarEventos();
 
     },
 
+    // =====================================================
+    // CRIAÇÃO DOS CAMPOS
+    // =====================================================
 
     criarFiltro(filtro) {
 
-        const tipo =
-            typeof filtro === "string"
-                ? filtro
-                : filtro.tipo;
+        const tipo = typeof filtro === "string"
+            ? filtro
+            : filtro.tipo;
 
+        const id = this.ids[tipo];
 
-        const campo =
-            document.createElement("div");
+        if (!id) {
+            console.warn("Filtro GatMan desconhecido:", tipo);
+            return null;
+        }
 
-        campo.className =
-            "filtro-gatman";
+        const campo = document.createElement("div");
+        campo.className = "filtro-gatman";
 
+        const labels = {
+            periodo: "Período",
+            mes: "Mês",
+            ano: "Ano",
+            tipo: "Tipo",
+            local: "Local",
+            usuario: "Usuário",
+            status: "Status",
+            setor: "Setor",
+            anexo: "Anexos"
+        };
 
-        switch (tipo) {
+        const select = document.createElement("select");
+        select.id = id;
 
-            case "mes":
+        const todos = document.createElement("option");
+        todos.value = "";
+        todos.textContent = "Todos";
 
-                campo.innerHTML = `
-                    <label for="filtroMesGatman">
-                        Mês
-                    </label>
+        select.appendChild(todos);
 
-                    <select id="filtroMesGatman">
-                        <option value="">Todos</option>
-                        <option value="01">Janeiro</option>
-                        <option value="02">Fevereiro</option>
-                        <option value="03">Março</option>
-                        <option value="04">Abril</option>
-                        <option value="05">Maio</option>
-                        <option value="06">Junho</option>
-                        <option value="07">Julho</option>
-                        <option value="08">Agosto</option>
-                        <option value="09">Setembro</option>
-                        <option value="10">Outubro</option>
-                        <option value="11">Novembro</option>
-                        <option value="12">Dezembro</option>
-                    </select>
-                `;
+        campo.innerHTML = `
+            <label for="${id}">${labels[tipo]}</label>
+        `;
 
-                break;
+        campo.appendChild(select);
 
+        // Períodos fixos
+        if (tipo === "periodo") {
 
-            case "ano":
+            [
+                ["hoje", "Hoje"],
+                ["semana", "Esta semana"],
+                ["mes", "Este mês"],
+                ["3meses", "Últimos 3 meses"],
+                ["anoAtual", "Este ano"],
+                ["anoPassado", "Ano passado"]
+            ].forEach(([valor, texto]) => {
 
-                campo.innerHTML = `
-                    <label for="filtroAnoGatman">
-                        Ano
-                    </label>
+                select.add(new Option(texto, valor));
 
-                    <select id="filtroAnoGatman">
-                        <option value="">Todos</option>
-                        <option value="2026">2026</option>
-                        <option value="2025">2025</option>
-                        <option value="2024">2024</option>
-                    </select>
-                `;
-
-                break;
-
-
-            case "periodo":
-
-                campo.innerHTML = `
-                    <label for="filtroPeriodoGatman">
-                        Período
-                    </label>
-
-                    <select id="filtroPeriodoGatman">
-                        <option value="">Todos</option>
-                        <option value="hoje">Hoje</option>
-                        <option value="semana">Esta semana</option>
-                        <option value="mes">Este mês</option>
-                        <option value="3meses">Últimos 3 meses</option>
-                    </select>
-                `;
-
-                break;
-
-
-            case "usuario":
-
-                campo.innerHTML = `
-                    <label for="filtroUsuarioGatman">
-                        Usuário
-                    </label>
-
-                    <select id="filtroUsuarioGatman">
-                        <option value="">Todos</option>
-                    </select>
-                `;
-
-                break;
-
-
-            case "status":
-
-                campo.innerHTML = `
-                    <label for="filtroStatusGatman">
-                        Status
-                    </label>
-
-                    <select id="filtroStatusGatman">
-                        <option value="">Todos</option>
-                    </select>
-                `;
-
-                break;
-
-
-            case "local":
-
-                campo.innerHTML = `
-                    <label for="filtroLocalGatman">
-                        Local
-                    </label>
-
-                    <select id="filtroLocalGatman">
-                        <option value="">Todos</option>
-                    </select>
-                `;
-
-                break;
-
-
-            case "setor":
-
-                campo.innerHTML = `
-                    <label for="filtroSetorGatman">
-                        Setor
-                    </label>
-
-                    <select id="filtroSetorGatman">
-                        <option value="">Todos</option>
-                    </select>
-                `;
-
-                break;
-
-
-            default:
-
-                console.warn(
-                    "Filtro GatMan desconhecido:",
-                    tipo
-                );
-
-                return null;
+            });
 
         }
 
+        // Meses fixos
+        if (tipo === "mes") {
+
+            [
+                "Janeiro", "Fevereiro", "Março",
+                "Abril", "Maio", "Junho",
+                "Julho", "Agosto", "Setembro",
+                "Outubro", "Novembro", "Dezembro"
+            ].forEach((mes, indice) => {
+
+                const numero = String(indice + 1).padStart(2, "0");
+
+                select.add(
+                    new Option(mes, numero)
+                );
+
+            });
+
+        }
+
+        // Opções de anexos
+        if (tipo === "anexo") {
+
+            select.add(new Option("Com anexo", "com"));
+            select.add(new Option("Sem anexo", "sem"));
+
+        }
 
         return campo;
 
     },
 
+    // =====================================================
+    // TRATAMENTO DOS VALORES
+    // =====================================================
+
+    obterValorLinha(linha, filtro) {
+
+        if (filtro.campo && linha && !Array.isArray(linha)) {
+            return linha[filtro.campo];
+        }
+
+        return linha?.[filtro.coluna];
+
+    },
+
+    limparHTML(valor) {
+
+        if (valor === null || valor === undefined) {
+            return "";
+        }
+
+        const elemento = document.createElement("div");
+        elemento.innerHTML = String(valor);
+
+        return elemento.textContent.trim();
+
+    },
+
+    obterData(valor) {
+
+        if (!valor) return null;
+
+        const texto = this.limparHTML(valor).trim();
+
+        // DD/MM/AAAA
+        let partes = texto.match(
+            /^(\d{2})\/(\d{2})\/(\d{4})$/
+        );
+
+        if (partes) {
+
+            const data = new Date(
+                Number(partes[3]),
+                Number(partes[2]) - 1,
+                Number(partes[1])
+            );
+
+            // Evita datas inválidas, como 31/02
+            if (
+                data.getDate() !== Number(partes[1]) ||
+                data.getMonth() !== Number(partes[2]) - 1
+            ) {
+                return null;
+            }
+
+            data.setHours(0, 0, 0, 0);
+            return data;
+
+        }
+
+        // AAAA-MM-DD
+        partes = texto.match(
+            /^(\d{4})-(\d{2})-(\d{2})/
+        );
+
+        if (partes) {
+
+            const data = new Date(
+                Number(partes[1]),
+                Number(partes[2]) - 1,
+                Number(partes[3])
+            );
+
+            if (
+                data.getDate() !== Number(partes[3]) ||
+                data.getMonth() !== Number(partes[2]) - 1
+            ) {
+                return null;
+            }
+
+            data.setHours(0, 0, 0, 0);
+            return data;
+
+        }
+
+        return null;
+
+    },
+
+    temAnexo(valor) {
+
+        if (
+            valor === null ||
+            valor === undefined ||
+            valor === false
+        ) {
+            return false;
+        }
+
+        const texto = String(valor).trim();
+
+        if (
+            !texto ||
+            texto.toLowerCase() === "null" ||
+            texto === "-" ||
+            texto === "—"
+        ) {
+            return false;
+        }
+
+        // Caminho de imagem ou arquivo
+        if (
+            /\.(jpg|jpeg|png|gif|webp|pdf)$/i.test(texto)
+        ) {
+            return true;
+        }
+
+        // HTML de botão, link ou imagem
+        if (texto.includes("<")) {
+
+            return /<(img|a|button)\b|(?:src|href)\s*=/i.test(texto);
+
+        }
+
+        return true;
+
+    },
+
+    // =====================================================
+    // PREENCHIMENTO AUTOMÁTICO DOS SELECTS
+    // =====================================================
+
     preencherOpcoes() {
 
-        if (!this.tabela) {
-            return;
-        }
+        if (!this.tabela) return;
+
+        const tiposDinamicos = [
+            "tipo",
+            "local",
+            "usuario",
+            "status",
+            "setor"
+        ];
+
+        const linhas = this.tabela
+            .rows()
+            .data()
+            .toArray();
 
         this.configuracao.forEach(filtro => {
 
-            const tipo =
-                typeof filtro === "string"
-                    ? filtro
-                    : filtro.tipo;
+            if (typeof filtro === "string") return;
 
-            if (tipo !== "usuario") {
+            const tipo = filtro.tipo;
+
+            if (!tiposDinamicos.includes(tipo) && tipo !== "ano") {
                 return;
             }
 
-            const coluna =
-                typeof filtro === "object"
-                    ? filtro.coluna
-                    : null;
+            const select = this.container.querySelector(
+                `#${this.ids[tipo]}`
+            );
 
-            if (coluna === null) {
-                return;
-            }
+            if (!select) return;
 
-            const select =
-                this.container.querySelector(
-                    "#filtroUsuarioGatman"
-                );
+            const valores = new Set();
 
-            if (!select) {
-                return;
-            }
+            linhas.forEach(linha => {
 
-            const usuarios = new Set();
+                let valor;
 
-            this.tabela
-                .rows()
-                .every(function () {
+                if (tipo === "ano") {
 
-                    const dados =
-                        this.data();
+                    const filtroData = this.configuracao.find(
+                        item => item.tipo === "periodo" ||
+                                item.tipo === "mes" ||
+                                item.tipo === "ano"
+                    );
 
-                    const usuario =
-                        dados[coluna];
-
-                    if (
-                        usuario !== undefined &&
-                        usuario !== null &&
-                        String(usuario).trim() !== ""
-                    ) {
-
-                        usuarios.add(
-                            String(usuario).trim()
-                        );
-
+                    if (!filtroData || filtroData.coluna === undefined) {
+                        return;
                     }
 
-                });
+                    const data = this.obterData(
+                        this.obterValorLinha(linha, filtroData)
+                    );
 
-            Array.from(usuarios)
-                .sort()
-                .forEach(usuario => {
+                    if (data) {
+                        valor = String(data.getFullYear());
+                    }
 
-                    const option =
-                        document.createElement("option");
+                } else {
 
-                    option.value = usuario;
-                    option.textContent = usuario;
+                    valor = this.obterValorLinha(linha, filtro);
 
-                    select.appendChild(option);
+                }
+
+                valor = this.limparHTML(valor);
+
+                if (valor) valores.add(valor);
+
+            });
+
+            Array.from(valores)
+                .sort((a, b) => a.localeCompare(b, "pt-BR", {
+                    numeric: true
+                }))
+                .forEach(valor => {
+
+                    select.add(
+                        new Option(valor, valor)
+                    );
 
                 });
 
@@ -3544,106 +3800,266 @@ const filtrosGatman = {
 
     },
 
+    // =====================================================
+    // EVENTOS
+    // =====================================================
+
     adicionarEventos() {
 
-        const limpar = this.container.querySelector(
-            "#limparFiltrosGatman"
-        );
+        this.container
+            .querySelector("#limparFiltrosGatman")
+            ?.addEventListener("click", () => this.limpar());
 
-        const cancelar = this.container.querySelector(
-            "#cancelarFiltrosGatman"
-        );
+        this.container
+            .querySelector("#cancelarFiltrosGatman")
+            ?.addEventListener("click", () => this.fechar());
 
-        const aplicar = this.container.querySelector(
-            "#aplicarFiltrosGatman"
-        );
-
-
-        if (limpar) {
-
-            limpar.addEventListener("click", () => {
-
-                this.limpar();
-
-            });
-
-        }
-
-
-        if (cancelar) {
-
-            cancelar.addEventListener("click", () => {
-
-                this.fechar();
-
-            });
-
-        }
-
-
-        if (aplicar) {
-
-            aplicar.addEventListener("click", () => {
-
-                this.aplicar();
-
-            });
-
-        }
+        this.container
+            .querySelector("#aplicarFiltrosGatman")
+            ?.addEventListener("click", () => this.aplicar());
 
     },
 
+    // =====================================================
+    // ABRIR / FECHAR
+    // =====================================================
 
     abrir() {
 
-        if (!this.container) {
-            return;
-        }
+        if (!this.container) return;
 
-        this.container.classList.add(
-            "visivel"
-        );
-
+        this.container.classList.add("visivel");
         this.aberto = true;
 
     },
 
-
     fechar() {
 
-        if (!this.container) {
-            return;
-        }
+        if (!this.container) return;
 
-        this.container.classList.remove(
-            "visivel"
-        );
-
+        this.container.classList.remove("visivel");
         this.aberto = false;
 
     },
 
-
     alternar() {
 
-        if (this.aberto) {
-
-            this.fechar();
-
-        } else {
-
-            this.abrir();
-
-        }
+        this.aberto ? this.fechar() : this.abrir();
 
     },
 
+    // =====================================================
+    // VALORES SELECIONADOS
+    // =====================================================
+
+    obterValores() {
+
+        const valores = {};
+
+        if (!this.container) return valores;
+
+        Object.entries(this.ids).forEach(([tipo, id]) => {
+
+            const campo = this.container.querySelector(`#${id}`);
+
+            valores[tipo] = campo ? campo.value : "";
+
+        });
+
+        return valores;
+
+    },
+
+    // =====================================================
+    // APLICAÇÃO DOS FILTROS
+    // =====================================================
+
+    aplicar() {
+
+        if (!this.tabela) return;
+
+        const valores = this.obterValores();
+
+        const configuracao = this.configuracao;
+        const instancia = this;
+
+        this.tabela.search.fixed(
+            "filtrosGatman",
+            function (searchString, linha) {
+
+                for (const filtro of configuracao) {
+
+                    if (typeof filtro === "string") continue;
+
+                    const tipo = filtro.tipo;
+                    const selecionado = valores[tipo];
+
+                    if (!selecionado) continue;
+
+                    const valor = instancia.obterValorLinha(
+                        linha,
+                        filtro
+                    );
+
+                    // ---------------------------------
+                    // ANEXOS
+                    // ---------------------------------
+
+                    if (tipo === "anexo") {
+
+                        const possuiAnexo = instancia.temAnexo(valor);
+
+                        if (
+                            selecionado === "com" &&
+                            !possuiAnexo
+                        ) return false;
+
+                        if (
+                            selecionado === "sem" &&
+                            possuiAnexo
+                        ) return false;
+
+                        continue;
+
+                    }
+
+                    // ---------------------------------
+                    // PERÍODO
+                    // ---------------------------------
+
+                    if (tipo === "periodo") {
+
+                        const data = instancia.obterData(valor);
+
+                        if (!data) return false;
+
+                        const hoje = new Date();
+                        hoje.setHours(0, 0, 0, 0);
+
+                        if (selecionado === "hoje") {
+
+                            if (data.getTime() !== hoje.getTime()) {
+                                return false;
+                            }
+
+                        }
+
+                        if (selecionado === "semana") {
+
+                            const inicioSemana = new Date(hoje);
+
+                            const dia = inicioSemana.getDay();
+
+                            inicioSemana.setDate(
+                                inicioSemana.getDate() -
+                                (dia === 0 ? 6 : dia - 1)
+                            );
+
+                            if (
+                                data < inicioSemana ||
+                                data > hoje
+                            ) return false;
+
+                        }
+
+                        if (selecionado === "mes") {
+
+                            if (
+                                data.getMonth() !== hoje.getMonth() ||
+                                data.getFullYear() !== hoje.getFullYear()
+                            ) return false;
+
+                        }
+
+                        if (selecionado === "3meses") {
+
+                            const inicio = new Date(hoje);
+                            inicio.setMonth(inicio.getMonth() - 3);
+
+                            if (data < inicio || data > hoje) {
+                                return false;
+                            }
+
+                        }
+
+                        continue;
+
+                    }
+
+                    // ---------------------------------
+                    // MÊS
+                    // ---------------------------------
+
+                    if (tipo === "mes") {
+
+                        const data = instancia.obterData(valor);
+
+                        if (!data) return false;
+
+                        if (
+                            String(data.getMonth() + 1).padStart(2, "0") !==
+                            selecionado
+                        ) return false;
+
+                        continue;
+
+                    }
+
+                    // ---------------------------------
+                    // ANO
+                    // ---------------------------------
+
+                    if (tipo === "ano") {
+
+                        const data = instancia.obterData(valor);
+
+                        if (!data) return false;
+
+                        if (
+                            String(data.getFullYear()) !== selecionado
+                        ) return false;
+
+                        continue;
+
+                    }
+
+                    // ---------------------------------
+                    // FILTROS DE TEXTO
+                    // ---------------------------------
+
+                    const textoLinha = instancia
+                        .limparHTML(valor)
+                        .trim()
+                        .toLocaleLowerCase("pt-BR");
+
+                    if (
+                        textoLinha !== selecionado
+                            .trim()
+                            .toLocaleLowerCase("pt-BR")
+                    ) return false;
+
+                }
+
+                return true;
+
+            }
+        );
+
+        console.log("Filtros GatMan:", valores);
+
+        this.tabela.draw();
+
+        this.fechar();
+
+    },
+
+    // =====================================================
+    // LIMPAR FILTROS
+    // =====================================================
 
     limpar() {
 
-        if (!this.container) {
-            return;
-        }
+        if (!this.container) return;
 
         this.container
             .querySelectorAll("select, input")
@@ -3653,326 +4069,10 @@ const filtrosGatman = {
 
         this.aplicar();
 
-    },
-
-
-    aplicar() {
-
-        if (!this.tabela) {
-            return;
-        }
-
-
-        const valores =
-            this.obterValores();
-
-
-        console.log(
-            "Filtros GatMan:",
-            valores
-        );
-
-
-        /* =====================================================
-        LOCALIZA A CONFIGURAÇÃO DO FILTRO DE PERÍODO
-        ===================================================== */
-
-        const filtroPeriodo =
-            this.configuracao.find(filtro => {
-
-                if (typeof filtro === "string") {
-                    return filtro === "periodo";
-                }
-
-                return filtro.tipo === "periodo";
-
-            });
-
-
-        /* =====================================================
-        COLUNA DA DATA
-        ===================================================== */
-
-        const colunaData =
-            filtroPeriodo &&
-            typeof filtroPeriodo === "object"
-                ? filtroPeriodo.coluna
-                : 0;
-
-
-        /* =====================================================
-        VALOR SELECIONADO
-        ===================================================== */
-
-        const periodo =
-            valores.filtroPeriodoGatman || "";
-
-
-        /* =====================================================
-        APLICA O FILTRO AO DATATABLES
-        ===================================================== */
-
-        this.tabela.search.fixed(
-            "filtroPeriodo",
-            function (searchString, rowData) {
-
-                /* ---------------------------------------------
-                SEM FILTRO
-                --------------------------------------------- */
-
-                if (!periodo) {
-                    return true;
-                }
-
-
-                /* ---------------------------------------------
-                DATA DA LINHA
-                --------------------------------------------- */
-
-                const dataTexto =
-                    rowData[colunaData];
-
-
-                if (!dataTexto) {
-                    return false;
-                }
-
-
-                /* ---------------------------------------------
-                CONVERTE A DATA
-                --------------------------------------------- */
-
-                const partes =
-                    String(dataTexto).trim().split("/");
-
-                if (partes.length !== 3) {
-                    return false;
-                }
-
-                const dia =
-                    Number(partes[0]);
-
-                const mes =
-                    Number(partes[1]) - 1;
-
-                const ano =
-                    Number(partes[2]);
-
-                const dataLinha =
-                    new Date(
-                        ano,
-                        mes,
-                        dia
-                    );
-
-
-                dataLinha.setHours(
-                    0,
-                    0,
-                    0,
-                    0
-                );
-
-
-                /* ---------------------------------------------
-                DATA DE HOJE
-                --------------------------------------------- */
-
-                const hoje =
-                    new Date();
-
-
-                hoje.setHours(
-                    0,
-                    0,
-                    0,
-                    0
-                );
-
-
-                /* ---------------------------------------------
-                HOJE
-                --------------------------------------------- */
-
-                if (periodo === "hoje") {
-
-                    return (
-                        dataLinha.getTime() ===
-                        hoje.getTime()
-                    );
-
-                }
-
-
-                /* ---------------------------------------------
-                ESTA SEMANA
-                --------------------------------------------- */
-
-                if (periodo === "semana") {
-
-                    const inicioSemana =
-                        new Date(hoje);
-
-
-                    const diaSemana =
-                        inicioSemana.getDay();
-
-
-                    const diferenca =
-                        diaSemana === 0
-                            ? 6
-                            : diaSemana - 1;
-
-
-                    inicioSemana.setDate(
-                        inicioSemana.getDate() -
-                        diferenca
-                    );
-
-
-                    inicioSemana.setHours(
-                        0,
-                        0,
-                        0,
-                        0
-                    );
-
-
-                    return (
-                        dataLinha >= inicioSemana &&
-                        dataLinha <= hoje
-                    );
-
-                }
-
-
-                /* ---------------------------------------------
-                ESTE MÊS
-                --------------------------------------------- */
-
-                if (periodo === "mes") {
-
-                    return (
-                        dataLinha.getMonth() ===
-                        hoje.getMonth()
-
-                        &&
-
-                        dataLinha.getFullYear() ===
-                        hoje.getFullYear()
-                    );
-
-                }
-
-
-                /* ---------------------------------------------
-                ÚLTIMOS 3 MESES
-                --------------------------------------------- */
-
-                if (periodo === "3meses") {
-
-                    const inicio =
-                        new Date(hoje);
-
-
-                    inicio.setMonth(
-                        inicio.getMonth() - 3
-                    );
-
-
-                    inicio.setHours(
-                        0,
-                        0,
-                        0,
-                        0
-                    );
-
-
-                    return (
-                        dataLinha >= inicio &&
-                        dataLinha <= hoje
-                    );
-
-                }
-
-
-                return true;
-
-            }
-        );
-
-        const filtroUsuario =
-            this.configuracao.find(filtro => {
-
-                if (typeof filtro === "string") {
-                    return filtro === "usuario";
-                }
-
-                return filtro.tipo === "usuario";
-
-            });
-
-        const colunaUsuario =
-            filtroUsuario &&
-            typeof filtroUsuario === "object"
-                ? filtroUsuario.coluna
-                : null;
-
-        const usuarioSelecionado =
-            valores.filtroUsuarioGatman || "";
-
-        this.tabela.search.fixed(
-            "filtroUsuario",
-            function (searchString, rowData) {
-
-                if (!usuarioSelecionado) {
-                    return true;
-                }
-
-                const usuarioLinha =
-                    rowData[colunaUsuario];
-
-                return (
-                    String(usuarioLinha).trim() ===
-                    usuarioSelecionado
-                );
-
-            }
-        );
-        /* =====================================================
-        REDESENHA A TABELA
-        ===================================================== */
-
-        this.tabela.draw();
-
-
-        this.fechar();
-
-    },
-
-    obterValores() {
-
-        const valores = {};
-
-        if (!this.container) {
-            return valores;
-        }
-
-
-        this.container
-            .querySelectorAll("select, input")
-            .forEach(campo => {
-
-                valores[campo.id] = campo.value;
-
-            });
-
-
-        return valores;
-
     }
 
 };
+
 
 /* ==========================================================
    GALERIA GLOBAL GATMAN — PhotoSwipe
@@ -4134,6 +4234,31 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
                         btnEditar.title = "Editar foto";
                         btnEditar.setAttribute("aria-label", "Editar foto");
 
+                        const btnSubstituir = document.createElement("button");
+
+                        btnSubstituir.type = "button";
+                        btnSubstituir.className = "gm-photoswipe-btn gm-photoswipe-substituir";
+                        btnSubstituir.innerHTML = '<span aria-hidden="true">↻</span> Substituir foto';
+                        btnSubstituir.title = "Escolher outra foto";
+                        btnSubstituir.setAttribute("aria-label", "Substituir foto");
+
+                        btnSubstituir.addEventListener("click", () => {
+
+                            const indice = lightboxGatman.pswp.currIndex;
+
+                            const registro =
+                                estadoGaleriaGatman.registros[indice];
+
+                            const callback =
+                                estadoGaleriaGatman.onSubstituir;
+
+                            if (!registro || typeof callback !== "function") return;
+
+                            lightboxGatman.pswp.close();
+
+                            callback(registro, indice);
+
+                        });
                         const btnExcluir = document.createElement("button");
                         btnExcluir.type = "button";
                         btnExcluir.className = "gm-photoswipe-btn gm-photoswipe-excluir";
@@ -4169,7 +4294,11 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
                             }
                         });
 
-                        element.append(btnEditar, btnExcluir);
+                        element.append(
+                            btnEditar,
+                            btnSubstituir,
+                            btnExcluir
+                        );
 
                         // Guarda os botões para controlar a visibilidade
                         estadoGaleriaGatman.atualizarBotoes = (admin) => {
@@ -4413,9 +4542,14 @@ function atualizarAjustesEditorGatman() {
     });
 }
 
-async function abrirEditorImagemGatman(registro, aoSalvar) {
-    if (!registro?.imagem) {
-        mostrarMensagem?.("O registro não possui uma foto.", "erro");
+
+async function abrirEditorImagemGatman(registro, aoSalvar, imagemNova = null) {
+
+    // Permite foto existente ou uma nova imagem temporária
+    const origemImagem = imagemNova || registro?.imagem;
+
+    if (!registro?.id || !origemImagem) {
+        mostrarMensagem?.("Registro ou imagem inválidos.", "erro");
         return;
     }
 
@@ -4424,6 +4558,7 @@ async function abrirEditorImagemGatman(registro, aoSalvar) {
         criarModalEditorGatman();
 
         registroEditorGatman = registro;
+
         callbackSalvarEditorGatman =
             typeof aoSalvar === "function" ? aoSalvar : null;
 
@@ -4439,6 +4574,7 @@ async function abrirEditorImagemGatman(registro, aoSalvar) {
         document.body.classList.add("gm-editor-aberto");
 
         imagem.onload = () => {
+
             cropperGatman = new Cropper(imagem, {
                 viewMode: 1,
                 dragMode: "move",
@@ -4456,6 +4592,7 @@ async function abrirEditorImagemGatman(registro, aoSalvar) {
                 cropBoxResizable: true,
                 toggleDragModeOnDblclick: false
             });
+
         };
 
         imagem.onerror = () => {
@@ -4463,13 +4600,92 @@ async function abrirEditorImagemGatman(registro, aoSalvar) {
             fecharEditorImagemGatman();
         };
 
-        imagem.src = registro.imagem;
+        imagem.src = origemImagem;
 
     } catch (erro) {
+
         console.error("Erro ao abrir editor:", erro);
-        mostrarMensagem?.("Não foi possível carregar o editor de imagens.", "erro");
+
+        mostrarMensagem?.(
+            "Não foi possível carregar o editor de imagens.",
+            "erro"
+        );
+
     }
 }
+
+/* ==========================================================
+   SELETOR GLOBAL DE IMAGENS — GATMAN
+   ========================================================== */
+
+function selecionarImagemGatman(registro, aoSalvar) {
+
+    if (!registro?.id) {
+        mostrarMensagem?.("Registro inválido.", "erro");
+        return;
+    }
+
+    const input = document.createElement("input");
+
+    input.type = "file";
+    input.accept = "image/jpeg,image/png,image/webp";
+
+    input.addEventListener("change", () => {
+
+        const arquivo = input.files?.[0];
+
+        if (!arquivo) return;
+
+        const tiposPermitidos = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!tiposPermitidos.includes(arquivo.type)) {
+            mostrarMensagem?.(
+                "Selecione uma imagem JPG, PNG ou WebP.",
+                "erro"
+            );
+            return;
+        }
+
+        if (arquivo.size > 10 * 1024 * 1024) {
+            mostrarMensagem?.(
+                "A imagem não pode ultrapassar 10 MB.",
+                "erro"
+            );
+            return;
+        }
+
+        const leitor = new FileReader();
+
+        leitor.onload = () => {
+
+            abrirEditorImagemGatman(
+                registro,
+                aoSalvar,
+                leitor.result
+            );
+
+        };
+
+        leitor.onerror = () => {
+            mostrarMensagem?.(
+                "Não foi possível ler a imagem selecionada.",
+                "erro"
+            );
+        };
+
+        leitor.readAsDataURL(arquivo);
+
+    });
+
+    input.click();
+}
+
+window.selecionarImagemGatman = selecionarImagemGatman;
+
 
 function fecharEditorImagemGatman() {
     const modal = document.getElementById("gmEditorImagem");

@@ -335,9 +335,21 @@ async function carregarHistoricoElevadores() {
             buttons: [
 
                 {
-                    text: "⚙ Filtros",
+                    text: `
+                            <span class="icone-botao">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 7h16M7 12h10m-7 5h4"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            `,
                     className: "btn-filtros-datatables",
-
+                    attr: {
+                        title: "Filtrar registros"
+                    },
                     action: function () {
                         filtrosGatman.alternar();
                     }
@@ -345,9 +357,21 @@ async function carregarHistoricoElevadores() {
 
                 {
                     extend: "print",
-                    text: "🖨",
+                    text: `
+                            <span class="icone-botao">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+                            `,
                     title: "Manutenção de elevadores",
-
+                    attr: {
+                        title: "Imprimir registros"
+                    },
                     exportOptions: {
                         columns: [0, 1, 2, 3, 4],
                         modifier: {
@@ -411,9 +435,29 @@ async function carregarHistoricoElevadores() {
 
                 {
                     extend: "excel",
-                    text: "📊",
+                    text: `
+                            <span class="icone-botao">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"/>
+                                    <path d="M3 9h18M3 15h18M9 3v18"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"/>
+                                    <path d="m5.5 11 2 2m0-2-2 2"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                        stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            `,
                     title: "Manutenção de elevadores",
-
+                    attr: {
+                        title: "Registros em Excel"
+                    },
                     exportOptions: {
                         columns: [0, 1, 2, 3, 4],
                         modifier: {
@@ -449,7 +493,27 @@ async function carregarHistoricoElevadores() {
                 {
                     tipo: "periodo",
                     coluna: 0
-                }
+                },
+
+                {
+                    tipo: "tipo",
+                    coluna: 1
+                },
+
+                {
+                    tipo: "local",
+                    coluna: 2
+                },
+
+                {
+                    tipo: "usuario",
+                    coluna: 5
+                },
+                
+                {
+                    tipo: "anexo",
+                    coluna: 7
+                }              
             ]
 
         });

@@ -1,145 +1,147 @@
+
 <?php
 
-header('Content-Type: application/json');
-require 'conexao.php';
 session_start();
-require_once 'log.php';
-$usuarioId = $_SESSION['usuario_id'] ?? '';
+
+header("Content-Type: application/json; charset=utf-8");
+
+require_once "conexao.php";
+require_once "log.php";
+
+$usuarioId = $_SESSION['usuario_id'] ?? 0;
 $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
-
-
-// Recebe POST
-$id = $_POST['id'] ?? '';
-$data = $_POST['data'] ?? '';
-$tipo = $_POST['tipo'] ?? '';
-$motivo = $_POST['motivo'] ?? '';
-$local = $_POST['local'] ?? '';
-$empresa = $_POST['empresa'] ?? '';
-$obs = $_POST['obs'] ?? '';
-$imagem = $_POST['imagem'] ?? '';
-$removerImagem = $_POST['removerImagem'] ?? '0';
-
-
-// Busca a imagem que está atualmente no banco
-$stmt = $pdo->prepare("SELECT imagem FROM pragas WHERE id = ?");
-$stmt->execute([$id]);
-
-$praga = $stmt->fetch(PDO::FETCH_ASSOC);
-
-$imagemAntiga = $praga['imagem'] ?? '';
-
-
-// =====================================================
-// REMOVER IMAGEM
-// =====================================================
-
-if ($removerImagem === '1') {
-
-    if (!empty($imagemAntiga)) {
-
-        $caminhoAntigo = __DIR__ . '/../' . $imagemAntiga;
-
-        if (file_exists($caminhoAntigo)) {
-            unlink($caminhoAntigo);
-        }
-    }
-
-    $imagem = '';
-}
-
-
-// =====================================================
-// NOVA IMAGEM
-// =====================================================
-
-elseif (
-    isset($_FILES['editFotoPragas']) &&
-    $_FILES['editFotoPragas']['error'] === UPLOAD_ERR_OK
-) {
-
-    $nomeTmp = $_FILES['editFotoPragas']['tmp_name'];
-
-    $extensao = pathinfo(
-        $_FILES['editFotoPragas']['name'],
-        PATHINFO_EXTENSION
-    );
-
-    $nomeSeguro = uniqid('img_', true) . '.' . $extensao;
-
-    $caminhoFinal = __DIR__ . '/../imagens/pragas/' . $nomeSeguro;
-
-
-    // Apaga a imagem antiga
-    if (!empty($imagemAntiga)) {
-
-        $caminhoAntigo = __DIR__ . '/../' . $imagemAntiga;
-
-        if (file_exists($caminhoAntigo)) {
-            unlink($caminhoAntigo);
-        }
-    }
-
-
-    // Salva a nova imagem
-    if (move_uploaded_file($nomeTmp, $caminhoFinal)) {
-
-        $imagem = 'imagens/pragas/' . $nomeSeguro;
-    }
-}
- 
-    // Valida
-    if (empty($data)) {
-        $data = date('Y-m-d');
-    }
-
-    if (empty($tipo)) {
-        echo json_encode([
-            "success" => false, 
-            "message" => "Tipo de inspeção é obrigatório."
-        ]);
-        exit;
-    }
 
 try {
 
-    $sql = "UPDATE pragas SET data = ?, tipo = ?, motivo = ?, local = ?, empresa = ?, obs = ? , imagem = ?";
-    $params = [$data, $tipo, $motivo, $local, $empresa, $obs, $imagem, $id];
+    // =========================================
+    // RECEBER ALTERAÇÕES DO JSON
+    // =========================================
 
-    $sql .= " WHERE id = ?";
+    $dados = json_decode(file_get_contents("php://input"), true);
 
-    // Executar a atualização
-    $stmt = $pdo->prepare($sql);
+    $alteracoes = $dados['alteracoes'] ?? [];
 
-    if (!$stmt->execute($params)) {
-        throw new Exception('Erro ao atualizar no banco de dados');
+    if (!is_array($alteracoes) || empty($alteracoes)) {
+        throw new Exception("Nenhuma alteração recebida.");
     }
 
-    if ($stmt->rowCount() > 0) {
-        $response['success'] = true;
-        $response['message'] = "Inspeção atualizada.";
-    } else {
-        $response['success'] = false;
-        $response['message'] = "Nenhum registo foi alterado.";
+    // =========================================
+    // COLUNAS PERMITIDAS PARA EDIÇÃO
+    // =========================================
+
+    $colunasPermitidas = [
+        'data',
+        'tipo',
+        'motivo',
+        'local',
+        'tecnico',
+        'empresa',
+        'obs'
+    ];
+
+    $registrosAlterados = [];
+
+    // =========================================
+    // ATUALIZAR REGISTROS
+    // =========================================
+
+    $pdo->beginTransaction();
+
+    foreach ($alteracoes as $alteracao) {
+
+        $id = filter_var(
+            $alteracao['id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        $coluna = $alteracao['coluna'] ?? '';
+        $valor = $alteracao['valor'] ?? '';
+
+        if (!$id || $id < 1) {
+            throw new Exception("ID da inspeção inválido.");
+        }
+
+        if (!in_array($coluna, $colunasPermitidas, true)) {
+            throw new Exception("Coluna não permitida para edição: " . $coluna);
+        }
+
+        // Confirma se o registro existe.
+
+        $stmtBusca = $pdo->prepare("
+            SELECT id
+            FROM pragas
+            WHERE id = ?
+        ");
+
+        $stmtBusca->execute([$id]);
+
+        if (!$stmtBusca->fetchColumn()) {
+            throw new Exception("Inspeção não encontrada. ID: " . $id);
+        }
+
+        // Atualiza somente a coluna modificada.
+
+        $sql = "
+            UPDATE pragas
+            SET `$coluna` = :valor
+            WHERE id = :id
+        ";
+
+        $stmtUpdate = $pdo->prepare($sql);
+
+        $stmtUpdate->execute([
+            ':valor' => $valor,
+            ':id' => $id
+        ]);
+
+        $registrosAlterados[$id] = true;
     }
 
-    if ($stmt->rowCount() > 0){ //Caso usuário entre e não edite nada.
-    registrarLog(
-        $pdo,
-        $usuarioId,
-        $nome,
-        "UPDATE",
-        "Pragas",
-        "editou uma inspeção de pragas."
-    );
+    // =========================================
+    // LOG
+    // =========================================
+
+    foreach (array_keys($registrosAlterados) as $id) {
+
+        registrarLog(
+            $pdo,
+            $usuarioId,
+            $nome,
+            "UPDATE",
+            "Apontamentos - Controle de pragas",
+            "editou informações da inspeção de pragas ID $id."
+        );
+
     }
 
+    $pdo->commit();
 
-} catch (PDOException $e) {
-    $response['error'] = 'Erro no banco de dados: ' . $e->getMessage();
-} catch (Exception $e) {
-        echo json_encode([
-        "success" => false, 
-        "message" => $e->getMessage()
-    ]);
+    // =========================================
+    // RESPOSTA
+    // =========================================
+
+    echo json_encode([
+        "success" => true,
+        "message" => "Alterações salvas com sucesso!",
+        "sucesso" => true,
+        "mensagem" => "Alterações salvas com sucesso!"
+    ], JSON_UNESCAPED_UNICODE);
+
+} catch (Throwable $e) {
+
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    error_log("Erro ao editar pragas: " . $e->getMessage());
+
+    echo json_encode([
+        "success" => false,
+        "message" => $e->getMessage(),
+        "sucesso" => false,
+        "mensagem" => $e->getMessage()
+    ], JSON_UNESCAPED_UNICODE);
+
 }
-echo json_encode($response);
+
+?>
