@@ -139,45 +139,6 @@
 
         </div>
 
-        <!-- Galeria global do GatMan -->
-        <div id="modalGaleria" class="galeria-gatman" onclick="fecharImagem(event)">
-            <div class="galeria-conteudo">
-
-                <button
-                    type="button"
-                    class="galeria-fechar"
-                    onclick="fecharImagem()"
-                    aria-label="Fechar galeria"
-                >&times;</button>
-
-                <button
-                    type="button"
-                    id="btnAnterior"
-                    class="galeria-seta galeria-anterior"
-                    onclick="trocarImagem(-1)"
-                    aria-label="Imagem anterior"
-                >&#10094;</button>
-
-                <img
-                    id="imagemGaleria"
-                    class="galeria-imagem-principal"
-                    src=""
-                    alt="Foto da manutenção"
-                >
-
-                <button
-                    type="button"
-                    id="btnProximo"
-                    class="galeria-seta galeria-proximo"
-                    onclick="trocarImagem(1)"
-                    aria-label="Próxima imagem"
-                >&#10095;</button>
-
-                <div id="miniaturasGaleria" class="galeria-miniaturas"></div>
-
-            </div>
-        </div>
-
     </main>
 
     <div id="mensagemStatus" class="toast"></div>

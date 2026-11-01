@@ -28,7 +28,7 @@ try {
                 $imagemPath = 'imagens/maquinas/' . $nomeSeguro;
             }
     }
-    if (empty(trim($maquina)) || empty(trim($data)) || empty(trim($status))) {
+    if (empty(trim($data)) || empty(trim($status))) {
         echo json_encode([
             "success" => false,
             "message" => "Preencha todos os campos obrigatórios"

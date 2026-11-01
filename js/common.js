@@ -1535,122 +1535,6 @@ function mostrarToasts() {
 // mostra todos os toasts ainda não vistos
 window.addEventListener("load", () => setTimeout(mostrarToasts, 1500));
 
-/* -----------------------------Galeria/Lightbox------------------------ */
-const modal = document.getElementById ("modalGaleria");
-let imagens = [];
-let indiceAtual = 0;
-
-function criarMiniatura(imagem) {
-    if (!imagem) {
-        return "Sem anexo";
-    }else {
-        return` 
-        <img src="${imagem}" class="thumb-img">`;
-    }
- /*!imagem = não existe imagem*/
-}
-
-
-function abrirImagem(indice) {
-    const modal = document.getElementById("modalGaleria");
-    const imagemModal = document.getElementById("imagemGaleria");
-    const miniaturas = document.getElementById("miniaturasGaleria");
-
-    if (!modal || !imagemModal || !miniaturas) {
-        console.error("Galeria GatMan: elementos HTML não encontrados.");
-        return;
-    }
-
-    if (!imagens[indice]?.imagem) {
-        console.error("Galeria GatMan: imagem ou índice inválido.", {
-            indice,
-            imagens
-        });
-        return;
-    }
-
-    indiceAtual = indice;
-
-    modal.style.display = "block";
-    imagemModal.style.opacity = 0;
-    imagemModal.src = imagens[indice].imagem;
-
-    imagemModal.onload = () => {
-        imagemModal.style.opacity = 1;
-    };
-
-    imagemModal.onerror = () => {
-        console.error("Não foi possível carregar a imagem:", imagemModal.src);
-        imagemModal.style.opacity = 1;
-    };
-
-    miniaturas.innerHTML = imagens.map((img, i) => `
-        <img
-            src="${img.imagem}"
-            class="thumb-img ${i === indiceAtual ? "ativa" : ""}"
-            alt="Miniatura ${i + 1}"
-            onclick="abrirImagem(${i})"
-        >
-    `).join("");
-
-    const btnAnterior = document.getElementById("btnAnterior");
-    const btnProximo = document.getElementById("btnProximo");
-
-    const exibirSetas = imagens.length > 1 ? "block" : "none";
-
-    if (btnAnterior) btnAnterior.style.display = exibirSetas;
-    if (btnProximo) btnProximo.style.display = exibirSetas;
-}
-
-
-function fecharImagem(event) {
-
-    if (event && event.target.id !== "modalGaleria") {
-        return;
-    }
-
-    modal.style.display = "none";
-}
-function trocarImagem(direcao) {
-
-    indiceAtual += direcao;
-
-    if (indiceAtual >= imagens.length) {
-        indiceAtual = 0;
-    }
-
-    if (indiceAtual < 0) {
-        indiceAtual = imagens.length - 1;
-    }
-    abrirImagem(indiceAtual);
-
-    console.log("indice", indiceAtual);
-
-}
-/* Esc fecha a página */
-document.addEventListener("keydown", function(event){
-
-    if(modal.style.display !== "block") return;
-
-    if(event.key === "Escape"){
-        fecharImagem();
-    }
-
-});
-/* ← → Movimenta galeria */
-document.addEventListener("keydown", function(event){
-
-    if(modal.style.display !== "block") return;
-
-    if(event.key === "ArrowRight"){
-        trocarImagem(1);
-    }
-
-    if(event.key === "ArrowLeft"){
-        trocarImagem(-1);
-    }
-
-});
 
 // =====================================================
 // DATA GRID - MOTOR GENÉRICO DE TABELAS
@@ -4085,6 +3969,179 @@ let estadoGaleriaGatman = {
     itens: []
 };
 
+function normalizarOpcoesGaleriaGatman(opcoes = {}) {
+
+    return {
+        admin: opcoes.admin === true,
+
+        onEditar: typeof opcoes.onEditar === "function"
+            ? opcoes.onEditar
+            : null,
+
+        onSubstituir: typeof opcoes.onSubstituir === "function"
+            ? opcoes.onSubstituir
+            : null,
+
+        onExcluir: typeof opcoes.onExcluir === "function"
+            ? opcoes.onExcluir
+            : null
+    };
+
+}
+
+function criarAcoesGaleriaGatman(config) {
+
+    async function salvarFoto(blob, registro) {
+
+        const dados = new FormData();
+
+        dados.append("id", registro.id);
+        dados.append(
+            "foto",
+            blob,
+            `${config.prefixo}-${registro.id}.jpg`
+        );
+
+        const resposta = await fetch(config.substituir, {
+            method: "POST",
+            body: dados,
+            credentials: "same-origin"
+        });
+
+        const texto = await resposta.text();
+
+        let resultado;
+
+        try {
+            resultado = JSON.parse(texto);
+        } catch {
+            throw new Error("O servidor retornou uma resposta inválida.");
+        }
+
+        if (!resposta.ok || !resultado.sucesso) {
+            throw new Error(
+                resultado.mensagem || "Não foi possível salvar a foto."
+            );
+        }
+
+        registro.imagem = resultado.imagem;
+
+        mostrarMensagem(
+            resultado.mensagem || "Foto atualizada com sucesso!",
+            "sucesso"
+        );
+
+        await config.atualizar();
+    }
+
+
+    async function excluirFoto(registro) {
+
+        if (config.admin !== true) {
+            mostrarMensagem("Ação não permitida.", "erro");
+            return;
+        }
+
+        let confirmar = false;
+
+        if (typeof Swal !== "undefined") {
+
+            const resposta = await Swal.fire({
+                title: "Excluir foto?",
+                text: "A foto será removida permanentemente.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Excluir",
+                cancelButtonText: "Cancelar",
+                confirmButtonColor: "#dc3545",
+                reverseButtons: true
+            });
+
+            confirmar = resposta.isConfirmed;
+
+        } else {
+
+            confirmar = window.confirm(
+                "Deseja realmente excluir esta foto?"
+            );
+
+        }
+
+        if (!confirmar) return;
+
+        try {
+
+            const dados = new FormData();
+            dados.append("id", registro.id);
+
+            const resposta = await fetch(config.excluir, {
+                method: "POST",
+                body: dados,
+                credentials: "same-origin"
+            });
+
+            const texto = await resposta.text();
+
+            let resultado;
+
+            try {
+                resultado = JSON.parse(texto);
+            } catch {
+                throw new Error("O servidor retornou uma resposta inválida.");
+            }
+
+            if (!resposta.ok || !resultado.sucesso) {
+                throw new Error(
+                    resultado.mensagem || "Não foi possível excluir a foto."
+                );
+            }
+
+            mostrarMensagem(
+                resultado.mensagem || "Foto excluída com sucesso!",
+                "sucesso"
+            );
+
+            await config.atualizar();
+
+        } catch (erro) {
+
+            console.error("Erro ao excluir foto:", erro);
+
+            mostrarMensagem(
+                erro.message || "Erro ao excluir a foto.",
+                "erro"
+            );
+
+        }
+    }
+
+
+    return {
+
+        onEditar: (registro) => {
+
+            abrirEditorImagemGatman(
+                registro,
+                salvarFoto
+            );
+
+        },
+
+        onSubstituir: (registro) => {
+
+            selecionarImagemGatman(
+                registro,
+                salvarFoto
+            );
+
+        },
+
+        onExcluir: excluirFoto
+
+    };
+
+}
+
 async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
     if (!Array.isArray(registros) || !registros[indice]?.imagem) {
         console.error("Galeria GatMan: imagem ou índice inválido.", indice);
@@ -4143,7 +4200,7 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
         estadoGaleriaGatman = {
             registros,
             itens,
-            ...opcoes
+            ...normalizarOpcoesGaleriaGatman(opcoes)
         };
 
         // Cria a instância somente uma vez

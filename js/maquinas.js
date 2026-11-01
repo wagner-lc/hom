@@ -1,205 +1,3 @@
-function mostrarSecao(secao) {
-
-    ['cadastro', 'historico'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = id === secao ? 'block' : 'none';
-    });
-
-    document.querySelectorAll('.top-bar button').forEach(btn => btn.classList.remove('active'));
-    const idx = ['cadastro', 'historico'].indexOf(secao);
-    if (idx >= 0) document.querySelectorAll('.top-bar button')[idx].classList.add('active');
-
-    if (secao === 'historico') {
-        carregarHistoricoMaquinas();
-    }
-} 
-
-function mostrarCamposExtras() {
-    const maquina = document.getElementById("maquina").value;
-    const temperatura = document.getElementById("campoTemperatura");    
-    const maquinasTemperatura = ["frigorifico1", "frigorifico2", "pista"];
-    
-    temperatura.style.display = maquinasTemperatura.includes(maquina) ? "block" : "none";
-}
-
-function mostrarOutroManutencao() {
-    const manutencao = document.getElementById("manutencao").value;
-    const campoOutro = document.getElementById("campoOutroManutencao");
-
-    campoOutro.style.display = (manutencao === "outro") ? "block" : "none";
-}
-
-async function salvarInspecao() {
-    const maquina = document.getElementById("maquina").value;
-    const data = document.getElementById("data").value;
-
-    const temperaturaInput = document.getElementById("temperatura");
-    const temperatura = temperaturaInput ? temperaturaInput.value : "";
-
-    const status = document.getElementById("status").value;
-    const manutencaoInput = document.getElementById("manutencao");
-    const manutencao = manutencaoInput ? manutencaoInput.value : "";
-    //Campo Outro
-    const manutencaoSelect = document.getElementById("manutencao").value;
-    const outroManutencaoInput = document.getElementById("outroManutencao");
-    const fotoInput = document.getElementById("fotoMaquinas");
-console.log("ok");
-    let manutencaoOutro = manutencaoSelect;
-
-    if (manutencaoSelect === "outro") {
-        manutencaoOutro = outroManutencaoInput ? outroManutencaoInput.value : "";
-    }
-
-    if (manutencaoSelect === "outro" && !manutencaoOutro.trim()) {
-        mostrarMensagem("Descreva a manutenção!", "erro");
-        return;
-    }
-    const obs = document.getElementById("obs").value || "";
-
-    const maquinasTemperatura = ["frigorifico1", "frigorifico2", "pista"];
-
-    // validação correta
-    if (maquinasTemperatura.includes(maquina) && (!temperatura || !temperatura.trim())) {
-        mostrarMensagem("Por favor preencha o campo temperatura!", "erro");
-        return;
-    }
-    
-
-    const formData = new FormData();
-    formData.append("maquina", maquina);
-    formData.append("data", data);
-    formData.append("temperatura", temperatura);
-    formData.append("status", status);
-    formData.append("manutencao", manutencaoOutro);
-    formData.append("obs", obs);
-    if (fotoInput.files && fotoInput.files[0]) {
-        formData.append("fotoMaquinas", fotoInput.files[0]);
-    }
-
-    try {
-        const res = await fetch("php/salvar_maquinas.php", {
-            method: "POST",
-            body: formData
-        });
-
-        const json = await res.json();
-
-        mostrarMensagem(json.message, json.success ? "sucesso" : "erro");
-
-        if (json.success) {
-            document.getElementById("maquina").value = "";
-            document.getElementById("data").value = "";
-            document.getElementById("status").value = "";
-            document.getElementById("obs").value = "";
-
-            if (temperaturaInput) temperaturaInput.value = "";
-            if (manutencaoInput) manutencaoInput.value = "";
-            const fotoEl = document.getElementById("fotoMaquinas");
-            if (fotoEl) fotoEl.value = "";
-            const imgPrev = document.getElementById("imageReview");
-            if (imgPrev) imgPrev.src = "default.jpg";
-            const form = document.getElementById("formCadastro");
-            if (form) form.reset();
-
-            carregarHistoricoMaquinas(); //
-        }
-
-    } catch (err) {
-        console.error(err);
-        mostrarMensagem("Erro ao salvar registro.", "erro");
-    }
-}
-
-// Histórico
-
-async function carregarHistoricoMaquinas() {
-    try {
-        const res = await fetch("php/historico_maquinas.php");
-        const json = await res.json();
-
-        imagens = json.dados.filter(item => item.imagem); //Galeria
-        if (!json.success) {
-            container.innerHTML = '<p>Erro ao carregar dados.</p>';
-            return;
-        }
-
-        if (!json.success) {
-            mostrarMensagem("Erro ao carregar histórico", "erro");
-            return;
-        }
-
-        const dados = json.dados;
-
-        // limpa tabelas
-        const limpar = (id) => {
-            const el = document.getElementById(id);
-            if (el) el.innerHTML = "";
-        };
-
-        limpar("historicoLouca");
-        limpar("historicoFrigorifico1");
-        limpar("historicoFrigorifico2");
-        limpar("historicoFiambre");
-        limpar("historicoSumo");
-        limpar("historicoGelo");
-        limpar("historicoCafe");
-        limpar("historicoPista");
-        limpar("historicoRechaud");
-        limpar("historicoLavar");
-        limpar("historicoSecar");
-
-        const mapa = {
-            louca: "historicoLouca",
-            frigorifico1: "historicoFrigorifico1",
-            frigorifico2: "historicoFrigorifico2",
-            fiambre: "historicoFiambre",
-            sumo: "historicoSumo",
-            gelo: "historicoGelo",
-            cafe: "historicoCafe",
-            pista: "historicoPista",
-        	rechaud: "historicoRechaud",
-            lavar: "historicoLavar",
-            secar: "historicoSecar",
-            novo: "Novo",
-            bom: "Bom",
-            ruim: "Ruim",
-            manutencao: "Atenção Necessária"
-        };
-
-        dados.forEach(item => {
-            const indiceGaleria = imagens.findIndex(img => img.imagem === item.imagem);
-            const linha = `
-                    <tr>
-                        <td>${formatarData(item.data)}</td>
-                        <td>${item.temperatura && item.temperatura.trim() !== "" ? item.temperatura + " ºC" : "N/A"}</td>
-                        <td>${formatarStatus(item.status)}</td>
-                        <td>${formatarManutencao(item.manutencao)}</td>
-                        <td>${item.usuario}</td>
-                        <td>${item.observacoes || ""}</td>
-                        <td>${item.imagem ? `<img src="${item.imagem}" class="thumb-img" onclick="abrirImagem(${indiceGaleria})">` : 'Sem anexo'}</td>
-                        <td><button class="btn-expandir" title="Editar inspeção" style="background:#f1c40f;" onclick="editarMaquinas(${item.id})">✏️ <span>Editar</span></button> <button class="btn-expandir" title="Excluir inspeção" style="background:#e74c3c;" onclick="excluir(${item.id})">🗑️ <span>Excluir</span></button></td>
-                    </tr>
-                `;
-
-            const idTabela = mapa[item.maquina];
-            const tabela = document.getElementById(idTabela);
-
-            if (tabela) {
-                tabela.innerHTML += linha;
-            }
-        });
-
-    } catch (err) {
-        console.error(err);
-        mostrarMensagem("Erro ao carregar dados", "erro");
-    }
-}
-
-function formatarData(data) {
-    const d = new Date(data);
-    return d.toLocaleDateString("pt-BR");
-}
-
 function formatarNomeMaquina(codigo) {
     const nomes = {
         louca: "Máquina de lavar louça",
@@ -239,168 +37,832 @@ function formatarManutencao(codigo){
     };
 	return nomes[codigo] || codigo;
 }
-// Excluir
 
-async function excluir(id) {
-    if (!confirm("Deseja excluir?")) return;
 
-    const formData = new FormData();
-    formData.append("id", id);
 
-    const res = await fetch("php/excluir_maquinas.php", {
-        method: "POST",
-        body: formData
+// Conecta o botão Novo
+document.addEventListener("DOMContentLoaded", () => {
+
+    breadcrumbGatman.iniciar(configBreadcrumbMaquinas);
+    carregarHistoricoMaquinas();
+
+});
+
+// =====================================================
+// ABASTECE O DATAGRID
+// =====================================================
+
+
+const configMaquinas = {
+
+    tabela: ".tabela-gatman",
+
+    salvar: "php/editar_maquinas.php",
+
+    colunas: {
+
+        data: {
+            tipo: "date"
+        },
+
+        status: {
+            tipo: "select",
+            opcoes: [
+                { value: "novo", label: "Novo" },
+                { value: "bom", label: "Bom" },
+                { value: "ruim", label: "Ruim" },
+                { value: "manutencao", label: "Atenção necessária" }
+            ]
+        },
+
+        manutencao: {
+            tipo: "select",
+            opcoes: [
+                { value: "outro", label: "📝 Outro" },
+                { value: "geral", label: "Limpeza geral" },
+                { value: "condensadores", label: "Limpeza de condensadores" },
+                { value: "tomada", label: "Reparo na tomada" }
+            ]
+        },
+
+        obs: {
+            tipo: "texto"
+        },
+
+        temperatura: {
+            tipo: "number"
+        },
+
+        outroManutencao: {
+            tipo: "text"
+        }
+
+    }
+
+};
+
+
+// =====================================================
+// MODAL - CADASTRO DE MÁQUINAS
+// =====================================================
+
+const configModalMaquinas = {
+
+    titulo: "Nova inspeção de máquina",
+
+    campos: [
+
+        {
+            id: "data",
+            tipo: "date",
+            required: true
+        },
+
+        {
+            id: "status",
+            tipo: "select",
+            required: true,
+            placeholder: "Selecione o status",
+            opcoes: [
+                { value: "novo", label: "Novo" },
+                { value: "bom", label: "Bom" },
+                { value: "ruim", label: "Ruim" },
+                { value: "manutencao", label: "Atenção necessária" }
+            ]
+        },
+
+        {
+            id: "manutencao",
+            tipo: "select",
+            required: true,
+            placeholder: "Selecione a manutenção",
+            opcoes: [
+                { value: "geral", label: "Limpeza geral" },
+                { value: "condensadores", label: "Limpeza de condensadores" },
+                { value: "tomada", label: "Reparo na tomada" },
+                { value: "outro", label: "📝 Outro" }
+            ],
+            outro: {
+                valor: "outro",
+                placeholder: "Descreva a manutenção"
+            }
+        },
+
+        {
+            id: "temperatura",
+            tipo: "number",
+            placeholder: "Informe a temperatura"
+        },
+
+        {
+            id: "obs",
+            tipo: "textarea",
+            placeholder: "Observações da inspeção"
+        },
+
+        {
+            id: "fotoMaquinas",
+            tipo: "file",
+            label: "Foto da inspeção",
+            accept: "image/*"
+        }
+
+    ],
+
+    salvar: async dados => {
+
+        const resposta = await fetch("php/salvar_maquinas.php", {
+            method: "POST",
+            body: dados
+        });
+
+        const textoResposta = await resposta.text();
+
+        let resultado;
+
+        try {
+            resultado = JSON.parse(textoResposta);
+        } catch (erro) {
+
+            console.error(
+                "Resposta inválida do PHP ao salvar máquinas:",
+                textoResposta
+            );
+
+            throw new Error(
+                "O PHP retornou uma resposta inválida. " +
+                "Confira o Console para ver o erro recebido."
+            );
+        }
+
+        if (!resposta.ok || !resultado.success) {
+
+            throw new Error(
+                resultado.message ||
+                resultado.error ||
+                "Erro ao salvar a inspeção da máquina."
+            );
+
+        }
+
+        modalGatman.fechar();
+
+        mostrarMensagem("Inspeção salva com sucesso!");
+
+        await carregarHistoricoMaquinas();
+
+    }
+
+};
+
+function abrirModalMaquinas() {
+    modalGatman.abrir(configModalMaquinas);
+}
+
+// =====================================================
+// CARREGAR DADOS DA TABELA
+// =====================================================
+
+
+function adicionarFotoMaquinas(id) {
+
+    const acoes = criarAcoesGaleriaGatman({
+
+        admin: nivelAcesso === "admin",
+
+        prefixo: "maquinas",
+
+        substituir: "php/substituir_foto_maquinas.php",
+
+        excluir: "php/excluir_foto_maquinas.php",
+
+        atualizar: carregarHistoricoMaquinas
+
     });
 
-    const json = await res.json();
+    acoes.onSubstituir({
+        id: id,
+        imagem: null
+    });
 
-    mostrarMensagem(json.message, json.success ? "sucesso" : "erro");
-
-    if (json.success) {
-        carregarHistoricoMaquinas();
-    }
 }
 
-// Edição de máquinas 
+// ==========================================
+// HISTÓRICO DE MÁQUINAS
+// ==========================================
 
-async function editarMaquinas(id) {
-    const display = document.getElementById("editFormContainer");
-    display.style.display = (display) ? "block" : "none";
+let dadosHistoricoMaquinas = [];
+let maquinaSelecionada = "louca";
+let tabelaMaquinas = null;
 
-    document.getElementById("editId").value = id;
-    const acao = "buscar";
+const maquinasHistorico = {
+
+    louca: {
+        nome: "Máquina de lavar louça",
+        titulo: "Inspeção da máquina de lavar louça"
+    },
+
+    frigorifico1: {
+        nome: "Frigorífico da copa suja",
+        titulo: "Inspeção do frigorífico da copa suja"
+    },
+
+    frigorifico2: {
+        nome: "Frigorífico da copa limpa",
+        titulo: "Inspeção do frigorífico da copa limpa"
+    },
+
+    fiambre: {
+        nome: "Máquina de cortar fiambre",
+        titulo: "Inspeção da máquina de cortar fiambre"
+    },
+
+    sumo: {
+        nome: "Máquina de sumo",
+        titulo: "Inspeção da máquina de sumo"
+    },
+
+    gelo: {
+        nome: "Máquina de gelo",
+        titulo: "Inspeção da máquina de gelo"
+    },
+
+    cafe: {
+        nome: "Máquina de café",
+        titulo: "Inspeção da máquina de café"
+    },
+
+    pista: {
+        nome: "Pista de gelo",
+        titulo: "Inspeção da pista de gelo"
+    },
+
+    rechaud: {
+        nome: "Rechaud",
+        titulo: "Inspeção do rechaud"
+    },
+
+    lavar: {
+        nome: "Máquina de lavar roupa",
+        titulo: "Inspeção da máquina de lavar roupa"
+    },
+
+    secar: {
+        nome: "Máquina de secar roupa",
+        titulo: "Inspeção da máquina de secar roupa"
+    }
+
+};
 
 
-    const formData = new FormData();
+// ==========================================
+// CARREGAR HISTÓRICO
+// ==========================================
 
+async function carregarHistoricoMaquinas() {
 
-    formData.append("acao", acao);
-    formData.append("id", id);
+    const container = document.getElementById("conteudoHistoricoMaquinas");
+
+    if (!container) return;
+
+    container.innerHTML = "Carregando...";
 
     try {
-        //Solicita os dados
-        const res = await fetch("php/editar_maquinas.php", {method: "POST", body: formData});
-        //Recebe os dados
+
+        const res = await fetch("php/historico_maquinas.php");
         const json = await res.json();
 
-        const select = document.getElementById("editManutencao");
-        let encontrou = false;
+        if (!json.success) {
+            container.innerHTML = "Erro ao carregar dados.";
+            return;
+        }
 
-        for (const option of select.options) {
+        // Normaliza os dados recebidos
+        dadosHistoricoMaquinas = (json.dados || []).map(item => ({
+            ...item,
+            data: item.data ? item.data.split(" ")[0] : null,
 
-            if (option.value === json.dados.manutencao) {
+            // O banco utiliza "observacoes",
+            // mas o DataGrid utiliza "obs".
+            obs: item.observacoes || ""
+        }));
 
-                select.value = json.dados.manutencao;
-                document.getElementById("editOutroManutencao").value = "";
+        // Mantém todos os anexos disponíveis para a galeria
+        imagens = dadosHistoricoMaquinas.filter(item => item.imagem);
 
-                encontrou = true;
-                break;
+        // Configura os seletores
+        configurarSeletoresMaquinas();
+
+        // Exibe a máquina selecionada
+        selecionarMaquinaHistorico(maquinaSelecionada);
+
+    } catch (err) {
+
+        console.error(err);
+        container.innerHTML = "Erro ao carregar histórico.";
+
+    }
+
+}
+
+
+// ==========================================
+// CONFIGURAR SELETORES
+// ==========================================
+
+function configurarSeletoresMaquinas() {
+
+    const seletor = document.getElementById("seletorMaquinas");
+
+    if (!seletor || seletor.dataset.eventoConfigurado === "true") return;
+
+    seletor.dataset.eventoConfigurado = "true";
+
+    seletor.addEventListener("click", function (event) {
+
+        const botao = event.target.closest(".maquina-card");
+
+        if (!botao || !seletor.contains(botao)) return;
+
+        selecionarMaquinaHistorico(botao.dataset.maquina);
+
+    });
+
+}
+
+
+// ==========================================
+// SELECIONAR MÁQUINA
+// ==========================================
+
+function selecionarMaquinaHistorico(maquina) {
+
+    if (!maquinasHistorico[maquina]) return;
+
+    maquinaSelecionada = maquina;
+
+    // Atualiza o botão ativo
+    document.querySelectorAll(".maquina-card").forEach(botao => {
+
+        botao.classList.toggle(
+            "ativo",
+            botao.dataset.maquina === maquina
+        );
+
+    });
+
+    // Atualiza o título
+    const titulo = document.getElementById("tituloMaquinaHistorico");
+
+    if (titulo) {
+        titulo.textContent = maquinasHistorico[maquina].nome;
+    }
+
+    // Filtra os registros da máquina selecionada
+    const dados = dadosHistoricoMaquinas.filter(item =>
+        item.maquina === maquina
+    );
+
+    // Monta a tabela correspondente
+    renderizarHistoricoMaquinas(dados);
+
+}
+
+
+// ==========================================
+// RENDERIZAR HISTÓRICO DA MÁQUINA
+// ==========================================
+
+function renderizarHistoricoMaquinas(dados) {
+
+    const container = document.getElementById("conteudoHistoricoMaquinas");
+
+    if (!container) return;
+
+    // Destrói a instância anterior do DataTable
+    if (tabelaMaquinas) {
+
+        tabelaMaquinas.destroy();
+        tabelaMaquinas = null;
+
+    }
+
+    const tituloTabela = maquinasHistorico[maquinaSelecionada].titulo;
+
+    const linhas = dados.map(item => {
+
+        const indiceGaleria = imagens.findIndex(
+            imagem => String(imagem.id) === String(item.id)
+        );
+
+        return `
+            <tr data-id="${item.id}">
+
+                <td class="editavel" data-coluna="data">
+                    ${item.data ? formatarDataBR(item.data) : "-"}
+                </td>
+
+                <td class="editavel" data-coluna="temperatura">
+                    ${item.temperatura || "-"}
+                </td>
+
+                <td class="editavel" data-coluna="status">
+                    ${formatarStatus(item.status)}
+                </td>
+
+                <td class="editavel" data-coluna="manutencao">
+                    ${formatarManutencao(item.manutencao)}
+                </td>
+
+                <td>
+                    ${item.usuario || "-"}
+                </td>
+
+                <td class="editavel" data-coluna="obs">
+                    ${item.obs || "-"}
+                </td>
+
+                <td class="coluna-anexo">
+
+                    ${
+                        item.imagem
+                            ? `<img
+                                src="${item.imagem}"
+                                class="thumb-img"
+                                alt="Anexo da inspeção"
+                                onclick="abrirPhotoSwipe(${indiceGaleria})"
+                            >`
+                            : `<span class="sem-anexo">Sem anexo</span>`
+                    }
+
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+
+
+    // Cria a tabela
+    container.innerHTML = `
+
+        <div class="card-conteudo">
+
+            <div class="barra-tabela">
+
+                <div class="busca-tabela">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        type="search"
+                        id="buscaMaquinas"
+                        placeholder="Pesquisar..."
+                        aria-label="Pesquisar na tabela"
+                    >
+
+                </div>
+
+                <div class="acoes-tabela" id="acoesMaquinas"></div>
+
+            </div>
+
+            <div id="filtrosGatman" class="filtros-gatman"></div>
+
+            <div class="tabela-container">
+
+                <table class="tabela-gatman" data-titulo="${tituloTabela}">
+
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Temperatura</th>
+                            <th>Status</th>
+                            <th>Manutenção</th>
+                            <th>Usuário</th>
+                            <th>Observações</th>
+                            <th>Anexos</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${linhas}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    // Inicializa as ferramentas da tabela
+    inicializarTabelaMaquinas(tituloTabela);
+
+}
+
+
+// ==========================================
+// INICIALIZAR DATATABLE
+// ==========================================
+
+function inicializarTabelaMaquinas(tituloTabela) {
+
+    tabelaMaquinas = new DataTable(".tabela-gatman", {
+
+        layout: {
+            topStart: null,
+            topEnd: null,
+            bottomStart: "info",
+            bottomEnd: "paging"
+        },
+
+        buttons: [
+
+            {
+                text: `
+                    <span class="icone-botao">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 7h16M7 12h10m-7 5h4"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                `,
+                className: "btn-filtros-datatables",
+                attr: {
+                    title: "Filtrar registros"
+                },
+                action: function () {
+                    filtrosGatman.alternar();
+                }
+            },
+
+            {
+                extend: "print",
+
+                text: `
+                    <span class="icone-botao">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                `,
+
+                title: tituloTabela,
+
+                attr: {
+                    title: "Imprimir registros"
+                },
+
+                exportOptions: {
+                    columns: [0, 1, 2, 3, 4, 5],
+                    modifier: {
+                        search: "applied"
+                    }
+                },
+
+                customize: function (win) {
+
+                    const doc = win.document;
+
+                    doc.body.style.fontFamily = "Arial, sans-serif";
+                    doc.body.style.padding = "30px";
+
+                    const cabecalho = doc.createElement("div");
+
+                    cabecalho.innerHTML = `
+                        <div style="
+                            display:flex;
+                            align-items:center;
+                            gap:14px;
+                            margin-bottom:24px;
+                            padding-bottom:16px;
+                            border-bottom:2px solid #007c4c;
+                        ">
+
+                            <div style="
+                                width:46px;
+                                height:46px;
+                                display:flex;
+                                align-items:center;
+                                justify-content:center;
+                                border-radius:10px;
+                                background:#007c4c;
+                                color:#fff;
+                                font-size:24px;
+                                font-weight:700;
+                            ">G</div>
+
+                            <div>
+                                <div style="
+                                    font-size:22px;
+                                    font-weight:700;
+                                    color:#222;
+                                ">GatMan</div>
+
+                                <div style="
+                                    margin-top:3px;
+                                    font-size:14px;
+                                    color:#777;
+                                ">${tituloTabela}</div>
+                            </div>
+
+                        </div>
+                    `;
+
+                    doc.body.prepend(cabecalho);
+
+                }
+
+            },
+
+            {
+                extend: "excel",
+
+                text: `
+                    <span class="icone-botao">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="2"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"/>
+                            <path d="M3 9h18M3 15h18M9 3v18"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"/>
+                            <path d="m5.5 11 2 2m0-2-2 2"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                `,
+
+                title: tituloTabela,
+
+                attr: {
+                    title: "Registros em Excel"
+                },
+
+                exportOptions: {
+                    columns: [0, 1, 2, 3, 4, 5],
+                    modifier: {
+                        search: "applied"
+                    }
+                }
+
             }
+
+        ]
+
+    });
+
+
+    // Botões na barra superior personalizada
+    tabelaMaquinas
+        .buttons()
+        .container()
+        .appendTo("#acoesMaquinas");
+
+
+    // Busca personalizada
+    document
+        .getElementById("buscaMaquinas")
+        .addEventListener("input", function () {
+
+            tabelaMaquinas.search(this.value).draw();
+
+        });
+
+
+    // Filtros
+    filtrosGatman.iniciar({
+
+        container: "#filtrosGatman",
+        tabela: tabelaMaquinas,
+
+        filtros: [
+
+            {
+                tipo: "periodo",
+                coluna: 0
+            },
+
+            {
+                tipo: "status",
+                coluna: 2
+            },
+
+            {
+                tipo: "usuario",
+                coluna: 4
+            },
+
+            {
+                tipo: "anexo",
+                coluna: 6
+            }
+
+        ]
+
+    });
+
+
+    // DataGrid
+    dataGrid.init(configMaquinas);
+
+    // ==========================================
+    // SELEÇÃO DE LINHAS
+    // ==========================================
+
+    selecaoTabela.init({
+
+        tabela: ".tabela-gatman",
+        barraContextual: "#barraContextual",
+        contador: "#contadorSelecionados",
+        botaoExcluir: "#btnExcluirSelecionados",
+        botaoFechar: "#btnFecharContextual",
+
+        excluir: ids => {
+
+            console.log("IDS DA SELEÇÃO:", ids);
+
+            excluirRegistros({
+
+                ids,
+                url: "php/excluir_maquinas.php",
+                mensagem: "registros",
+                recarregar: carregarHistoricoMaquinas
+
+            });
+
         }
 
-        if (!encontrou) {
+    });
+}
 
-            select.value = "outro";
-            document.getElementById("editOutroManutencao").value = json.dados.manutencao;
 
+
+// =====================================================
+// BREADCRUMB
+// =====================================================
+
+const configBreadcrumbMaquinas = {
+
+    container: ".breadcrumb-gatman",
+
+    inicioUrl: "manutencoes.php",
+
+    itens: [
+
+        {
+            nome: "Apontamentos",
+            url: "apontamentos.php"
+        },
+
+        {
+            nome: "Inspeção de máquinas"
         }
-        const editImagem = document.getElementById("editImageReview");
-        editImagem.src = json.dados.imagem;        
 
-        document.getElementById("editData").value = json.dados.data;
-        document.getElementById("editStatus").value = json.dados.status;
-        document.getElementById("editTemperatura").value = json.dados.temperatura;
-        document.getElementById("editObs").value = json.dados.observacoes;
+    ]
 
-    } catch (error) {
-        console.error(error);
-        mostrarMensagem("Erro ao salvar registro", "error");
-    }
-}
+};
 
-function fecharEditInspecao(){
-    const form = document.getElementById("editFormContainer");
-    if (form) form.style.display = "none";
-    resetEditForm();
-}
-async function editSalvarInspecao() {
-    const id = document.getElementById("editId").value;
-    const data = document.getElementById("editData").value;
-    const status = document.getElementById("editStatus").value;
-    const obs = document.getElementById("editObs")?.value || "";
-    const temperatura = document.getElementById("editTemperatura")?.value || "";
-    const removerImagem = document.getElementById("removerImagem").value;
-    const acao = "editar";
 
-    const manutencaoInput = document.getElementById("editManutencao");
-    const manutencao = manutencaoInput ? manutencaoInput.value : "";
+// =====================================================
+// PHOTOSWIPE
+// =====================================================
 
-    const manutencaoSelect = document.getElementById("editManutencao").value;
-    const outroManutencao = document.getElementById("editOutroManutencao")?.value || "";
-    const imagem = document.getElementById("editFotoMaquinas");
+function abrirPhotoSwipe(indice) {
 
-    let manutencaoOutro = manutencaoSelect;
+    abrirGaleriaGatman(imagens, indice, {
 
-    if (manutencaoSelect === "outro") {
-        manutencaoOutro = outroManutencao;
-    }
-    console.log("manutencaoOutro:", manutencaoOutro);
-    console.log("outroManutencao:", outroManutencao);
-    const formData = new FormData();
+        admin: nivelAcesso === "admin",
 
-    formData.append("id", id);
-    formData.append("acao", acao);
-    formData.append("data", data);
-    formData.append("manutencao", manutencaoOutro);
-    formData.append("temperatura", temperatura);
-    formData.append("status", status);
-    formData.append("outroManutencao", outroManutencao);
-    formData.append("obs", obs);
-    formData.append("removerImagem", removerImagem);
-    if (imagem.files && imagem.files[0]) {
-        formData.append("editFotoMaquinas", imagem.files[0]);
-    }
+        ...criarAcoesGaleriaGatman({
 
-    console.log(formData.manutencao);
-    try {
-        const res = await fetch("php/editar_maquinas.php", { method: "POST", body: formData});
-        const json = await res.json();        
-        
-        mostrarMensagem(json.message, json.success ? "success" : "error");
+            admin: nivelAcesso === "admin",
 
-        if (json.success) {
-            // limpa os campos
-            document.getElementById("editId").value = "";
-            document.getElementById("editData").value = "";
-            document.getElementById("editStatus").value = "";
-            document.getElementById("editManutencao").value = "";
-            document.getElementById("editTemperatura").value = "";
-            document.getElementById("editOutroManutencao").value = "";
-            document.getElementById("editObs").value = "";
-            document.getElementById("removerImagem").value = "0";
+            prefixo: "maquinas",
 
-            // atualiza histórico
-            carregarHistoricoMaquinas();
-            fecharEditInspecao();
-        }
-    } catch (error) {
-        console.error(error);
-        mostrarMensagem("Erro ao salvar registro.", "error");
-    }
-}
-function resetEditForm(){
-    const form = document.getElementById("editFormContainer");
+            substituir: "php/substituir_foto_maquinas.php",
 
-    const ids = [
-        "editId",
-        "editData",
-        "editStatus",
-        "editManutencao",
-        "editTemperatura",
-        "editOutroManutencao",
-        "editObs",
-        "editImageReview"
-    ];
+            excluir: "/php/excluir_foto_maquinas.php",
 
-    ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = "";}); 
+            atualizar: carregarHistoricoMaquinas
+
+        })
+
+    });
+
 }

@@ -138,45 +138,6 @@ require_once "php/conexao.php";
 
         </div>
 
-        <!-- Galeria global do GatMan -->
-        <div id="modalGaleria" class="galeria-gatman" onclick="fecharImagem(event)">
-            <div class="galeria-conteudo">
-
-                <button
-                    type="button"
-                    class="galeria-fechar"
-                    onclick="fecharImagem()"
-                    aria-label="Fechar galeria"
-                >&times;</button>
-
-                <button
-                    type="button"
-                    id="btnAnterior"
-                    class="galeria-seta galeria-anterior"
-                    onclick="trocarImagem(-1)"
-                    aria-label="Imagem anterior"
-                >&#10094;</button>
-
-                <img
-                    id="imagemGaleria"
-                    class="galeria-imagem-principal"
-                    src=""
-                    alt="Foto da manutenção"
-                >
-
-                <button
-                    type="button"
-                    id="btnProximo"
-                    class="galeria-seta galeria-proximo"
-                    onclick="trocarImagem(1)"
-                    aria-label="Próxima imagem"
-                >&#10095;</button>
-
-                <div id="miniaturasGaleria" class="galeria-miniaturas"></div>
-
-            </div>
-        </div>
-
     </main>
 
     <div id="mensagemStatus" class="toast"></div>
@@ -191,9 +152,6 @@ require_once "php/conexao.php";
     <script src="js/common.js"></script>
     <script src="js/pragas.js"></script>  
     <script src="js/config.js" defer></script>
-	<!--Comentar linha abaixo 
-    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>-->
-    <!--<script src="js/config.js"></script>-->
     <script>ativarOtimizacaoDeImagens({maxDim: 800, quality: 0.7, forceJpeg: true, onlyIfBiggerThanKB: 150});</script>    
  
     <script src="https://cdn.datatables.net/3.1.3/js/dataTables.js"></script>

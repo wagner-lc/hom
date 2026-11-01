@@ -4405,189 +4405,34 @@ body.menu-oculto main > section {
 
 }
 /* -----------------------------Galeria/Lightbox------------------------ */
-/* Fundo */
+.btn-adicionar-foto {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-.modalGaleria{
+    width: 34px;
+    height: 34px;
 
-    display:none;
+    border: 1px dashed var(--gm-green);
+    border-radius: 8px;
 
-    position:fixed;
+    background: var(--gm-green-soft);
+    color: var(--gm-green);
 
-    inset:0;
+    cursor: pointer;
 
-    background:rgba(0,0,0,.92);
-
-    z-index:99999;
-
-    justify-content:center;
-
-    align-items:center;
-
-    overflow:hidden;
-    transition: opacity .25s;
-}
-/* Imagem principal */
-
-.imagemGaleria{
-
-    max-width:85%;
-    width: 100%;
-    max-height:80%;
-    margin: 10%;
-    object-fit:contain;
-
-    border-radius:12px;
-
-    box-shadow:
-    0 0 40px rgba(0,0,0,.7);
-
-}
-/* Botões */
-
-.btnGaleria{
-
-    position:absolute;
-
-    top:50%;
-
-    transform:translateY(-50%);
-
-    width:55px;
-
-    height:55px;
-
-    border:none;
-
-    border-radius:50%;
-
-    cursor:pointer;
-
-    background:rgba(255,255,255,.18);
-
-    color:white;
-
-    font-size:30px;
-
-    transition:.25s;
-
-    backdrop-filter:blur(6px);
-
+    transition: .2s ease;
 }
 
-.btnGaleria:hover{
-
-    background:white;
-
-    color:black;
-
-    transform:translateY(-50%) scale(1.15);
-
-}
-.esquerda{
-
-    left:30px;
-
+.btn-adicionar-foto:hover {
+    background: var(--gm-green);
+    color: #fff;
+    border-style: solid;
 }
 
-.direita{
-
-    right:30px;
-
-}
-/* X */
-
-.fecharGaleria{
-
-    position:absolute;
-
-    top:20px;
-
-    right:20px;
-
-    width:45px;
-
-    height:45px;
-
-    border:none;
-
-    border-radius:50%;
-
-    cursor:pointer;
-
-    font-size:22px;
-
-    background:rgba(255,255,255,.18);
-
-    color:white;
-
-    transition:.2s;
-
-}
-
-.fecharGaleria:hover{
-
-    background:#e74c3c;
-
-}
-/* Barra inferior */
-
-.miniaturasGaleria{
-
-    position:absolute;
-
-    bottom:20px;
-
-    left:50%;
-
-    transform:translateX(-50%);
-
-    display:flex;
-
-    gap:12px;
-
-    overflow-x:auto;
-
-    max-width:90%;
-
-    padding:8px;
-
-}
-/* Miniaturas */
-
-.miniaturasGaleria img{
-
-    width:75px;
-
-    height:75px;
-
-    object-fit:cover;
-
-    cursor:pointer;
-
-    border-radius:8px;
-
-    border:3px solid transparent;
-
-    opacity:.55;
-
-    transition:.25s;
-
-}
-.miniaturasGaleria img:hover{
-
-    opacity:1;
-
-    transform:scale(1.08);
-
-}
-.miniaturasGaleria img.ativa{
-
-    opacity:1;
-
-    border-color:white;
-
-    transform:scale(1.08);
-
+.sem-anexo {
+    color: var(--text-muted, #999);
+    font-size: .85rem;
 }
 
 /* --------------Image Review ------------------ */
@@ -5054,3 +4899,6 @@ body.gm-editor-aberto {
         flex: 1;
     }
 }
+
+
+

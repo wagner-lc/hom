@@ -315,6 +315,28 @@ function abrirModalPragas() {
 // =====================================================
 
 
+function adicionarFotoPragas(id) {
+
+    const acoes = criarAcoesGaleriaGatman({
+
+        admin: nivelAcesso === "admin",
+
+        prefixo: "pragas",
+
+        substituir: "php/substituir_foto_pragas.php",
+
+        excluir: "php/excluir_foto_pragas.php",
+
+        atualizar: carregarHistoricoPragas
+
+    });
+
+    acoes.onSubstituir({
+        id: id,
+        imagem: null
+    });
+
+}
 
 async function carregarHistoricoPragas() {
 
@@ -391,7 +413,8 @@ async function carregarHistoricoPragas() {
                         ${item.obs || "-"}
                     </td>
 
-                    <td>
+                    <td class="coluna-anexo">
+
                         ${
                             item.imagem
                                 ? `<img
@@ -400,8 +423,20 @@ async function carregarHistoricoPragas() {
                                     alt="Anexo da manutenção"
                                     onclick="abrirPhotoSwipe(${indiceGaleria})"
                                 >`
-                                : "Sem anexo"
+
+                                : nivelAcesso === "admin"
+                                    ? `<button
+                                        type="button"
+                                        class="btn-adicionar-foto"
+                                        title="Adicionar foto"
+                                        onclick="adicionarFotoPragas(${Number(item.id)})"
+                                    >
+                                        <i class="fa-solid fa-camera"></i>
+                                    </button>`
+
+                                    : `<span class="sem-anexo">Sem anexo</span>`
                         }
+
                     </td>
 
                 </tr>
@@ -717,124 +752,31 @@ const configBreadcrumbPragas = {
 };
 
 
+// =====================================================
+// PHOTOSWIPE
+// =====================================================
+
 function abrirPhotoSwipe(indice) {
+
     abrirGaleriaGatman(imagens, indice, {
+
         admin: nivelAcesso === "admin",
 
-        onEditar: (registro) => {
-            abrirEditorImagemGatman(registro, async (blob, registroAtual) => {
-                const dados = new FormData();
+        ...criarAcoesGaleriaGatman({
 
-                dados.append("id", registroAtual.id);
-                dados.append(
-                    "foto",
-                    blob,
-                    `pragas-${registroAtual.id}.jpg`
-                );
+            admin: nivelAcesso === "admin",
 
-                const resposta = await fetch(
-                    "php/substituir_foto_pragas.php",
-                    {
-                        method: "POST",
-                        body: dados,
-                        credentials: "same-origin"
-                    }
-                );
+            prefixo: "pragas",
 
-                const resultado = await resposta.json();
+            substituir: "php/substituir_foto_pragas.php",
 
-                if (!resposta.ok || !resultado.sucesso) {
-                    throw new Error(
-                        resultado.mensagem || "Não foi possível substituir a foto."
-                    );
-                }
+            excluir: "/php/excluir_foto_pragas.php",
 
-                // Atualiza a imagem do registro na lista local
-                registroAtual.imagem = resultado.imagem;
+            atualizar: carregarHistoricoPragas
 
-                // Atualiza o array usado pela galeria
-                imagens = imagens.map(item =>
-                    String(item.id) === String(resultado.id)
-                        ? { ...item, imagem: resultado.imagem }
-                        : item
-                );
-
-                mostrarMensagem(resultado.mensagem, "sucesso");
-
-                // Atualiza o histórico para refletir a nova imagem
-                await carregarHistoricoPragas();
-            });
-        },
-
-
-        onExcluir: async (registro) => {
-            if (nivelAcesso !== "admin") {
-                mostrarMensagem("Apenas administradores podem excluir fotos.", "erro");
-                return;
-            }
-
-            const confirmar = typeof Swal !== "undefined"
-                ? await Swal.fire({
-                    title: "Excluir esta foto?",
-                    text: "A foto será excluída, mas a manutenção continuará no histórico.",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Excluir foto",
-                    cancelButtonText: "Cancelar",
-                    reverseButtons: true,
-                    focusCancel: true
-                }).then(resultado => resultado.isConfirmed)
-                : window.confirm(
-                    "Excluir esta foto? A manutenção será preservada."
-                );
-
-            if (!confirmar) return;
-
-            try {
-                const dados = new FormData();
-                dados.append("id", registro.id);
-
-                const resposta = await fetch(
-                    "/php/excluir_foto_pragas.php",
-                    {
-                        method: "POST",
-                        body: dados,
-                        credentials: "same-origin"
-                    }
-                );
-
-                const texto = await resposta.text();
-                let resultado;
-
-                try {
-                    resultado = JSON.parse(texto);
-                } catch {
-                    console.error("Resposta bruta do PHP:", texto);
-                    throw new Error("O PHP retornou uma resposta inválida.");
-                }
-
-                if (!resposta.ok || !resultado.sucesso) {
-                    throw new Error(
-                        resultado.mensagem || "Não foi possível excluir a foto."
-                    );
-                }
-
-                // Atualizar a galeria local
-                imagens = imagens.filter(
-                    item => String(item.id) !== String(registro.id)
-                );
-
-                // Recarregar histórico sem excluir a manutenção
-                await carregarHistoricoPragas();
-
-                mostrarMensagem(resultado.mensagem, "sucesso");
-
-            } catch (erro) {
-                console.error("Erro ao excluir foto:", erro);
-                mostrarMensagem(erro.message || "Erro ao excluir a foto.", "erro");
-            }
-        },
+        })
 
     });
+
 }
 
