@@ -6,8 +6,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
-/////////////////////////////////////////////////////2.0/////////////////////////////////
-
 // =====================================================
 // ABASTECE O DATAGRID
 // =====================================================
@@ -184,7 +182,28 @@ function abrirModalElevadores() {
 // CARREGAR DADOS DA TABELA
 // =====================================================
 
+function adicionarFotoPragas(id) {
 
+    const acoes = criarAcoesGaleriaGatman({
+
+        admin: nivelAcesso === "admin",
+
+        prefixo: "elevadores",
+
+        substituir: "php/substituir_foto_elevadores.php",
+
+        excluir: "php/excluir_foto_elevadores.php",
+
+        atualizar: carregarHistoricoElevadores
+
+    });
+
+    acoes.onSubstituir({
+        id: id,
+        imagem: null
+    });
+
+}
 
 async function carregarHistoricoElevadores() {
 
@@ -257,7 +276,8 @@ async function carregarHistoricoElevadores() {
                         ${item.obs || "-"}
                     </td>
 
-                    <td>
+                    <td class="coluna-anexo">
+
                         ${
                             item.imagem
                                 ? `<img
@@ -266,8 +286,20 @@ async function carregarHistoricoElevadores() {
                                     alt="Anexo da manutenção"
                                     onclick="abrirPhotoSwipe(${indiceGaleria})"
                                 >`
-                                : "Sem anexo"
+
+                                : nivelAcesso === "admin"
+                                    ? `<button
+                                        type="button"
+                                        class="btn-adicionar-foto"
+                                        title="Adicionar foto"
+                                        onclick="adicionarFotoPragas(${Number(item.id)})"
+                                    >
+                                        <i class="fa-solid fa-camera"></i>
+                                    </button>`
+
+                                    : `<span class="sem-anexo">Sem anexo</span>`
                         }
+
                     </td>
 
                 </tr>
@@ -337,9 +369,21 @@ async function carregarHistoricoElevadores() {
             buttons: [
 
                 {
-                    text: "⚙ Filtros",
+                    text: `
+                            <span class="icone-botao">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 7h16M7 12h10m-7 5h4"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            `,
                     className: "btn-filtros-datatables",
-
+                    attr: {
+                        title: "Filtrar registros"
+                    },
                     action: function () {
                         filtrosGatman.alternar();
                     }
@@ -347,9 +391,21 @@ async function carregarHistoricoElevadores() {
 
                 {
                     extend: "print",
-                    text: "🖨",
+                    text: `
+                            <span class="icone-botao">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+                            `,
                     title: "Manutenção de elevadores",
-
+                    attr: {
+                        title: "Imprimir registros"
+                    },
                     exportOptions: {
                         columns: [0, 1, 2, 3, 4],
                         modifier: {
@@ -413,9 +469,29 @@ async function carregarHistoricoElevadores() {
 
                 {
                     extend: "excel",
-                    text: "📊",
+                    text: `
+                            <span class="icone-botao">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"/>
+                                    <path d="M3 9h18M3 15h18M9 3v18"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"/>
+                                    <path d="m5.5 11 2 2m0-2-2 2"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                        stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            `,
                     title: "Manutenção de elevadores",
-
+                    attr: {
+                        title: "Registros em Excel"
+                    },
                     exportOptions: {
                         columns: [0, 1, 2, 3, 4],
                         modifier: {
@@ -451,7 +527,27 @@ async function carregarHistoricoElevadores() {
                 {
                     tipo: "periodo",
                     coluna: 0
-                }
+                },
+
+                {
+                    tipo: "tipo",
+                    coluna: 1
+                },
+
+                {
+                    tipo: "local",
+                    coluna: 2
+                },
+
+                {
+                    tipo: "usuario",
+                    coluna: 5
+                },
+                
+                {
+                    tipo: "anexo",
+                    coluna: 7
+                }              
             ]
 
         });
@@ -469,7 +565,15 @@ async function carregarHistoricoElevadores() {
             botaoFechar: "#btnFecharContextual",
 
             excluir: ids => {
-                excluirElevadores(ids);
+                console.log("IDS DA SELEÇÃO:", ids);
+
+                excluirRegistros({
+                    ids,
+                    url: "php/excluir_elevadores.php",
+                    mensagem: "manutenções",
+                    recarregar: carregarHistoricoElevadores
+                });
+
             }
 
         });
@@ -483,81 +587,6 @@ async function carregarHistoricoElevadores() {
 
 }
 
-
-// =====================================================
-// EXCLUIR DADOS
-// =====================================================
-
-
-window.excluirElevadores = function excluirElevadores(ids) {
-
-    console.log("VERSÃO NOVA — excluirElevadores recebeu:", ids);
-
-    if (!Array.isArray(ids)) {
-        ids = [ids];
-    }
-
-    if (ids.length === 0) {
-        return;
-    }
-
-    const confirmar = confirm(
-        ids.length === 1
-            ? "Tem certeza que deseja excluir esta manutenção?"
-            : `Tem certeza que deseja excluir ${ids.length} manutenções?`
-    );
-
-    if (!confirmar) {
-        return;
-    }
-
-    console.log("IDs selecionados para excluir:", ids);
-
-    fetch("php/excluir_elevadores.php", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            ids: ids
-        })
-    })
-    .then(response => response.text())
-    .then(text => {
-
-        console.log("Resposta bruta:", text);
-
-        const data = JSON.parse(text);
-
-        if (data.success) {
-
-            mostrarMensagem(
-                data.message || "Manutenção excluída com sucesso!",
-                "sucesso"
-            );
-            
-            carregarHistoricoElevadores();
-
-        } else {
-
-            mostrarMensagem(
-                data.message || data.error || "Erro desconhecido",
-                "erro"
-            );
-        }
-
-    })
-    .catch(error => {
-
-        console.error("Erro:", error);
-
-        mostrarMensagem(
-            "Erro ao excluir manutenção, por favor tente mais tarde!",
-            "erro"
-        );
-
-    });
-};
 
 // =====================================================
 // BREADCRUMB
@@ -586,122 +615,25 @@ const configBreadcrumbElevadores = {
 
 
 function abrirPhotoSwipe(indice) {
+
     abrirGaleriaGatman(imagens, indice, {
+
         admin: nivelAcesso === "admin",
 
-        onEditar: (registro) => {
-            abrirEditorImagemGatman(registro, async (blob, registroAtual) => {
-                const dados = new FormData();
+        ...criarAcoesGaleriaGatman({
 
-                dados.append("id", registroAtual.id);
-                dados.append(
-                    "foto",
-                    blob,
-                    `elevador-${registroAtual.id}.jpg`
-                );
+            admin: nivelAcesso === "admin",
 
-                const resposta = await fetch(
-                    "php/substituir_foto_elevadores.php",
-                    {
-                        method: "POST",
-                        body: dados,
-                        credentials: "same-origin"
-                    }
-                );
+            prefixo: "elevador",
 
-                const resultado = await resposta.json();
+            substituir: "php/substituir_foto_elevadores.php",
 
-                if (!resposta.ok || !resultado.sucesso) {
-                    throw new Error(
-                        resultado.mensagem || "Não foi possível substituir a foto."
-                    );
-                }
+            excluir: "/php/excluir_foto_elevadores.php",
 
-                // Atualiza a imagem do registro na lista local
-                registroAtual.imagem = resultado.imagem;
+            atualizar: carregarHistoricoElevadores
 
-                // Atualiza o array usado pela galeria
-                imagens = imagens.map(item =>
-                    String(item.id) === String(resultado.id)
-                        ? { ...item, imagem: resultado.imagem }
-                        : item
-                );
-
-                mostrarMensagem(resultado.mensagem, "sucesso");
-
-                // Atualiza o histórico para refletir a nova imagem
-                await carregarHistoricoElevadores();
-            });
-        },
-
-
-        onExcluir: async (registro) => {
-            if (nivelAcesso !== "admin") {
-                mostrarMensagem("Apenas administradores podem excluir fotos.", "erro");
-                return;
-            }
-
-            const confirmar = typeof Swal !== "undefined"
-                ? await Swal.fire({
-                    title: "Excluir esta foto?",
-                    text: "A foto será excluída, mas a manutenção continuará no histórico.",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Excluir foto",
-                    cancelButtonText: "Cancelar",
-                    reverseButtons: true,
-                    focusCancel: true
-                }).then(resultado => resultado.isConfirmed)
-                : window.confirm(
-                    "Excluir esta foto? A manutenção será preservada."
-                );
-
-            if (!confirmar) return;
-
-            try {
-                const dados = new FormData();
-                dados.append("id", registro.id);
-
-                const resposta = await fetch(
-                    "/php/excluir_foto_elevadores.php",
-                    {
-                        method: "POST",
-                        body: dados,
-                        credentials: "same-origin"
-                    }
-                );
-
-                const texto = await resposta.text();
-                let resultado;
-
-                try {
-                    resultado = JSON.parse(texto);
-                } catch {
-                    console.error("Resposta bruta do PHP:", texto);
-                    throw new Error("O PHP retornou uma resposta inválida.");
-                }
-
-                if (!resposta.ok || !resultado.sucesso) {
-                    throw new Error(
-                        resultado.mensagem || "Não foi possível excluir a foto."
-                    );
-                }
-
-                // Atualizar a galeria local
-                imagens = imagens.filter(
-                    item => String(item.id) !== String(registro.id)
-                );
-
-                // Recarregar histórico sem excluir a manutenção
-                await carregarHistoricoElevadores();
-
-                mostrarMensagem(resultado.mensagem, "sucesso");
-
-            } catch (erro) {
-                console.error("Erro ao excluir foto:", erro);
-                mostrarMensagem(erro.message || "Erro ao excluir a foto.", "erro");
-            }
-        },
+        })
 
     });
+
 }

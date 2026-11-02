@@ -253,8 +253,21 @@ async function carregarHistoricoGas() {
 
             buttons: [
                         {
-                            text: "⚙ Filtros",
+                            text: `
+                                    <span class="icone-botao">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M4 7h16M7 12h10m-7 5h4"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"/>
+                                        </svg>
+                                    </span>
+                                    `,
                             className: "btn-filtros-datatables",
+                            attr: {
+                                title: "Filtrar registros"
+                            },
                             action: function () {
                                 filtrosGatman.alternar();
                             }
@@ -262,8 +275,21 @@ async function carregarHistoricoGas() {
 
                         {
                             extend: "print",
-                            text: "🖨",
+                            text: `
+                                    <span class="icone-botao">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                                stroke-linejoin="round"/>
+                                        </svg>
+                                    </span>
+                                    `,
                             title: "Leitura de Gás",
+                            attr: {
+                                title: "Imprimir registros"
+                            },
 
                             exportOptions: {
                                 modifier: {
@@ -323,8 +349,29 @@ async function carregarHistoricoGas() {
 
                         {
                             extend: "excel",
-                            text: "📊",
+                            text: `
+                                    <span class="icone-botao">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <rect x="3" y="3" width="18" height="18" rx="2"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"/>
+                                            <path d="M3 9h18M3 15h18M9 3v18"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.5"/>
+                                            <path d="m5.5 11 2 2m0-2-2 2"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.5"
+                                                stroke-linecap="round"/>
+                                        </svg>
+                                    </span>
+                                    `,
                             title: "Leitura de Gás",
+                            attr: {
+                                title: "Registros em Excel"
+                            },
 
                             exportOptions: {
                                 modifier: {
@@ -371,7 +418,15 @@ async function carregarHistoricoGas() {
         botaoExcluir: "#btnExcluirSelecionados",
         botaoFechar: "#btnFecharContextual",
         excluir: ids => {
-            excluirGas(ids);
+            console.log("IDS DA SELEÇÃO:", ids);
+
+            excluirRegistros({
+                ids,
+                url: "php/excluir_gas.php",
+                mensagem: "leituras",
+                recarregar: carregarHistoricoGas
+            });
+
         }
     });
     } catch (err) {
@@ -379,85 +434,6 @@ async function carregarHistoricoGas() {
         container.innerHTML = 'Erro ao carregar histórico.';
     }
 }
-
-// =====================================================
-// EXCLUIR DADOS
-// =====================================================
-
-
-window.excluirGas = function excluirGas(ids) {
-
-    if (!Array.isArray(ids)) {
-        ids = [ids];
-    }
-
-    if (ids.length === 0) {
-        return;
-    }
-
-    const confirmar = confirm(
-        ids.length === 1
-            ? "Tem certeza que deseja excluir esta leitura?"
-            : `Tem certeza que deseja excluir ${ids.length} leituras?`
-    );
-
-    if (!confirmar) {
-        return;
-    }
-
-    console.log("IDs selecionados para excluir:", ids);
-
-    fetch("php/excluir_gas.php", {
-        method: "POST",
-
-        headers: {
-            "Content-Type": "application/json"
-        },
-
-        body: JSON.stringify({
-            ids: ids
-        })
-    })
-
-    .then(response => response.text())
-
-    .then(text => {
-
-        console.log("Resposta bruta:", text);
-
-        const data = JSON.parse(text);
-
-        if (data.success) {
-
-            mostrarMensagem(
-                data.message || "Leituras excluídas com sucesso!",
-                "sucesso"
-            );
-
-            carregarHistoricoGas();
-
-        } else {
-
-            mostrarMensagem(
-                "Erro ao excluir: " +
-                (data.error || data.message || "Erro desconhecido"),
-                "erro"
-            );
-        }
-
-    })
-
-    .catch(error => {
-
-        console.error("Erro:", error);
-
-        mostrarMensagem(
-            "Erro ao excluir leituras, por favor tente mais tarde!",
-            "erro"
-        );
-
-    });
-};
 
 // =====================================================
 // BREADCRUMB
