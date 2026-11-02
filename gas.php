@@ -50,7 +50,7 @@ require_once "php/conexao.php";
                 <!-- TÍTULO -->
 
                 <div class="titulo-pagina">
-                    <i class="fa-solid fa-fire-flame-simple"></i>
+                    <i class="fa-solid fa-fire-flame-curved"></i>
 
                     <div class="titulo-pagina-texto">
                         <h2>Leitura de Gás</h2>
@@ -145,18 +145,7 @@ require_once "php/conexao.php";
     <script src="js/config.js" defer></script>
     <div id="mensagemStatus" class="toast"></div>
     <div id="gatman-toast-container"><!-- Popup de Novidades GatMan -->
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            criarBotaoFiltrosGlobal();
-            // Adiciona botão de imprimir
-            inserirBotaoNaTopBar({
-            icone: "/imagens/upload/print.png",
-            titulo: "Imprimir tabela",
-            callback: imprimirTabelaVisivel,
-            posicao: "fim"
-            });
-        });
-    </script>
+
     <script src="https://cdn.datatables.net/3.1.3/js/dataTables.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 

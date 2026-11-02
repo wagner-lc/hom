@@ -463,8 +463,8 @@ function menuNav() {
             </li>
             <li><a href="#"><i class="fa-solid fa-clipboard-list"></i> Apontamentos</a>
                 <ul>
-                    <li><a href="legionella.php"><i class="fa-solid fa-shield-heart"></i>Medidas de prevenção a Legionella</a></li>
-                    <li><a href="gas.php"><i class="fa-solid fa-fire-flame-simple"></i>Leitura de gás</a></li>
+                    <li><a href="legionella.php"><i class="fa-solid fa-bacteria"></i></i>Medidas de prevenção a Legionella</a></li>
+                    <li><a href="gas.php"><i class="fa-solid fa-fire-flame-curved"></i>Leitura de gás</a></li>
                     <li><a href="filtros_hvac.php"><i class="fa-solid fa-wind"></i>Arciteg - Manutenção de filtros HVAC</a></li>
                     <li><a href="sensor_incendio.php"><i class="fa-solid fa-bell"></i>Synclore - Manutenção de sensores de incêndio</a></li>
                     <li><a href="elevadores.php"><i class="fa-solid fa-elevator"></i>Enor - Manutenção de elevadores</a></li>

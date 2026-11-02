@@ -182,7 +182,7 @@ function abrirModalElevadores() {
 // CARREGAR DADOS DA TABELA
 // =====================================================
 
-function adicionarFotoPragas(id) {
+function adicionarFotoElevadores(id) {
 
     const acoes = criarAcoesGaleriaGatman({
 
@@ -292,7 +292,7 @@ async function carregarHistoricoElevadores() {
                                         type="button"
                                         class="btn-adicionar-foto"
                                         title="Adicionar foto"
-                                        onclick="adicionarFotoPragas(${Number(item.id)})"
+                                        onclick="adicionarFotoElevadores(${Number(item.id)})"
                                     >
                                         <i class="fa-solid fa-camera"></i>
                                     </button>`
