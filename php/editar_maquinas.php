@@ -1,143 +1,150 @@
 <?php
 
-header ('Content-type: application/json');
-require 'conexao.php';
 session_start();
-require_once 'log.php';
-$usuarioId = $_SESSION['usuario_id'];
-$nome = $_SESSION ['usuario_nome'] ?? 'Desconhecido';
 
-/*Pegar dados do js */
-$acao = $_POST['acao'] ?? '';
+header("Content-Type: application/json; charset=utf-8");
 
-$id = $_POST['id'] ?? '';
-$data = $_POST['data'] ?? '';
-$status = $_POST['status'] ?? '';
-$manutencao = $_POST['manutencao'] ?? '';
-$temperatura = $_POST['temperatura'] ?? '';
-$outroManutencao = $_POST['outroManutencao'] ?? '';
-$obs = $_POST['obs'] ?? '';
-$imagem = $_POST['imagem'] ?? '';
-$removerImagem = $_POST['removerImagem'] ?? '0';
+require_once "conexao.php";
+require_once "log.php";
 
-    if ($removerImagem === '1') {
+$usuarioId = $_SESSION['usuario_id'] ?? 0;
+$nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
 
-        $caminhoAntigo = '';
+try {
 
-        if (!empty($imagemAntiga)) {
-            $caminhoAntigo = __DIR__ . '/../' . $imagemAntiga;
-        }
+    // =========================================
+    // RECEBER ALTERAÇÕES DO JSON
+    // =========================================
 
-        if ($removerImagem === '1') {
+    $dados = json_decode(file_get_contents("php://input"), true);
 
-            if (!empty($imagemAntiga)) {
+    $alteracoes = $dados['alteracoes'] ?? [];
 
-                $caminhoAntigo = __DIR__ . '/../' . $imagemAntiga;
-
-                if (file_exists($caminhoAntigo)) {
-                    unlink($caminhoAntigo);
-                }
-            }
-
-            $imagem = '';
-        }
-    }
-    
-    if (isset($_FILES['editFotoMaquinas']) && $_FILES['editFotoMaquinas']['error'] === UPLOAD_ERR_OK) {
-        $nomeTmp = $_FILES['editFotoMaquinas']['tmp_name'];
-        $extensao = pathinfo($_FILES['editFotoMaquinas']['name'], PATHINFO_EXTENSION);
-        $nomeSeguro = uniqid('img_', true) . '.' . $extensao;
-        $caminhoFinal = __DIR__ . '/../imagens/maquinas/' . $nomeSeguro;
-
-        $stmt = $pdo->prepare("SELECT imagem FROM maquinas WHERE id =?");
-        $stmt->execute([$id]);
-        $fotoAntiga = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (!empty($fotoAntiga["imagem"])) {
-
-            $caminhoAntigo = __DIR__ . '/../' . $fotoAntiga["imagem"];
-
-            if (file_exists($caminhoAntigo)) {
-                unlink($caminhoAntigo);
-            }
-
-        }
-        if (move_uploaded_file($nomeTmp, $caminhoFinal)) {
-            $imagem = 'imagens/maquinas/' . $nomeSeguro;
-        }
-    }
-/* Preparar/selecionar dados */
-if ($acao == "buscar") {
-    try {
-        $stmt = $pdo->prepare ("SELECT data, status, manutencao, temperatura, observacoes, usuario, imagem FROM maquinas WHERE id=?");
-        $stmt->execute([$id]);
-        $maquinas = $stmt->fetch(PDO::FETCH_ASSOC);
-    } catch (PDOException $e) {
-        $response['error'] = 'Erro no bando de dados: ' . $e->getMessage();
-    } catch (Exception $e) {
-        $response['error'] = $e->getMessage();
+    if (!is_array($alteracoes) || empty($alteracoes)) {
+        throw new Exception("Nenhuma alteração recebida.");
     }
 
-    echo json_encode([
-        'success' => true,
-        'dados' => ($maquinas)
-    ]);
-    exit;
-}
+    // =========================================
+    // COLUNAS PERMITIDAS PARA EDIÇÃO
+    // =========================================
 
+    // Mapeamento entre DataGrid e banco de dados
 
-/* Update de dados */
-if ($acao == "editar") {
-    try{
-        /*Deleta o arquivo do banco ao remover imagem */
-        $stmt = $pdo->prepare ("SELECT imagem FROM maquinas WHERE id=?");
-        $stmt->execute([$id]);
-        $maquinas = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!empty($maquinas['imagem'])) {
-            $caminho = __DIR__ . "/../" . $maquinas['imagem'];
-        }
-        if (file_exists($caminho)) {
-            unlink($caminho);
-        }
+    $colunasPermitidas = [
+        'data'         => 'data',
+        'temperatura'  => 'temperatura',
+        'status'       => 'status',
+        'manutencao'   => 'manutencao',
+        'obs'          => 'observacoes'
+    ];
 
-        $sql = "UPDATE maquinas SET data = ?, status = ?, manutencao = ?, temperatura = ?, usuario = ?, observacoes = ?, imagem = ?";
-        $params= [$data, $status, $manutencao, $temperatura, $nome, $obs, $imagem, $id];
-        $sql .= " WHERE id = ?";
+    $registrosAlterados = [];
 
-        $stmt = $pdo->prepare($sql);
+    // =========================================
+    // ATUALIZAR REGISTROS
+    // =========================================
 
-        if (!$stmt->execute($params)) {
-            throw new Exception('Erro ao atualizar o banco de dados');
-        }
+    $pdo->beginTransaction();
 
-        /* Verifica se algum registro foi alterado */
-        if ($stmt->rowCount() > 0) {
-            $response['success'] = true;
-            $response['message'] = "Inspeção atualizada.";
-        } else {
-            $response['success'] = false;
-            $response['message'] = "Nenhum registo foi alterado.";
+    foreach ($alteracoes as $alteracao) {
+
+        $id = filter_var(
+            $alteracao['id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        $coluna = $alteracao['coluna'] ?? '';
+        $valor = $alteracao['valor'] ?? '';
+
+        if (!$id || $id < 1) {
+            throw new Exception("ID da inspeção inválido.");
         }
 
-        if ($stmt->rowCount() > 0){ //Caso usuário entre e não edite nada.
+        if (!isset($colunasPermitidas[$coluna])) {
+            throw new Exception(
+                "Coluna não permitida para edição: " . $coluna
+            );
+        }
+
+        $colunaBanco = $colunasPermitidas[$coluna];
+
+        // Confirma se o registro existe
+
+        $stmtBusca = $pdo->prepare("
+            SELECT id
+            FROM maquinas
+            WHERE id = ?
+        ");
+
+        $stmtBusca->execute([$id]);
+
+        if (!$stmtBusca->fetchColumn()) {
+            throw new Exception("Inspeção não encontrada. ID: " . $id);
+        }
+
+        // Atualiza somente a coluna modificada
+
+        $sql = "
+            UPDATE maquinas
+            SET `$colunaBanco` = :valor
+            WHERE id = :id
+        ";
+
+        $stmtUpdate = $pdo->prepare($sql);
+
+        $stmtUpdate->execute([
+            ':valor' => $valor,
+            ':id' => $id
+        ]);
+
+        $registrosAlterados[$id] = true;
+    }
+
+    // =========================================
+    // LOG
+    // =========================================
+
+    foreach (array_keys($registrosAlterados) as $id) {
+
         registrarLog(
             $pdo,
             $usuarioId,
             $nome,
             "UPDATE",
-            "Apontamentos - Manutenção de máquinas",
-            "editou uma manutenção de máquinas."
+            "Apontamentos - Inspeção de máquinas",
+            "editou informações da inspeção da máquina ID $id."
         );
-        }
-        
-    } catch (PDOException $e) {
-        $response['error'] = 'Erro no banco de dados: ' . $e->getMessage();
-    } catch (Exception $e) {
-            echo json_encode([
-            "success" => false, 
-            "message" => $e->getMessage()
-        ]);
+
     }
-    echo json_encode($response);
-    exit;
+
+    $pdo->commit();
+
+    // =========================================
+    // RESPOSTA
+    // =========================================
+
+    echo json_encode([
+        "success" => true,
+        "message" => "Alterações salvas com sucesso!",
+        "sucesso" => true,
+        "mensagem" => "Alterações salvas com sucesso!"
+    ], JSON_UNESCAPED_UNICODE);
+
+} catch (Throwable $e) {
+
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    error_log("Erro ao editar máquinas: " . $e->getMessage());
+
+    echo json_encode([
+        "success" => false,
+        "message" => $e->getMessage(),
+        "sucesso" => false,
+        "mensagem" => $e->getMessage()
+    ], JSON_UNESCAPED_UNICODE);
+
 }
+
+?>

@@ -2983,6 +2983,7 @@ fecharComEsc(e) {
 
 };
 
+
 // =====================================================
 // SELEÇÃO DE LINHAS - MOTOR GENÉRICO
 // =====================================================
@@ -2997,7 +2998,43 @@ const selecaoTabela = {
 
     linhasSelecionadas: [],
 
+    // Referências dos eventos para permitir removê-los
+    eventos: {
+        tabela: null,
+        excluir: null,
+        fechar: null
+    },
+
     init(config) {
+
+        // ==========================================
+        // REMOVE EVENTOS DA INICIALIZAÇÃO ANTERIOR
+        // ==========================================
+
+        if (this.tabela && this.eventos.tabela) {
+            this.tabela.removeEventListener(
+                "click",
+                this.eventos.tabela
+            );
+        }
+
+        if (this.botaoExcluir && this.eventos.excluir) {
+            this.botaoExcluir.removeEventListener(
+                "click",
+                this.eventos.excluir
+            );
+        }
+
+        if (this.botaoFechar && this.eventos.fechar) {
+            this.botaoFechar.removeEventListener(
+                "click",
+                this.eventos.fechar
+            );
+        }
+
+        // ==========================================
+        // CONFIGURA ELEMENTOS
+        // ==========================================
 
         this.tabela = document.querySelector(config.tabela);
 
@@ -3024,12 +3061,11 @@ const selecaoTabela = {
             return;
         }
 
-        /*
-         * Event delegation:
-         * o listener fica na tabela, não nas linhas.
-         */
+        // ==========================================
+        // EVENTO DA TABELA
+        // ==========================================
 
-        this.tabela.addEventListener("click", e => {
+        this.eventos.tabela = e => {
 
             const linha = e.target.closest("tbody tr");
 
@@ -3039,43 +3075,62 @@ const selecaoTabela = {
 
             this.alternarSelecao(linha);
 
-        });
+        };
+
+        this.tabela.addEventListener(
+            "click",
+            this.eventos.tabela
+        );
+
+        // ==========================================
+        // EVENTO EXCLUIR
+        // ==========================================
+
+        this.eventos.excluir = () => {
+
+            if (this.linhasSelecionadas.length === 0) {
+                return;
+            }
+
+            const ids = this.linhasSelecionadas.map(
+                linha => linha.dataset.id
+            );
+
+            if (typeof config.excluir === "function") {
+                config.excluir(ids);
+            }
+
+        };
 
         if (this.botaoExcluir) {
-
-            this.botaoExcluir.addEventListener("click", () => {
-
-                if (this.linhasSelecionadas.length === 0) {
-                    return;
-                }
-
-                const ids = this.linhasSelecionadas.map(
-                    linha => linha.dataset.id
-                );
-
-                if (typeof config.excluir === "function") {
-
-                    config.excluir(ids);
-
-                }
-
-            });
-
+            this.botaoExcluir.addEventListener(
+                "click",
+                this.eventos.excluir
+            );
         }
 
+        // ==========================================
+        // EVENTO FECHAR
+        // ==========================================
+
+        this.eventos.fechar = () => {
+            this.limparSelecao();
+        };
+
         if (this.botaoFechar) {
-
-            this.botaoFechar.addEventListener("click", () => {
-
-                this.limparSelecao();
-
-            });
-
+            this.botaoFechar.addEventListener(
+                "click",
+                this.eventos.fechar
+            );
         }
 
         this.atualizarBarra();
 
     },
+
+    // ==========================================
+    // ALTERNAR SELEÇÃO
+    // ==========================================
 
     alternarSelecao(linha) {
 
@@ -3086,10 +3141,7 @@ const selecaoTabela = {
 
             linha.classList.remove("linha-selecionada");
 
-            this.linhasSelecionadas.splice(
-                indice,
-                1
-            );
+            this.linhasSelecionadas.splice(indice, 1);
 
         } else {
 
@@ -3103,13 +3155,15 @@ const selecaoTabela = {
 
     },
 
+    // ==========================================
+    // LIMPAR SELEÇÃO
+    // ==========================================
+
     limparSelecao() {
 
         this.linhasSelecionadas.forEach(linha => {
 
-            linha.classList.remove(
-                "linha-selecionada"
-            );
+            linha.classList.remove("linha-selecionada");
 
         });
 
@@ -3118,6 +3172,10 @@ const selecaoTabela = {
         this.atualizarBarra();
 
     },
+
+    // ==========================================
+    // ATUALIZAR BARRA CONTEXTUAL
+    // ==========================================
 
     atualizarBarra() {
 
@@ -3150,6 +3208,7 @@ const selecaoTabela = {
     }
 
 };
+
 
 // =====================================================
 // EXCLUSÃO GLOBAL DE REGISTROS
@@ -3217,12 +3276,6 @@ async function excluirRegistros(config) {
             );
         }
 
-        if (!resposta.ok || !dados.success) {
-            throw new Error(
-                dados.message || "Erro ao excluir registros."
-            );
-        }
-
         mostrarMensagem(
             dados.message || "Registros excluídos com sucesso!",
             "sucesso"
@@ -3268,6 +3321,7 @@ const filtrosGatman = {
         ano: "filtroAnoGatman",
         tipo: "filtroTipoGatman",
         local: "filtroLocalGatman",
+        manutencao: "filtroManutencaoGatman",
         usuario: "filtroUsuarioGatman",
         status: "filtroStatusGatman",
         setor: "filtroSetorGatman",
@@ -3386,16 +3440,47 @@ const filtrosGatman = {
 
         const campo = document.createElement("div");
         campo.className = "filtro-gatman";
+     
+        // Intervalo de datas personalizado
+        if (tipo === "intervalo") {
 
+            campo.innerHTML = `
+                <label>Período personalizado</label>
+
+                <div class="filtro-intervalo-gatman">
+
+                    <div>
+                        <label for="filtroDataInicioGatman">De</label>
+                        <input
+                            type="date"
+                            id="filtroDataInicioGatman"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="filtroDataFimGatman">Até</label>
+                        <input
+                            type="date"
+                            id="filtroDataFimGatman"
+                        >
+                    </div>
+
+                </div>
+            `;
+
+            return campo;
+        }
         const labels = {
             periodo: "Período",
             mes: "Mês",
             ano: "Ano",
             tipo: "Tipo",
             local: "Local",
+            manutencao: "Manutenção",
             usuario: "Usuário",
             status: "Status",
             setor: "Setor",
+            intervalo: "Período personalizado",
             anexo: "Anexos"
         };
 
@@ -3567,24 +3652,32 @@ const filtrosGatman = {
         if (
             !texto ||
             texto.toLowerCase() === "null" ||
+            texto.toLowerCase() === "undefined" ||
             texto === "-" ||
             texto === "—"
         ) {
             return false;
         }
 
-        // Caminho de imagem ou arquivo
+        // HTML com imagem, link ou botão
+        if (/<(img|a|button)\b/i.test(texto)) {
+            return true;
+        }
+
+        // Caminhos e arquivos
         if (
-            /\.(jpg|jpeg|png|gif|webp|pdf)$/i.test(texto)
+            /\.(jpg|jpeg|png|gif|webp|pdf)(\?.*)?$/i.test(texto)
         ) {
             return true;
         }
 
-        // HTML de botão, link ou imagem
-        if (texto.includes("<")) {
-
-            return /<(img|a|button)\b|(?:src|href)\s*=/i.test(texto);
-
+        // Texto que representa ausência de anexo
+        if (
+            ["nenhum", "sem anexo", "não", "nao"].includes(
+                texto.toLowerCase()
+            )
+        ) {
+            return false;
         }
 
         return true;
@@ -3604,6 +3697,7 @@ const filtrosGatman = {
             "local",
             "usuario",
             "status",
+            "manutencao",
             "setor"
         ];
 
@@ -3611,6 +3705,18 @@ const filtrosGatman = {
             .rows()
             .data()
             .toArray();
+
+        // Localiza uma configuração que tenha a coluna de data
+        const filtroData = this.configuracao.find(filtro => {
+
+            if (typeof filtro === "string") return false;
+
+            return (
+                ["periodo", "mes", "ano", "intervalo"].includes(filtro.tipo) &&
+                (filtro.coluna !== undefined || filtro.campo !== undefined)
+            );
+
+        });
 
         this.configuracao.forEach(filtro => {
 
@@ -3636,15 +3742,7 @@ const filtrosGatman = {
 
                 if (tipo === "ano") {
 
-                    const filtroData = this.configuracao.find(
-                        item => item.tipo === "periodo" ||
-                                item.tipo === "mes" ||
-                                item.tipo === "ano"
-                    );
-
-                    if (!filtroData || filtroData.coluna === undefined) {
-                        return;
-                    }
+                    if (!filtroData) return;
 
                     const data = this.obterData(
                         this.obterValorLinha(linha, filtroData)
@@ -3672,9 +3770,7 @@ const filtrosGatman = {
                 }))
                 .forEach(valor => {
 
-                    select.add(
-                        new Option(valor, valor)
-                    );
+                    select.add(new Option(valor, valor));
 
                 });
 
@@ -3742,6 +3838,17 @@ const filtrosGatman = {
 
         Object.entries(this.ids).forEach(([tipo, id]) => {
 
+            if (tipo === "intervalo") {
+
+                valores.dataInicio =
+                    this.container.querySelector("#filtroDataInicioGatman")?.value || "";
+
+                valores.dataFim =
+                    this.container.querySelector("#filtroDataFimGatman")?.value || "";
+
+                return;
+            }
+
             const campo = this.container.querySelector(`#${id}`);
 
             valores[tipo] = campo ? campo.value : "";
@@ -3776,7 +3883,40 @@ const filtrosGatman = {
                     const tipo = filtro.tipo;
                     const selecionado = valores[tipo];
 
-                    if (!selecionado) continue;
+                    // ---------------------------------
+                    // INTERVALO PERSONALIZADO
+                    // ---------------------------------
+
+                    if (tipo === "intervalo") {
+
+                        const inicio = valores.dataInicio
+                            ? instancia.obterData(valores.dataInicio)
+                            : null;
+
+                        const fim = valores.dataFim
+                            ? instancia.obterData(valores.dataFim)
+                            : null;
+
+                        if (!inicio && !fim) continue;
+
+                        if (inicio && fim && inicio > fim) {
+                            return false;
+                        }
+
+                        const data = instancia.obterData(
+                            instancia.obterValorLinha(linha, filtro)
+                        );
+
+                        if (!data) return false;
+
+                        if (inicio && data < inicio) return false;
+
+                        if (fim && data > fim) return false;
+
+                        continue;
+
+                    }
+                    if (tipo !== "intervalo" && !selecionado) continue;
 
                     const valor = instancia.obterValorLinha(
                         linha,
@@ -3905,6 +4045,21 @@ const filtrosGatman = {
 
                     }
 
+                    if (selecionado === "anoAtual") {
+
+                        if (data.getFullYear() !== hoje.getFullYear()) {
+                            return false;
+                        }
+
+                    }
+
+                    if (selecionado === "anoPassado") {
+
+                        if (data.getFullYear() !== hoje.getFullYear() - 1) {
+                            return false;
+                        }
+
+                    }
                     // ---------------------------------
                     // FILTROS DE TEXTO
                     // ---------------------------------

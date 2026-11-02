@@ -1887,7 +1887,24 @@ body:has(.menuNav:focus-within) main {
     box-shadow: 0 0 0 3px var(--gm-green-soft);
 }
 
+.filtro-intervalo-gatman {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+}
 
+.filtro-intervalo-gatman > div {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 5px;
+}
+
+.filtro-intervalo-gatman input {
+    width: 100%;
+    min-width: 0;
+}
 /* =========================================================
    AÇÕES DOS FILTROS
 ========================================================= */

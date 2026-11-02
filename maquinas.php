@@ -52,7 +52,7 @@ require_once "php/conexao.php";
 
                 <div class="titulo-pagina">
 
-                    <i class="fa-solid fa-washing-machine"></i>
+                    <i class="fa-solid fa-gears"></i>
 
                     <div class="titulo-pagina-texto">
                         <h2>Inspeção de máquinas</h2>
@@ -109,7 +109,7 @@ require_once "php/conexao.php";
                     </button>
 
                     <button type="button" class="maquina-card" data-maquina="fiambre">
-                        <i class="fa-solid fa-utensils"></i>
+                        <i class="fa-solid fa-bacon"></i>
                         <span>Fiambre</span>
                     </button>
 
@@ -119,7 +119,7 @@ require_once "php/conexao.php";
                     </button>
 
                     <button type="button" class="maquina-card" data-maquina="gelo">
-                        <i class="fa-solid fa-snowflake"></i>
+                        <i class="fa-solid fa-cubes"></i>
                         <span>Gelo</span>
                     </button>
 
@@ -129,12 +129,12 @@ require_once "php/conexao.php";
                     </button>
 
                     <button type="button" class="maquina-card" data-maquina="pista">
-                        <i class="fa-solid fa-snowflake"></i>
+                        <i class="fa-solid fa-temperature-arrow-down"></i>
                         <span>Pista</span>
                     </button>
 
                     <button type="button" class="maquina-card" data-maquina="rechaud">
-                        <i class="fa-solid fa-utensils"></i>
+                        <i class="fa-solid fa-fire-burner"></i>
                         <span>Rechaud</span>
                     </button>
 

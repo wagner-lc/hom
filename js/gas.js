@@ -402,6 +402,21 @@ async function carregarHistoricoGas() {
                     tipo: "periodo",
                     coluna: 0
                 },
+                
+                {
+                    tipo: "intervalo",
+                    coluna: 0
+                },
+
+                {
+                    tipo: "mes",
+                    coluna: 0
+                },
+
+                {
+                    tipo: "ano",
+                    coluna: 0
+                },
                 {
                     tipo: "usuario",
                     coluna: 4

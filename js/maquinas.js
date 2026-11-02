@@ -171,6 +171,16 @@ const configModalMaquinas = {
 
     salvar: async dados => {
 
+        // Identifica a máquina selecionada no histórico
+        const maquina = maquinaSelecionada;
+
+        if (!maquina || !maquinasHistorico[maquina]) {
+            throw new Error("Selecione uma máquina antes de cadastrar.");
+        }
+
+        // Acrescenta a máquina ao FormData
+        dados.set("maquina", maquina);
+
         const resposta = await fetch("php/salvar_maquinas.php", {
             method: "POST",
             body: dados
@@ -211,7 +221,7 @@ const configModalMaquinas = {
 
         await carregarHistoricoMaquinas();
 
-    }
+}
 
 };
 
@@ -489,10 +499,21 @@ function renderizarHistoricoMaquinas(dados) {
                             ? `<img
                                 src="${item.imagem}"
                                 class="thumb-img"
-                                alt="Anexo da inspeção"
+                                alt="Anexo da manutenção"
                                 onclick="abrirPhotoSwipe(${indiceGaleria})"
                             >`
-                            : `<span class="sem-anexo">Sem anexo</span>`
+
+                            : nivelAcesso === "admin"
+                                ? `<button
+                                    type="button"
+                                    class="btn-adicionar-foto"
+                                    title="Adicionar foto"
+                                    onclick="adicionarFotoMaquinas(${Number(item.id)})"
+                                >
+                                    <i class="fa-solid fa-camera"></i>
+                                </button>`
+
+                                : `<span class="sem-anexo">Sem anexo</span>`
                     }
 
                 </td>
@@ -759,8 +780,28 @@ function inicializarTabelaMaquinas(tituloTabela) {
             },
 
             {
+                tipo: "intervalo",
+                coluna: 0
+            },
+
+            {
+                tipo: "mes",
+                coluna: 0
+            },
+
+            {
+                tipo: "ano",
+                coluna: 0
+            },
+
+            {
                 tipo: "status",
                 coluna: 2
+            },
+
+            {
+                tipo: "manutencao",
+                coluna: 3
             },
 
             {
@@ -780,7 +821,9 @@ function inicializarTabelaMaquinas(tituloTabela) {
 
     // DataGrid
     dataGrid.init(configMaquinas);
-
+    
+    let excluindoMaquinas = false;
+    
     // ==========================================
     // SELEÇÃO DE LINHAS
     // ==========================================
@@ -793,18 +836,28 @@ function inicializarTabelaMaquinas(tituloTabela) {
         botaoExcluir: "#btnExcluirSelecionados",
         botaoFechar: "#btnFecharContextual",
 
-        excluir: ids => {
+        excluir: async ids => {
 
-            console.log("IDS DA SELEÇÃO:", ids);
+            if (excluindoMaquinas) return;
 
-            excluirRegistros({
+            excluindoMaquinas = true;
 
-                ids,
-                url: "php/excluir_maquinas.php",
-                mensagem: "registros",
-                recarregar: carregarHistoricoMaquinas
+            try {
 
-            });
+                await excluirRegistros({
+
+                    ids,
+                    url: "php/excluir_maquinas.php",
+                    mensagem: "registros",
+                    recarregar: carregarHistoricoMaquinas
+
+                });
+
+            } finally {
+
+                excluindoMaquinas = false;
+
+            }
 
         }
 
