@@ -952,8 +952,6 @@ const mapaLocais = {
     oficio_6: "Ofício Housekeeping"
 };
 
-
-
 //Toasty
 
 function mostrarMensagem(texto, tipo = "success") {
