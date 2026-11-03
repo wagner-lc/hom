@@ -3654,7 +3654,8 @@ const filtrosGatman = {
             texto.toLowerCase() === "null" ||
             texto.toLowerCase() === "undefined" ||
             texto === "-" ||
-            texto === "—"
+            texto === "—" ||
+            typeof valor === "string" && valor.includes("btn-adicionar-foto")
         ) {
             return false;
         }
@@ -5046,3 +5047,124 @@ function recortarImagemEditorGatman() {
         botao.textContent = "✂ Recortar";
     }
 }
+
+/* ==========================================================
+   SELETOR GLOBAL DE ABAS — GATMAN
+   ========================================================== */
+
+const seletorGatman = {
+
+    iniciar(config) {
+
+        const container = typeof config.container === "string"
+            ? document.querySelector(config.container)
+            : config.container;
+
+        if (!container) return;
+
+        container.classList.add("seletor-gatman");
+
+        container.innerHTML = config.opcoes.map(opcao => `
+            <button
+                type="button"
+                class="seletor-gatman-card"
+                data-opcao="${opcao.id}"
+                aria-pressed="false"
+            >
+                <i class="${opcao.icone || "fa-solid fa-circle"}"></i>
+                <span>${opcao.label}</span>
+            </button>
+        `).join("");
+
+        // Guarda a configuração neste seletor
+        container.__seletorGatmanConfig = config;
+
+        // Configura o evento apenas uma vez
+        if (!container.__seletorGatmanHandler) {
+
+            container.__seletorGatmanHandler = event => {
+
+                const card = event.target.closest(
+                    ".seletor-gatman-card"
+                );
+
+                if (!card || !container.contains(card)) return;
+
+                this.selecionar(
+                    container,
+                    card.dataset.opcao,
+                    true
+                );
+
+            };
+
+            container.addEventListener(
+                "click",
+                container.__seletorGatmanHandler
+            );
+
+        }
+
+        // Define a opção inicial sem executar o callback
+        this.selecionar(
+            container,
+            config.selecionado,
+            false
+        );
+
+    },
+
+
+    selecionar(container, id, notificar = true) {
+
+        if (typeof container === "string") {
+            container = document.querySelector(container);
+        }
+
+        if (!container) return;
+
+        const config = container.__seletorGatmanConfig;
+
+        if (!config) return;
+
+        const opcao = config.opcoes.find(
+            item => item.id === id
+        );
+
+        if (!opcao) return;
+
+        config.selecionado = id;
+
+        // Atualiza o card ativo
+        container.querySelectorAll(
+            ".seletor-gatman-card"
+        ).forEach(card => {
+
+            const ativo = card.dataset.opcao === id;
+
+            card.classList.toggle("ativo", ativo);
+            card.setAttribute("aria-pressed", ativo);
+
+        });
+
+        // Alterna conteúdos, quando configurados
+        config.opcoes.forEach(item => {
+
+            if (!item.alvo) return;
+
+            const conteudo = document.querySelector(item.alvo);
+
+            if (conteudo) {
+                conteudo.hidden = item.id !== id;
+            }
+
+        });
+
+        // Comunica a seleção ao módulo
+        if (notificar && typeof config.aoSelecionar === "function") {
+            config.aoSelecionar(id, opcao);
+        }
+
+    }
+
+};
