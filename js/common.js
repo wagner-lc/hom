@@ -1074,328 +1074,7 @@ function mostrarMensagem(texto, tipo = "success") {
     toggleBtn();
     
     });
-/*
-//Botões na top-bar
-    /**
- * Insere dinamicamente um botão na barra superior (.top-bar)
- * 
- * @param {Object} options 
- * @param {string} options.icone - Caminho do ícone (ex: "/imagens/upload/print.png")
- * @param {string} options.titulo - Texto do tooltip ao passar o mouse
- * @param {Function} options.callback - Função a executar no clique
- * @param {string} [options.posicao="inicio"] - Onde inserir: "inicio", "fim" ou "antesCadastro"
- */
-/*
-    function inserirBotaoNaTopBar({ icone, titulo, callback, posicao = "inicio" }) {
-    const topbar = document.querySelector(".top-bar");
-    if (!topbar) {
-        console.warn("Nenhuma .top-bar encontrada na página.");
-        return;
-    }
 
-    const btn = document.createElement("button");
-    btn.classList.add("btn-icon");
-    btn.title = titulo;
-    btn.innerHTML = `<img src="${icone}" alt="${titulo}" style="width:20px;height:20px;vertical-align:middle;">`;
-
-    btn.addEventListener("click", callback);
-
-    if (posicao === "inicio") {
-        topbar.insertBefore(btn, topbar.firstChild);
-    } else if (posicao === "fim") {
-        topbar.appendChild(btn);
-    } else if (posicao === "antesCadastro") {
-        const btnCadastro = topbar.querySelector("button[onclick*='cadastro']");
-        if (btnCadastro) {
-        topbar.insertBefore(btn, btnCadastro);
-        } else {
-        topbar.appendChild(btn); // fallback
-        }
-    }
-    }
-
-//Preview de fotos
-    function previewImage(event, imgId, botao) {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        const imgEl = document.getElementById(imgId);
-        if (!imgEl) {
-            console.warn(`previewImage: elemento #${imgId} não encontrado`);
-            return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = function() {
-            imgEl.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-
-        const button = document.getElementById(botao);
-        button.style.display = "flex";
-    }
-//Remover Preview/Review de fotos
-function removerPreview(input, preview, botao) {
-
-    document.getElementById(input).value = "";
-
-    document.getElementById(preview).src = "";
-
-    const button = document.getElementById(botao);
-
-    button.value = "1";
-    button.style.display = "none";
-}
-
-//Lightbox de fotos
-    function ativarLightbox() {
-        let imagens = [];
-        let imagemAtual = 0;
-
-        const overlay = document.getElementById('lightboxOverlay');
-        const mainImg = document.getElementById('lightboxImage');
-        const thumbsContainer = document.getElementById('lightboxThumbs');
-        const counter = document.getElementById('lightboxCounter');
-
-        const updateContador = () => {
-            counter.textContent = `Imagem ${imagemAtual + 1} de ${imagens.length}`;
-        };
-
-        const mostrarImagem = (indice) => {
-            const src = imagens[indice].src;
-            mainImg.src = src;
-            imagemAtual = indice;
-            updateContador();
-
-            thumbsContainer.innerHTML = '';
-            imagens.forEach((img, i) => {
-                const thumb = document.createElement('img');
-                thumb.src = img.src;
-                thumb.style.height = '60px';
-                thumb.style.cursor = 'pointer';
-                thumb.style.border = i === imagemAtual ? '2px solid white' : '2px solid transparent';
-                thumb.style.opacity = i === imagemAtual ? '1' : '0.6';
-
-                thumb.addEventListener('click', e => {
-                    e.stopPropagation();
-                    mostrarImagem(i);
-                });
-
-                thumbsContainer.appendChild(thumb);
-            });
-        };
-
-        const abrirLightbox = (index) => {
-            document.body.style.overflow = 'hidden'; // trava scroll
-            overlay.style.display = 'flex';
-            mostrarImagem(index);
-        };
-
-        const fecharLightbox = () => {
-            overlay.style.display = 'none';
-            document.body.style.overflow = ''; // destrava scroll
-        };
-
-        // Clique na imagem para abrir
-        document.addEventListener('click', function (e) {
-            const img = e.target;
-            if (img.tagName === 'IMG' && img.classList.contains('thumb-img')) {
-                e.preventDefault();
-                imagens = Array.from(document.querySelectorAll('img.thumb-img'));
-                imagemAtual = imagens.indexOf(img);
-                abrirLightbox(imagemAtual);
-            }
-        });
-
-
-        // Navegação por botões
-        document.getElementById('lightboxPrev').addEventListener('click', e => {
-            e.stopPropagation();
-            imagemAtual = (imagemAtual - 1 + imagens.length) % imagens.length;
-            mostrarImagem(imagemAtual);
-        });
-
-        document.getElementById('lightboxNext').addEventListener('click', e => {
-            e.stopPropagation();
-            imagemAtual = (imagemAtual + 1) % imagens.length;
-            mostrarImagem(imagemAtual);
-        });
-
-        document.getElementById('lightboxClose').addEventListener('click', e => {
-            e.stopPropagation();
-            fecharLightbox();
-        });
-
-        // Teclado
-        document.addEventListener('keydown', e => {
-            if (overlay.style.display === 'flex') {
-                if (e.key === 'ArrowLeft') {
-                    imagemAtual = (imagemAtual - 1 + imagens.length) % imagens.length;
-                    mostrarImagem(imagemAtual);
-                    e.preventDefault();
-                } else if (e.key === 'ArrowRight') {
-                    imagemAtual = (imagemAtual + 1) % imagens.length;
-                    mostrarImagem(imagemAtual);
-                    e.preventDefault();
-                } else if (e.key === 'Escape') {
-                    fecharLightbox();
-                    e.preventDefault();
-                }
-            }
-        });
-
-        // Evita fechar ao clicar dentro
-        overlay.addEventListener('click', e => {
-            if (e.target === overlay) {
-                fecharLightbox();
-            }
-        });
-
-        // Suporte a swipe (arrastar) no mobile
-        let touchStartX = 0;
-        let touchEndX = 0;
-
-        mainImg.addEventListener('touchstart', e => {
-            touchStartX = e.changedTouches[0].screenX;
-        }, { passive: true });
-
-        mainImg.addEventListener('touchend', e => {
-            touchEndX = e.changedTouches[0].screenX;
-            handleSwipeGesture();
-        }, { passive: true });
-
-        function handleSwipeGesture() {
-            const distancia = touchEndX - touchStartX;
-            const limite = 50; // mínimo de pixels para considerar um swipe
-
-            if (distancia > limite) {
-                // Swipe para direita (imagem anterior)
-                imagemAtual = (imagemAtual - 1 + imagens.length) % imagens.length;
-                mostrarImagem(imagemAtual);
-            } else if (distancia < -limite) {
-                // Swipe para esquerda (próxima imagem)
-                imagemAtual = (imagemAtual + 1) % imagens.length;
-                mostrarImagem(imagemAtual);
-            }
-        }
-
-    }
-
-//Imprimir
-function imprimirTabelaVisivel() {
-    const abaAtiva =
-        document.querySelector("div[id][style*='display: block']") ||
-        document.querySelector("div.aba-ativa") ||
-        document.querySelector("[data-aba-ativa='true']");
-
-    if (!abaAtiva) {
-        alert("Nenhuma aba ativa encontrada!");
-        return;
-    }
-
-    const tabelas = abaAtiva.querySelectorAll("table");
-    if (tabelas.length === 0) {
-        alert("Nenhuma tabela encontrada na aba ativa!");
-        return;
-    }
-
-    // ------------ SEPARA TABELAS POR ORIENTAÇÃO ------------
-    const grupoPortrait = [];
-    const grupoLandscape = [];
-
-    tabelas.forEach(tabela => {
-        const orient = tabela.getAttribute("data-orientacao") || "portrait";
-
-        if (orient.toLowerCase() === "landscape") {
-            grupoLandscape.push(tabela);
-        } else {
-            grupoPortrait.push(tabela);
-        }
-    });
-
-    // imprime cada grupo separadamente
-    if (grupoPortrait.length > 0) {
-        imprimirGrupo(grupoPortrait, "portrait");
-    }
-    if (grupoLandscape.length > 0) {
-        imprimirGrupo(grupoLandscape, "landscape");
-    }
-
-    function imprimirGrupo(listaTabelas, orientacao) {
-        const estilos = `
-            <style>
-                @page {
-                    size: A4 ${orientacao};
-                    margin: 15mm;
-                }
-                html {
-                    zoom: 0.55;
-                }
-
-                body {
-                    font-family: Arial, sans-serif;
-                    margin: 0;
-                    padding: 0;
-                }
-                .bloco-tabela {
-                    page-break-inside: avoid;
-                    margin-bottom: 25px;
-                }
-                h2 {
-                    margin: 0 8px 8px 0;
-                    font-size: 15px;
-                    text-align: center;
-                    border: solid black;
-                    background: black;
-                    color: white;
-                }
-                table {
-                    width: 100%;
-                    border-collapse: collapse;
-                    margin: 0;
-                }
-                th, td {
-                    border: 0.5px solid black;
-                    padding: 0.5px;
-                    text-align: center;
-                }
-                th {
-                    background-color: black;
-                    color: white;
-                }
-            </style>
-        `;
-
-        let conteudo = "";
-        listaTabelas.forEach((tabela, index) => {
-            const titulo = tabela.getAttribute("data-titulo") || `Tabela ${index + 1}`;
-            conteudo += `
-                <div class="bloco-tabela">
-                    <h2>${titulo}</h2>
-                    ${tabela.outerHTML}
-                </div>
-            `;
-        });
-
-        const janela = window.open("", "_blank");
-        janela.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>GatMan — Impressão</title>
-                ${estilos}
-            </head>
-            <body>${conteudo}</body>
-            </html>
-        `);
-        janela.document.close();
-
-        janela.onload = () => {
-            setTimeout(() => janela.print(), 150);
-        };
-    }
-}
-*/
 //Compressão de imagens
     (function () {
     const DEFAULTS = {
@@ -1555,6 +1234,8 @@ const dataGrid = {
     // Seletor da tabela atual
     selector: null,
 
+    isSaving: false,
+
     init(config) {
 
         this.config = config;
@@ -1577,21 +1258,21 @@ const dataGrid = {
         // posteriormente pelo JavaScript
         // =================================================
 
-tabela.addEventListener("dblclick", e => {
+        tabela.addEventListener("dblclick", e => {
 
-    console.log("DUPLO CLIQUE NO GRID:", e.target);
+            console.log("DUPLO CLIQUE NO GRID:", e.target);
 
-    const td = e.target.closest("td.editavel");
+            const td = e.target.closest("td.editavel");
 
-    if (!td || !tabela.contains(td)) {
-        return;
-    }
+            if (!td || !tabela.contains(td)) {
+                return;
+            }
 
-    td.tabIndex = 0;
+            td.tabIndex = 0;
 
-    this.editCell(td);
+            this.editCell(td);
 
-});
+        });
 
 
         // =================================================
@@ -1665,10 +1346,25 @@ tabela.addEventListener("dblclick", e => {
         else if (campo.tipo === "date") {
 
             editor = document.createElement("input");
-
             editor.type = "date";
-
             editor.value = this.formatDateInput(valorOriginal);
+
+        }
+
+
+        // =================================================
+        // NÚMERO
+        // =================================================
+
+        else if (campo.tipo === "number") {
+
+            editor = document.createElement("input");
+
+            editor.type = "number";
+
+            editor.step = campo.step || "any";
+
+            editor.value = valorOriginal === "-" ? "" : valorOriginal;
 
         }
 
@@ -1683,7 +1379,7 @@ tabela.addEventListener("dblclick", e => {
 
             editor.type = "text";
 
-            editor.value = valorOriginal;
+            editor.value = valorOriginal === "-" ? "" : valorOriginal;
 
         }
 
@@ -1948,30 +1644,49 @@ tabela.addEventListener("dblclick", e => {
 
         clearTimeout(this.debounceTimer);
 
-
         this.debounceTimer = setTimeout(() => {
-
-            if (this.pendingChanges.length === 0) {
-                return;
-            }
-
-
-            this.salvarAlteracoes(
-                this.pendingChanges
-            );
-
-
-            this.pendingChanges = [];
-
-
-            console.log(
-                "AUTOSAVE SQL ENVIADO"
-            );
-
+            this.processPendingChanges();
         }, 1200);
 
     },
 
+    async processPendingChanges() {
+
+        // Evita dois envios simultâneos
+        if (this.isSaving || this.pendingChanges.length === 0) {
+            return;
+        }
+
+        this.isSaving = true;
+
+        // Separa as alterações deste envio
+        const lista = this.pendingChanges.splice(0);
+
+        let sucesso = false;
+
+        try {
+
+            sucesso = await this.salvarAlteracoes(lista);
+
+        } finally {
+
+            this.isSaving = false;
+
+            if (!sucesso) {
+
+                // Devolve as alterações que não foram salvas
+                this.pendingChanges.unshift(...lista);
+
+            } else if (this.pendingChanges.length > 0) {
+
+                // Processa alterações feitas durante o envio
+                this.autoSave();
+
+            }
+
+        }
+
+    },
 
     // =====================================================
     // ENVIAR ALTERAÇÕES PARA O PHP
@@ -1979,10 +1694,7 @@ tabela.addEventListener("dblclick", e => {
 
     async salvarAlteracoes(lista) {
 
-        console.log(
-            "ENVIANDO PARA PHP:",
-            lista
-        );
+        console.log("ENVIANDO PARA PHP:", lista);
 
         try {
 
@@ -2001,59 +1713,35 @@ tabela.addEventListener("dblclick", e => {
                 }
             );
 
+            const dados = await resposta.json();
 
-            const texto = await resposta.text();
+            if (!resposta.ok || !dados.success) {
 
-
-            console.log(
-                "RESPOSTA RAW:",
-                texto
-            );
-
-
-            const dados = JSON.parse(texto);
-
-
-            console.log(
-                "JSON:",
-                dados
-            );
-
-
-            if (!resposta.ok) {
-
-                console.error(
-                    "Erro HTTP:",
-                    resposta.status
+                throw new Error(
+                    dados.message || "Erro ao salvar alterações."
                 );
-
-                return;
 
             }
 
+            console.log("Alterações salvas com sucesso!");
 
-            if (!dados.sucesso) {
-
-                console.error(
-                    "Erro retornado pelo PHP:",
-                    dados.mensagem
-                );
-
-                return;
-
-            }
-
-
-            console.log(
-                "Alterações salvas com sucesso!"
+            mostrarMensagem(
+                dados.message || "Alterações salvas com sucesso!",
+                "success"
             );
+
+            return true;
 
         } catch (erro) {
 
-            console.error(
-                "ERRO AO SALVAR ALTERAÇÕES:",
-                erro
+            console.error("ERRO AO SALVAR ALTERAÇÕES:", erro);
+
+            mostrarMensagem(
+                erro.message || "Erro ao salvar alterações.",
+                "error"
             );
+
+            return false;
 
         }
 

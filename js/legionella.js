@@ -1,57 +1,3 @@
-// Conecta o botão Novo
-document.addEventListener("DOMContentLoaded", () => {
-
-    breadcrumbGatman.iniciar(configBreadcrumbLegionella);
-    carregarHistoricoLegionella();
-
-});
-
-// =====================================================
-// ABASTECE O DATAGRID
-// =====================================================
-const configLegionella = {
-
-    tabela: ".tabela-gatman",
-
-    salvar: "php/editar_legionella.php",
-
-    colunas: {
-
-        data: {
-            tipo: "date"
-        },
-
-        tipo: {
-            tipo: "select",
-            opcoes: ["Preventiva", "Corretiva"]
-        },
-
-        local: {
-            tipo: "select",
-            opcoes: ["GAT 1", "GAT 2"]
-        },
-
-        motivo: {
-            tipo: "texto"
-        },
-
-        tecnico: { 
-            tipo: "texto" 
-        },
-
-        obs: {
-            tipo: "texto"
-        }
-
-    }
-
-};
-
-let tabelaLegionella = null;
-
-// =====================================================
-// MODAL - CADASTRO
-// =====================================================
 const opcoesLocaisLegionella = [
     { value: "casas_banho", label: "C/B clientes" },
 
@@ -115,6 +61,57 @@ const opcoesLocaisLegionella = [
     { value: "area_tecnica", label: "Área Técnica" }
 ];
 
+// =====================================================
+// ABASTECE O DATAGRID
+// =====================================================
+const configLegionella = {
+
+    tabela: ".tabela-legionella",
+
+    salvar: "php/editar_legionella.php",
+
+    colunas: {
+
+        data: { tipo: "date" },
+
+        quarto: {
+            tipo: "select",
+            opcoes: opcoesLocaisLegionella
+        },
+
+        temp_quente: { tipo: "number", step: "0.1" },
+        temp_fria: { tipo: "number", step: "0.1" },
+        cloro: { tipo: "number", step: "0.01" },
+        ph: { tipo: "number", step: "0.01" },
+
+        gat1_caldeira1: { tipo: "number", step: "0.1" },
+        gat1_caldeira2: { tipo: "number", step: "0.1" },
+        gat1_saida: { tipo: "number", step: "0.1" },
+        gat1_retorno1: { tipo: "number", step: "0.1" },
+        gat1_retorno2: { tipo: "number", step: "0.1" },
+        gat1_agua: { tipo: "number", step: "0.1" },
+
+        gat2_caldeira1: { tipo: "number", step: "0.1" },
+        gat2_caldeira2: { tipo: "number", step: "0.1" },
+        gat2_saida: { tipo: "number", step: "0.1" },
+        gat2_retorno1: { tipo: "number", step: "0.1" },
+        gat2_retorno2: { tipo: "number", step: "0.1" },
+        gat2_agua: { tipo: "number", step: "0.1" },
+
+        obs: { tipo: "texto" }
+
+    }
+    
+
+};
+
+let tabelaLegionella = null;
+
+// =====================================================
+// MODAL - CADASTRO
+// =====================================================
+
+
 const configModalLegionella = {
 
     titulo: "Nova medição de Legionella",
@@ -124,49 +121,46 @@ const configModalLegionella = {
         {
             id: "data",
             tipo: "date",
-            label: "Data"
         },
 
         {
             id: "obs",
             tipo: "text",
-            label: "Observações",
             placeholder: "Observações"
         },
 
         {
             id: "quarto",
             tipo: "select",
-            label: "Quarto / Local",
-            placeholder: "Selecione o local",
+            placeholder: "Local da leitura",
             opcoes: opcoesLocaisLegionella
         },
 
         {
             id: "temp_quente",
             tipo: "number",
-            label: "Temp. Máxima (°C)",
+            placeholder: "Temp. Máxima (°C)",
             step: "0.1"
         },
 
         {
             id: "temp_fria",
             tipo: "number",
-            label: "Temp. Mínima (°C)",
+            placeholder: "Temp. Mínima (°C)",
             step: "0.1"
         },
 
         {
             id: "cloro",
             tipo: "number",
-            label: "Cloro (mg/L)",
+            placeholder: "Cloro (mg/L)",
             step: "0.01"
         },
 
         {
             id: "ph",
             tipo: "number",
-            label: "pH",
+            placeholder: "pH",
             step: "0.01"
         },
 
@@ -175,42 +169,43 @@ const configModalLegionella = {
         {
             id: "gat1_caldeira1",
             tipo: "number",
-            label: "GAT 1 - Caldeira 1",
+            label: "GAT 1",
+            placeholder: "GAT 1 - Caldeira 1",
             step: "0.1"
         },
 
         {
             id: "gat1_caldeira2",
             tipo: "number",
-            label: "GAT 1 - Caldeira 2",
+            placeholder: "GAT 1 - Caldeira 2",
             step: "0.1"
         },
 
         {
             id: "gat1_saida",
             tipo: "number",
-            label: "GAT 1 - Saída",
+            placeholder: "GAT 1 - Saída",
             step: "0.1"
         },
 
         {
             id: "gat1_retorno1",
             tipo: "number",
-            label: "GAT 1 - Retorno 1",
+            placeholder: "GAT 1 - Retorno 1",
             step: "0.1"
         },
 
         {
             id: "gat1_retorno2",
             tipo: "number",
-            label: "GAT 1 - Retorno 2",
+            placeholder: "GAT 1 - Retorno 2",
             step: "0.1"
         },
 
         {
             id: "gat1_agua",
             tipo: "number",
-            label: "GAT 1 - Água",
+            placeholder: "GAT 1 - Água",
             step: "0.1"
         },
 
@@ -219,46 +214,102 @@ const configModalLegionella = {
         {
             id: "gat2_caldeira1",
             tipo: "number",
-            label: "GAT 2 - Caldeira 1",
+            label: "GAT 2",
+            placeholder: "GAT 2 - Caldeira 1",
             step: "0.1"
         },
 
         {
             id: "gat2_caldeira2",
             tipo: "number",
-            label: "GAT 2 - Caldeira 2",
+            placeholder: "GAT 2 - Caldeira 2",
             step: "0.1"
         },
 
         {
             id: "gat2_saida",
             tipo: "number",
-            label: "GAT 2 - Saída",
+            placeholder: "GAT 2 - Saída",
             step: "0.1"
         },
 
         {
             id: "gat2_retorno1",
             tipo: "number",
-            label: "GAT 2 - Tanque 1",
+            placeholder: "GAT 2 - Tanque 1",
             step: "0.1"
         },
 
         {
             id: "gat2_retorno2",
             tipo: "number",
-            label: "GAT 2 - Tanque 2",
+            placeholder: "GAT 2 - Tanque 2",
             step: "0.1"
         },
 
         {
             id: "gat2_agua",
             tipo: "number",
-            label: "GAT 2 - Água",
+            placeholder: "GAT 2 - Água",
             step: "0.1"
         }
 
-    ]
+    ],
+
+
+    salvar: async dados => {
+
+        const resposta = await fetch("php/salvar_apontamento_legionella.php", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(dados)
+
+        });
+
+        const textoResposta = await resposta.text();
+
+        let resultado;
+
+        try {
+
+            resultado = JSON.parse(textoResposta);
+
+        } catch (erro) {
+
+            console.error(
+                "Resposta inválida do PHP ao salvar Legionella:",
+                textoResposta
+            );
+
+            throw new Error(
+                "O PHP retornou uma resposta inválida. Confira o Console."
+            );
+
+        }
+
+        if (!resposta.ok || !resultado.success) {
+
+            throw new Error(
+                resultado.message ||
+                resultado.error ||
+                "Erro ao salvar medição."
+            );
+
+        }
+
+        modalGatman.fechar();
+
+        mostrarMensagem("Medição de Legionella salva!");
+
+        await carregarHistoricoLegionella();
+
+    }
+
 
 };
 
@@ -271,9 +322,11 @@ function abrirModalLegionella() {
 // =====================================================
 
 
+
 async function carregarHistoricoLegionella() {
 
     const container = document.getElementById("historico");
+
     if (!container) return;
 
     container.innerHTML = "Carregando...";
@@ -290,7 +343,7 @@ async function carregarHistoricoLegionella() {
 
         const dados = (json.dados || []).map(item => ({
             ...item,
-            data: item.data ? item.data.split(" ")[0] : null
+            data: item.data_original || (item.data ? item.data.split(" ")[0] : null)
         }));
 
         if (dados.length === 0) {
@@ -298,80 +351,149 @@ async function carregarHistoricoLegionella() {
             return;
         }
 
-        // Mantém os dados necessários para a galeria existente
-        imagens = dados.filter(item => item.imagem);
+        // Ordena os registros por data
+        dados.sort((a, b) => a.data.localeCompare(b.data));
 
-        const linhas = dados.map(item => {
-            /*
-            const indiceGaleria = imagens.findIndex(
-                img => img.imagem === item.imagem
-            );
-            */
-            const indiceGaleria = imagens.findIndex(
-                imagem => String(imagem.id) === String(item.id)
-            );
+        // Organiza os registros por dia
+        const registrosPorData = new Map(
+            dados.map(item => [item.data, item])
+        );
 
-            return `
+        // Gera os dias do histórico, incluindo as folgas
+        const primeiraData = new Date(dados[0].data + "T12:00:00");
+        const ultimaData = new Date(dados[dados.length - 1].data + "T12:00:00");
+
+        const linhas = [];
+
+        for (
+            let data = new Date(primeiraData);
+            data <= ultimaData;
+            data.setDate(data.getDate() + 1)
+        ) {
+
+            const dataISO = [
+                data.getFullYear(),
+                String(data.getMonth() + 1).padStart(2, "0"),
+                String(data.getDate()).padStart(2, "0")
+            ].join("-");
+
+            const item = registrosPorData.get(dataISO);
+
+            // Dia sem medição
+            if (!item) {
+
+                linhas.push(`
+                    <tr class="folga">
+
+                        <td>${formatarDataBR(dataISO)}</td>
+                        <td>Folga</td>
+                        ${Array(20).fill("<td></td>").join("")}
+
+                    </tr>
+                `);
+
+                continue;
+            }
+
+            // Registro real
+            linhas.push(`
                 <tr data-id="${item.id}">
 
                     <td class="editavel" data-coluna="data">
                         ${formatarDataBR(item.data)}
                     </td>
 
-                    <td class="editavel" data-coluna="tipo">
-                        ${mapaTipos[item.tipo] || item.tipo || "-"}
+                    <td>
+                        ${item.usuario_nome || "-"}
                     </td>
 
-                    <td class="editavel" data-coluna="local">
-                        ${mapaLocais[item.local] || item.local || "-"}
+                    <td class="editavel" data-coluna="quarto">
+                        ${item.quarto || "-"}
                     </td>
 
-                    <td class="editavel" data-coluna="motivo">
-                        ${item.motivo || "-"}
+                    <td class="editavel" data-coluna="temp_quente">
+                        ${item.temp_quente ?? "-"}
                     </td>
 
-                    <td class="editavel" data-coluna="tecnico">
-                        ${item.tecnico || "-"}
+                    <td class="editavel" data-coluna="temp_fria">
+                        ${item.temp_fria ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="cloro">
+                        ${item.cloro ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="ph">
+                        ${item.ph ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="gat1_caldeira1">
+                        ${item.gat1_caldeira1 ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="gat1_caldeira2">
+                        ${item.gat1_caldeira2 ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="gat1_saida">
+                        ${item.gat1_saida ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="gat1_retorno1">
+                        ${item.gat1_retorno1 ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="gat1_retorno2">
+                        ${item.gat1_retorno2 ?? "-"}
                     </td>
 
                     <td>
-                        ${item.usuario || "-"}
+                        ${item.media_retorno_gat1 ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="gat1_agua">
+                        ${item.gat1_agua ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="gat2_caldeira1">
+                        ${item.gat2_caldeira1 ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="gat2_caldeira2">
+                        ${item.gat2_caldeira2 ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="gat2_saida">
+                        ${item.gat2_saida ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="gat2_retorno1">
+                        ${item.gat2_retorno1 ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="gat2_retorno2">
+                        ${item.gat2_retorno2 ?? "-"}
+                    </td>
+
+                    <td>
+                        ${item.media_retorno_gat2 ?? "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="gat2_agua">
+                        ${item.gat2_agua ?? "-"}
                     </td>
 
                     <td class="editavel" data-coluna="obs">
                         ${item.obs || "-"}
                     </td>
 
-                    <td class="coluna-anexo">
-
-                        ${
-                            item.imagem
-                                ? `<img
-                                    src="${item.imagem}"
-                                    class="thumb-img"
-                                    alt="Anexo da manutenção"
-                                    onclick="abrirPhotoSwipe(${indiceGaleria})"
-                                >`
-
-                                : nivelAcesso === "admin"
-                                    ? `<button
-                                        type="button"
-                                        class="btn-adicionar-foto"
-                                        title="Adicionar foto"
-                                        onclick="adicionarFotolegionella(${Number(item.id)})"
-                                    >
-                                        <i class="fa-solid fa-camera"></i>
-                                    </button>`
-
-                                    : `<span class="sem-anexo">Sem anexo</span>`
-                        }
-
-                    </td>
-
                 </tr>
-            `;
+            `);
 
-        }).join("");
+        }
+
+        // Mais recentes primeiro
+        linhas.reverse();
 
         container.innerHTML = `
             <div class="card-conteudo">
@@ -397,23 +519,37 @@ async function carregarHistoricoLegionella() {
 
                 <div class="tabela-container">
 
-                    <table class="tabela-gatman" data-titulo="Manutenção de legionella">
+                    <table class="tabela-gatman" data-titulo="Histórico de Legionella">
 
                         <thead>
                             <tr>
                                 <th>Data</th>
-                                <th>Tipo</th>
-                                <th>Local</th>
-                                <th>Motivo</th>
-                                <th>Técnico</th>
                                 <th>Usuário</th>
+                                <th>Quarto / Local</th>
+                                <th>Temp. Quente</th>
+                                <th>Temp. Fria</th>
+                                <th>Cloro</th>
+                                <th>pH</th>
+                                <th>GAT1 Caldeira 1</th>
+                                <th>GAT1 Caldeira 2</th>
+                                <th>GAT1 Saída</th>
+                                <th>GAT1 Retorno 1</th>
+                                <th>GAT1 Retorno 2</th>
+                                <th>GAT1 Média</th>
+                                <th>GAT1 Água</th>
+                                <th>GAT2 Caldeira 1</th>
+                                <th>GAT2 Caldeira 2</th>
+                                <th>GAT2 Saída</th>
+                                <th>GAT2 Tanque 1</th>
+                                <th>GAT2 Tanque 2</th>
+                                <th>GAT2 Média</th>
+                                <th>GAT2 Água</th>
                                 <th>Observações</th>
-                                <th>Anexos</th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            ${linhas}
+                            ${linhas.join("")}
                         </tbody>
 
                     </table>
@@ -423,6 +559,7 @@ async function carregarHistoricoLegionella() {
             </div>
         `;
 
+        // DataTables
         tabelaLegionella = new DataTable(".tabela-gatman", {
 
             layout: {
@@ -436,16 +573,16 @@ async function carregarHistoricoLegionella() {
 
                 {
                     text: `
-                            <span class="icone-botao">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M4 7h16M7 12h10m-7 5h4"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"/>
-                                </svg>
-                            </span>
-                            `,
+                        <span class="icone-botao">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 7h16M7 12h10m-7 5h4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                    `,
                     className: "btn-filtros-datatables",
                     attr: {
                         title: "Filtrar registros"
@@ -458,108 +595,50 @@ async function carregarHistoricoLegionella() {
                 {
                     extend: "print",
                     text: `
-                            <span class="icone-botao">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.8"
-                                        stroke-linejoin="round"/>
-                                </svg>
-                            </span>
-                            `,
-                    title: "Manutenção de legionella",
+                        <span class="icone-botao">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                    `,
+                    title: "Histórico de Legionella",
                     attr: {
                         title: "Imprimir registros"
                     },
                     exportOptions: {
-                        columns: [0, 1, 2, 3, 4],
+                        columns: ":visible",
                         modifier: {
                             search: "applied"
                         }
-                    },
-
-                    customize: function (win) {
-
-                        const doc = win.document;
-
-                        doc.body.style.fontFamily = "Arial, sans-serif";
-                        doc.body.style.padding = "30px";
-
-                        const cabecalho = doc.createElement("div");
-
-                        cabecalho.innerHTML = `
-                            <div style="
-                                display:flex;
-                                align-items:center;
-                                gap:14px;
-                                margin-bottom:24px;
-                                padding-bottom:16px;
-                                border-bottom:2px solid #007bff;
-                            ">
-
-                                <div style="
-                                    width:46px;
-                                    height:46px;
-                                    display:flex;
-                                    align-items:center;
-                                    justify-content:center;
-                                    border-radius:10px;
-                                    background:#007bff;
-                                    color:#fff;
-                                    font-size:24px;
-                                    font-weight:700;
-                                ">G</div>
-
-                                <div>
-                                    <div style="
-                                        font-size:22px;
-                                        font-weight:700;
-                                        color:#222;
-                                    ">GatMan</div>
-
-                                    <div style="
-                                        margin-top:3px;
-                                        font-size:14px;
-                                        color:#777;
-                                    ">Manutenção de legionella</div>
-                                </div>
-
-                            </div>
-                        `;
-
-                        doc.body.prepend(cabecalho);
-
                     }
                 },
 
                 {
                     extend: "excel",
                     text: `
-                            <span class="icone-botao">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <rect x="3" y="3" width="18" height="18" rx="2"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.8"/>
-                                    <path d="M3 9h18M3 15h18M9 3v18"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.5"/>
-                                    <path d="m5.5 11 2 2m0-2-2 2"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.5"
-                                        stroke-linecap="round"/>
-                                </svg>
-                            </span>
-                            `,
-                    title: "Manutenção de legionella",
+                        <span class="icone-botao">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="3" width="18" height="18" rx="2"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"/>
+                                <path d="M3 9h18M3 15h18M9 3v18"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"/>
+                            </svg>
+                        </span>
+                    `,
+                    title: "Histórico de Legionella",
                     attr: {
                         title: "Registros em Excel"
                     },
                     exportOptions: {
-                        columns: [0, 1, 2, 3, 4],
+                        columns: ":visible",
                         modifier: {
                             search: "applied"
                         }
@@ -570,7 +649,7 @@ async function carregarHistoricoLegionella() {
 
         });
 
-        // Botões na barra superior personalizada
+        // Botões na barra superior
         tabelaLegionella
             .buttons()
             .container()
@@ -590,30 +669,14 @@ async function carregarHistoricoLegionella() {
             tabela: tabelaLegionella,
 
             filtros: [
-                {
-                    tipo: "periodo",
-                    coluna: 0
-                },
 
-                {
-                    tipo: "tipo",
-                    coluna: 1
-                },
+                { tipo: "periodo", coluna: 0 },
+                { tipo: "intervalo", coluna: 0 },
+                { tipo: "mes", coluna: 0 },
+                { tipo: "ano", coluna: 0 },
+                { tipo: "usuario", coluna: 1 },
+                { tipo: "local", coluna: 2 }
 
-                {
-                    tipo: "local",
-                    coluna: 2
-                },
-
-                {
-                    tipo: "usuario",
-                    coluna: 5
-                },
-                
-                {
-                    tipo: "anexo",
-                    coluna: 7
-                }              
             ]
 
         });
@@ -631,12 +694,11 @@ async function carregarHistoricoLegionella() {
             botaoFechar: "#btnFecharContextual",
 
             excluir: ids => {
-                console.log("IDS DA SELEÇÃO:", ids);
 
                 excluirRegistros({
                     ids,
                     url: "php/excluir_legionella.php",
-                    mensagem: "manutenções",
+                    mensagem: "medições",
                     recarregar: carregarHistoricoLegionella
                 });
 
@@ -652,6 +714,7 @@ async function carregarHistoricoLegionella() {
     }
 
 }
+
 
 
 // =====================================================
@@ -679,312 +742,10 @@ const configBreadcrumbLegionella = {
 
 };
 
-document.addEventListener('DOMContentLoaded', () => {
-    carregarHistorico();
+// Conecta o botão Novo
+document.addEventListener("DOMContentLoaded", () => {
+
+    breadcrumbGatman.iniciar(configBreadcrumbLegionella);
+    carregarHistoricoLegionella();
+
 });
-
-async function salvarInspecao() {
-    // Primeiro pega a data escolhida (PC ou mobile)
-    let dataEscolhida = document.getElementById("data_pc")?.value;
-    if (!dataEscolhida) {
-        dataEscolhida = document.getElementById("data_mobile")?.value;
-    }
-
-    // Se não tiver data escolhida → pega data/hora atual
-    let dataHoraSalvar;
-    if (dataEscolhida) {
-        dataHoraSalvar = dataEscolhida + " 00:00:00"; // se usuário escolhe só a data
-    } else {
-        const agora = new Date();
-        const dataFormatada = agora.toISOString().slice(0, 10);
-        const horaFormatada = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}:${String(agora.getSeconds()).padStart(2, '0')}`;
-        dataHoraSalvar = `${dataFormatada} ${horaFormatada}`;
-    }
-
-    const usuario = sessionStorage.getItem('usuario') || localStorage.getItem('usuario') || 'Sistema';
-
-    const formData = {
-        data: dataHoraSalvar,
-        usuario_nome: usuario,
-        obs: document.getElementById('obs')?.value || null,
-        quarto: document.getElementById('localLegionella')?.value || null,
-        temp_quente: document.getElementById('temp_quente')?.value,
-        temp_fria: document.getElementById('temp_fria')?.value,
-        cloro: document.getElementById('cloro')?.value,
-        ph: document.getElementById('ph')?.value,
-        gat1_caldeira1: document.querySelector('[name="gat1_caldeira1"]')?.value,
-        gat1_caldeira2: document.querySelector('[name="gat1_caldeira2"]')?.value,
-        gat1_saida: document.querySelector('[name="gat1_saida"]')?.value,
-        gat1_retorno1: document.querySelector('[name="gat1_retorno1"]')?.value,
-        gat1_retorno2: document.querySelector('[name="gat1_retorno2"]')?.value,
-        gat1_agua: document.querySelector('[name="gat1_agua"]')?.value,
-        gat2_caldeira1: document.querySelector('[name="gat2_caldeira1"]')?.value,
-        gat2_caldeira2: document.querySelector('[name="gat2_caldeira2"]')?.value,
-        gat2_saida: document.querySelector('[name="gat2_saida"]')?.value,
-        gat2_retorno1: document.querySelector('[name="gat2_retorno1"]')?.value,
-        gat2_retorno2: document.querySelector('[name="gat2_retorno2"]')?.value,
-        gat2_agua: document.querySelector('[name="gat2_agua"]')?.value
-    };
-
-    // Converter vazios → null e números → float
-    Object.keys(formData).forEach(key => {
-        if (formData[key] === '' || formData[key] === undefined) {
-            formData[key] = null;
-        } else if (!isNaN(formData[key]) && key !== 'quarto' && key !== 'obs') {
-            formData[key] = parseFloat(formData[key]);
-        }
-    });
-
-    try {
-        const response = await fetch('php/salvar_apontamento_legionella.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(formData)
-        });
-
-        const resultado = await response.json();
-
-        if (resultado.success) {
-            mostrarMensagem('Salvo!', 'success');
-            limparCamposMedicao();
-        } else {
-            mostrarMensagem(resultado.message || 'Erro ao salvar.', 'error');
-        }
-    } catch (erro) {
-        console.error('Erro ao salvar:', erro);
-        mostrarMensagem('Erro ao conectar com o servidor.', 'error');
-    }
-}
-
-// Função para limpar os campos manualmente
-    function limparCamposMedicao() {
-        // Limpar campos básicos
-        document.getElementById('obs').value = '';
-        document.getElementById('localLegionella').value = '';
-        
-        // Limpar campos de medição
-        const camposNumericos = [
-            'temp_quente', 'temp_fria', 'cloro', 'ph',
-            'gat1_caldeira1', 'gat1_caldeira2', 'gat1_saida', 
-            'gat1_retorno1', 'gat1_retorno2', 'gat1_agua',
-            'gat2_caldeira1', 'gat2_caldeira2', 'gat2_saida',
-            'gat2_retorno1', 'gat2_retorno2', 'gat2_agua'
-        ];
-        
-        camposNumericos.forEach(id => {
-            const campo = document.getElementById(id) || document.querySelector(`[name="${id}"]`);
-            if (campo) campo.value = '';
-        });
-    }
-
-    function formatarDataHora(datahora) {
-        if (!datahora) return '-';
-        const [data, hora] = datahora.split(' ');
-        return `${data.split('-').reverse().join('/')} ${hora || ''}`;
-    }
-    // Converter data para "dd/mm/yyyy"
-    function formatarDataApenasDia(data) {
-        const d = new Date(data);
-        const dia = String(d.getDate()).padStart(2, '0');
-        const mes = String(d.getMonth() + 1).padStart(2, '0');
-        const ano = d.getFullYear();
-        return `${dia}/${mes}/${ano}`;
-    }
-
-    // Opcional: se quiser manter a exibição de hora no campo da data
-    function formatarDataHora(data) {
-        const d = new Date(data);
-        const dia = String(d.getDate()).padStart(2, '0');
-        const mes = String(d.getMonth() + 1).padStart(2, '0');
-        const ano = d.getFullYear();
-        const hora = String(d.getHours()).padStart(2, '0');
-        const min = String(d.getMinutes()).padStart(2, '0');
-        return `${dia}/${mes}/${ano} ${hora}:${min}`;
-    }
-//Histórico
-
-let dadosLegionellaOriginais = [];
-
-async function carregarHistorico() {
-    const container = document.getElementById('historicoConteudo');
-    container.innerHTML = 'Carregando...';
-
-    try {
-        const res = await fetch('php/historico_legionella.php');
-        const result = await res.json();
-
-        if (!result.success) {
-            container.innerHTML = 'Erro ao carregar dados.';
-            console.error("Erro ao carregar dados:", result.message);
-            return;
-        }
-
-        dadosLegionellaOriginais = result.dados;
-
-        // Preencher os selects de Quarto e Usuário (esses sim são dinâmicos)
-        const selectQuarto = document.getElementById('filtroQuarto');
-        const selectUsuario = document.getElementById('filtroUsuario');
-
-        const quartosUnicos = [...new Set(result.dados.map(d => d.quarto))].sort();
-        const usuariosUnicos = [...new Set(result.dados.map(d => d.usuario_nome))].sort();
-
-        selectQuarto.innerHTML = `<option value="">Todos os quartos</option>` +
-            quartosUnicos.map(q => `<option value="${q}">${q}</option>`).join('');
-
-        selectUsuario.innerHTML = `<option value="">Todos os usuários</option>` +
-            usuariosUnicos.map(u => `<option value="${u}">${u}</option>`).join('');
-
-        // Apenas exibe os dados já filtráveis via HTML existente
-        aplicarFiltros();
-
-    } catch (erro) {
-        console.error("Erro na requisição:", erro);
-        container.innerHTML = 'Erro ao carregar dados.';
-    }
-}
-
-function aplicarFiltros() {
-  const ano = document.getElementById('filtroAno').value;
-  const mes = parseInt(document.getElementById('filtroMes').value);
-  const dataInicio = document.getElementById('filtroDataInicio').value;
-  const dataFim = document.getElementById('filtroDataFim').value;
-  const obs = document.getElementById('filtroObs').value.trim().toLowerCase();
-  const ocultarFolgas = document.getElementById('filtroOcultarFolgas').checked;
-  const quartoSelecionado = document.getElementById('filtroQuarto').value;
-  const usuarioSelecionado = document.getElementById('filtroUsuario').value;
-
-  const filtrados = dadosLegionellaOriginais.filter(item => {
-    const dataItem = new Date(item.data);
-    const anoItem = dataItem.getFullYear();
-    const mesItem = dataItem.getMonth() + 1;
-
-    const dentroAno = !ano || anoItem == ano;
-    const dentroMes = !mes || mesItem == mes;
-    const dentroInicio = !dataInicio || new Date(item.data) >= new Date(dataInicio);
-    const dentroFim = !dataFim || new Date(item.data) <= new Date(dataFim);
-    const contemObs = !obs || (item.obs && item.obs.toLowerCase().includes(obs));
-    const quartoOk = !quartoSelecionado || item.quarto === quartoSelecionado;
-    const usuarioOk = !usuarioSelecionado || item.usuario_nome === usuarioSelecionado;
-
-    const camposFolga = [
-      'quarto', 'temp_quente', 'temp_fria', 'cloro', 'ph',
-      'gat1_caldeira1', 'gat1_caldeira2', 'gat1_saida',
-      'gat1_retorno1', 'gat1_retorno2', 'gat1_agua',
-      'gat2_caldeira1', 'gat2_caldeira2', 'gat2_saida',
-      'gat2_retorno1', 'gat2_retorno2', 'gat2_agua'
-    ];
-    const ehFolga = camposFolga.every(c => item[c] === '-' || item[c] === '' || item[c] === null);
-
-    if (ocultarFolgas && ehFolga) return false;
-
-    return dentroAno && dentroMes && dentroInicio && dentroFim && contemObs && quartoOk && usuarioOk;
-  });
-
-  renderizarTabela(filtrados);
-}
-
-function renderizarTabela(registros) {
-    const container = document.getElementById('historicoConteudo');
-
-    registros.sort((a, b) => new Date(b.data) - new Date(a.data)); // recentes no topo
-
-    const linhas = registros.map(item => {
-        const camposVazios = [
-            'quarto', 'temp_quente', 'temp_fria', 'cloro', 'ph',
-            'gat1_caldeira1', 'gat1_caldeira2', 'gat1_saida',
-            'gat1_retorno1', 'gat1_retorno2', 'gat1_agua',
-            'gat2_caldeira1', 'gat2_caldeira2', 'gat2_saida',
-            'gat2_retorno1', 'gat2_retorno2', 'gat2_agua'
-        ].every(campo => item[campo] === '-' || item[campo] === '' || item[campo] === null);
-
-        if (camposVazios) {
-            return `
-                <tr class="folga">
-                    <td><strong>${formatarDataApenasDia(item.data)}</strong></td>
-                    <td colspan="21" style="text-align: center;">Folga</td>
-                </tr>
-            `;
-        }
-
-        return `
-            <tr>
-                <td>${formatarDataHora(item.data)}</td>
-                <td>${item.usuario_nome}</td>
-                <td>${item.quarto}</td>
-                <td>${item.temp_quente}</td>
-                <td>${item.temp_fria}</td>
-                <td>${item.cloro}</td>
-                <td>${item.ph}</td>
-                <td>${item.gat1_caldeira1}</td>
-                <td>${item.gat1_caldeira2}</td>
-                <td>${item.gat1_saida}</td>
-                <td>${item.gat1_retorno1}</td>
-                <td>${item.gat1_retorno2}</td>
-                <td><strong>${item.media_retorno_gat1}</strong></td>
-                <td>${item.gat1_agua}</td>
-                <td>${item.gat2_caldeira1}</td>
-                <td>${item.gat2_caldeira2}</td>
-                <td>${item.gat2_saida}</td>
-                <td>${item.gat2_retorno1}</td>
-                <td>${item.gat2_retorno2}</td>
-                <td><strong>${item.media_retorno_gat2}</strong></td>
-                <td>${item.gat2_agua}</td>
-                <td>${item.obs || ''}</td>
-            </tr>
-        `;
-    }).join('');
-
-    container.innerHTML = `
-        <div id="divisorH3"><h3>Histórico de Medições</h3></div>
-        <div class="tabela-wrapper">
-            <table data-orientacao="landscape" class="tabela-base tabela-legionella"  data-titulo="MEDIDAS de CONTROLE e PREVENÇÃO de LEGIONELLA">
-                <thead>
-                    <tr>
-                        <th>Data</th>
-                        <th>Usuário</th>
-                        <th>Quarto</th>
-                        <th>Temp. Quente</th>
-                        <th>Temp. Fria</th>
-                        <th>Cloro</th>
-                        <th>pH</th>
-                        <th>Gat1 Caldeira 1</th>
-                        <th>Gat1 Caldeira 2</th>
-                        <th>Gat1 Saída</th>
-                        <th>Gat1 Retorno 1</th>
-                        <th>Gat1 Retorno 2</th>
-                        <th>Gat1 Média Retorno</th>
-                        <th>Gat1 Água</th>
-                        <th>Gat2 Caldeira 1</th>
-                        <th>Gat2 Caldeira 2</th>
-                        <th>Gat2 Saída</th>
-                        <th>Gat2 Tanque 1</th>
-                        <th>Gat2 Tanque 2</th>
-                        <th>Gat2 Média</th>
-                        <th>Gat2 Água</th>
-                        <th>Observações</th>
-                    </tr>
-                </thead>
-                <tbody>${linhas}</tbody>
-            </table>
-        </div>
-    `;
-}
-
-// Eventos dos botões
-document.getElementById('btnAplicarFiltros').addEventListener('click', aplicarFiltros);
-
-document.getElementById('btnLimparFiltros').addEventListener('click', () => {
-  document.getElementById('filtroMes').value = '';
-  document.getElementById('filtroAno').value = '';
-  document.getElementById('filtroDataInicio').value = '';
-  document.getElementById('filtroDataFim').value = '';
-  document.getElementById('filtroObs').value = '';
-  document.getElementById('filtroQuarto').value = '';
-  document.getElementById('filtroUsuario').value = '';
-  document.getElementById('filtroOcultarFolgas').checked = false;
-  aplicarFiltros();
-});
-
-
-
-

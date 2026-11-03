@@ -855,3 +855,9 @@ td.alterado{
     margin: 0;
     font-size: 1.1rem;
 }
+
+
+.tabela-gatman tr.folga td {
+    color: #888;
+    font-style: italic;
+}
