@@ -1,0 +1,366 @@
+# GATMAN 2.0 — MÓDULO HVAC
+## Resumo do projeto e decisões — Troca de filtros, Manutenções e Filtros
+
+**Objetivo:** reorganizar a página HVAC do GatMan 2.0 em uma única página com três abas, utilizando o seletor global de cards, seguindo o padrão visual já utilizado no módulo Máquinas.
+
+---
+
+# 1. ESTRUTURA GERAL DA PÁGINA
+
+A página HVAC terá três abas:
+
+1. **Troca de filtros**
+2. **Manutenções**
+3. **Filtros**
+
+Não queremos mais a estrutura antiga de Cadastro / Histórico / Tipos.
+
+Cada aba terá seu próprio conteúdo, tabela, filtros e ações, mas todas permanecerão na mesma página.
+
+O seletor deverá seguir o padrão visual dos cards utilizados no módulo Máquinas:
+- Cards compactos.
+- Ícone e nome.
+- Rolagem horizontal.
+- Borda arredondada.
+- Estado ativo em verde.
+- Compatibilidade com tema claro e escuro.
+- Componente global, futuramente disponível em `common.js`.
+
+A implementação do seletor global foi proposta anteriormente, mas ainda precisa ser consolidada e testada. Não presumir que já está implementada.
+
+---
+
+# 2. ABA TROCA DE FILTROS
+
+Esta é a parte mais importante e que exige atenção especial à lógica.
+
+## 2.1. Objetivo
+
+Registrar as inspeções e trocas de filtros dos quartos e demais locais do hotel.
+
+A tabela atual utiliza seis colunas fixas, correspondentes aos bimestres B1 a B6, e possui um filtro de ano.
+
+Esse modelo será abandonado.
+
+A nova tabela será dinâmica, com uma coluna para cada ciclo de inspeção de 30 dias.
+
+## 2.2. Regra dos ciclos de 30 dias
+
+O ciclo começa automaticamente com o primeiro registro de inspeção.
+
+Exemplo:
+
+- 01/01/2026: primeira inspeção do ciclo.
+- O sistema cria a coluna com a data 01/01/2026.
+- Durante os próximos 30 dias, os registros dos locais pertencem a essa mesma coluna.
+- 30/01/2026: se o quarto 101 for editado, o registro será atualizado, mas a data da coluna continuará sendo 01/01/2026.
+- 01/02/2026: começa um novo ciclo de 30 dias, com uma nova coluna.
+
+**REGRA FUNDAMENTAL: editar um registro não reinicia o contador de 30 dias.**
+
+A data de início do ciclo é imutável.
+
+O contador deve ser calculado exclusivamente com base na data de início do ciclo, nunca na data da última edição ou atualização de um local.
+
+## 2.3. Comportamento dos registros
+
+Dentro de cada ciclo:
+
+- Cada local terá somente um registro vigente.
+- Se o mesmo local for inspecionado novamente dentro do ciclo, o registro anterior será atualizado/sobrescrito.
+- A atualização pode modificar a data individual, o status, as observações e o usuário.
+- A data da coluna não muda.
+- Os registros de outros locais não são afetados.
+- A edição não cria outro ciclo.
+
+Os registros de diferentes dias devem permanecer agrupados na mesma coluna.
+
+Exemplo: uma inspeção pode começar em 01/01 e terminar em 03/01, pois a equipe pode precisar de dois ou mais dias para verificar todos os locais.
+
+Não queremos uma coluna para cada dia de trabalho.
+
+## 2.4. Criação automática de novos ciclos
+
+A cada 30 dias, um novo ciclo estará disponível automaticamente.
+
+O usuário não precisa fechar manualmente o ciclo anterior.
+
+A nova coluna será criada quando ocorrer o primeiro registro do novo ciclo.
+
+Atenção: o prazo de 30 dias não deve criar colunas vazias antecipadamente. O ciclo passa a aparecer no histórico quando houver o primeiro registro.
+
+A periodicidade será de 30 dias, com início e controle automáticos.
+
+## 2.5. Organização da tabela
+
+A tabela terá:
+
+- Uma linha por local/quarto.
+- Uma coluna por ciclo de inspeção.
+- A coluna mais recente sempre à esquerda.
+- As colunas anteriores avançam para a direita.
+- Cada cabeçalho apresenta a data de início do respectivo ciclo.
+
+Exemplo ilustrativo:
+
+| Local | 01/02/26 | 01/01/26 | 02/12/25 |
+|---|---|---|---|
+| Quarto 101 | 01/02 | 30/01 | 02/12 |
+| Quarto 102 | 01/02 | DND | 02/12 |
+| Quarto 103 | — | 03/01 | 02/12 |
+| Quarto 104 | 02/02 | 03/01 | — |
+
+As células devem apresentar a situação do último registro daquele local no ciclo:
+- Data da inspeção quando estiver OK/Feito.
+- DND em vermelho quando o local não pôde ser inspecionado.
+
+O tooltip pode apresentar usuário e observações, como já acontece na implementação atual.
+
+Não haverá mais filtro de ano para separar os históricos. A organização será cronológica e contínua, inclusive na virada de ano.
+
+## 2.6. Alerta futuro
+
+Não implementar agora, mas deixar prevista uma futura melhoria:
+
+- Após 30 dias: uma nova inspeção já pode começar.
+- Após 60 dias sem nova inspeção: exibir um alerta de atraso.
+- O alerta será informativo, sem bloquear registros.
+
+---
+
+# 3. ESTRUTURA PROPOSTA DO BANCO — TROCA DE FILTROS
+
+Foi proposta a criação de uma tabela para controlar os ciclos.
+
+### Tabela `ciclos_filtros`
+
+| Campo | Função |
+|---|---|
+| id | Identificador do ciclo |
+| data_inicio | Data fixa de início do ciclo |
+| data_fim | Limite do ciclo, calculado |
+
+### Tabela `inspecao_filtros`
+
+A tabela atual será adaptada para vincular cada registro a um ciclo.
+
+| Campo | Função |
+|---|---|
+| id | Identificador do registro |
+| ciclo_id | Referência ao ciclo |
+| local | Quarto ou área inspecionada |
+| data | Data individual da inspeção |
+| status | Feito / DND |
+| obs | Observações |
+| usuario_nome | Responsável pelo registro |
+
+Também será necessário avaliar os índices e restrições para garantir que exista apenas um registro vigente por local em cada ciclo.
+
+**Importante:** essa estrutura é uma proposta. Ainda precisamos examinar o banco atual, os dados existentes e o código PHP antes de executar alterações.
+
+---
+
+# 4. ABA MANUTENÇÕES
+
+Esta aba será dedicada exclusivamente às manutenções corretivas do HVAC.
+
+As preventivas não serão cadastradas aqui, pois a troca de filtros já representa a rotina preventiva principal.
+
+A tabela seguirá o padrão do módulo Elevadores:
+- Classe `.tabela-gatman`.
+- DataTables.
+- Seleção de linhas.
+- Barra de ações.
+- Botão Novo.
+- Modal para cadastrar manutenção.
+- Possibilidade de anexar fotos.
+- Edição e exclusão conforme permissões.
+
+Campos inicialmente sugeridos:
+
+| Campo | Finalidade |
+|---|---|
+| Data | Data da intervenção |
+| Local | Quarto ou área |
+| Equipamento | Equipamento afetado |
+| Problema | Descrição da ocorrência |
+| Serviço | Serviço realizado |
+| Observações | Informações adicionais |
+| Anexos | Fotos da intervenção |
+| Usuário | Responsável pelo registro |
+
+Ainda não existe implementação dessa aba.
+
+A estrutura definitiva do banco e dos campos deverá ser discutida antes de começar.
+
+---
+
+# 5. ABA FILTROS
+
+Esta aba manterá a tabela estática que já existe atualmente.
+
+Decisões:
+- Não haverá inclusão dinâmica de novos locais.
+- Não haverá botão Novo.
+- A lista atual de quartos e áreas será preservada.
+- Os tipos de filtros existentes poderão ser editados.
+- A tabela será convertida para `.tabela-gatman`.
+- Terá DataGrid/editável e seleção de linhas.
+
+Uma futura expansão para cadastro dinâmico foi adiada deliberadamente.
+
+Não implementar essa complexidade agora.
+
+---
+
+# 6. CÓDIGO ATUAL — CONTEXTO IMPORTANTE
+
+A página HVAC atual possui:
+- Cadastro de inspeções.
+- Histórico de inspeções.
+- Tabela estática de tipos de filtros.
+- Seleção de locais com botões verdes (Feito) e vermelhos (DND).
+- Campos de data e observações.
+- Versão desktop e versão mobile.
+
+A função atual `salvarInspecao()` envia os dados para:
+
+`php/salvar_inspecao_filtros.php`
+
+O histórico é carregado por:
+
+`php/historico_filtros.php`
+
+A função `carregarHistoricoFiltros()` atualmente recebe HTML diretamente do PHP.
+
+O arquivo `historico_filtros.php` atual:
+- Consulta a tabela `inspecao_filtros`.
+- Filtra por ano.
+- Agrupa os registros em seis bimestres.
+- Exibe o último registro de cada local em cada bimestre.
+- Gera HTML de uma tabela com seis colunas fixas.
+
+Esse mecanismo será substituído pela nova lógica de ciclos de 30 dias.
+
+## Atenção aos problemas do HTML atual
+
+Existem IDs duplicados:
+- `historicoConteudo` aparece em mais de uma seção.
+- `obs` aparece tanto no formulário desktop quanto no mobile.
+
+Durante a reorganização, esses IDs deverão ser corrigidos.
+
+A `.mini-form` e os campos móveis deverão aparecer somente na aba Troca de filtros.
+
+---
+
+# 7. PADRÕES DO GATMAN 2.0
+
+O desenvolvimento utiliza:
+- PHP.
+- MySQL com PDO.
+- HTML.
+- CSS.
+- JavaScript.
+- DataTables.
+- Funções globais em `common.js`.
+
+Padrões importantes:
+- Tabelas devem usar `.tabela-gatman`.
+- Respeitar os temas claro e escuro.
+- Respeitar as variáveis CSS do GatMan.
+- Reutilizar os recursos globais existentes.
+- Evitar duplicar funções já disponíveis em `common.js`.
+- Preservar o comportamento dos módulos já concluídos.
+
+O módulo Máquinas já utiliza cards de seleção, DataTables, filtros, DataGrid, seleção e exclusão em lote.
+
+O módulo Elevadores serve como referência para a estrutura de manutenções e anexos.
+
+---
+
+# 8. ORDEM RECOMENDADA DE IMPLEMENTAÇÃO
+
+Não começar implementando tudo de uma vez.
+
+### Etapa 1 — Analisar a estrutura atual
+- Examinar o HTML da página HVAC.
+- Examinar o JavaScript completo.
+- Examinar `salvar_inspecao_filtros.php`.
+- Examinar `historico_filtros.php`.
+- Examinar a estrutura atual da tabela `inspecao_filtros`.
+- Identificar os dados históricos existentes.
+
+### Etapa 2 — Implementar os ciclos de 30 dias
+- Definir a estrutura definitiva das tabelas.
+- Criar o controle de ciclos.
+- Garantir que o ciclo não seja reiniciado por edições.
+- Garantir um registro vigente por local em cada ciclo.
+- Garantir que registros de vários dias pertençam ao mesmo ciclo.
+
+### Etapa 3 — Implementar a tabela dinâmica
+- Colunas geradas automaticamente.
+- Ciclo mais recente à esquerda.
+- Histórico contínuo entre anos.
+- Exibição de Feito/DND.
+- Tooltip com observações e usuário.
+
+### Etapa 4 — Reorganizar a página
+- Criar as três abas.
+- Integrar o seletor global.
+- Corrigir IDs duplicados.
+- Ajustar desktop e mobile.
+
+### Etapa 5 — Aba Manutenções
+- Banco de dados.
+- Modal.
+- Upload de fotos.
+- Histórico.
+- DataTables e ações.
+
+### Etapa 6 — Aba Filtros
+- Converter a tabela estática.
+- Integrar DataGrid.
+- Implementar edição dos tipos existentes.
+
+### Etapa 7 — Testes
+- Inspeção em vários dias dentro do mesmo ciclo.
+- Edição de local sem reiniciar contador.
+- Virada de mês.
+- Virada de ano.
+- Início automático do próximo ciclo após 30 dias.
+- Atualização de registros existentes.
+- Histórico com muitas colunas.
+- Compatibilidade com desktop e mobile.
+
+---
+
+# 9. REGRAS DE COLABORAÇÃO
+
+Durante o desenvolvimento:
+- Trabalhar passo a passo, sem pular etapas.
+- Antes de grandes alterações, entender a estrutura existente.
+- Não presumir que um código sugerido já foi implementado.
+- Não substituir funções inteiras sem necessidade.
+- Organizar alterações em REMOVE / REPLACE / ADD.
+- Informar exatamente o arquivo e o local de cada alteração.
+- Evitar duplicação de funções e recursos globais.
+- Preservar o que já funciona.
+- Não alterar `common.js` sem antes examinar as funções existentes.
+- Quando eu disser "parolar", entregar a solução completa e pronta, em vez de continuar com dicas incrementais.
+
+**Idioma preferido: português brasileiro (pt-BR).**
+
+---
+
+# 10. PONTO EXATO PARA RETOMAR
+
+Retomar pelo módulo HVAC, começando pela análise do código atual e do banco de dados.
+
+A primeira prioridade é implementar corretamente a lógica dos ciclos automáticos de 30 dias na aba Troca de filtros.
+
+A regra mais importante de todo o módulo é:
+
+**O ciclo começa na data do primeiro registro. Cada local pode ser atualizado durante os 30 dias, mas nenhuma edição pode alterar a data de início do ciclo ou reiniciar seu contador. Após 30 dias, o próximo registro pertence a um novo ciclo, que aparecerá como uma nova coluna à esquerda da tabela.**
+
+Não começar pelas manutenções ou pela tabela de tipos de filtros. Primeiro garantir que a lógica de Troca de filtros esteja correta.
