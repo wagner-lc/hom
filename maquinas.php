@@ -91,71 +91,12 @@ require_once "php/conexao.php";
             <div id="historico">
 
                 <!-- SELETOR DE MÁQUINAS -->
-                <div class="seletor-maquinas" id="seletorMaquinas">
-
-                    <button type="button" class="maquina-card ativo" data-maquina="louca">
-                        <i class="fa-solid fa-utensils"></i>
-                        <span>Louça</span>
-                    </button>
-
-                    <button type="button" class="maquina-card" data-maquina="frigorifico1">
-                        <i class="fa-solid fa-snowflake"></i>
-                        <span>Frigorífico 1</span>
-                    </button>
-
-                    <button type="button" class="maquina-card" data-maquina="frigorifico2">
-                        <i class="fa-solid fa-snowflake"></i>
-                        <span>Frigorífico 2</span>
-                    </button>
-
-                    <button type="button" class="maquina-card" data-maquina="fiambre">
-                        <i class="fa-solid fa-bacon"></i>
-                        <span>Fiambre</span>
-                    </button>
-
-                    <button type="button" class="maquina-card" data-maquina="sumo">
-                        <i class="fa-solid fa-glass-water"></i>
-                        <span>Sumo</span>
-                    </button>
-
-                    <button type="button" class="maquina-card" data-maquina="gelo">
-                        <i class="fa-solid fa-cubes"></i>
-                        <span>Gelo</span>
-                    </button>
-
-                    <button type="button" class="maquina-card" data-maquina="cafe">
-                        <i class="fa-solid fa-mug-hot"></i>
-                        <span>Café</span>
-                    </button>
-
-                    <button type="button" class="maquina-card" data-maquina="pista">
-                        <i class="fa-solid fa-temperature-arrow-down"></i>
-                        <span>Pista</span>
-                    </button>
-
-                    <button type="button" class="maquina-card" data-maquina="rechaud">
-                        <i class="fa-solid fa-fire-burner"></i>
-                        <span>Rechaud</span>
-                    </button>
-
-                    <button type="button" class="maquina-card" data-maquina="lavar">
-                        <i class="fa-solid fa-soap"></i>
-                        <span>Lavar roupa</span>
-                    </button>
-
-                    <button type="button" class="maquina-card" data-maquina="secar">
-                        <i class="fa-solid fa-wind"></i>
-                        <span>Secar roupa</span>
-                    </button>
-
-                </div>
+                <div id="seletorMaquinas"></div>
 
 
                 <!-- TÍTULO -->
                 <div class="historico-maquina-header">
-                    <h3 id="tituloMaquinaHistorico">
-                        Máquina de lavar louça
-                    </h3>
+                    <h3 id="tituloMaquinaHistorico"></h3>
                 </div>
 
 

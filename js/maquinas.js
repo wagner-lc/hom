@@ -265,64 +265,88 @@ let dadosHistoricoMaquinas = [];
 let maquinaSelecionada = "louca";
 let tabelaMaquinas = null;
 
+
 const maquinasHistorico = {
 
     louca: {
         nome: "Máquina de lavar louça",
-        titulo: "Inspeção da máquina de lavar louça"
+        titulo: "Inspeção da máquina de lavar louça",
+        card: "Louça",
+        icone: "fa-solid fa-utensils"
     },
 
     frigorifico1: {
         nome: "Frigorífico da copa suja",
-        titulo: "Inspeção do frigorífico da copa suja"
+        titulo: "Inspeção do frigorífico da copa suja",
+        card: "Frigorífico 1",
+        icone: "fa-solid fa-snowflake"
     },
 
     frigorifico2: {
         nome: "Frigorífico da copa limpa",
-        titulo: "Inspeção do frigorífico da copa limpa"
+        titulo: "Inspeção do frigorífico da copa limpa",
+        card: "Frigorífico 2",
+        icone: "fa-solid fa-snowflake"
     },
 
     fiambre: {
         nome: "Máquina de cortar fiambre",
-        titulo: "Inspeção da máquina de cortar fiambre"
+        titulo: "Inspeção da máquina de cortar fiambre",
+        card: "Fiambre",
+        icone: "fa-solid fa-bacon"
     },
 
     sumo: {
         nome: "Máquina de sumo",
-        titulo: "Inspeção da máquina de sumo"
+        titulo: "Inspeção da máquina de sumo",
+        card: "Sumo",
+        icone: "fa-solid fa-glass-water"
     },
 
     gelo: {
         nome: "Máquina de gelo",
-        titulo: "Inspeção da máquina de gelo"
+        titulo: "Inspeção da máquina de gelo",
+        card: "Gelo",
+        icone: "fa-solid fa-cubes"
     },
 
     cafe: {
         nome: "Máquina de café",
-        titulo: "Inspeção da máquina de café"
+        titulo: "Inspeção da máquina de café",
+        card: "Café",
+        icone: "fa-solid fa-mug-hot"
     },
 
     pista: {
         nome: "Pista de gelo",
-        titulo: "Inspeção da pista de gelo"
+        titulo: "Inspeção da pista de gelo",
+        card: "Pista",
+        icone: "fa-solid fa-temperature-arrow-down"
     },
 
     rechaud: {
         nome: "Rechaud",
-        titulo: "Inspeção do rechaud"
+        titulo: "Inspeção do rechaud",
+        card: "Rechaud",
+        icone: "fa-solid fa-fire-burner"
     },
 
     lavar: {
         nome: "Máquina de lavar roupa",
-        titulo: "Inspeção da máquina de lavar roupa"
+        titulo: "Inspeção da máquina de lavar roupa",
+        card: "Lavar roupa",
+        icone: "fa-solid fa-soap"
     },
 
     secar: {
         nome: "Máquina de secar roupa",
-        titulo: "Inspeção da máquina de secar roupa"
+        titulo: "Inspeção da máquina de secar roupa",
+        card: "Secar roupa",
+        icone: "fa-solid fa-wind"
     }
 
 };
+
 
 
 // ==========================================
@@ -360,8 +384,26 @@ async function carregarHistoricoMaquinas() {
         // Mantém todos os anexos disponíveis para a galeria
         imagens = dadosHistoricoMaquinas.filter(item => item.imagem);
 
-        // Configura os seletores
-        configurarSeletoresMaquinas();
+        // Configura o seletor global
+        seletorGatman.iniciar({
+
+            container: "#seletorMaquinas",
+
+            opcoes: Object.entries(maquinasHistorico).map(
+                ([id, maquina]) => ({
+                    id,
+                    label: maquina.card,
+                    icone: maquina.icone
+                })
+            ),
+
+            selecionado: maquinaSelecionada,
+
+            aoSelecionar: maquina => {
+                selecionarMaquinaHistorico(maquina);
+            }
+
+        });
 
         // Exibe a máquina selecionada
         selecionarMaquinaHistorico(maquinaSelecionada);
@@ -376,30 +418,6 @@ async function carregarHistoricoMaquinas() {
 }
 
 
-// ==========================================
-// CONFIGURAR SELETORES
-// ==========================================
-
-function configurarSeletoresMaquinas() {
-
-    const seletor = document.getElementById("seletorMaquinas");
-
-    if (!seletor || seletor.dataset.eventoConfigurado === "true") return;
-
-    seletor.dataset.eventoConfigurado = "true";
-
-    seletor.addEventListener("click", function (event) {
-
-        const botao = event.target.closest(".maquina-card");
-
-        if (!botao || !seletor.contains(botao)) return;
-
-        selecionarMaquinaHistorico(botao.dataset.maquina);
-
-    });
-
-}
-
 
 // ==========================================
 // SELECIONAR MÁQUINA
@@ -411,15 +429,11 @@ function selecionarMaquinaHistorico(maquina) {
 
     maquinaSelecionada = maquina;
 
-    // Atualiza o botão ativo
-    document.querySelectorAll(".maquina-card").forEach(botao => {
-
-        botao.classList.toggle(
-            "ativo",
-            botao.dataset.maquina === maquina
-        );
-
-    });
+    seletorGatman.selecionar(
+        "#seletorMaquinas",
+        maquina,
+        false
+    );
 
     // Atualiza o título
     const titulo = document.getElementById("tituloMaquinaHistorico");

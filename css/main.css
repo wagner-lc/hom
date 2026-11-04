@@ -1526,6 +1526,55 @@ body:has(.menuNav:focus-within) main {
     }
 }
 
+/* ==========================================
+   SELETOR GLOBAL GATMAN
+========================================== */
+
+.seletor-gatman {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 8px 2px 14px;
+    margin-bottom: 12px;
+}
+
+.seletor-gatman-card {
+    flex: 0 0 90px;
+    min-height: 85px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    border: 1px solid var(--gm-border);
+    border-radius: 12px;
+    background: var(--gm-surface);
+    color: var(--gm-text);
+
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.seletor-gatman-card i {
+    font-size: 1.5rem;
+}
+
+.seletor-gatman-card span {
+    font-size: .75rem;
+    text-align: center;
+}
+
+.seletor-gatman-card:hover {
+    border-color: var(--gm-green);
+}
+
+.seletor-gatman-card.ativo {
+    background: var(--gm-green-soft);
+    border-color: var(--gm-green);
+    color: var(--gm-green);
+}
+
 /* =========================================================
    GATMAN 2.0 — CARD DA TABELA
 ========================================================= */
@@ -2094,28 +2143,17 @@ body:has(.menuNav:focus-within) main {
 
 /* CONTAINER DA TABELA */
 .tabela-container {
+    display: block;
     width: 100%;
     max-width: 100%;
-    min-width: 0;
-
-    max-height: 85vh;
-    max-height: 85dvh;
-
-    margin: 1rem 0;
-    padding: 0.25rem;
-
     overflow-x: auto;
     overflow-y: auto;
-
-    background: var(--gm-surface);
-    border: 1px solid var(--gm-border);
-    border-radius: var(--gm-radius);
+    -webkit-overflow-scrolling: touch;
 }
 
 /* Scrollbar discreta */
 
 .tabela-container::-webkit-scrollbar {
-    width: 6px;
     height: 8px;
 }
 
@@ -2134,20 +2172,22 @@ body:has(.menuNav:focus-within) main {
 ========================================================= */
 
 .tabela-gatman {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100%;
+    width: max-content !important;
+    min-width: 100% !important;
+    max-width: none !important;
 
-    margin: 0;
-    border: 0;
-    border-collapse: separate;
-    border-spacing: 0;
+    table-layout: auto !important;
+}
 
-    table-layout: auto;
+/* Impede que o conteúdo seja comprimido */
+.tabela-gatman th,
+.tabela-gatman td {
+    width: auto !important;
+    min-width: max-content;
+    white-space: nowrap;
 
-    color: var(--gm-text);
-    background: var(--gm-surface);
-    font-size: 13px;
+    overflow-wrap: normal;
+    word-break: normal;
 }
 
 
@@ -2172,16 +2212,20 @@ body:has(.menuNav:focus-within) main {
     font-weight: 700;
     text-align: center;
     white-space: nowrap;
-    
 }
 
-/* CÉLULAS: PERMITIR QUE O TEXTO SE ADAPTE */
+
+/* =========================================================
+   CÉLULAS
+========================================================= */
+
 .tabela-gatman thead th,
 .tabela-gatman tbody td {
     box-sizing: border-box;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow-wrap: normal;
     word-break: normal;
-}
+}   
 
 /* Cantos superiores */
 

@@ -208,10 +208,6 @@ flex: 1;
   background-color: var(--cor-vermelho);
   color: white;
 }
-.tabela-container {
-  width: 100%;
-  overflow-x: auto;
-}
 
 /* Container que cuida do scroll vertical + horizontal */
 .tabela-wrapper {

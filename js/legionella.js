@@ -66,7 +66,7 @@ const opcoesLocaisLegionella = [
 // =====================================================
 const configLegionella = {
 
-    tabela: ".tabela-legionella",
+    tabela: ".tabela-gatman",
 
     salvar: "php/editar_legionella.php",
 
@@ -560,124 +560,24 @@ async function carregarHistoricoLegionella() {
         `;
 
         // DataTables
-        tabelaLegionella = new DataTable(".tabela-gatman", {
+        tabelaLegionella = tabelaGatman.iniciar({
 
-            layout: {
-                topStart: null,
-                topEnd: null,
-                bottomStart: "info",
-                bottomEnd: "paging"
-            },
+            tabela: ".tabela-gatman",
+            barraBotoes: "#acoesLegionella",
+            busca: "#buscaLegionella",
+            titulo: "Histórico de medidas de prevenção a legionella",
 
-            buttons: [
-
-                {
-                    text: `
-                        <span class="icone-botao">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M4 7h16M7 12h10m-7 5h4"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"/>
-                            </svg>
-                        </span>
-                    `,
-                    className: "btn-filtros-datatables",
-                    attr: {
-                        title: "Filtrar registros"
-                    },
-                    action: function () {
-                        filtrosGatman.alternar();
-                    }
-                },
-
-                {
-                    extend: "print",
-                    text: `
-                        <span class="icone-botao">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.8"
-                                    stroke-linejoin="round"/>
-                            </svg>
-                        </span>
-                    `,
-                    title: "Histórico de Legionella",
-                    attr: {
-                        title: "Imprimir registros"
-                    },
-                    exportOptions: {
-                        columns: ":visible",
-                        modifier: {
-                            search: "applied"
-                        }
-                    }
-                },
-
-                {
-                    extend: "excel",
-                    text: `
-                        <span class="icone-botao">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <rect x="3" y="3" width="18" height="18" rx="2"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.8"/>
-                                <path d="M3 9h18M3 15h18M9 3v18"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.5"/>
-                            </svg>
-                        </span>
-                    `,
-                    title: "Histórico de Legionella",
-                    attr: {
-                        title: "Registros em Excel"
-                    },
-                    exportOptions: {
-                        columns: ":visible",
-                        modifier: {
-                            search: "applied"
-                        }
-                    }
+            filtros: {
+                container: "#filtrosGatman",
+                colunas: {
+                    periodo: 0,
+                    intervalo: 0,
+                    mes: 0,
+                    ano: 0,
+                    usuario: 1,
+                    local: 2
                 }
-
-            ]
-
-        });
-
-        // Botões na barra superior
-        tabelaLegionella
-            .buttons()
-            .container()
-            .appendTo("#acoesLegionella");
-
-        // Busca personalizada
-        document
-            .getElementById("buscaLegionella")
-            .addEventListener("input", function () {
-                tabelaLegionella.search(this.value).draw();
-            });
-
-        // Filtros
-        filtrosGatman.iniciar({
-
-            container: "#filtrosGatman",
-            tabela: tabelaLegionella,
-
-            filtros: [
-
-                { tipo: "periodo", coluna: 0 },
-                { tipo: "intervalo", coluna: 0 },
-                { tipo: "mes", coluna: 0 },
-                { tipo: "ano", coluna: 0 },
-                { tipo: "usuario", coluna: 1 },
-                { tipo: "local", coluna: 2 }
-
-            ]
+            }
 
         });
 

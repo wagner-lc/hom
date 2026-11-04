@@ -1910,6 +1910,216 @@ const dataGrid = {
 
 };
 
+// =====================================================
+// DATA TABLE - MOTOR DE TABELAS
+// =====================================================
+
+const tabelaGatman = {
+
+    iniciar(config) {
+
+        const tabela = new DataTable(config.tabela, {
+
+            layout: {
+                topStart: null,
+                topEnd: null,
+                bottomStart: "info",
+                bottomEnd: "paging"
+            },
+
+            buttons: [
+
+                // FILTROS
+                {
+                    text: `
+                        <span class="icone-botao">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 7h16M7 12h10m-7 5h4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                    `,
+                    className: "btn-filtros-datatables",
+                    attr: {
+                        title: "Filtrar registros"
+                    },
+                    action: function () {
+                        filtrosGatman.alternar();
+                    }
+                },
+
+                // IMPRESSÃO
+                {
+                    extend: "print",
+
+                    text: `
+                        <span class="icone-botao">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2M6 14h12v7H6z"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                    `,
+
+                    title: config.titulo || "Histórico GatMan",
+
+                    attr: {
+                        title: "Imprimir registros"
+                    },
+
+                    exportOptions: {
+                        columns: ":visible",
+                        modifier: {
+                            search: "applied"
+                        }
+                    },
+
+                    customize: function(win) {
+
+                        const estilo = win.document.createElement("style");
+
+                        estilo.innerHTML = `
+                            @page {
+                                size: A4 landscape;
+                                margin: 6mm;
+                            }
+
+                            body {
+                                font-family: Arial, sans-serif;
+                                font-size: 7px;
+                                color: #222;
+                            }
+
+                            h1 {
+                                font-size: 15px;
+                                text-align: center;
+                                margin-bottom: 12px;
+                            }
+
+                            table {
+                                width: 100% !important;
+                                border-collapse: collapse !important;
+                                table-layout: auto !important;
+                            }
+
+                            th, td {
+                                padding: 3px 2px !important;
+                                border: 1px solid #999 !important;
+                                font-size: 7px !important;
+                                white-space: normal !important;
+                                overflow-wrap: anywhere !important;
+                                word-break: normal !important;
+                                vertical-align: middle !important;
+                            }
+
+                            th {
+                                background: #e8e8e8 !important;
+                                color: #222 !important;
+                                font-weight: bold !important;
+                            }
+
+                            tr {
+                                page-break-inside: avoid;
+                            }
+                        `;
+
+                        win.document.head.appendChild(estilo);
+                    }
+                },
+
+                // EXCEL
+                {
+                    extend: "excel",
+
+                    text: `
+                        <span class="icone-botao">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="3" width="18" height="18" rx="2"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"/>
+                                <path d="M3 9h18M3 15h18M9 3v18"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"/>
+                            </svg>
+                        </span>
+                    `,
+
+                    title: config.titulo || "Histórico GatMan",
+
+                    attr: {
+                        title: "Registros em Excel"
+                    },
+
+                    exportOptions: {
+                        columns: ":visible",
+                        modifier: {
+                            search: "applied"
+                        }
+                    }
+                }
+
+            ]
+
+        });
+
+        // POSICIONAR BOTÕES
+        if (config.barraBotoes) {
+
+            tabela
+                .buttons()
+                .container()
+                .appendTo(config.barraBotoes);
+
+        }
+
+        // BUSCA PERSONALIZADA
+        if (config.busca) {
+
+            const campoBusca = document.querySelector(config.busca);
+
+            if (campoBusca) {
+
+                campoBusca.addEventListener("input", function() {
+                    tabela.search(this.value).draw();
+                });
+
+            }
+
+        }
+
+        // FILTROS
+        if (config.filtros) {
+
+            const colunas = config.filtros.colunas;
+
+            filtrosGatman.iniciar({
+
+                container: config.filtros.container,
+                tabela: tabela,
+
+                filtros: Object.entries(colunas).map(([tipo, coluna]) => ({
+                    tipo,
+                    coluna
+                }))
+
+            });
+
+        }
+
+        return tabela;
+
+    }
+
+};
+
 
 // =====================================================
 // FORMATAR DATA PARA EXIBIÇÃO - BR
@@ -1951,64 +2161,6 @@ function formatarDataBR(data) {
     }
 
     return data;
-}
-
-// =====================================================
-// MOSTRAR SEÇÃO
-// =====================================================
-
-function mostrarSecao(secao, configuracao) {
-
-    // Esconde todas as seções
-    Object.values(configuracao.secoes).forEach(id => {
-
-        const elemento = document.getElementById(id);
-
-        if (elemento) {
-            elemento.style.display = "none";
-        }
-
-    });
-
-
-    // Mostra a seção escolhida
-    const idSecao = configuracao.secoes[secao];
-
-    const elementoAtivo = document.getElementById(idSecao);
-
-    if (elementoAtivo) {
-        elementoAtivo.style.display = "block";
-    }
-
-
-    // Remove active de todos os botões
-    const botoes = document.querySelectorAll(
-        configuracao.botoes || ".top-bar button"
-    );
-
-    botoes.forEach(btn => {
-        btn.classList.remove("active");
-    });
-
-
-    // Descobre qual botão corresponde à seção
-    const indice = Object.keys(configuracao.secoes).indexOf(secao);
-
-    if (indice >= 0 && botoes[indice]) {
-        botoes[indice].classList.add("active");
-    }
-
-
-    // Executa função específica da seção, se existir
-    if (
-        configuracao.aoMostrar &&
-        typeof configuracao.aoMostrar[secao] === "function"
-    ) {
-
-        configuracao.aoMostrar[secao]();
-
-    }
-
 }
 
 // =====================================================
@@ -3342,7 +3494,8 @@ const filtrosGatman = {
             texto.toLowerCase() === "null" ||
             texto.toLowerCase() === "undefined" ||
             texto === "-" ||
-            texto === "—"
+            texto === "—" ||
+            typeof valor === "string" && valor.includes("btn-adicionar-foto")
         ) {
             return false;
         }
@@ -4440,7 +4593,6 @@ function atualizarAjustesEditorGatman() {
     });
 }
 
-
 async function abrirEditorImagemGatman(registro, aoSalvar, imagemNova = null) {
 
     // Permite foto existente ou uma nova imagem temporária
@@ -4734,3 +4886,124 @@ function recortarImagemEditorGatman() {
         botao.textContent = "✂ Recortar";
     }
 }
+
+/* ==========================================================
+   SELETOR GLOBAL DE ABAS — GATMAN
+   ========================================================== */
+
+const seletorGatman = {
+
+    iniciar(config) {
+
+        const container = typeof config.container === "string"
+            ? document.querySelector(config.container)
+            : config.container;
+
+        if (!container) return;
+
+        container.classList.add("seletor-gatman");
+
+        container.innerHTML = config.opcoes.map(opcao => `
+            <button
+                type="button"
+                class="seletor-gatman-card"
+                data-opcao="${opcao.id}"
+                aria-pressed="false"
+            >
+                <i class="${opcao.icone || "fa-solid fa-circle"}"></i>
+                <span>${opcao.label}</span>
+            </button>
+        `).join("");
+
+        // Guarda a configuração neste seletor
+        container.__seletorGatmanConfig = config;
+
+        // Configura o evento apenas uma vez
+        if (!container.__seletorGatmanHandler) {
+
+            container.__seletorGatmanHandler = event => {
+
+                const card = event.target.closest(
+                    ".seletor-gatman-card"
+                );
+
+                if (!card || !container.contains(card)) return;
+
+                this.selecionar(
+                    container,
+                    card.dataset.opcao,
+                    true
+                );
+
+            };
+
+            container.addEventListener(
+                "click",
+                container.__seletorGatmanHandler
+            );
+
+        }
+
+        // Define a opção inicial sem executar o callback
+        this.selecionar(
+            container,
+            config.selecionado,
+            false
+        );
+
+    },
+
+
+    selecionar(container, id, notificar = true) {
+
+        if (typeof container === "string") {
+            container = document.querySelector(container);
+        }
+
+        if (!container) return;
+
+        const config = container.__seletorGatmanConfig;
+
+        if (!config) return;
+
+        const opcao = config.opcoes.find(
+            item => item.id === id
+        );
+
+        if (!opcao) return;
+
+        config.selecionado = id;
+
+        // Atualiza o card ativo
+        container.querySelectorAll(
+            ".seletor-gatman-card"
+        ).forEach(card => {
+
+            const ativo = card.dataset.opcao === id;
+
+            card.classList.toggle("ativo", ativo);
+            card.setAttribute("aria-pressed", ativo);
+
+        });
+
+        // Alterna conteúdos, quando configurados
+        config.opcoes.forEach(item => {
+
+            if (!item.alvo) return;
+
+            const conteudo = document.querySelector(item.alvo);
+
+            if (conteudo) {
+                conteudo.hidden = item.id !== id;
+            }
+
+        });
+
+        // Comunica a seleção ao módulo
+        if (notificar && typeof config.aoSelecionar === "function") {
+            config.aoSelecionar(id, opcao);
+        }
+
+    }
+
+};
