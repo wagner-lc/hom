@@ -357,212 +357,28 @@ async function carregarHistoricoElevadores() {
             </div>
         `;
 
-        tabelaElevadores = new DataTable(".tabela-gatman", {
+        // DataTables
+        tabelaElevadores = tabelaGatman.iniciar({
 
-            layout: {
-                topStart: null,
-                topEnd: null,
-                bottomStart: "info",
-                bottomEnd: "paging"
-            },
-
-            buttons: [
-
-                {
-                    text: `
-                            <span class="icone-botao">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M4 7h16M7 12h10m-7 5h4"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"/>
-                                </svg>
-                            </span>
-                            `,
-                    className: "btn-filtros-datatables",
-                    attr: {
-                        title: "Filtrar registros"
-                    },
-                    action: function () {
-                        filtrosGatman.alternar();
-                    }
-                },
-
-                {
-                    extend: "print",
-                    text: `
-                            <span class="icone-botao">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.8"
-                                        stroke-linejoin="round"/>
-                                </svg>
-                            </span>
-                            `,
-                    title: "Manutenção de elevadores",
-                    attr: {
-                        title: "Imprimir registros"
-                    },
-                    exportOptions: {
-                        columns: [0, 1, 2, 3, 4],
-                        modifier: {
-                            search: "applied"
-                        }
-                    },
-
-                    customize: function (win) {
-
-                        const doc = win.document;
-
-                        doc.body.style.fontFamily = "Arial, sans-serif";
-                        doc.body.style.padding = "30px";
-
-                        const cabecalho = doc.createElement("div");
-
-                        cabecalho.innerHTML = `
-                            <div style="
-                                display:flex;
-                                align-items:center;
-                                gap:14px;
-                                margin-bottom:24px;
-                                padding-bottom:16px;
-                                border-bottom:2px solid #007bff;
-                            ">
-
-                                <div style="
-                                    width:46px;
-                                    height:46px;
-                                    display:flex;
-                                    align-items:center;
-                                    justify-content:center;
-                                    border-radius:10px;
-                                    background:#007bff;
-                                    color:#fff;
-                                    font-size:24px;
-                                    font-weight:700;
-                                ">G</div>
-
-                                <div>
-                                    <div style="
-                                        font-size:22px;
-                                        font-weight:700;
-                                        color:#222;
-                                    ">GatMan</div>
-
-                                    <div style="
-                                        margin-top:3px;
-                                        font-size:14px;
-                                        color:#777;
-                                    ">Manutenção de elevadores</div>
-                                </div>
-
-                            </div>
-                        `;
-
-                        doc.body.prepend(cabecalho);
-
-                    }
-                },
-
-                {
-                    extend: "excel",
-                    text: `
-                            <span class="icone-botao">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <rect x="3" y="3" width="18" height="18" rx="2"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.8"/>
-                                    <path d="M3 9h18M3 15h18M9 3v18"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.5"/>
-                                    <path d="m5.5 11 2 2m0-2-2 2"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.5"
-                                        stroke-linecap="round"/>
-                                </svg>
-                            </span>
-                            `,
-                    title: "Manutenção de elevadores",
-                    attr: {
-                        title: "Registros em Excel"
-                    },
-                    exportOptions: {
-                        columns: [0, 1, 2, 3, 4],
-                        modifier: {
-                            search: "applied"
-                        }
-                    }
+            tabela: ".tabela-gatman",
+            barraBotoes: "#acoesElevadores",
+            busca: "#buscaElevadores",
+            titulo: "Manutenção de elevadores",
+            orientacao: "portrait",
+            
+            filtros: {
+                container: "#filtrosGatman",
+                colunas: {
+                    periodo: 0,
+                    intervalo: 0,
+                    mes: 0,
+                    ano: 0,
+                    tipo: 1,
+                    local: 2,
+                    usuario: 5,
+                    anexo: 7
                 }
-
-            ]
-
-        });
-
-        // Botões na barra superior personalizada
-        tabelaElevadores
-            .buttons()
-            .container()
-            .appendTo("#acoesElevadores");
-
-        // Busca personalizada
-        document
-            .getElementById("buscaElevadores")
-            .addEventListener("input", function () {
-                tabelaElevadores.search(this.value).draw();
-            });
-
-        // Filtros
-        filtrosGatman.iniciar({
-
-            container: "#filtrosGatman",
-            tabela: tabelaElevadores,
-
-            filtros: [
-                {
-                    tipo: "periodo",
-                    coluna: 0
-                },
-                
-                {
-                    tipo: "intervalo",
-                    coluna: 0
-                },
-
-                {
-                    tipo: "mes",
-                    coluna: 0
-                },
-
-                {
-                    tipo: "ano",
-                    coluna: 0
-                },
-                {
-                    tipo: "tipo",
-                    coluna: 1
-                },
-
-                {
-                    tipo: "local",
-                    coluna: 2
-                },
-
-                {
-                    tipo: "usuario",
-                    coluna: 5
-                },
-                
-                {
-                    tipo: "anexo",
-                    coluna: 7
-                }              
-            ]
+            }
 
         });
 

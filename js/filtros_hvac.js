@@ -59,194 +59,13 @@ const locais = {
     ]
     };
 
-let modoAtual = "feito";
-const container = document.getElementById("quartosContainer");
-
-// Renderização inicial
-    for (const andar in locais) {
-    const titulo = document.createElement('h4');
-    titulo.innerText = andar;
-    container.appendChild(titulo);
-
-    const divAndar = document.createElement('div');
-    divAndar.classList.add('andar-container');
-
-    locais[andar].forEach(([id, nome]) => {
-        const btn = document.createElement('button');
-        btn.classList.add('quarto-btn');
-        btn.innerText = nome;
-        btn.dataset.nome = nome;
-
-        btn.addEventListener('click', () => {
-        if (modoAtual === 'feito') {
-            btn.classList.toggle('verde');
-            btn.classList.remove('vermelho');
-        } else {
-            btn.classList.toggle('vermelho');
-            btn.classList.remove('verde');
-        }
-        });
-
-        divAndar.appendChild(btn);
-    });
-
-    container.appendChild(divAndar);
-    }
-function salvarInspecao() {
-    let data = document.getElementById("data_pc")?.value || document.getElementById("data_mobile")?.value;
-
-    // Se não tiver data preenchida, usa a data atual no formato YYYY-MM-DD
-    if (!data) {
-        const hoje = new Date();
-        data = hoje.toISOString().split('T')[0];
-    }
-
-    const obs = document.getElementById("obs")?.value || "";
-
-    const locaisSelecionados = [];
-    document.querySelectorAll('.quarto-btn.verde, .quarto-btn.vermelho').forEach(btn => {
-        locaisSelecionados.push({
-            nome: btn.dataset.nome,
-            status: btn.classList.contains('verde') ? 'Feito' : 'DND'
-        });
-    });
-
-    if (locaisSelecionados.length === 0) {
-        mostrarMensagem("Nenhum local selecionado.", "error");
-        return;
-    }
-
-    fetch("php/salvar_inspecao_filtros.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            data: data,
-            observacoes: obs,
-            locais: locaisSelecionados
-        })
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            mostrarMensagem("Inspeção salva!", "success");
-
-            const dataPc = document.getElementById("data_pc");
-            const dataMobile = document.getElementById("data_mobile");
-            const obsEl = document.getElementById("obs");
-
-            if (dataPc) dataPc.value = "";
-            if (dataMobile) dataMobile.value = "";
-            if (obsEl) obsEl.value = "";
-
-            document.querySelectorAll(".quarto-btn").forEach(btn => {
-                btn.classList.remove("verde", "vermelho");
-            });
-        } else {
-            mostrarMensagem("Erro: " + (data.message || "Erro desconhecido"), "error");
-        }
-    })
-    .catch(err => {
-        console.error("Erro ao salvar:", err);
-        mostrarMensagem("Erro ao salvar inspeção.", "error");
-    });
-}
-
-
-    function mostrarSecao(secao) {
-    ['cadastro', 'historico', 'tipos'].forEach(id => {
-        document.getElementById(id).style.display = id === secao ? 'block' : 'none';
-    });
-
-    document.querySelectorAll('.top-bar button').forEach(btn => btn.classList.remove('active'));
-    const idx = ['cadastro', 'historico', 'tipos'].indexOf(secao);
-    document.querySelectorAll('.top-bar button')[idx].classList.add('active');
-
-    if (secao === 'historico') carregarHistoricoFiltros();
-    }
-
-
-    function carregarHistoricoFiltros() {
-        const ano = document.getElementById('filtroAno')?.value;
-
-        fetch('php/historico_filtros.php?ano=' + ano)
-            .then(response => response.text())
-            .then(html => {
-                document.getElementById('historicoConteudo').innerHTML = html;
-            })
-            .catch(erro => {
-                console.error('Erro ao carregar histórico:', erro);
-                document.getElementById('historicoConteudo').innerHTML =
-                    '<p style="color:white">Erro ao carregar histórico.</p>';
-            });
-    }
-
-
-
-function setModo(modo) {
-  // Remove a classe "ativo" de todos os botões
-    document.querySelectorAll('.mini-form button').forEach(btn => btn.classList.remove('ativo'));
-
-
-  // Adiciona a classe "ativo" ao botão clicado
-  const botaoSelecionado = document.querySelector(`.modo-${modo}`);
-  if (botaoSelecionado) {
-    botaoSelecionado.classList.add('ativo');
-  }
-
-  // Corrigir: salvar o modo na variável que controla os botões dos locais
-  modoAtual = modo;
-
-  // Também salva no window, se quiser manter
-  window.modoSelecionado = modo;
-}
-
-function formatarNomeMaquina(codigo) {
-    const nomes = {
-        louca: "Máquina de lavar louça",
-        frigorifico1: "Frigorífico da copa suja",
-        frigorifico2: "Frigorífico da copa limpa",
-        fiambre: "Máquina de cortar fiambre",
-        sumo: "Máquina de sumo",
-        gelo: "Máquina de gelo",
-        cafe: "Máquina de café",
-        pista: "Pista de gelo",
-        rechaud: "Rechaud",
-        lavar: "Máquina de lavar roupa",
-        secar: "Máquina de secar roupa",
-        novo: "Novo",
-        bom: "Bom",
-        ruim: "Ruim",
-        manutencao: "Atenção Necessária"
-    };
-
-    return nomes[codigo] || codigo;
-}
-function formatarStatus(codigo) {
-    const nomes = {
-        novo: "Novo",
-        bom: "Bom",
-        ruim: "Ruim",
-        manutencao: "Atenção Necessária"
-    };
-
-    return nomes[codigo] || codigo;
-}
-
-function formatarManutencao(codigo){
-	const nomes = {
-        geral: "Manutenção geral",
-        outro: "Outro"
-    };
-	return nomes[codigo] || codigo;
-}
-
 
 
 // Conecta o botão Novo
 document.addEventListener("DOMContentLoaded", () => {
 
-    breadcrumbGatman.iniciar(configBreadcrumbMaquinas);
-    carregarHistoricoMaquinas();
+    breadcrumbGatman.iniciar(configBreadcrumbFiltros);
+    carregarHistoricoFiltros();
 
 });
 
@@ -463,9 +282,9 @@ function adicionarFotoMaquinas(id) {
 // HISTÓRICO DE MÁQUINAS
 // ==========================================
 
-let dadosHistoricoMaquinas = [];
-let maquinaSelecionada = "louca";
-let tabelaMaquinas = null;
+let dadosHistoricoFiltros = [];
+let ciclosHistoricoFiltros = [];
+let tabelaFiltros = null;
 
 
 const maquinasHistorico = {
@@ -550,14 +369,14 @@ const maquinasHistorico = {
 };
 
 
-
 // ==========================================
-// CARREGAR HISTÓRICO
+// CARREGAR HISTÓRICO DE FILTROS HVAC
 // ==========================================
 
-async function carregarHistoricoMaquinas() {
 
-    const container = document.getElementById("conteudoHistoricoMaquinas");
+async function carregarHistoricoFiltros() {
+
+    const container = document.getElementById("conteudoHistoricoFiltros");
 
     if (!container) return;
 
@@ -565,7 +384,7 @@ async function carregarHistoricoMaquinas() {
 
     try {
 
-        const res = await fetch("php/historico_maquinas.php");
+        const res = await fetch("php/historico_filtros.php");
         const json = await res.json();
 
         if (!json.success) {
@@ -574,41 +393,18 @@ async function carregarHistoricoMaquinas() {
         }
 
         // Normaliza os dados recebidos
-        dadosHistoricoMaquinas = (json.dados || []).map(item => ({
+        dadosHistoricoFiltros = (json.dados || []).map(item => ({
             ...item,
             data: item.data ? item.data.split(" ")[0] : null,
-
-            // O banco utiliza "observacoes",
-            // mas o DataGrid utiliza "obs".
-            obs: item.observacoes || ""
+            obs: item.obs || "",
+            usuario_nome: item.usuario_nome || ""
         }));
 
-        // Mantém todos os anexos disponíveis para a galeria
-        imagens = dadosHistoricoMaquinas.filter(item => item.imagem);
+        // Mantém os dados organizados por ciclo
+        ciclosHistoricoFiltros = json.ciclos || [];
 
-        // Configura o seletor global
-        seletorGatman.iniciar({
-
-            container: "#seletorMaquinas",
-
-            opcoes: Object.entries(maquinasHistorico).map(
-                ([id, maquina]) => ({
-                    id,
-                    label: maquina.card,
-                    icone: maquina.icone
-                })
-            ),
-
-            selecionado: maquinaSelecionada,
-
-            aoSelecionar: maquina => {
-                selecionarMaquinaHistorico(maquina);
-            }
-
-        });
-
-        // Exibe a máquina selecionada
-        selecionarMaquinaHistorico(maquinaSelecionada);
+        // Renderiza o histórico
+        renderizarHistoricoFiltros();
 
     } catch (err) {
 
@@ -619,130 +415,46 @@ async function carregarHistoricoMaquinas() {
 
 }
 
-
-
 // ==========================================
-// SELECIONAR MÁQUINA
+// RENDERIZAR HISTÓRICO DE FILTROS HVAC
 // ==========================================
 
-function selecionarMaquinaHistorico(maquina) {
+function renderizarHistoricoFiltros() {
 
-    if (!maquinasHistorico[maquina]) return;
-
-    maquinaSelecionada = maquina;
-
-    seletorGatman.selecionar(
-        "#seletorMaquinas",
-        maquina,
-        false
-    );
-
-    // Atualiza o título
-    const titulo = document.getElementById("tituloMaquinaHistorico");
-
-    if (titulo) {
-        titulo.textContent = maquinasHistorico[maquina].nome;
-    }
-
-    // Filtra os registros da máquina selecionada
-    const dados = dadosHistoricoMaquinas.filter(item =>
-        item.maquina === maquina
-    );
-
-    // Monta a tabela correspondente
-    renderizarHistoricoMaquinas(dados);
-
-}
-
-
-// ==========================================
-// RENDERIZAR HISTÓRICO DA MÁQUINA
-// ==========================================
-
-function renderizarHistoricoMaquinas(dados) {
-
-    const container = document.getElementById("conteudoHistoricoMaquinas");
+    const container = document.getElementById("conteudoHistoricoFiltros");
 
     if (!container) return;
 
-    // Destrói a instância anterior do DataTable
-    if (tabelaMaquinas) {
-
-        tabelaMaquinas.destroy();
-        tabelaMaquinas = null;
-
+    // Destrói a tabela anterior, se existir
+    if (
+        typeof tabelaFiltros !== "undefined" &&
+        tabelaFiltros &&
+        DataTable.isDataTable(".tabela-gatman")
+    ) {
+        tabelaFiltros.destroy();
+        tabelaFiltros = null;
     }
 
-    const tituloTabela = maquinasHistorico[maquinaSelecionada].titulo;
+    const ciclos = ciclosHistoricoFiltros || [];
+    const dados = dadosHistoricoFiltros || [];
 
-    const linhas = dados.map(item => {
+    // Organiza os registros por local e ciclo
+    const locais = {};
 
-        const indiceGaleria = imagens.findIndex(
-            imagem => String(imagem.id) === String(item.id)
-        );
+    dados.forEach(item => {
 
-        return `
-            <tr data-id="${item.id}">
+        if (!locais[item.local]) {
+            locais[item.local] = {};
+        }
 
-                <td class="editavel" data-coluna="data">
-                    ${item.data ? formatarDataBR(item.data) : "-"}
-                </td>
+        locais[item.local][item.ciclo_id] = item;
 
-                <td class="editavel" data-coluna="temperatura">
-                    ${item.temperatura || "-"}
-                </td>
+    });
 
-                <td class="editavel" data-coluna="status">
-                    ${formatarStatus(item.status)}
-                </td>
+    // Ciclos mais recentes primeiro
+    const ciclosOrdenados = [...ciclos].reverse();
 
-                <td class="editavel" data-coluna="manutencao">
-                    ${formatarManutencao(item.manutencao)}
-                </td>
-
-                <td>
-                    ${item.usuario || "-"}
-                </td>
-
-                <td class="editavel" data-coluna="obs">
-                    ${item.obs || "-"}
-                </td>
-
-                <td class="coluna-anexo">
-
-                    ${
-                        item.imagem
-                            ? `<img
-                                src="${item.imagem}"
-                                class="thumb-img"
-                                alt="Anexo da manutenção"
-                                onclick="abrirPhotoSwipe(${indiceGaleria})"
-                            >`
-
-                            : nivelAcesso === "admin"
-                                ? `<button
-                                    type="button"
-                                    class="btn-adicionar-foto"
-                                    title="Adicionar foto"
-                                    onclick="adicionarFotoMaquinas(${Number(item.id)})"
-                                >
-                                    <i class="fa-solid fa-camera"></i>
-                                </button>`
-
-                                : `<span class="sem-anexo">Sem anexo</span>`
-                    }
-
-                </td>
-
-            </tr>
-        `;
-
-    }).join("");
-
-
-    // Cria a tabela
-    container.innerHTML = `
-
+    let html = `
         <div class="card-conteudo">
 
             <div class="barra-tabela">
@@ -753,14 +465,14 @@ function renderizarHistoricoMaquinas(dados) {
 
                     <input
                         type="search"
-                        id="buscaMaquinas"
+                        id="buscaFiltros"
                         placeholder="Pesquisar..."
                         aria-label="Pesquisar na tabela"
                     >
 
                 </div>
 
-                <div class="acoes-tabela" id="acoesMaquinas"></div>
+                <div class="acoes-tabela" id="acoesFiltros"></div>
 
             </div>
 
@@ -768,22 +480,84 @@ function renderizarHistoricoMaquinas(dados) {
 
             <div class="tabela-container">
 
-                <table class="tabela-gatman" data-titulo="${tituloTabela}">
+                <table class="tabela-gatman"
+                    data-titulo="Troca de filtros HVAC">
 
                     <thead>
                         <tr>
-                            <th>Data</th>
-                            <th>Temperatura</th>
-                            <th>Status</th>
-                            <th>Manutenção</th>
-                            <th>Usuário</th>
-                            <th>Observações</th>
-                            <th>Anexos</th>
+                            <th>Local</th>
+    `;
+
+    // Cabeçalho dos ciclos
+    ciclosOrdenados.forEach(ciclo => {
+
+        html += `
+            <th>
+                ${ciclo.data_inicio_formatada}
+            </th>
+        `;
+
+    });
+
+    html += `
                         </tr>
                     </thead>
 
                     <tbody>
-                        ${linhas}
+    `;
+
+    // Linhas dos locais
+    Object.keys(locais)
+        .sort((a, b) => a.localeCompare(b, undefined, {
+            numeric: true
+        }))
+        .forEach(local => {
+
+            html += `
+                <tr>
+                    <td>${escaparHTMLFiltros(local)}</td>
+            `;
+
+            ciclosOrdenados.forEach(ciclo => {
+
+                const registro = locais[local][ciclo.id];
+
+                if (!registro) {
+
+                    html += `<td>—</td>`;
+
+                } else if (registro.status === "dnd") {
+
+                    html += `
+                        <td>
+                            <span
+                                title="${escaparHTMLFiltros(registro.usuario_nome || "")} - ${escaparHTMLFiltros(registro.obs || "")}"
+                                style="color:red;font-weight:bold;">
+                                DND
+                            </span>
+                        </td>
+                    `;
+
+                } else {
+
+                    html += `
+                        <td>
+                            <span
+                                title="${escaparHTMLFiltros(registro.usuario_nome || "")} - ${escaparHTMLFiltros(registro.obs || "")}">
+                                ${formatarDataFiltro(registro.data)}
+                            </span>
+                        </td>
+                    `;
+
+                }
+
+            });
+
+            html += `</tr>`;
+
+        });
+
+    html += `
                     </tbody>
 
                 </table>
@@ -791,23 +565,55 @@ function renderizarHistoricoMaquinas(dados) {
             </div>
 
         </div>
-
     `;
 
+    container.innerHTML = html;
 
-    // Inicializa as ferramentas da tabela
-    inicializarTabelaMaquinas(tituloTabela);
+    inicializarTabelaFiltros("Troca de filtros HVAC");
 
 }
 
+// ==========================================
+// FUNÇÕES AUXILIARES
+// ==========================================
+
+function escaparHTMLFiltros(valor) {
+
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caractere]);
+
+}
+
+
+function formatarDataFiltro(data) {
+
+    if (!data) return "—";
+
+    const partes = data.split("-");
+
+    if (partes.length !== 3) return data;
+
+    return `${partes[2]}/${partes[1]}/${partes[0].slice(-2)}`;
+
+}
 
 // ==========================================
 // INICIALIZAR DATATABLE
 // ==========================================
 
-function inicializarTabelaMaquinas(tituloTabela) {
+function inicializarTabelaFiltros(tituloTabela = "Troca de filtros HVAC") {
 
-    tabelaMaquinas = new DataTable(".tabela-gatman", {
+    // Evita instâncias duplicadas
+    if (DataTable.isDataTable(".tabela-gatman")) {
+        new DataTable(".tabela-gatman").destroy();
+    }
+
+    tabelaFiltros = new DataTable(".tabela-gatman", {
 
         layout: {
             topStart: null,
@@ -818,6 +624,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
 
         buttons: [
 
+            // FILTROS
             {
                 text: `
                     <span class="icone-botao">
@@ -839,6 +646,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
                 }
             },
 
+            // IMPRESSÃO
             {
                 extend: "print",
 
@@ -861,7 +669,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
                 },
 
                 exportOptions: {
-                    columns: [0, 1, 2, 3, 4, 5],
+                    columns: ":visible",
                     modifier: {
                         search: "applied"
                     }
@@ -922,6 +730,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
 
             },
 
+            // EXCEL
             {
                 extend: "excel",
 
@@ -936,11 +745,6 @@ function inicializarTabelaMaquinas(tituloTabela) {
                                 fill="none"
                                 stroke="currentColor"
                                 stroke-width="1.5"/>
-                            <path d="m5.5 11 2 2m0-2-2 2"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"/>
                         </svg>
                     </span>
                 `,
@@ -952,7 +756,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
                 },
 
                 exportOptions: {
-                    columns: [0, 1, 2, 3, 4, 5],
+                    columns: ":visible",
                     modifier: {
                         search: "applied"
                     }
@@ -966,118 +770,71 @@ function inicializarTabelaMaquinas(tituloTabela) {
 
 
     // Botões na barra superior personalizada
-    tabelaMaquinas
+    tabelaFiltros
         .buttons()
         .container()
-        .appendTo("#acoesMaquinas");
+        .appendTo("#acoesFiltros");
 
 
     // Busca personalizada
-    document
-        .getElementById("buscaMaquinas")
-        .addEventListener("input", function () {
+    const busca = document.getElementById("buscaFiltros");
 
-            tabelaMaquinas.search(this.value).draw();
+    if (busca) {
 
-        });
+        busca.oninput = function () {
+            tabelaFiltros.search(this.value).draw();
+        };
 
+    }
 
-    // Filtros
+    
     filtrosGatman.iniciar({
 
         container: "#filtrosGatman",
-        tabela: tabelaMaquinas,
+        tabela: tabelaFiltros,
+
+        modo: "colunas",
 
         filtros: [
-
             {
-                tipo: "periodo",
-                coluna: 0
+                tipo: "ano"
             },
-
             {
-                tipo: "intervalo",
-                coluna: 0
-            },
-
-            {
-                tipo: "mes",
-                coluna: 0
-            },
-
-            {
-                tipo: "ano",
-                coluna: 0
-            },
-
-            {
-                tipo: "status",
-                coluna: 2
-            },
-
-            {
-                tipo: "manutencao",
-                coluna: 3
-            },
-
-            {
-                tipo: "usuario",
-                coluna: 4
-            },
-
-            {
-                tipo: "anexo",
-                coluna: 6
+                tipo: "mes"
             }
-
         ]
 
     });
 
-
     // DataGrid
-    dataGrid.init(configMaquinas);
-    
-    let excluindoMaquinas = false;
-    
-    // ==========================================
-    // SELEÇÃO DE LINHAS
-    // ==========================================
+    // Não inicializar edição inline nesta tabela:
+    // as células representam o histórico de ciclos.
 
+
+    // Seleção de linhas
     selecaoTabela.init({
 
         tabela: ".tabela-gatman",
-        barraContextual: "#barraContextual",
-        contador: "#contadorSelecionados",
-        botaoExcluir: "#btnExcluirSelecionados",
-        botaoFechar: "#btnFecharContextual",
+        barraContextual: "#barraContextualFiltros",
+        contador: "#contadorSelecionadosFiltros",
+        botaoExcluir: "#btnExcluirSelecionadosFiltros",
+        botaoFechar: "#btnFecharContextualFiltros",
 
         excluir: async ids => {
 
-            if (excluindoMaquinas) return;
+            await excluirRegistros({
 
-            excluindoMaquinas = true;
+                ids,
+                url: "php/excluir_inspecao_filtros.php",
+                mensagem: "inspeções",
+                recarregar: carregarHistoricoFiltros
 
-            try {
-
-                await excluirRegistros({
-
-                    ids,
-                    url: "php/excluir_maquinas.php",
-                    mensagem: "registros",
-                    recarregar: carregarHistoricoMaquinas
-
-                });
-
-            } finally {
-
-                excluindoMaquinas = false;
-
-            }
+            });
 
         }
 
     });
+
 }
 
 
@@ -1086,7 +843,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
 // BREADCRUMB
 // =====================================================
 
-const configBreadcrumbMaquinas = {
+const configBreadcrumbFiltros = {
 
     container: ".breadcrumb-gatman",
 
@@ -1100,7 +857,7 @@ const configBreadcrumbMaquinas = {
         },
 
         {
-            nome: "Inspeção de máquinas"
+            nome: "Filtros HVAC"
         }
 
     ]

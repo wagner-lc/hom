@@ -566,7 +566,8 @@ async function carregarHistoricoLegionella() {
             barraBotoes: "#acoesLegionella",
             busca: "#buscaLegionella",
             titulo: "Histórico de medidas de prevenção a legionella",
-
+            orientacao: "landscape",
+            
             filtros: {
                 container: "#filtrosGatman",
                 colunas: {

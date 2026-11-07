@@ -1,82 +1,83 @@
+
 <?php
+
 require 'conexao.php';
-$ano = $_GET['ano'] ?? '';
+
+header('Content-Type: application/json; charset=utf-8');
 
 try {
-    if ($ano) {
-        $stmt = $pdo->prepare("
-            SELECT * FROM inspecao_filtros
-            WHERE YEAR(data) = :ano
-            ORDER BY local ASC, data ASC
-        ");
-        $stmt->execute([':ano' => $ano]);
-    } else {
-        $stmt = $pdo->query("
-            SELECT * FROM inspecao_filtros
-            ORDER BY local ASC, data ASC
-        ");
-    }
+
+    // Busca todos os registros
+    $stmt = $pdo->query("
+        SELECT
+            id,
+            data,
+            local,
+            status,
+            obs,
+            usuario_nome
+        FROM inspecao_filtros
+        ORDER BY data ASC, id ASC
+    ");
 
     $inspecoes = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    $historico = [];
+
+    $ciclos = [];
+    $dados = [];
+
+    $inicioCiclo = null;
+    $limiteCiclo = null;
+    $idCiclo = 0;
 
     foreach ($inspecoes as $row) {
-        $local = $row['local'];
-        $data = $row['data'];
-        $usuario = $row['usuario_nome'] ?? '';
-        $obs = $row['obs'] ?? '';
-        $mes = date('n', strtotime($data));
-        $bimestre = ceil($mes / 2);
-        $trKey = 'B' . $bimestre;
-        $tooltip = htmlspecialchars("$usuario - $obs");
 
-        if (!isset($historico[$local])) {
-            $historico[$local] = ['B1' => '', 'B2' => '', 'B3' => '', 'B4' => '', 'B5' => '', 'B6' => ''];
+        $data = new DateTimeImmutable($row['data']);
+
+        // Inicia um novo ciclo quando necessário
+        if (
+            $inicioCiclo === null ||
+            $data >= $limiteCiclo
+        ) {
+
+            $idCiclo++;
+
+            $inicioCiclo = $data;
+            $limiteCiclo = $inicioCiclo->modify('+30 days');
+
+            $ciclos[] = [
+                'id' => $idCiclo,
+                'data_inicio' => $inicioCiclo->format('Y-m-d'),
+                'data_inicio_formatada' => $inicioCiclo->format('d/m/Y')
+            ];
+
         }
 
-        // Exibe apenas o último registro por trimestre
-        //$historico[$local][$trKey] = '<span title="' . $tooltip . '">' . date('d/m', strtotime($data)) . '</span>';
-        $status = $row['status'] ?? 'Feito';
-        if ($status === 'dnd') {
-            $historico[$local][$trKey] = '<span title="' . $tooltip . '" style="color: red; font-weight: bold;">DND</span>';
-        } else {
-            $historico[$local][$trKey] = '<span title="' . $tooltip . '">' . date('d/m/y', strtotime($data)) . '</span>';
-        }
+        // Guarda o registro com seu ciclo
+        $dados[] = [
+            'id' => $row['id'],
+            'local' => $row['local'],
+            'ciclo_id' => $idCiclo,
+            'data' => $row['data'],
+            'status' => $row['status'],
+            'obs' => $row['obs'] ?? '',
+            'usuario_nome' => $row['usuario_nome'] ?? ''
+        ];
 
     }
 
-    //echo '<div class="tabela-scroll">'; // container que faz o scroll
-    echo '<table class="historico-tabela" data-titulo="Troca de filtros HVAC">';
-    echo '<thead>
-            <tr>
-                <th>Local</th>
-                <th>B1(Jan-Fev)</th>
-                <th>B2(Mar-Abr)</th>
-                <th>B3(Mai-Jun)</th>
-                <th>B4(Jul--Ago)</th>
-                <th>B5(Set-Out)</th>
-                <th>B6(Nov-Dez)</th>
-            </tr>
-        </thead>';
-    echo '<tbody>';
+    echo json_encode([
+        'success' => true,
+        'ciclos' => $ciclos,
+        'dados' => $dados
+    ], JSON_UNESCAPED_UNICODE);
 
-    foreach ($historico as $local => $bimestres) {
-        echo "<tr>";
-        echo "<td>$local</td>";
-        echo "<td>{$bimestres['B1']}</td>";
-        echo "<td>{$bimestres['B2']}</td>";
-        echo "<td>{$bimestres['B3']}</td>";
-        echo "<td>{$bimestres['B4']}</td>";
-        echo "<td>{$bimestres['B5']}</td>";
-        echo "<td>{$bimestres['B6']}</td>";
-        echo "</tr>";
-    }
+} catch (Throwable $e) {
 
-    echo '</tbody>';
-    echo '</table>';
-    echo '</div>'; // fecha .tabela-scroll
+    http_response_code(500);
 
-} catch (Exception $e) {
-    echo '<p style="color:white">Erro: ' . $e->getMessage() . '</p>';
+    echo json_encode([
+        'success' => false,
+        'erro' => $e->getMessage()
+    ], JSON_UNESCAPED_UNICODE);
+
 }
-?>

@@ -1214,6 +1214,10 @@ window.addEventListener("load", () => setTimeout(mostrarToasts, 1500));
 
 
 // =====================================================
+// ---------------------2.0-----------------------------
+// =====================================================
+
+// =====================================================
 // DATA GRID - MOTOR GENÉRICO DE TABELAS
 // =====================================================
 
@@ -1982,25 +1986,75 @@ const tabelaGatman = {
 
                     customize: function(win) {
 
-                        const estilo = win.document.createElement("style");
+                        const doc = win.document;
+
+                        // Estilos da impressão
+                        const estilo = doc.createElement("style");
+                        const orientacao = config.orientacao || "landscape";
 
                         estilo.innerHTML = `
                             @page {
-                                size: A4 landscape;
-                                margin: 6mm;
+                                size: A4 ${orientacao};
+                                margin: 8mm 6mm;
                             }
 
                             body {
                                 font-family: Arial, sans-serif;
                                 font-size: 7px;
                                 color: #222;
+                                margin: 0;
                             }
 
-                            h1 {
-                                font-size: 15px;
-                                text-align: center;
+                            /* Cabeçalho */
+                            .cabecalho-gatman {
+                                width: 100%;
                                 margin-bottom: 12px;
+                                font-family: Arial, sans-serif;
                             }
+
+                            .cabecalho-topo {
+                                display: flex;
+                                align-items: center;
+                                gap: 12px;
+                                padding-bottom: 8px;
+                            }
+
+                            .logo-gatman img {
+                                width: 48px;
+                                height: 48px;
+                                object-fit: contain;
+                            }
+
+                            .identificacao h1 {
+                                font-size: 18px;
+                                margin: 0 0 3px;
+                                text-align: left;
+                            }
+
+                            .identificacao h2 {
+                                font-size: 12px;
+                                margin: 0 0 3px;
+                                font-weight: bold;
+                            }
+
+                            .identificacao p {
+                                font-size: 9px;
+                                margin: 0;
+                                color: #555;
+                            }
+
+                            .cabecalho-info {
+                                display: flex;
+                                justify-content: space-between;
+                                font-size: 8px;
+                                color: #555;
+                                padding: 5px 0;
+                                border-top: 1px solid #999;
+                                border-bottom: 2px solid #222;
+                            }
+
+                            /* Tabela */
+                            /* Identidade visual GatMan */
 
                             table {
                                 width: 100% !important;
@@ -2008,28 +2062,121 @@ const tabelaGatman = {
                                 table-layout: auto !important;
                             }
 
+                            thead {
+                                display: table-header-group;
+                            }
+
                             th, td {
-                                padding: 3px 2px !important;
-                                border: 1px solid #999 !important;
+                                padding: 4px 3px !important;
                                 font-size: 7px !important;
                                 white-space: normal !important;
                                 overflow-wrap: anywhere !important;
-                                word-break: normal !important;
                                 vertical-align: middle !important;
+
+                                /* Preserva fundos e cores */
+                                -webkit-print-color-adjust: exact !important;
+                                print-color-adjust: exact !important;
                             }
 
+                            /* Cabeçalho da tabela */
                             th {
-                                background: #e8e8e8 !important;
-                                color: #222 !important;
+                                color: var(--gm-green);
+                                background: var(--gm-green-soft);
                                 font-weight: bold !important;
                             }
 
-                            tr {
-                                page-break-inside: avoid;
+                            /* Linhas alternadas */
+                            tbody tr:nth-child(even) {
+                                background: #f0f0f0 !important;
                             }
+
+                            tbody tr:nth-child(odd) {
+                                background: #fff !important;
+                            }
+
+                            thead th:first-child {
+                                border-top-left-radius: 8px;
+                            }
+
+                            thead th:last-child {
+                                border-top-right-radius: 8px;
+                            }
+
+                            thead th + th::before,
+                            tbody td + td::before {
+                                content: "";
+
+                                position: absolute;
+                                left: 0;
+                                top: 25%;
+
+                                width: 1px;
+                                height: 50%;
+
+                                background: var(--gm-border);
+                                pointer-events: none;
+                            }
+
                         `;
 
-                        win.document.head.appendChild(estilo);
+                        doc.head.appendChild(estilo);
+
+                        // Remove o título padrão do DataTables
+                        const tituloPadrao = doc.querySelector("h1");
+                        if (tituloPadrao) tituloPadrao.remove();
+
+                        // Cria o cabeçalho GatMan
+                        const cabecalho = doc.createElement("div");
+                        cabecalho.className = "cabecalho-gatman";
+
+                        const topo = doc.createElement("div");
+                        topo.className = "cabecalho-topo";
+
+                        const logo = doc.createElement("div");
+                        logo.className = "logo-gatman";
+
+                        const imagem = doc.createElement("img");
+                        imagem.src = new URL("favicon.gif", window.location.href).href;
+                        imagem.alt = "Logo do GatMan";
+
+                        logo.appendChild(imagem);
+
+                        const identificacao = doc.createElement("div");
+                        identificacao.className = "identificacao";
+
+                        const nome = doc.createElement("h1");
+                        nome.textContent = "GatMan";
+
+                        const titulo = doc.createElement("h2");
+                        titulo.textContent = config.titulo || "Histórico GatMan";
+
+                        const subtitulo = doc.createElement("p");
+                        subtitulo.textContent = "GAT Rossio · Manutenção";
+
+                        identificacao.append(nome, titulo, subtitulo);
+                        topo.append(logo, identificacao);
+
+                        // Informações do documento
+                        const informacoes = doc.createElement("div");
+                        informacoes.className = "cabecalho-info";
+
+                        const data = doc.createElement("span");
+                        data.textContent = "Gerado em: " +
+                            new Date().toLocaleString("pt-PT");
+
+                        const tipo = doc.createElement("span");
+                        tipo.textContent = "Documento interno";
+
+                        informacoes.append(data, tipo);
+
+                        cabecalho.append(topo, informacoes);
+
+                        // Insere o cabeçalho antes da tabela
+                        const tabela = doc.querySelector("table");
+
+                        if (tabela) {
+                            tabela.parentNode.insertBefore(cabecalho, tabela);
+                        }
                     }
                 },
 
@@ -3152,6 +3299,7 @@ const filtrosGatman = {
     container: null,
     tabela: null,
     configuracao: [],
+    modo: "linhas",
     aberto: false,
 
     // IDs dos campos
@@ -3176,6 +3324,7 @@ const filtrosGatman = {
 
         this.tabela = config.tabela;
         this.configuracao = config.filtros || [];
+        this.modo = config.modo || "linhas";
 
         if (!this.container) {
             console.warn("Filtros GatMan: container não encontrado.");
@@ -3189,6 +3338,8 @@ const filtrosGatman = {
 
         this.renderizar();
         this.preencherOpcoes();
+
+        
 
     },
 
@@ -3533,6 +3684,11 @@ const filtrosGatman = {
 
         if (!this.tabela) return;
 
+        if (this.modo === "colunas") {
+            this.preencherOpcoesColunas();
+            return;
+        }
+
         const tiposDinamicos = [
             "tipo",
             "local",
@@ -3619,6 +3775,105 @@ const filtrosGatman = {
 
     },
 
+    // =====================================================
+    // FILTROS POR COLUNAS - HVAC
+    // =====================================================
+
+    obterDataCabecalho(indice) {
+
+        const cabecalho = this.tabela
+            .column(indice)
+            .header();
+
+        const texto = cabecalho.textContent.trim();
+
+        // DD/MM/AAAA
+        let partes = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+
+        if (partes) {
+            return {
+                ano: partes[3],
+                mes: partes[2]
+            };
+        }
+
+        // AAAA-MM-DD
+        partes = texto.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+        if (partes) {
+            return {
+                ano: partes[1],
+                mes: partes[2]
+            };
+        }
+
+        return null;
+    },
+
+    preencherOpcoesColunas() {
+
+        const anos = new Set();
+
+        const total = this.tabela.columns().count();
+
+        for (let i = 1; i < total; i++) {
+
+            const data = this.obterDataCabecalho(i);
+
+            if (data) anos.add(data.ano);
+        }
+
+        const selectAno = this.container.querySelector(
+            `#${this.ids.ano}`
+        );
+
+        if (!selectAno) return;
+
+        [...anos]
+            .sort((a, b) => Number(b) - Number(a))
+            .forEach(ano => {
+                selectAno.add(new Option(ano, ano));
+            });
+    },
+
+    aplicarColunas() {
+
+        const valores = this.obterValores();
+
+        const anoSelecionado = valores.ano;
+        const mesSelecionado = valores.mes;
+
+        const total = this.tabela.columns().count();
+
+        for (let i = 0; i < total; i++) {
+
+            // Local permanece sempre visível
+            if (i === 0) {
+                this.tabela.column(i).visible(true, false);
+                continue;
+            }
+
+            const data = this.obterDataCabecalho(i);
+
+            let mostrar = true;
+
+            if (anoSelecionado && (!data || data.ano !== anoSelecionado)) {
+                mostrar = false;
+            }
+
+            if (mesSelecionado && (!data || data.mes !== mesSelecionado)) {
+                mostrar = false;
+            }
+
+            this.tabela.column(i).visible(mostrar, false);
+        }
+
+        this.tabela.columns.adjust().draw(false);
+
+        console.log("Filtros HVAC:", valores);
+
+        this.fechar();
+    },
     // =====================================================
     // EVENTOS
     // =====================================================
@@ -3707,7 +3962,11 @@ const filtrosGatman = {
     aplicar() {
 
         if (!this.tabela) return;
-
+        
+        if (this.modo === "colunas") {
+            this.aplicarColunas();
+            return;
+        }
         const valores = this.obterValores();
 
         const configuracao = this.configuracao;
