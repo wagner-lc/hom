@@ -71,8 +71,8 @@ require_once "php/conexao.php";
                         <button
                             type="button"
                             class="btn-novo"
-                            title="Inspeção de máquinas"
-                            onclick="abrirModalFiltros()"
+                            title="Nova inspeção de filtros HVAC"
+                            onclick="abrirModalInspecaoFiltros()"
                         >
                             <span>＋</span>
                             Novo

@@ -70,184 +70,118 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // =====================================================
-// ABASTECE O DATAGRID
+// MODAL PRÓPRIO — INSPEÇÃO EM LOTE DOS LOCAIS HVAC
 // =====================================================
 
+function abrirModalInspecaoFiltros() {
+    if (document.getElementById("modalInspecaoFiltros")) return;
 
-const configMaquinas = {
+    const hoje = new Date();
+    const dataHoje = [hoje.getFullYear(), String(hoje.getMonth() + 1).padStart(2, "0"), String(hoje.getDate()).padStart(2, "0")].join("-");
+    const modal = document.createElement("div");
+    modal.id = "modalInspecaoFiltros";
+    modal.className = "modal-gatman hvac-modal-gatman";
+    modal.innerHTML = `
+        <section class="modal-gatman-conteudo hvac-modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalInspecaoFiltros">
+            <header class="modal-gatman-header">
+                <h3 id="tituloModalInspecaoFiltros">Nova inspeção de filtros</h3>
+                <button type="button" class="modal-gatman-fechar" aria-label="Fechar modal" title="Fechar">×</button>
+            </header>
+            <div class="modal-gatman-body">
+                <p class="hvac-modal-instrucao">Selecione o estado de cada local inspecionado.</p>
+                <div class="hvac-modal-campos">
+                    <label>Data da inspeção<input id="dataInspecaoFiltros" type="date" value="${dataHoje}"></label>
+                    <label>Observações<textarea id="obsInspecaoFiltros" rows="2" placeholder="Observações da inspeção"></textarea></label>
+                </div>
+                <p class="hvac-modal-legenda"><span class="hvac-legenda-feito">Feito</span><span class="hvac-legenda-dnd">DND</span><span>Toque/clique para alternar: sem seleção → Feito → DND → sem seleção.</span></p>
+                <div class="hvac-locais-lista">
+                ${Object.entries(locais).map(([andar, itens]) => `
+                    <section class="hvac-andar"><h4>${andar}</h4><div class="hvac-locais-grid">
+                        ${itens.map(([, nome]) => `<button type="button" class="hvac-local-btn" data-nome="${nome.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" data-status="">${nome}</button>`).join("")}
+                    </div></section>
+                `).join("")}
+                </div>
+                <div class="botoes-form hvac-modal-footer">
+                    <button type="button" class="salvar-btn" data-acao="cancelar">❌ Cancelar</button>
+                    <button type="button" class="salvar-btn" id="btnSalvarInspecaoFiltros" data-acao="salvar">💾 Salvar inspeção</button>
+                </div>
+            </div>
+        </section>`;
 
-    tabela: ".tabela-gatman",
-
-    salvar: "php/editar_maquinas.php",
-
-    colunas: {
-
-        data: {
-            tipo: "date"
-        },
-
-        status: {
-            tipo: "select",
-            opcoes: [
-                { value: "novo", label: "Novo" },
-                { value: "bom", label: "Bom" },
-                { value: "ruim", label: "Ruim" },
-                { value: "manutencao", label: "Atenção necessária" }
-            ]
-        },
-
-        manutencao: {
-            tipo: "select",
-            opcoes: [
-                { value: "outro", label: "📝 Outro" },
-                { value: "geral", label: "Limpeza geral" },
-                { value: "condensadores", label: "Limpeza de condensadores" },
-                { value: "tomada", label: "Reparo na tomada" }
-            ]
-        },
-
-        obs: {
-            tipo: "texto"
-        },
-
-        temperatura: {
-            tipo: "number"
-        },
-
-        outroManutencao: {
-            tipo: "text"
+    document.body.appendChild(modal);
+    const fechar = () => modal.remove();
+    modal.querySelector(".modal-gatman-fechar").addEventListener("click", fechar);
+    modal.querySelector('[data-acao="cancelar"]').addEventListener("click", fechar);
+    modal.addEventListener("click", evento => { if (evento.target === modal) fechar(); });
+    const fecharComEsc = evento => {
+        if (evento.key === "Escape") {
+            fechar();
+            document.removeEventListener("keydown", fecharComEsc);
         }
-
-    }
-
-};
-
-
-// =====================================================
-// MODAL - CADASTRO DE MÁQUINAS
-// =====================================================
-
-const configModalMaquinas = {
-
-    titulo: "Nova inspeção de máquina",
-
-    campos: [
-
-        {
-            id: "data",
-            tipo: "date",
-            required: true
-        },
-
-        {
-            id: "status",
-            tipo: "select",
-            required: true,
-            placeholder: "Selecione o status",
-            opcoes: [
-                { value: "novo", label: "Novo" },
-                { value: "bom", label: "Bom" },
-                { value: "ruim", label: "Ruim" },
-                { value: "manutencao", label: "Atenção necessária" }
-            ]
-        },
-
-        {
-            id: "manutencao",
-            tipo: "select",
-            required: true,
-            placeholder: "Selecione a manutenção",
-            opcoes: [
-                { value: "geral", label: "Limpeza geral" },
-                { value: "condensadores", label: "Limpeza de condensadores" },
-                { value: "tomada", label: "Reparo na tomada" },
-                { value: "outro", label: "📝 Outro" }
-            ],
-            outro: {
-                valor: "outro",
-                placeholder: "Descreva a manutenção"
-            }
-        },
-
-        {
-            id: "temperatura",
-            tipo: "number",
-            placeholder: "Informe a temperatura"
-        },
-
-        {
-            id: "obs",
-            tipo: "textarea",
-            placeholder: "Observações da inspeção"
-        },
-
-        {
-            id: "fotoMaquinas",
-            tipo: "file",
-            label: "Foto da inspeção",
-            accept: "image/*"
-        }
-
-    ],
-
-    salvar: async dados => {
-
-        // Identifica a máquina selecionada no histórico
-        const maquina = maquinaSelecionada;
-
-        if (!maquina || !maquinasHistorico[maquina]) {
-            throw new Error("Selecione uma máquina antes de cadastrar.");
-        }
-
-        // Acrescenta a máquina ao FormData
-        dados.set("maquina", maquina);
-
-        const resposta = await fetch("php/salvar_maquinas.php", {
-            method: "POST",
-            body: dados
+    };
+    document.addEventListener("keydown", fecharComEsc);
+    const removerModal = modal.remove.bind(modal);
+    modal.remove = () => {
+        document.removeEventListener("keydown", fecharComEsc);
+        removerModal();
+    };
+    modal.querySelectorAll(".hvac-local-btn").forEach(botao => {
+        botao.addEventListener("click", () => {
+            const proximo = { "": "feito", feito: "dnd", dnd: "" }[botao.dataset.status];
+            botao.dataset.status = proximo;
+            botao.classList.toggle("feito", proximo === "feito");
+            botao.classList.toggle("dnd", proximo === "dnd");
+            botao.setAttribute("aria-pressed", String(Boolean(proximo)));
         });
-
-        const textoResposta = await resposta.text();
-
-        let resultado;
-
-        try {
-            resultado = JSON.parse(textoResposta);
-        } catch (erro) {
-
-            console.error(
-                "Resposta inválida do PHP ao salvar máquinas:",
-                textoResposta
-            );
-
-            throw new Error(
-                "O PHP retornou uma resposta inválida. " +
-                "Confira o Console para ver o erro recebido."
-            );
-        }
-
-        if (!resposta.ok || !resultado.success) {
-
-            throw new Error(
-                resultado.message ||
-                resultado.error ||
-                "Erro ao salvar a inspeção da máquina."
-            );
-
-        }
-
-        modalGatman.fechar();
-
-        mostrarMensagem("Inspeção salva com sucesso!");
-
-        await carregarHistoricoMaquinas();
-
+    });
+    modal.querySelector("#btnSalvarInspecaoFiltros").addEventListener("click", salvarInspecaoFiltros);
+    modal.querySelector("#dataInspecaoFiltros").focus();
 }
 
-};
+async function salvarInspecaoFiltros() {
+    const modal = document.getElementById("modalInspecaoFiltros");
+    if (!modal) return;
 
-function abrirModalMaquinas() {
-    modalGatman.abrir(configModalMaquinas);
+    const locaisSelecionados = [...modal.querySelectorAll(".hvac-local-btn[data-status]")]
+        .filter(botao => botao.dataset.status)
+        .map(botao => ({
+            nome: botao.dataset.nome,
+            status: botao.dataset.status === "dnd" ? "DND" : "Feito"
+        }));
+
+    if (!locaisSelecionados.length) {
+        mostrarMensagem("Nenhum local selecionado.", "error");
+        return;
+    }
+
+    const botaoSalvar = modal.querySelector("#btnSalvarInspecaoFiltros");
+    botaoSalvar.disabled = true;
+    botaoSalvar.textContent = "Salvando...";
+
+    try {
+        const resposta = await fetch("php/salvar_inspecao_filtros.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                data: modal.querySelector("#dataInspecaoFiltros").value || null,
+                observacoes: modal.querySelector("#obsInspecaoFiltros").value,
+                locais: locaisSelecionados
+            })
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.success) {
+            throw new Error(resultado.message || "Erro ao salvar a inspeção.");
+        }
+
+        modal.remove();
+        mostrarMensagem("Inspeção salva!", "success");
+        await carregarHistoricoFiltros();
+    } catch (erro) {
+        console.error("Erro ao salvar inspeção HVAC:", erro);
+        mostrarMensagem(erro.message || "Erro ao salvar inspeção.", "error");
+        botaoSalvar.disabled = false;
+        botaoSalvar.textContent = "Salvar inspeção";
+    }
 }
 
 // =====================================================
