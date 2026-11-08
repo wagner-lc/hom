@@ -281,7 +281,7 @@ function renderizarHistoricoFiltros() {
     if (
         typeof tabelaFiltros !== "undefined" &&
         tabelaFiltros &&
-        DataTable.isDataTable(".tabela-gatman")
+        DataTable.isDataTable("#tabelaInspecoesHVAC")
     ) {
         tabelaFiltros.destroy();
         tabelaFiltros = null;
@@ -333,7 +333,7 @@ function renderizarHistoricoFiltros() {
 
             <div class="tabela-container">
 
-                <table class="tabela-gatman"
+                <table id="tabelaInspecoesHVAC" class="tabela-gatman"
                     data-titulo="Troca de filtros HVAC">
 
                     <thead>
@@ -852,6 +852,195 @@ async function carregarHistoricoManutencoes() {
 
 }
 
+// =====================================================
+// TABELA DE REFERÊNCIA DE TIPOS DE FILTRO
+// =====================================================
+
+let tabelaTiposFiltrosHVAC = null;
+
+async function inicializarTabelaTiposFiltrosHVAC() {
+    const tabela = document.getElementById("tabelaTiposFiltrosHVAC");
+    if (!tabela) return;
+
+    if (tabelaTiposFiltrosHVAC) {
+        requestAnimationFrame(() => tabelaTiposFiltrosHVAC.columns.adjust().draw(false));
+        return;
+    }
+
+    const linhas = [...tabela.tBodies[0].rows].filter(linha => {
+        if (linha.cells.length < 2) {
+            linha.remove();
+            return false;
+        }
+
+        const local = linha.cells[0].textContent.trim();
+        const celulaTipo = linha.cells[1];
+        linha.dataset.id = local;
+        celulaTipo.dataset.coluna = "tipo";
+        celulaTipo.classList.add("editavel");
+
+        // Caixas vazias para marcação manual na folha impressa.
+        ["DND", "OK"].forEach(rotulo => {
+            const celula = document.createElement("td");
+            celula.className = "hvac-marcacao-manual";
+            celula.innerHTML = `<span aria-label="Marcação manual ${rotulo}">□</span>`;
+            linha.appendChild(celula);
+        });
+
+        return true;
+    });
+
+    try {
+        const resposta = await fetch("php/carregar_tipos_filtros_hvac.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                padrao: linhas.map(linha => ({
+                    local: linha.dataset.id,
+                    tipo: linha.cells[1].textContent.trim()
+                }))
+            })
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.success) {
+            throw new Error(resultado.message || "Não foi possível carregar os tipos de filtro.");
+        }
+
+        const tiposPorLocal = new Map(
+            (resultado.dados || []).map(item => [item.local, item.tipo || ""])
+        );
+        linhas.forEach(linha => {
+            if (tiposPorLocal.has(linha.dataset.id)) {
+                linha.cells[1].textContent = tiposPorLocal.get(linha.dataset.id);
+            }
+        });
+    } catch (erro) {
+        console.error("Erro ao carregar tipos de filtro HVAC:", erro);
+        mostrarMensagem(erro.message || "Erro ao carregar tipos de filtro.", "error");
+    }
+
+    tabelaTiposFiltrosHVAC = new DataTable("#tabelaTiposFiltrosHVAC", {
+        layout: {
+            topStart: null,
+            topEnd: null,
+            bottomStart: "info",
+            bottomEnd: "paging"
+        },
+        columns: [
+            null,
+            { render: DataTable.render.text() },
+            { orderable: false, searchable: false },
+            { orderable: false, searchable: false }
+        ],
+        buttons: [
+            {
+                extend: "print",
+                title: "Tipos de filtro HVAC",
+                text: '<i class="fa-solid fa-print" aria-hidden="true"></i>',
+                attr: { title: "Imprimir tabela para acompanhamento manual" },
+                exportOptions: { columns: ":visible" },
+                customize: function (janela) {
+                    const estilo = janela.document.createElement("style");
+                    estilo.textContent = `
+                        @page { size: portrait; margin: 10mm; }
+                        body { font-family: Arial, sans-serif; font-size: 10pt; }
+                        table { width: 100% !important; border-collapse: collapse !important; }
+                        th, td { border: 1px solid #555 !important; padding: 6px !important; }
+                        th { background: #e8f2ec !important; color: #111 !important; }
+                        th:nth-child(3), th:nth-child(4), td:nth-child(3), td:nth-child(4) { width: 12%; text-align: center; }
+                        td:nth-child(3), td:nth-child(4) { font-size: 16pt !important; }
+                    `;
+                    janela.document.head.appendChild(estilo);
+                }
+            },
+            {
+                extend: "excel",
+                title: "Tipos de filtro HVAC",
+                text: '<i class="fa-solid fa-file-excel" aria-hidden="true"></i>',
+                attr: { title: "Exportar para Excel" },
+                exportOptions: { columns: ":visible" }
+            }
+        ]
+    });
+
+    tabelaTiposFiltrosHVAC.buttons().container().appendTo("#acoesTiposFiltrosHVAC");
+
+    const busca = document.getElementById("buscaTiposFiltrosHVAC");
+    if (busca) {
+        busca.oninput = () => tabelaTiposFiltrosHVAC.search(busca.value).draw();
+    }
+
+    tabela.addEventListener("dblclick", iniciarEdicaoTipoFiltroHVAC);
+    requestAnimationFrame(() => tabelaTiposFiltrosHVAC.columns.adjust().draw(false));
+}
+
+function iniciarEdicaoTipoFiltroHVAC(evento) {
+    const celula = evento.target.closest('td.editavel[data-coluna="tipo"]');
+    if (!celula || !evento.currentTarget.contains(celula)) return;
+    if (nivelAcesso !== "admin") {
+        mostrarMensagem("Apenas administradores podem editar os tipos de filtro.", "error");
+        return;
+    }
+    if (celula.querySelector("input")) return;
+
+    const valorOriginal = celula.textContent.trim();
+    const entrada = document.createElement("input");
+    entrada.type = "text";
+    entrada.value = valorOriginal;
+    entrada.setAttribute("aria-label", "Editar tipo de filtro");
+    celula.replaceChildren(entrada);
+    entrada.focus();
+    entrada.select();
+
+    let cancelada = false;
+    let finalizada = false;
+    const finalizar = async () => {
+        if (finalizada) return;
+        finalizada = true;
+        if (cancelada) {
+            tabelaTiposFiltrosHVAC.cell(celula).data(valorOriginal).draw(false);
+            return;
+        }
+
+        const novoTipo = entrada.value.trim();
+        if (novoTipo === valorOriginal) {
+            tabelaTiposFiltrosHVAC.cell(celula).data(valorOriginal).draw(false);
+            return;
+        }
+
+        entrada.disabled = true;
+        try {
+            const resposta = await fetch("php/editar_tipo_filtro_hvac.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ local: celula.parentElement.dataset.id, tipo: novoTipo })
+            });
+            const resultado = await resposta.json();
+            if (!resposta.ok || !resultado.success) {
+                throw new Error(resultado.message || "Não foi possível salvar o tipo de filtro.");
+            }
+            tabelaTiposFiltrosHVAC.cell(celula).data(novoTipo).draw(false);
+            mostrarMensagem("Tipo de filtro atualizado.", "success");
+        } catch (erro) {
+            console.error("Erro ao editar tipo de filtro HVAC:", erro);
+            tabelaTiposFiltrosHVAC.cell(celula).data(valorOriginal).draw(false);
+            mostrarMensagem(erro.message || "Erro ao salvar o tipo de filtro.", "error");
+        }
+    };
+
+    entrada.addEventListener("blur", finalizar);
+    entrada.addEventListener("keydown", eventoTeclado => {
+        if (eventoTeclado.key === "Enter") {
+            eventoTeclado.preventDefault();
+            entrada.blur();
+        } else if (eventoTeclado.key === "Escape") {
+            eventoTeclado.preventDefault();
+            cancelada = true;
+            entrada.blur();
+        }
+    });
+}
+
 // ==========================================
 // SELETOR DE PÁGINAS HVAC
 // ==========================================
@@ -897,6 +1086,10 @@ function configurarSeletorHVAC() {
                 carregarHistoricoManutencoes();
             }
 
+            if (pagina === "filtros") {
+                inicializarTabelaTiposFiltrosHVAC();
+            }
+
         },
 
         aoAtualizarAcoes: (pagina) => {
@@ -904,6 +1097,8 @@ function configurarSeletorHVAC() {
             const btnNovo = document.getElementById("btnNovo");
 
             if (!btnNovo) return;
+
+            btnNovo.hidden = pagina === "filtros";
 
             const acoes = {
 
@@ -913,7 +1108,7 @@ function configurarSeletorHVAC() {
                     modalGatman.abrir(configModalManutencoesHVAC);
                 },
 
-                filtros: () => abrirModalInspecaoFiltros()
+                filtros: null
 
             };
 
@@ -987,11 +1182,11 @@ function formatarDataFiltro(data) {
 function inicializarTabelaFiltros(tituloTabela = "Troca de filtros HVAC") {
 
     // Evita instâncias duplicadas
-    if (DataTable.isDataTable(".tabela-gatman")) {
-        new DataTable(".tabela-gatman").destroy();
+    if (DataTable.isDataTable("#tabelaInspecoesHVAC")) {
+        new DataTable("#tabelaInspecoesHVAC").destroy();
     }
 
-    tabelaFiltros = new DataTable(".tabela-gatman", {
+    tabelaFiltros = new DataTable("#tabelaInspecoesHVAC", {
 
         layout: {
             topStart: null,
@@ -1192,7 +1387,7 @@ function inicializarTabelaFiltros(tituloTabela = "Troca de filtros HVAC") {
     // Seleção de linhas
     selecaoTabela.init({
 
-        tabela: ".tabela-gatman",
+        tabela: "#tabelaInspecoesHVAC",
         barraContextual: "#barraContextualFiltros",
         contador: "#contadorSelecionadosFiltros",
         botaoExcluir: "#btnExcluirSelecionadosFiltros",

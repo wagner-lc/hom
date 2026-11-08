@@ -127,11 +127,23 @@ require_once "php/conexao.php";
         ====================================================== -->
         <section id="paginaFiltros" hidden>
 
-                <table class="tabela-generica" data-titulo="Tipos de filtro">
+                <div class="card-conteudo">
+                    <div class="barra-tabela">
+                        <div class="busca-tabela">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" id="buscaTiposFiltrosHVAC" placeholder="Pesquisar..." aria-label="Pesquisar tipos de filtros">
+                        </div>
+                        <div class="acoes-tabela" id="acoesTiposFiltrosHVAC"></div>
+                    </div>
+                    <p class="hvac-filtros-instrucao">Clique duas vezes no tipo de filtro para editar. As colunas DND e OK ficam em branco para preenchimento manual após a impressão.</p>
+                    <div class="tabela-container">
+                <table id="tabelaTiposFiltrosHVAC" class="tabela-gatman" data-titulo="Tipos de filtro HVAC">
                     <thead>
                         <tr>
-                        <th>Quarto</th>
-                        <th>Tipo de filtro</th>
+                            <th>Local</th>
+                            <th>Tipo de filtro</th>
+                            <th>DND</th>
+                            <th>OK</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -222,6 +234,8 @@ require_once "php/conexao.php";
                         <tr><td>MALAGATA</td><td></td></tr>
                     </tbody>
                 </table>
+                    </div>
+                </div>
 
         </section>
         <!-- =========================================================

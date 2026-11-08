@@ -148,6 +148,11 @@ flex: 1;
   height: 38px;
 }
 
+.hvac-filtros-instrucao { margin: 0 0 .75rem; color: var(--gm-text-muted); }
+#tabelaTiposFiltrosHVAC td.editavel { cursor: text; text-decoration: underline dotted var(--gm-border); text-underline-offset: 3px; }
+#tabelaTiposFiltrosHVAC td.editavel input { width: 100%; min-width: 7rem; padding: .35rem; color: var(--gm-text); background: var(--gm-surface); border: 1px solid var(--gm-green); border-radius: var(--gm-radius-sm); font: inherit; }
+#tabelaTiposFiltrosHVAC .hvac-marcacao-manual { min-width: 4rem; text-align: center; font-size: 1.35rem; }
+
 /* Complementos do modal-gatman para o formulário de locais HVAC */
 .hvac-modal-conteudo { width: min(900px, 100%); }
 .hvac-modal-instrucao { margin: 0 0 .8rem; color: var(--gm-text-muted); }
