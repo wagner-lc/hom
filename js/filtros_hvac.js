@@ -59,16 +59,24 @@ const locais = {
     ]
     };
 
+function converterLocais(locais) {
 
+    return Object.entries(locais).flatMap(([grupo, itens]) => [
 
-// Conecta o botão Novo
-document.addEventListener("DOMContentLoaded", () => {
+        {
+            value: "",
+            label: `── ${grupo} ──`,
+            disabled: true
+        },
 
-    breadcrumbGatman.iniciar(configBreadcrumbFiltros);
-    carregarHistoricoFiltros();
+        ...itens.map(([value, label]) => ({
+            value,
+            label
+        }))
 
-});
+    ]);
 
+}
 // =====================================================
 // MODAL PRÓPRIO — INSPEÇÃO EM LOTE DOS LOCAIS HVAC
 // =====================================================
@@ -184,24 +192,25 @@ async function salvarInspecaoFiltros() {
     }
 }
 
+
 // =====================================================
 // CARREGAR DADOS DA TABELA
 // =====================================================
 
 
-function adicionarFotoMaquinas(id) {
+function adicionarFotoFiltros(id) {
 
     const acoes = criarAcoesGaleriaGatman({
 
         admin: nivelAcesso === "admin",
 
-        prefixo: "maquinas",
+        prefixo: "filtros",
 
-        substituir: "php/substituir_foto_maquinas.php",
+        substituir: "php/substituir_foto_hvac.php",
 
-        excluir: "php/excluir_foto_maquinas.php",
+        excluir: "php/excluir_foto_hvac.php",
 
-        atualizar: carregarHistoricoMaquinas
+        atualizar: carregarHistoricoManutencoes
 
     });
 
@@ -211,97 +220,6 @@ function adicionarFotoMaquinas(id) {
     });
 
 }
-
-// ==========================================
-// HISTÓRICO DE MÁQUINAS
-// ==========================================
-
-let dadosHistoricoFiltros = [];
-let ciclosHistoricoFiltros = [];
-let tabelaFiltros = null;
-
-
-const maquinasHistorico = {
-
-    louca: {
-        nome: "Máquina de lavar louça",
-        titulo: "Inspeção da máquina de lavar louça",
-        card: "Louça",
-        icone: "fa-solid fa-utensils"
-    },
-
-    frigorifico1: {
-        nome: "Frigorífico da copa suja",
-        titulo: "Inspeção do frigorífico da copa suja",
-        card: "Frigorífico 1",
-        icone: "fa-solid fa-snowflake"
-    },
-
-    frigorifico2: {
-        nome: "Frigorífico da copa limpa",
-        titulo: "Inspeção do frigorífico da copa limpa",
-        card: "Frigorífico 2",
-        icone: "fa-solid fa-snowflake"
-    },
-
-    fiambre: {
-        nome: "Máquina de cortar fiambre",
-        titulo: "Inspeção da máquina de cortar fiambre",
-        card: "Fiambre",
-        icone: "fa-solid fa-bacon"
-    },
-
-    sumo: {
-        nome: "Máquina de sumo",
-        titulo: "Inspeção da máquina de sumo",
-        card: "Sumo",
-        icone: "fa-solid fa-glass-water"
-    },
-
-    gelo: {
-        nome: "Máquina de gelo",
-        titulo: "Inspeção da máquina de gelo",
-        card: "Gelo",
-        icone: "fa-solid fa-cubes"
-    },
-
-    cafe: {
-        nome: "Máquina de café",
-        titulo: "Inspeção da máquina de café",
-        card: "Café",
-        icone: "fa-solid fa-mug-hot"
-    },
-
-    pista: {
-        nome: "Pista de gelo",
-        titulo: "Inspeção da pista de gelo",
-        card: "Pista",
-        icone: "fa-solid fa-temperature-arrow-down"
-    },
-
-    rechaud: {
-        nome: "Rechaud",
-        titulo: "Inspeção do rechaud",
-        card: "Rechaud",
-        icone: "fa-solid fa-fire-burner"
-    },
-
-    lavar: {
-        nome: "Máquina de lavar roupa",
-        titulo: "Inspeção da máquina de lavar roupa",
-        card: "Lavar roupa",
-        icone: "fa-solid fa-soap"
-    },
-
-    secar: {
-        nome: "Máquina de secar roupa",
-        titulo: "Inspeção da máquina de secar roupa",
-        card: "Secar roupa",
-        icone: "fa-solid fa-wind"
-    }
-
-};
-
 
 // ==========================================
 // CARREGAR HISTÓRICO DE FILTROS HVAC
@@ -389,6 +307,7 @@ function renderizarHistoricoFiltros() {
     const ciclosOrdenados = [...ciclos].reverse();
 
     let html = `
+        
         <div class="card-conteudo">
 
             <div class="barra-tabela">
@@ -504,6 +423,531 @@ function renderizarHistoricoFiltros() {
     container.innerHTML = html;
 
     inicializarTabelaFiltros("Troca de filtros HVAC");
+
+}
+
+// =====================================================
+// DATAGRID - MANUTENÇÃO DE HVAC
+// =====================================================
+
+const configManutencoesHVAC = {
+
+    tabela: "#tabelaManutencoesHVAC",
+
+    salvar: "php/editar_hvac.php",
+
+    colunas: {
+
+        data: {
+            tipo: "date"
+        },
+
+        local: {
+            tipo: "select",
+            opcoes: converterLocais(locais)
+        },
+
+        manutencao: {
+            tipo: "texto"
+        },
+
+        tecnico: {
+            tipo: "texto"
+        },
+
+        obs: {
+            tipo: "texto"
+        }
+
+    }
+
+};
+
+let tabelaManutencoesHVAC = null;
+
+// =====================================================
+// MODAL — CADASTRO DE MANUTENÇÕES HVAC
+// =====================================================
+
+const configModalManutencoesHVAC = {
+
+    titulo: "Nova manutenção HVAC",
+
+    campos: [
+
+        {
+            id: "data",
+            tipo: "date",
+            label: ""
+        },
+
+        {
+            id: "local",
+            tipo: "select",
+            label: "",
+            required: true,
+            placeholder: "Selecione o local",
+            opcoes: converterLocais(locais)
+        },
+
+        {
+            id: "manutencao",
+            tipo: "textarea",
+            label: "",
+            required: true,
+            placeholder: "Descreva a manutenção realizada"
+        },
+
+        {
+            id: "tecnico",
+            tipo: "text",
+            label: "",
+            placeholder: "Nome do técnico responsável"
+        },
+
+        {
+            id: "obs",
+            tipo: "textarea",
+            label: "",
+            placeholder: "Observações"
+        },
+
+        {
+            id: "fotoHVAC",
+            tipo: "file",
+            label: "Fotografias da manutenção",
+            accept: "image/*"
+        }
+
+    ],
+
+
+    salvar: async dados => {
+
+        const resposta = await fetch("php/salvar_hvac.php", {
+            method: "POST",
+            body: dados
+        });
+
+        const textoResposta = await resposta.text();
+
+        let resultado;
+
+        try {
+            resultado = JSON.parse(textoResposta);
+        } catch (erro) {
+
+            console.error(
+                "Resposta inválida do PHP ao salvar HVAC:",
+                textoResposta
+            );
+
+            throw new Error(
+                "O PHP retornou uma resposta inválida. " +
+                "Confira o Console para ver o erro recebido."
+            );
+        }
+
+        if (!resposta.ok || !resultado.success) {
+            throw new Error(
+                resultado.message ||
+                resultado.error ||
+                "Erro ao salvar a manutenção HVAC."
+            );
+        }
+
+        modalGatman.fechar();
+
+        mostrarMensagem("Manutenção HVAC salva!");
+
+        await carregarHistoricoManutencoes();
+    }
+
+
+};
+
+
+// =====================================================
+// ABRIR MODAL
+// =====================================================
+
+function abrirModalManutencoesHVAC() {
+
+    modalGatman.abrir(configModalManutencoesHVAC);
+
+}
+
+// =====================================================
+// CARREGAR HISTÓRICO DE MANUTENÇÕES HVAC
+// =====================================================
+
+let dadosHistoricoManutencoes = [];
+
+// =====================================================
+// CARREGAR HISTÓRICO DE MANUTENÇÕES HVAC
+// =====================================================
+
+async function carregarHistoricoManutencoes() {
+
+    const container = document.getElementById(
+        "conteudoHistoricoManutencoes"
+    );
+
+    if (!container) return;
+
+    container.innerHTML = "Carregando...";
+
+    try {
+
+        const res = await fetch(
+            "php/historico_manutencoes_hvac.php"
+        );
+
+        const json = await res.json();
+
+        if (!json.success) {
+            container.innerHTML = "Erro ao carregar dados.";
+            return;
+        }
+
+        // Normaliza os dados recebidos
+        const dados = (json.dados || []).map(item => ({
+            ...item,
+            data: item.data ? item.data.split(" ")[0] : null,
+            local: item.local || "",
+            manutencao: item.manutencao || "",
+            tecnico: item.tecnico || "",
+            usuario: item.usuario || "",
+            obs: item.obs || "",
+            imagem: item.imagem || ""
+        }));
+
+        // Mantém os dados necessários para a galeria existente
+        imagens = dados.filter(item => item.imagem);
+
+        // =================================================
+        // MONTAR LINHAS DA TABELA
+        // =================================================
+
+        const linhas = dados.map(item => {
+
+            const indiceGaleria = imagens.findIndex(
+                imagem => String(imagem.id) === String(item.id)
+            );
+
+            return `
+                <tr data-id="${Number(item.id)}">
+
+                    <td class="editavel" data-coluna="data">
+                        ${item.data ? formatarDataBR(item.data) : "-"}
+                    </td>
+
+                    <td class="editavel" data-coluna="local">
+                        ${escaparHTMLFiltros(item.local || "-")}
+                    </td>
+
+                    <td class="editavel" data-coluna="manutencao">
+                        ${escaparHTMLFiltros(item.manutencao || "-")}
+                    </td>
+
+                    <td class="editavel" data-coluna="tecnico">
+                        ${escaparHTMLFiltros(item.tecnico || "-")}
+                    </td>
+
+                    <td>
+                        ${escaparHTMLFiltros(item.usuario || "-")}
+                    </td>
+
+                    <td class="editavel" data-coluna="obs">
+                        ${escaparHTMLFiltros(item.obs || "-")}
+                    </td>
+
+                    <td class="coluna-anexo">
+
+                        ${
+                            item.imagem
+                                ? `<img
+                                    src="${item.imagem}"
+                                    class="thumb-img"
+                                    alt="Anexo da manutenção"
+                                    onclick="abrirPhotoSwipe(${indiceGaleria})"
+                                >`
+
+                                : nivelAcesso === "admin"
+                                    ? `<button
+                                        type="button"
+                                        class="btn-adicionar-foto"
+                                        title="Adicionar foto"
+                                        onclick="adicionarFotoFiltros(${Number(item.id)})"
+                                    >
+                                        <i class="fa-solid fa-camera"></i>
+                                    </button>`
+
+                                    : `<span class="sem-anexo">Sem anexo</span>`
+                        }
+
+                    </td>
+
+                </tr>
+            `;
+
+        }).join("");
+
+
+        // =================================================
+        // ESTRUTURA DA TABELA
+        // =================================================
+
+        container.innerHTML = `
+
+            <div class="card-conteudo">
+
+                <div class="barra-tabela">
+
+                    <div class="busca-tabela">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        <input
+                            type="search"
+                            id="buscaManutencoesHVAC"
+                            placeholder="Pesquisar..."
+                            aria-label="Pesquisar na tabela"
+                        >
+
+                    </div>
+
+                    <div
+                        class="acoes-tabela"
+                        id="acoesManutencoesHVAC">
+                    </div>
+
+                </div>
+
+                <div
+                    id="filtrosManutencoesHVAC"
+                    class="filtros-gatman">
+                </div>
+
+                <div class="tabela-container">
+
+                    <table
+                        id="tabelaManutencoesHVAC"
+                        class="tabela-gatman"
+                        data-titulo="Manutenções HVAC">
+
+                        <thead>
+
+                            <tr>
+                                <th>Data</th>
+                                <th>Local</th>
+                                <th>Manutenção</th>
+                                <th>Técnico</th>
+                                <th>Usuário</th>
+                                <th>Observações</th>
+                                <th>Anexos</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+                            ${linhas}
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        `;
+
+
+        // =================================================
+        // DATATABLES
+        // =================================================
+
+        tabelaManutencoesHVAC = tabelaGatman.iniciar({
+
+            tabela: "#tabelaManutencoesHVAC",
+
+            barraBotoes: "#acoesManutencoesHVAC",
+
+            busca: "#buscaManutencoesHVAC",
+
+            titulo: "Manutenções HVAC",
+
+            orientacao: "portrait",
+
+            filtros: {
+
+                container: "#filtrosManutencoesHVAC",
+
+                colunas: {
+
+                    periodo: 0,
+                    intervalo: 0,
+                    mes: 0,
+                    ano: 0,
+
+                    local: 1,
+                    usuario: 4,
+                    anexo: 6
+
+                }
+
+            }
+
+        });
+
+
+        // =================================================
+        // DATAGRID
+        // =================================================
+
+        dataGrid.init(configManutencoesHVAC);
+
+
+        // =================================================
+        // SELEÇÃO DE LINHAS
+        // =================================================
+
+        selecaoTabela.init({
+
+            tabela: "#tabelaManutencoesHVAC",
+
+            barraContextual: "#barraContextual",
+
+            contador: "#contadorSelecionados",
+
+            botaoExcluir: "#btnExcluirSelecionados",
+
+            botaoFechar: "#btnFecharContextual",
+
+            excluir: ids => {
+
+                excluirRegistros({
+
+                    ids,
+
+                    url: "php/excluir_manutencoes_hvac.php",
+
+                    mensagem: "manutenções HVAC",
+
+                    recarregar: carregarHistoricoManutencoes
+
+                });
+
+            }
+
+        });
+
+    } catch (err) {
+
+        console.error(err);
+
+        container.innerHTML = "Erro ao carregar histórico.";
+
+    }
+
+}
+
+// ==========================================
+// SELETOR DE PÁGINAS HVAC
+// ==========================================
+
+function configurarSeletorHVAC() {
+
+    seletorGatman.iniciar({
+
+        container: "#seletorHVAC",
+
+        selecionado: "inspecoes",
+
+        opcoes: [
+
+            {
+                id: "inspecoes",
+                label: "Troca de filtros",
+                icone: "fa-solid fa-calendar-check",
+                alvo: "#paginaInspecoes"
+            },
+
+            {
+                id: "manutencoes",
+                label: "Manutenções",
+                icone: "fa-solid fa-screwdriver-wrench",
+                alvo: "#paginaManutencoes"
+            },
+
+            {
+                id: "filtros",
+                label: "Filtros",
+                icone: "fa-solid fa-filter",
+                alvo: "#paginaFiltros"
+            }
+
+        ],
+
+        aoSelecionar: (pagina) => {
+
+            paginaHVACSelecionada = pagina;
+
+            if (pagina === "manutencoes") {
+                carregarHistoricoManutencoes();
+            }
+
+        },
+
+        aoAtualizarAcoes: (pagina) => {
+
+            const btnNovo = document.getElementById("btnNovo");
+
+            if (!btnNovo) return;
+
+            const acoes = {
+
+                inspecoes: () => abrirModalInspecaoFiltros(),
+
+                manutencoes: () => {
+                    modalGatman.abrir(configModalManutencoesHVAC);
+                },
+
+                filtros: () => abrirModalInspecaoFiltros()
+
+            };
+
+            btnNovo.onclick = acoes[pagina] || null;
+
+        }
+
+    });
+
+}
+
+// ==========================================
+// SELECIONAR PÁGINA HVAC
+// ==========================================
+
+let paginaHVACSelecionada = "inspecoes";
+
+function selecionarPaginaHVAC(pagina) {
+
+    const paginas = [
+        "inspecoes",
+        "manutencoes",
+        "filtros"
+    ];
+
+    if (!paginas.includes(pagina)) return;
+
+    paginaHVACSelecionada = pagina;
+
+    seletorGatman.selecionar(
+        "#seletorHVAC",
+        pagina,
+        true
+    );
 
 }
 
@@ -813,16 +1257,25 @@ function abrirPhotoSwipe(indice) {
 
             admin: nivelAcesso === "admin",
 
-            prefixo: "maquinas",
+            prefixo: "filtros",
 
-            substituir: "php/substituir_foto_maquinas.php",
+            substituir: "php/substituir_foto_hvac.php",
 
-            excluir: "/php/excluir_foto_maquinas.php",
+            excluir: "/php/excluir_foto_hvac.php",
 
-            atualizar: carregarHistoricoMaquinas
+            atualizar: carregarHistoricoManutencoes
 
         })
 
     });
 
 }
+
+// Conecta o botão Novo
+document.addEventListener("DOMContentLoaded", () => {
+
+    breadcrumbGatman.iniciar(configBreadcrumbFiltros);
+    carregarHistoricoFiltros();
+    configurarSeletorHVAC();
+
+});

@@ -60,52 +60,170 @@ require_once "php/conexao.php";
                     </div>
 
                 </div>
-
-
+                
                 <!-- BARRA DE AÇÕES -->
 
-                <div class="barra-acoes">
+            <div class="barra-acoes">
 
-                    <?php if ($nivel === 'admin'): ?>
+                <?php if ($nivel === 'admin'): ?>
 
-                        <button
-                            type="button"
-                            class="btn-novo"
-                            title="Nova inspeção de filtros HVAC"
-                            onclick="abrirModalInspecaoFiltros()"
-                        >
-                            <span>＋</span>
-                            Novo
-                        </button>
+                    <button
+                        type="button"
+                        class="btn-novo"
+                        id="btnNovo"
+                    >
+                        <span>＋</span>
+                        Novo
+                    </button>
 
-                    <?php endif; ?>
-
-                </div>
+                <?php endif; ?>
 
             </div>
 
+            </div>
+
+            <div id="seletorHVAC"></div>
 
             <!-- =====================================================
                 CONTEÚDO
             ====================================================== -->
-            <div id="historico">
+            <section id="paginaInspecoes">
+                <div id="historico">
 
-                <!-- SELETOR DE MÁQUINAS -->
-                <div id="seletorFiltros"></div>
+                    <!-- SELETOR DE MÁQUINAS -->
+                    <div id="seletorFiltros"></div>
 
+
+                    <!-- TÍTULO -->
+                    <div class="historico-filtro-header"></div>
+
+
+                    <!-- CONTEÚDO DINÂMICO DA TABELA -->
+                    <div id="conteudoHistoricoFiltros"></div>
+
+                </div>
+            </section>
+        </section>
+
+        <!-- =====================================================
+            PÁGINA: MANUTENÇÕES
+        ====================================================== -->
+        <section id="paginaManutencoes" hidden>
+
+            <div id="historicoManutencoes">
 
                 <!-- TÍTULO -->
-                <div class="historico-filtro-header"></div>
-
+                <div class="historico-manutencoes-header"></div>
 
                 <!-- CONTEÚDO DINÂMICO DA TABELA -->
-                <div id="conteudoHistoricoFiltros"></div>
+                <div id="conteudoHistoricoManutencoes"></div>
 
             </div>
 
         </section>
 
+        <!-- =====================================================
+            PÁGINA: FILTROS
+        ====================================================== -->
+        <section id="paginaFiltros" hidden>
 
+                <table class="tabela-generica" data-titulo="Tipos de filtro">
+                    <thead>
+                        <tr>
+                        <th>Quarto</th>
+                        <th>Tipo de filtro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>101</td><td>Retícula</td></tr>
+                        <tr><td>102</td><td>300x</td></tr>
+                        <tr><td>103</td><td>600x Especial</td></tr>
+                        <tr><td>104</td><td>300x</td></tr>
+                        <tr><td>105</td><td>600x Especial</td></tr>
+                        <tr><td>201</td><td>Retícula</td></tr>
+                        <tr><td>202</td><td>300x</td></tr>
+                        <tr><td>203</td><td>300x</td></tr>
+                        <tr><td>204</td><td>300x</td></tr>
+                        <tr><td>205</td><td>300x</td></tr>
+                        <tr><td>206</td><td>300x</td></tr>
+                        <tr><td>207</td><td>Retícula</td></tr>
+                        <tr><td>208</td><td>600x</td></tr>
+                        <tr><td>209</td><td>Retícula</td></tr>
+                        <tr><td>210</td><td>235x235</td></tr>
+                        <tr><td>211</td><td>300x</td></tr>
+                        <tr><td>212</td><td>600x</td></tr>
+                        <tr><td>301</td><td>Retícula</td></tr>
+                        <tr><td>302</td><td>300x</td></tr>
+                        <tr><td>303</td><td>300x</td></tr>
+                        <tr><td>304</td><td>300x</td></tr>
+                        <tr><td>305</td><td>300x</td></tr>
+                        <tr><td>306</td><td>300x</td></tr>
+                        <tr><td>307</td><td>Retícula</td></tr>
+                        <tr><td>308</td><td>600x</td></tr>
+                        <tr><td>309</td><td>Retícula</td></tr>
+                        <tr><td>310</td><td>Quadrado 240x240</td></tr>
+                        <tr><td>311</td><td>300x</td></tr>
+                        <tr><td>312</td><td>600x</td></tr>
+                        <tr><td>401</td><td>Preto</td></tr>
+                        <tr><td>402</td><td>300x</td></tr>
+                        <tr><td>403</td><td>Quadrado 240x240</td></tr>
+                        <tr><td>404</td><td>300x</td></tr>
+                        <tr><td>405</td><td>250x</td></tr>
+                        <tr><td>406</td><td>300x</td></tr>
+                        <tr><td>407</td><td>Retícula</td></tr>
+                        <tr><td>408</td><td>600x</td></tr>
+                        <tr><td>409</td><td>Retícula</td></tr>
+                        <tr><td>410</td><td>300x</td></tr>
+                        <tr><td>411</td><td>300x</td></tr>
+                        <tr><td>412</td><td>600x</td></tr>
+                        <tr><td>501</td><td>Retícula</td></tr>
+                        <tr><td>502</td><td>300x</td></tr>
+                        <tr><td>503</td><td>300x</td></tr>
+                        <tr><td>504</td><td>300x</td></tr>
+                        <tr><td>505</td><td>300x</td></tr>
+                        <tr><td>506</td><td>300x</td></tr>
+                        <tr><td>507</td><td>Retícula</td></tr>
+                        <tr><td>508</td><td>600x</td></tr>
+                        <tr><td>509</td><td>Retícula</td></tr>
+                        <tr><td>510</td><td>300x</td></tr>
+                        <tr><td>511</td><td>300x</td></tr>
+                        <tr><td>512</td><td>600x</td></tr>
+                        <tr><td>601</td><td>Preto</td></tr>
+                        <tr><td>602</td><td>Preto</td></tr>
+                        <tr><td>603</td><td>Preto</td></tr>
+                        <tr><td>604</td><td>Preto</td></tr>
+                        <tr><td>605</td><td>300x</td></tr>
+                        <tr><td>606</td><td>Preto</td></tr>
+                        <tr><td>607</td><td>Preto</td></tr>
+                        <tr><td>608</td><td>Preto</td></tr>
+                        <tr><td><b>GAT 2<b></b></b></td>
+                        </tr><tr><td>113</td><td>Retícula</td></tr>
+                        <tr><td>114</td><td>Retícula</td></tr>
+                        <tr><td>115</td><td>Preto</td></tr>
+                        <tr><td>116</td><td>Preto</td></tr>
+                        <tr><td>117</td><td>Retícula</td></tr>
+                        <tr><td>213</td><td>Preto</td></tr>
+                        <tr><td>214</td><td>Retícula</td></tr>
+                        <tr><td>215</td><td>Preto</td></tr>
+                        <tr><td>216</td><td>Retícula</td></tr>
+                        <tr><td>217</td><td>Retícula</td></tr>
+                        <tr><td>LAREIRA</td><td>19.5x19.5</td></tr>
+                        <tr><td>SNACKs</td><td>Lavável</td></tr>
+                        <tr><td>SALA de PA</td><td></td></tr>
+                        <tr><td>Sala 1</td><td></td></tr>
+                        <tr><td>Sala 2</td><td>Lavável</td></tr>
+                        <tr><td>COPA 1</td><td>Lavável</td></tr>
+                        <tr><td>COPA 2</td><td>Lavável</td></tr>
+                        <tr><td>RECECAO</td><td></td></tr>
+                        <tr><td>Server 1</td><td>Lavável</td></tr>
+                        <tr><td>Server 2</td><td>Lavável</td></tr>
+                        <tr><td>Recepção 1</td><td></td></tr>
+                        <tr><td>Recepção 2</td><td></td></tr>
+                        <tr><td>MALAGATA</td><td></td></tr>
+                    </tbody>
+                </table>
+
+        </section>
         <!-- =========================================================
             BARRA CONTEXTUAL
         ========================================================= -->

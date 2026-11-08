@@ -2167,7 +2167,7 @@ body:has(.menuNav:focus-within) main {
    TABELA
 ========================================================= */
 
-.tabela-gatman {
+.tabela-gatman, .tabela-generica {
     width: max-content !important;
     min-width: 100% !important;
     max-width: none !important;
@@ -2177,7 +2177,9 @@ body:has(.menuNav:focus-within) main {
 
 /* Impede que o conteúdo seja comprimido */
 .tabela-gatman th,
-.tabela-gatman td {
+.tabela-gatman td,
+.tabela-generica th,
+.tabela-generica td {
     width: auto !important;
     min-width: max-content;
     white-space: nowrap;
@@ -2191,7 +2193,7 @@ body:has(.menuNav:focus-within) main {
    CABEÇALHO FIXO
 ========================================================= */
 
-.tabela-gatman thead th {
+.tabela-gatman thead th, .tabela-generica thead th {
     position: sticky;
     top: 0;
     z-index: 10;
@@ -2216,7 +2218,9 @@ body:has(.menuNav:focus-within) main {
 ========================================================= */
 
 .tabela-gatman thead th,
-.tabela-gatman tbody td {
+.tabela-gatman tbody td,
+.tabela-generica thead th,
+.tabela-generica tbody td {
     box-sizing: border-box;
     white-space: nowrap;
     overflow-wrap: normal;
@@ -2225,16 +2229,16 @@ body:has(.menuNav:focus-within) main {
 
 /* Cantos superiores */
 
-.tabela-gatman thead th:first-child {
+.tabela-gatman thead th:first-child, .tabela-generica thead th:first-child {
     border-top-left-radius: 8px;
 }
 
-.tabela-gatman thead th:last-child {
+.tabela-gatman thead th:last-child, .tabela-generica thead th:last-child {
     border-top-right-radius: 8px;
 }
 
 /* CABEÇALHOS: NÃO QUEBRAR NOMES CURTOS */
-.tabela-gatman thead th {
+.tabela-gatman thead th, .tabela-generica thead th {
     white-space: normal;
 }
 
@@ -2258,7 +2262,7 @@ body:has(.menuNav:focus-within) main {
    CÉLULAS
 ========================================================= */
 
-.tabela-gatman tbody td {
+.tabela-gatman tbody td, .tabela-generica tbody td {
     position: relative;
 
     padding: 11px 10px;
@@ -2279,12 +2283,15 @@ body:has(.menuNav:focus-within) main {
 }
 
 
+
 /* =========================================================
    DIVISÓRIAS VERTICAIS
 ========================================================= */
 
 .tabela-gatman thead th + th::before,
-.tabela-gatman tbody td + td::before {
+.tabela-gatman tbody td + td::before,
+.tabela-generica thead th + th::before,
+.tabela-generica tbody td + td::before {
     content: "";
 
     position: absolute;
@@ -2300,7 +2307,8 @@ body:has(.menuNav:focus-within) main {
 
 /* Evita que o cabeçalho perca o destaque */
 
-.tabela-gatman thead th + th::before {
+.tabela-gatman thead th + th::before,
+.tabela-generica thead th + th::before {
     background: color-mix(
         in srgb,
         var(--gm-green) 25%,
@@ -2313,29 +2321,34 @@ body:has(.menuNav:focus-within) main {
    LINHAS ALTERNADAS
 ========================================================= */
 
-.tabela-gatman tbody tr:nth-child(odd) {
+.tabela-gatman tbody tr:nth-child(odd),
+.tabela-generica tbody tr:nth-child(odd) {
     background: var(--gm-surface-raised);
 }
 
-.tabela-gatman tbody tr:nth-child(even) {
+.tabela-gatman tbody tr:nth-child(even),
+.tabela-generica tbody tr:nth-child(even) {
     background: var(--gm-surface);
 }
 
 /* Transição suave */
 
-.tabela-gatman tbody tr {
+.tabela-gatman tbody tr,
+.tabela-generica tbody tr {
     transition: background-color 150ms ease;
 }
 
 /* Hover por linha */
 
-.tabela-gatman tbody tr:hover {
+.tabela-gatman tbody tr:hover,
+.tabela-generica tbody tr:hover {
     background: var(--gm-surface-hover);
 }
 
 /* Hover consistente nas células */
 
-.tabela-gatman tbody tr:hover td {
+.tabela-gatman tbody tr:hover td,
+.tabela-generica tbody tr:hover td {
     color: var(--gm-text);
 }
 
@@ -2344,13 +2357,16 @@ body:has(.menuNav:focus-within) main {
    CANTOS INFERIORES
 ========================================================= */
 
-.tabela-gatman tbody tr:last-child td:first-child {
+.tabela-gatman tbody tr:last-child td:first-child,
+.tabela-generica tbody tr:last-child td:first-child {
     border-bottom-left-radius: 8px;
 }
 
-.tabela-gatman tbody tr:last-child td:last-child {
+.tabela-gatman tbody tr:last-child td:last-child,
+.tabela-generica tbody tr:last-child td:last-child {
     border-bottom-right-radius: 8px;
 }
+
 
 
 /* =========================================================

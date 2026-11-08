@@ -5263,6 +5263,11 @@ const seletorGatman = {
             config.aoSelecionar(id, opcao);
         }
 
+        // Atualiza ações vinculadas à seleção
+        if (typeof config.aoAtualizarAcoes === "function") {
+            config.aoAtualizarAcoes(id, opcao);
+        }
+
     }
 
 };
