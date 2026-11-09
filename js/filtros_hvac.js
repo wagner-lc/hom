@@ -936,7 +936,17 @@ async function inicializarTabelaTiposFiltrosHVAC() {
             {
                 extend: "print",
                 title: "Tipos de filtro HVAC",
-                text: '<i class="fa-solid fa-print" aria-hidden="true"></i>',
+                text: `
+                    <span class="icone-botao">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                `,
                 attr: { title: "Imprimir tabela para acompanhamento manual" },
                 exportOptions: { columns: ":visible" },
                 customize: function (janela) {
@@ -956,7 +966,20 @@ async function inicializarTabelaTiposFiltrosHVAC() {
             {
                 extend: "excel",
                 title: "Tipos de filtro HVAC",
-                text: '<i class="fa-solid fa-file-excel" aria-hidden="true"></i>',
+                text: `
+                    <span class="icone-botao">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="2"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"/>
+                            <path d="M3 9h18M3 15h18M9 3v18"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"/>
+                        </svg>
+                    </span>
+                `,
                 attr: { title: "Exportar para Excel" },
                 exportOptions: { columns: ":visible" }
             }
@@ -1234,7 +1257,6 @@ function inicializarTabelaFiltros(tituloTabela = "Troca de filtros HVAC") {
                         </svg>
                     </span>
                 `,
-
                 title: tituloTabela,
 
                 attr: {

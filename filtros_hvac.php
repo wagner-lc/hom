@@ -52,7 +52,7 @@ require_once "php/conexao.php";
 
                 <div class="titulo-pagina">
 
-                    <i class="fa-solid fa-wind"></i>
+                    <i class="fa-solid fa-wind icone-slide"></i>
 
                     <div class="titulo-pagina-texto">
                         <h2>Inspeção de filtros HVAC</h2>
@@ -135,6 +135,7 @@ require_once "php/conexao.php";
                         </div>
                         <div class="acoes-tabela" id="acoesTiposFiltrosHVAC"></div>
                     </div>
+
                     <p class="hvac-filtros-instrucao">Clique duas vezes no tipo de filtro para editar. As colunas DND e OK ficam em branco para preenchimento manual após a impressão.</p>
                     <div class="tabela-container">
                 <table id="tabelaTiposFiltrosHVAC" class="tabela-gatman" data-titulo="Tipos de filtro HVAC">

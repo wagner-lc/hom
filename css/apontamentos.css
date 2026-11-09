@@ -887,3 +887,416 @@ td.alterado{
     color: #888;
     font-style: italic;
 }
+
+
+/* =========================================================
+   GATMAN 2.0 — SEGURANÇA
+========================================================= */
+
+#seguranca {
+    width: 100%;
+    padding-bottom: 30px;
+}
+
+
+/* =========================================================
+   INDICADORES GERAIS
+========================================================= */
+
+.seguranca-indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 24px 0 34px;
+}
+
+.seguranca-indicador {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    min-height: 90px;
+    padding: 18px;
+
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 14px;
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        border-color .25s ease;
+}
+
+.seguranca-indicador:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .07);
+}
+
+.seguranca-indicador-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.seguranca-indicador-icone.azul {
+    color: #2585c5;
+    background: rgba(37, 133, 197, .12);
+}
+
+.seguranca-indicador-icone.verde {
+    color: #00875a;
+    background: rgba(0, 135, 90, .12);
+}
+
+.seguranca-indicador-icone.laranja {
+    color: #d97732;
+    background: rgba(217, 119, 50, .12);
+}
+
+.seguranca-indicador-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.seguranca-indicador-info span {
+    color: var(--text-secondary, #777);
+    font-size: .82rem;
+}
+
+.seguranca-indicador-info strong {
+    color: var(--text-color, #222);
+    font-size: 1.45rem;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   CABEÇALHO DA SEÇÃO
+========================================================= */
+
+.seguranca-secao-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+}
+
+.seguranca-secao-header h3 {
+    margin: 0 0 5px;
+
+    color: var(--text-color, #222);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.seguranca-secao-header p {
+    margin: 0;
+
+    color: var(--text-secondary, #777);
+    font-size: .85rem;
+}
+
+
+/* =========================================================
+   GRID DOS CARDS
+========================================================= */
+
+.seguranca-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+
+/* =========================================================
+   CARD PRINCIPAL
+========================================================= */
+
+.seguranca-card {
+    --cor-card: #00875a;
+
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    min-height: 270px;
+    padding: 22px;
+
+    overflow: hidden;
+
+    color: var(--text-color, #222);
+    text-decoration: none;
+
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 16px;
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        border-color .25s ease;
+}
+
+
+/* CORES DOS CARDS */
+
+.seguranca-central {
+    --cor-card: #2585c5;
+}
+
+.seguranca-extintores {
+    --cor-card: #d97732;
+}
+
+.seguranca-protecao {
+    --cor-card: #00875a;
+}
+
+
+/* HOVER */
+
+.seguranca-card:hover {
+    transform: translateY(-5px);
+
+    border-color: var(--cor-card);
+
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .09);
+}
+
+.seguranca-card:focus-visible {
+    outline: 3px solid var(--cor-card);
+    outline-offset: 3px;
+}
+
+
+/* =========================================================
+   TOPO DO CARD
+========================================================= */
+
+.seguranca-card-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+}
+
+.seguranca-card-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 52px;
+    height: 52px;
+
+    color: var(--cor-card);
+    background: color-mix(in srgb, var(--cor-card) 12%, transparent);
+
+    border-radius: 14px;
+
+    font-size: 23px;
+
+    transition:
+        transform .3s ease,
+        background .3s ease;
+}
+
+.seguranca-card:hover .seguranca-card-icone {
+    transform: scale(1.08);
+    background: color-mix(in srgb, var(--cor-card) 19%, transparent);
+}
+
+.seguranca-card-seta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+
+    color: var(--text-secondary, #888);
+    background: var(--surface-secondary, #f4f5f5);
+
+    border-radius: 50%;
+
+    font-size: 13px;
+
+    transition:
+        color .25s ease,
+        background .25s ease,
+        transform .25s ease;
+}
+
+.seguranca-card:hover .seguranca-card-seta {
+    color: #fff;
+    background: var(--cor-card);
+    transform: translate(2px, -2px);
+}
+
+
+/* =========================================================
+   TÍTULO E DESCRIÇÃO
+========================================================= */
+
+.seguranca-card-titulo {
+    margin-bottom: 20px;
+}
+
+.seguranca-card-titulo h3 {
+    margin: 0 0 7px;
+
+    color: var(--text-color, #222);
+    font-size: 1.08rem;
+    font-weight: 700;
+}
+
+.seguranca-card-titulo p {
+    margin: 0;
+
+    color: var(--text-secondary, #777);
+    font-size: .83rem;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   INFORMAÇÕES DO CARD
+========================================================= */
+
+.seguranca-card-detalhes {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+
+    padding: 14px 0;
+    margin-top: auto;
+
+    border-top: 1px solid var(--border-color, #e5e7eb);
+}
+
+.seguranca-card-dado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.seguranca-card-dado span {
+    color: var(--text-secondary, #777);
+    font-size: .78rem;
+}
+
+.seguranca-card-dado strong {
+    color: var(--text-color, #333);
+    font-size: .8rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+
+/* =========================================================
+   RODAPÉ DO CARD
+========================================================= */
+
+.seguranca-card-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding-top: 13px;
+
+    color: var(--cor-card);
+
+    border-top: 1px solid var(--border-color, #e5e7eb);
+
+    font-size: .77rem;
+    font-weight: 600;
+}
+
+.seguranca-card-rodape i {
+    transition: transform .25s ease;
+}
+
+.seguranca-card:hover .seguranca-card-rodape i {
+    transform: translateX(5px);
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .seguranca-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+@media (max-width: 768px) {
+
+    .seguranca-indicadores {
+        gap: 10px;
+        margin: 18px 0 26px;
+    }
+
+    .seguranca-indicador {
+        min-height: 78px;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .seguranca-indicador-icone {
+        width: 40px;
+        height: 40px;
+        font-size: 17px;
+    }
+
+    .seguranca-indicador-info span {
+        font-size: .72rem;
+    }
+
+    .seguranca-indicador-info strong {
+        font-size: 1.2rem;
+    }
+
+    .seguranca-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .seguranca-card {
+        min-height: 250px;
+        padding: 18px;
+    }
+
+}
+
+
+@media (max-width: 380px) {
+
+    .seguranca-indicadores {
+        grid-template-columns: 1fr;
+    }
+
+    .seguranca-indicador {
+        min-height: 65px;
+    }
+
+}

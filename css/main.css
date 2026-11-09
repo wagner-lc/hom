@@ -4975,3 +4975,39 @@ body.gm-editor-aberto {
 
 
 
+
+/* DESLIZAR */
+.icone-slide:hover {
+    transform: translateX(5px);
+}
+
+/* GIRAR */
+.icone-rotate:hover {
+    transform: rotate(90deg);
+}
+
+/* TREMER */
+.icone-shake:hover {
+    animation: gatmanShake 400ms ease;
+}
+
+/* PULSAR */
+.icone-pulse:hover {
+    transform: scale(1.2);
+}
+
+/* SUBIR */
+.icone-bounce:hover {
+    transform: translateY(-4px);
+}
+
+.fa-solid {
+    transition: transform 250ms ease;
+}
+
+@keyframes gatmanShake {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-15deg); }
+    50% { transform: rotate(15deg); }
+    75% { transform: rotate(-10deg); }
+}
