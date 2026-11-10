@@ -48,6 +48,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 
 
         <!-- CABEÇALHO -->
+
         <div class="cabecalho-pagina">
 
             <div class="titulo-pagina">
@@ -55,40 +56,113 @@ $nome = $_SESSION['usuario_nome'] ?? '';
                 <i class="fa-solid fa-fire-flame-curved icone-slide"></i>
 
                 <div class="titulo-pagina-texto">
-
                     <h2>Central de incêndio</h2>
-
-                    <p>
-                        Inspeções, ocorrências e manutenções
-                        do sistema de deteção e alarme de incêndio.
-                    </p>
-
+                    <p>Inspeções, ocorrências e manutenções do sistema.</p>
                 </div>
 
             </div>
 
-        </div>
+            <div class="barra-acoes">
 
+                <?php if ($nivel === 'admin'): ?>
 
-        <!-- SELETOR DE MÓDULOS -->
-        <div id="seletorCentralIncendio"></div>
+                    <button
+                        type="button"
+                        class="btn-novo"
+                        id="btnNovo"
+                    >
+                        <span>＋</span>
+                        Novo
+                    </button>
 
-
-        <!-- CONTEÚDO -->
-        <div class="central-incendio-conteudo">
-
-            <div class="central-incendio-instrucao">
-
-                <i class="fa-solid fa-circle-info"></i>
-
-                <span>
-                    Selecione uma das opções acima para aceder
-                    ao respetivo módulo.
-                </span>
+                <?php endif; ?>
 
             </div>
 
         </div>
+
+
+        <!-- =====================================================
+            SELETOR PRINCIPAL
+        ====================================================== -->
+
+        <div id="seletorCentral"></div>
+
+
+        <!-- =====================================================
+            PÁGINA: INSPEÇÕES
+        ====================================================== -->
+
+        <section id="paginaInspecoes">
+
+            <div id="historicoSensores">
+
+                <!-- SELETOR DE EQUIPAMENTOS / LOCAIS -->
+                <div id="seletorSensores"></div>
+
+                <!-- TÍTULO DINÂMICO -->
+                <div class="historico-filtro-header"></div>
+
+                <!-- CONTEÚDO DINÂMICO -->
+                <div id="conteudoHistoricoSensores"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+            PÁGINA: CENTRAL
+        ====================================================== -->
+
+        <section id="paginaCentral" hidden>
+
+            <div id="historicoCentral">
+
+                <div class="historico-central-header"></div>
+
+                <div id="conteudoHistoricoCentral"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+            PÁGINA: BOTOEIRAS
+        ====================================================== -->
+
+        <section id="paginaBotoeiras" hidden>
+
+            <div id="historicoBotoeiras">
+
+                <div id="seletorBotoeiras"></div>
+
+                <div class="historico-filtro-header"></div>
+
+                <div id="conteudoHistoricoBotoeiras"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+            PÁGINA: MANUTENÇÕES
+        ====================================================== -->
+
+        <section id="paginaManutencoes" hidden>
+
+            <div id="historicoManutencoes">
+
+                <div class="historico-manutencoes-header"></div>
+
+                <div id="conteudoHistoricoManutencoes"></div>
+
+            </div>
+
+        </section>
+
 
     </section>
 
@@ -109,11 +183,12 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 
 <script>
 
+
 document.addEventListener("DOMContentLoaded", () => {
 
     seletorGatman.iniciar({
 
-        container: "#seletorCentralIncendio",
+        container: "#seletorCentral",
 
         selecionado: "sensores",
 
@@ -122,45 +197,53 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 id: "sensores",
                 label: "Sensores",
-                icone: "fa-solid fa-satellite-dish"
+                icone: "fa-solid fa-satellite-dish",
+                alvo: "#paginaInspecoes"
             },
 
             {
                 id: "central",
                 label: "Central",
-                icone: "fa-solid fa-tower-broadcast"
+                icone: "fa-solid fa-tower-broadcast",
+                alvo: "#paginaCentral"
             },
 
             {
                 id: "botoeiras",
                 label: "Botoeiras",
-                icone: "fa-solid fa-hand-pointer"
+                icone: "fa-solid fa-hand-pointer",
+                alvo: "#paginaBotoeiras"
             },
 
             {
                 id: "manutencoes",
                 label: "Manutenções",
-                icone: "fa-solid fa-screwdriver-wrench"
+                icone: "fa-solid fa-screwdriver-wrench",
+                alvo: "#paginaManutencoes"
             }
 
         ],
 
         aoSelecionar(id) {
 
-            const paginas = {
+            switch (id) {
 
-                sensores: "seguranca_sensores.php",
+                case "sensores":
+                    carregarHistoricoSensores();
+                    break;
 
-                central: "seguranca_registros.php",
+                case "central":
+                    carregarHistoricoCentral();
+                    break;
 
-                botoeiras: "seguranca_botoeiras.php",
+                case "botoeiras":
+                    carregarHistoricoBotoeiras();
+                    break;
 
-                manutencoes: "seguranca_manutencoes.php"
+                case "manutencoes":
+                    carregarHistoricoManutencoes();
+                    break;
 
-            };
-
-            if (paginas[id]) {
-                window.location.href = paginas[id];
             }
 
         }
@@ -168,6 +251,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 });
+
 
 </script>
 
