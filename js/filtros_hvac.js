@@ -78,7 +78,7 @@ function converterLocais(locais) {
 
 }
 // =====================================================
-// MODAL PRÓPRIO — INSPEÇÃO EM LOTE DOS LOCAIS HVAC
+// MODAL PRÓPRIO — INSPEÇÃO EM LOTE DOS LOCAIS HVAC / 1º ABA
 // =====================================================
 
 function abrirModalInspecaoFiltros() {
@@ -193,34 +193,6 @@ async function salvarInspecaoFiltros() {
 }
 
 
-// =====================================================
-// CARREGAR DADOS DA TABELA
-// =====================================================
-
-
-function adicionarFotoFiltros(id) {
-
-    const acoes = criarAcoesGaleriaGatman({
-
-        admin: nivelAcesso === "admin",
-
-        prefixo: "filtros",
-
-        substituir: "php/substituir_foto_hvac.php",
-
-        excluir: "php/excluir_foto_hvac.php",
-
-        atualizar: carregarHistoricoManutencoes
-
-    });
-
-    acoes.onSubstituir({
-        id: id,
-        imagem: null
-    });
-
-}
-
 // ==========================================
 // CARREGAR HISTÓRICO DE FILTROS HVAC
 // ==========================================
@@ -305,6 +277,7 @@ function renderizarHistoricoFiltros() {
 
     // Ciclos mais recentes primeiro
     const ciclosOrdenados = [...ciclos].reverse();
+    const mesesAbreviados = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
     let html = `
         
@@ -330,6 +303,13 @@ function renderizarHistoricoFiltros() {
             </div>
 
             <div id="filtrosGatman" class="filtros-gatman"></div>
+            <div id="barraColunaFiltros" class="barra-contextual barra-contextual-coluna" aria-live="polite">
+                <div class="barra-contextual-info"><span id="contadorColunaFiltros">Nenhuma coluna selecionada</span></div>
+                <div class="barra-contextual-acoes">
+                    ${nivelAcesso === "admin" ? '<button type="button" id="btnExcluirColunaFiltros" class="btn-contextual btn-contextual-excluir">🗑 Excluir ciclo</button>' : ""}
+                    <button type="button" id="btnFecharColunaFiltros" class="btn-contextual-fechar" aria-label="Cancelar seleção">×</button>
+                </div>
+            </div>
 
             <div class="tabela-container">
 
@@ -344,9 +324,16 @@ function renderizarHistoricoFiltros() {
     // Cabeçalho dos ciclos
     ciclosOrdenados.forEach(ciclo => {
 
+        const dataInicio = ciclo.data_inicio || "";
+        const partesData = dataInicio.split("-");
+        const rotuloMes = partesData.length === 3 && /^\d{4}$/.test(partesData[0])
+            ? `${mesesAbreviados[Number(partesData[1]) - 1]}/${partesData[0]}`
+            : ciclo.data_inicio_formatada;
+
         html += `
-            <th>
-                ${ciclo.data_inicio_formatada}
+            <th data-ciclo-id="${Number(ciclo.id)}" data-filtro-data="${escaparHTMLFiltros(dataInicio)}"
+                title="Início do ciclo: ${escaparHTMLFiltros(ciclo.data_inicio_formatada || dataInicio)}">
+                ${escaparHTMLFiltros(rotuloMes)}
             </th>
         `;
 
@@ -421,14 +408,79 @@ function renderizarHistoricoFiltros() {
     `;
 
     container.innerHTML = html;
+    inicializarSelecaoColunaFiltros();
 
     inicializarTabelaFiltros("Troca de filtros HVAC");
 
 }
 
+function inicializarSelecaoColunaFiltros() {
+    const tabela = document.getElementById("tabelaInspecoesHVAC");
+    const barra = document.getElementById("barraColunaFiltros");
+    if (!tabela || !barra) return;
+    let colunaAtiva = null;
+    const limpar = () => {
+        tabela.querySelectorAll(".coluna-gatman-selecionada").forEach(el => el.classList.remove("coluna-gatman-selecionada"));
+        barra.classList.remove("visivel");
+        colunaAtiva = null;
+    };
+    tabela.querySelector("thead").addEventListener("click", evento => {
+        const th = evento.target.closest("th[data-ciclo-id]");
+        if (!th) return;
+        evento.preventDefault(); evento.stopPropagation();
+        const indice = [...th.parentElement.children].indexOf(th);
+        if (colunaAtiva === th.dataset.cicloId) { limpar(); return; }
+        limpar(); colunaAtiva = th.dataset.cicloId;
+        tabela.querySelectorAll("tr").forEach(linha => linha.children[indice]?.classList.add("coluna-gatman-selecionada"));
+        document.getElementById("contadorColunaFiltros").textContent = `Ciclo ${th.textContent.trim()} selecionado`;
+        barra.classList.add("visivel");
+    });
+    document.getElementById("btnFecharColunaFiltros")?.addEventListener("click", limpar);
+    document.getElementById("btnExcluirColunaFiltros")?.addEventListener("click", async () => {
+        if (!colunaAtiva || !confirm("Excluir todos os registros deste ciclo de troca de filtros? Esta ação não pode ser desfeita.")) return;
+        const ids = dadosHistoricoFiltros.filter(registro => String(registro.ciclo_id) === colunaAtiva).map(registro => Number(registro.id)).filter(Number.isInteger);
+        if (!ids.length) { mostrarMensagem("Este ciclo não possui registros para excluir.", "error"); return; }
+        try {
+            const resposta = await fetch("php/excluir_coluna_filtros.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }) });
+            const resultado = await resposta.json();
+            if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Não foi possível excluir o ciclo.");
+            mostrarMensagem("Ciclo de filtros excluído.", "success");
+            await carregarHistoricoFiltros();
+        } catch (erro) { mostrarMensagem(erro.message, "error"); }
+    });
+}
+
 // =====================================================
-// DATAGRID - MANUTENÇÃO DE HVAC
+// DATAGRID - MANUTENÇÃO DE HVAC / 2º ABA
 // =====================================================
+
+function adicionarFotoFiltros(id) {
+
+    const acoes = criarAcoesGaleriaGatman({
+
+        admin: nivelAcesso === "admin",
+
+        prefixo: "filtros",
+
+        substituir: "php/substituir_foto_hvac.php",
+
+        excluir: "php/excluir_foto_hvac.php",
+
+        atualizar: carregarHistoricoManutencoes
+
+    });
+
+    acoes.onSubstituir({
+        id: id,
+        imagem: null
+    });
+
+}
+
+// =====================================================
+// CARREGAR DADOS DA TABELA
+// =====================================================
+
 
 const configManutencoesHVAC = {
 
@@ -853,7 +905,7 @@ async function carregarHistoricoManutencoes() {
 }
 
 // =====================================================
-// TABELA DE REFERÊNCIA DE TIPOS DE FILTRO
+// TABELA DE REFERÊNCIA DE TIPOS DE FILTRO HVAC / 3º ABA
 // =====================================================
 
 let tabelaTiposFiltrosHVAC = null;

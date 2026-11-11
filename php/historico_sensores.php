@@ -2,6 +2,25 @@
 require 'conexao.php';
 $ano = $_GET['ano'] ?? '';
 
+if (($_GET['formato'] ?? '') === 'json') {
+    header('Content-Type: application/json; charset=utf-8');
+    try {
+        $stmt = $pdo->query("
+            SELECT id, data, local, status, obs, usuario_nome
+            FROM inspecao_sensores
+            ORDER BY data ASC, id ASC
+        ");
+        echo json_encode([
+            'success' => true,
+            'dados' => $stmt->fetchAll(PDO::FETCH_ASSOC)
+        ], JSON_UNESCAPED_UNICODE);
+    } catch (Throwable $erro) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Erro ao carregar o histórico dos sensores.']);
+    }
+    exit;
+}
+
 try {
     //$stmt = $pdo->query("SELECT * FROM inspecao_sensores ORDER BY local ASC, data ASC");
     if ($ano) {
@@ -31,7 +50,7 @@ try {
         $obs = $row['obs'] ?? '';
         $mes = date('n', strtotime($data));
 
-        // Divide o ano em 2 semestres (1º = Jan-Jun, 2º = Jul-Dez)
+        // Mantém o formato legado de semestres para sensor_incendio.php.
         $semestre = ($mes <= 6) ? 'S1' : 'S2';
         $tooltip = htmlspecialchars("$usuario - $obs");
 
@@ -41,7 +60,7 @@ try {
 
         // Exibe apenas o último registro por semestre
         $status = $row['status'] ?? 'Feito';
-        if ($status === 'dnd') {
+        if (strtolower((string) $status) === 'dnd') {
             $historico[$local][$semestre] = '<span title="' . $tooltip . '" style="color: red; font-weight: bold;">DND</span>';
         } else {
             $historico[$local][$semestre] = '<span title="' . $tooltip . '">' . date('d/m/y', strtotime($data)) . '</span>';

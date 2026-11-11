@@ -471,6 +471,7 @@ function menuNav() {
                     <li><a href="pragas.php"><i class="fa-solid fa-bug"></i>Prev & control - Controle de pragas</a></li>
                     <li><a href="extintores.php"><i class="fa-solid fa-fire-extinguisher"></i>100 Fogo - Inspeção de extintores</a></li>
                     <li><a href="maquinas.php"><i class="fa-solid fa-gears"></i>Inspeção de máquinas</a></li>
+                    <li><a href="seguranca.php"><i class="fa-solid fa-shield-halved"></i>Segurança</a></li>
                 </ul>
             </li>
             <li><a href="galeria.php"><i class="fas fa-image"></i> Galeria</a></li>
@@ -650,7 +651,7 @@ function mobileNav() {
     }
 
     // Detecta se a página atual é uma das de apontamentos
-    const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php"];
+    const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php"];
     const isApontamentoActive = apontPages.some(p => pathname.includes(p));
 
     nav.innerHTML = `
@@ -678,6 +679,7 @@ function mobileNav() {
             <a href="pragas.php" class="${isActive("pragas.php")}">Pragas</a>
             <a href="extintores.php" class="${isActive("extintores.php")}">Extintores</a>
             <a href="maquinas.php" class="${isActive("maquinas.php")}">Máquinas</a>
+            <a href="seguranca.php" class="${isActive("seguranca.php")}">Segurança</a>
         </div>
         </div>
         <a href="galeria.php"class="${isActive("galeria.php")}">
@@ -709,7 +711,7 @@ document.addEventListener("DOMContentLoaded", () => {
             apontMenu.classList.remove("show");
             // se não for página de apontamento, remove ativo também
             const pathname = window.location.pathname;
-            const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php"];
+            const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php"];
             const isApontamentoActive = apontPages.some(p => pathname.includes(p));
             if (!isApontamentoActive) {
             apontBtn.classList.remove("active");
@@ -2343,7 +2345,7 @@ const breadcrumbGatman = {
 
                 const ultimo = index === config.itens.length - 1;
 
-                if (ultimo || !item.url) {
+                if (ultimo) {
 
                     html += `
                         <span class="breadcrumb-atual">
@@ -2351,12 +2353,20 @@ const breadcrumbGatman = {
                         </span>
                     `;
 
-                } else {
+                } else if (item.url) {
 
                     html += `
                         <a href="${item.url}" class="breadcrumb-link">
                             ${item.nome}
                         </a>
+                    `;
+
+                } else {
+
+                    html += `
+                        <span class="breadcrumb-categoria">
+                            ${item.nome}
+                        </span>
                     `;
 
                 }
@@ -3785,7 +3795,7 @@ const filtrosGatman = {
             .column(indice)
             .header();
 
-        const texto = cabecalho.textContent.trim();
+        const texto = cabecalho.dataset.filtroData || cabecalho.textContent.trim();
 
         // DD/MM/AAAA
         let partes = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);

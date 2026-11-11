@@ -18,6 +18,8 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/apontamentos.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
 
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -168,6 +170,16 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 
 </main>
 
+<div id="barraContextualManutencoesCentral" class="barra-contextual">
+    <div class="barra-contextual-info"><span id="contadorSelecionadosManutencoesCentral">0 selecionados</span></div>
+    <div class="barra-contextual-acoes">
+        <?php if ($nivel === 'admin'): ?>
+            <button type="button" id="btnExcluirSelecionadosManutencoesCentral" class="btn-contextual btn-contextual-excluir" title="Excluir selecionados">🗑 Excluir</button>
+        <?php endif; ?>
+        <button type="button" id="btnFecharContextualManutencoesCentral" class="btn-contextual-fechar" title="Cancelar seleção">×</button>
+    </div>
+</div>
+
 
 <div id="mensagemStatus" class="toast"></div>
 <div id="gatman-toast-container"></div>
@@ -179,81 +191,13 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 </script>
 
 <script src="js/common.js"></script>
+<script src="https://cdn.datatables.net/3.1.3/js/dataTables.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/4.1.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.print.min.js"></script>
+<script src="js/seguranca_central.js"></script>
 <script src="js/config.js" defer></script>
-
-<script>
-
-
-document.addEventListener("DOMContentLoaded", () => {
-
-    seletorGatman.iniciar({
-
-        container: "#seletorCentral",
-
-        selecionado: "sensores",
-
-        opcoes: [
-
-            {
-                id: "sensores",
-                label: "Sensores",
-                icone: "fa-solid fa-satellite-dish",
-                alvo: "#paginaInspecoes"
-            },
-
-            {
-                id: "central",
-                label: "Central",
-                icone: "fa-solid fa-tower-broadcast",
-                alvo: "#paginaCentral"
-            },
-
-            {
-                id: "botoeiras",
-                label: "Botoeiras",
-                icone: "fa-solid fa-hand-pointer",
-                alvo: "#paginaBotoeiras"
-            },
-
-            {
-                id: "manutencoes",
-                label: "Manutenções",
-                icone: "fa-solid fa-screwdriver-wrench",
-                alvo: "#paginaManutencoes"
-            }
-
-        ],
-
-        aoSelecionar(id) {
-
-            switch (id) {
-
-                case "sensores":
-                    carregarHistoricoSensores();
-                    break;
-
-                case "central":
-                    carregarHistoricoCentral();
-                    break;
-
-                case "botoeiras":
-                    carregarHistoricoBotoeiras();
-                    break;
-
-                case "manutencoes":
-                    carregarHistoricoManutencoes();
-                    break;
-
-            }
-
-        }
-
-    });
-
-});
-
-
-</script>
 
 </body>
 </html>

@@ -1333,7 +1333,8 @@ body:has(.menuNav:focus-within) main {
 /* Links das páginas anteriores */
 
 .breadcrumb-gatman a,
-.breadcrumb a {
+.breadcrumb a,
+.breadcrumb-gatman .breadcrumb-categoria {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -1352,6 +1353,11 @@ body:has(.menuNav:focus-within) main {
         background-color 180ms ease,
         color 180ms ease,
         border-color 180ms ease;
+}
+
+.breadcrumb-gatman .breadcrumb-categoria {
+    color: var(--gm-text-muted);
+    cursor: default;
 }
 
 /* Hover e foco */
@@ -3123,6 +3129,16 @@ body:has(.menuNav:focus-within) main {
     transform: translate(-50%, 0);
     opacity: 1;
     pointer-events: auto;
+}
+
+.barra-contextual-coluna {
+    z-index: 901;
+}
+
+.coluna-gatman-selecionada {
+    background: var(--gm-green-soft) !important;
+    outline: 1px solid color-mix(in srgb, var(--gm-green) 35%, transparent);
+    outline-offset: -1px;
 }
 
 

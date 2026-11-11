@@ -37,26 +37,25 @@ try {
 
     $pdo->beginTransaction();
 
-    // Calcular semestre com base na data
+    // Uma inspeção vigente por local em cada mês.
     $mes = (int)date('m', strtotime($data));
     $ano = (int)date('Y', strtotime($data));
-    $semestres = ceil($mes / 2);
 
     foreach ($locais as $item) {
         $local = $item['nome'];
         $status = $item['status'];
 
-        // Verifica se já existe inspeção no mesmo semestre e local
+        // Verifica se já existe inspeção no mesmo mês e local
         $stmtCheck = $pdo->prepare("
             SELECT id FROM inspecao_sensores 
             WHERE local = :local 
               AND YEAR(data) = :ano 
-              AND CEIL(MONTH(data) / 2) = :semestres
+              AND MONTH(data) = :mes
         ");
         $stmtCheck->execute([
             ':local' => $local,
             ':ano' => $ano,
-            ':semestres' => $semestres
+            ':mes' => $mes
         ]);
 
         if ($row = $stmtCheck->fetch()) {

@@ -1205,6 +1205,19 @@ function exibirTudoSeguranca(dados) {
     container.appendChild(tabela);
 }
 
+const configBreadcrumbSeguranca = {
+    container: ".breadcrumb-gatman",
+    inicioUrl: "manutencoes.php",
+    itens: [
+        { nome: "Apontamentos" },
+        { nome: "Segurança" }
+    ]
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+    breadcrumbGatman.iniciar(configBreadcrumbSeguranca);
+});
+
 document.getElementById("andarSeguranca").addEventListener("change", inspecaoSeguranca);
 document.getElementById("salvarInspecaoSegurancaBtn").addEventListener("click", salvarInspecaoSeguranca);
 document.getElementById("geralSeguranca_bom").addEventListener("change", () => { selecionarTodosSeguranca("bom");});
