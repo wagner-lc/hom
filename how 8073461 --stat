@@ -1,0 +1,15 @@
+[33mdd25a1d[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mdev[m[33m, [m[1;31morigin/dev[m[33m)[m Extintores: e central de incêndios finalizadas.
+[33m61322c6[m Segurança: Páginas sensores e manutençoes prontas.
+[33m3657de8[m Seguranca: página da central criada.
+[33m44ef881[m Segurança: início do módulo.
+[33m8073461[m HVAC: Adaptaçao da página tipo de filtros
+[33m5192195[m Filtros HVAC: Página de manutenção de filtro concluída.
+[33m999dc42[m HVAC: Modal de inclusao funcionando
+[33m0370060[m HVAC: Tabela de inspeçoes finalizada.
+[33mfc99f28[m Filtros HVAC: atualização de sql e html.
+[33mf2f2b0a[m Legionella: página concluída, ajustes feitos na parte de impressão.
+[33m2c18963[m Maquinas: filtro funcionando 100%, função de seleção global.
+[33mecef2dc[m Legionella: Tabela, salvar, selecionar funcionando.
+[33m706536b[m Máquinas: página concluída e adições no filtro.
+[33mf12f34e[m Legionella: implantaçao de 2.0.
+[33m1660e40[m Resolve conflito em elevadores.js

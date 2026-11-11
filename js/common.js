@@ -470,6 +470,7 @@ function menuNav() {
                     <li><a href="elevadores.php"><i class="fa-solid fa-elevator"></i>Enor - Manutenção de elevadores</a></li>
                     <li><a href="pragas.php"><i class="fa-solid fa-bug"></i>Prev & control - Controle de pragas</a></li>
                     <li><a href="seguranca_extintores.php"><i class="fa-solid fa-fire-extinguisher"></i>Extintores</a></li>
+                    <li><a href="seguranca_protecao.php"><i class="fa-solid fa-shield-halved"></i>Proteção e emergência</a></li>
                     <li><a href="maquinas.php"><i class="fa-solid fa-gears"></i>Inspeção de máquinas</a></li>
                     <li><a href="seguranca.php"><i class="fa-solid fa-shield-halved"></i>Segurança</a></li>
                 </ul>
@@ -651,7 +652,7 @@ function mobileNav() {
     }
 
     // Detecta se a página atual é uma das de apontamentos
-    const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php"];
+    const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php", "seguranca_protecao.php"];
     const isApontamentoActive = apontPages.some(p => pathname.includes(p));
 
     nav.innerHTML = `
@@ -678,6 +679,7 @@ function mobileNav() {
             <a href="elevadores.php" class="${isActive("elevadores.php")}">Elevadores</a>
             <a href="pragas.php" class="${isActive("pragas.php")}">Pragas</a>
             <a href="seguranca_extintores.php" class="${isActive("seguranca_extintores.php")}">Extintores</a>
+            <a href="seguranca_protecao.php" class="${isActive("seguranca_protecao.php")}">Proteção e emergência</a>
             <a href="maquinas.php" class="${isActive("maquinas.php")}">Máquinas</a>
             <a href="seguranca.php" class="${isActive("seguranca.php")}">Segurança</a>
         </div>
@@ -711,7 +713,7 @@ document.addEventListener("DOMContentLoaded", () => {
             apontMenu.classList.remove("show");
             // se não for página de apontamento, remove ativo também
             const pathname = window.location.pathname;
-            const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php"];
+            const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php", "seguranca_protecao.php"];
             const isApontamentoActive = apontPages.some(p => pathname.includes(p));
             if (!isApontamentoActive) {
             apontBtn.classList.remove("active");
@@ -3328,6 +3330,8 @@ const filtrosGatman = {
         tipo: "filtroTipoGatman",
         pressao: "filtroPressaoGatman",
         feito_por: "filtroFeitoPorGatman",
+        edificio: "filtroEdificioGatman",
+        andar: "filtroAndarGatman",
         central: "filtroCentralGatman",
         local: "filtroLocalGatman",
         manutencao: "filtroManutencaoGatman",
@@ -3489,6 +3493,8 @@ const filtrosGatman = {
             tipo: "Tipo",
             pressao: "Pressão",
             feito_por: "Feito por",
+            edificio: "Edifício",
+            andar: "Andar",
             central: "Central",
             local: "Local",
             manutencao: "Manutenção",
@@ -3717,6 +3723,8 @@ const filtrosGatman = {
             "tipo",
             "pressao",
             "feito_por",
+            "edificio",
+            "andar",
             "central",
             "local",
             "usuario",
