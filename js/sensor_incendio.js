@@ -63,11 +63,6 @@ const locais = {
     ["oficio_6", "Ofício Housekeeping"]
   ]
 };
-const tipos = {
-    fogo: "🔥 Fogo",
-    avaria: "⚠️ Avaria"
-};
-
 
 let modoAtual = "feito";
 const container = document.getElementById("quartosContainer");
@@ -166,16 +161,15 @@ function salvarInspecao() {
 
 
 function mostrarSecao(secao) {
-  ['cadastro', 'historico', 'alarmes'].forEach(id => {
+  ['cadastro', 'historico'].forEach(id => {
     document.getElementById(id).style.display = id === secao ? 'block' : 'none';
   });
 
   document.querySelectorAll('.top-bar button').forEach(btn => btn.classList.remove('active'));
-  const idx = ['cadastro', 'historico', 'alarmes'].indexOf(secao);
+  const idx = ['cadastro', 'historico'].indexOf(secao);
   document.querySelectorAll('.top-bar button')[idx].classList.add('active');
 
   if (secao === 'historico') carregarHistoricoFiltros();
-  if (secao === 'alarmes') carregarAlarmes();
 }
 
 function carregarHistoricoFiltros() {
@@ -210,197 +204,4 @@ function setModo(modo) {
 
   // Também salva no window, se quiser manter
   window.modoSelecionado = modo;
-}
-
-/* ---------------------------------- Alarmes ------------------------------- */
-function salvarAlarme() {
-    const id = document.getElementById("editId")?.value || "";
-    const central = document.getElementById("central").value;
-    const tipo = document.getElementById("tipo")?.value || null;
-    const local = document.getElementById("local")?.value || null;
-    const data = document.getElementById("data")?.value || null;
-    const medida = document.getElementById("medida")?.value || "";
-    const observacoes = document.getElementById("observacoes")?.value || "";
-    const usuario = document.getElementById("usuario")?.value || "";
-    const campos = {
-        central: "Central",
-        tipo: "Tipo",
-        local: "Local",
-        data: "Data",
-        medida: "Medida",
-        usuario: "Usuário"
-    };
-
-    //Salvar ou Sobrescrever
-
-    // limpa erros antigos
-    document.querySelectorAll(".erro").forEach(el => el.classList.remove("erro"));
-
-    let camposVazios = [];
-
-    for (let key in campos) {
-        const elemento = document.getElementById(key);
-        const valor = elemento?.value;
-
-        if (!valor) {
-            camposVazios.push(campos[key]);
-            elemento.classList.add("erro");
-        }
-    }
-
-    if (camposVazios.length > 0) {
-        mostrarMensagem(`Preencha: ${camposVazios.join(", ")}`, "error");
-        return;
-    }
-    
-    fetch("php/salvar_alarme.php", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body:
-        JSON.stringify({
-            id: id,
-            central: central,
-            tipo: tipo,
-            local: local,
-            data: data,
-            medida: medida,
-            observacoes: observacoes,
-            usuario: usuario
-        })
-    })
-    
-    .then(res => res.json())
-    .then(resposta => {
-        if (resposta.success) {
-            mostrarMensagem("Alarme salvo!");
-            carregarAlarmes();
-
-            // limpar campos
-            document.getElementById("editId").value = "";
-            document.getElementById("central").value = "";
-            document.getElementById("tipo").value = "";
-            document.getElementById("local").value = "";
-            document.getElementById("data").value = "";
-            document.getElementById("medida").value = "";
-            document.getElementById("observacoes").value = "";
-            document.getElementById("usuario").value = "";
-        } else {
-            mostrarMensagem("Erro: " + resposta.message);
-        }
-    })
-    .catch(err => {
-        console.error(err);
-        mostrarMensagem("Erro ao salvar.");
-    });
-}
-window.onload = function () {
-    carregarAlarmes();
-};
-
-function traduzirLocal(valor) {
-    for (let grupo in locais) {
-        const lista = locais[grupo];
-
-        for (let item of lista) {
-            if (item[0] === valor) {
-                return item[1]; // nome bonito
-            }
-        }
-    }
-
-    return valor; // fallback
-}
-
-function carregarAlarmes() {
-    fetch("php/listar_alarmes.php")
-        .then(res => res.json())
-        .then(dados => {
-            const tbody1 = document.getElementById("historicoGat1");
-            const tbody2 = document.getElementById("historicoGat2");
-
-            tbody1.innerHTML = "";
-            tbody2.innerHTML = "";
-
-            dados.forEach(alarme => {
-                const tr = document.createElement("tr");
-
-                tr.innerHTML = `
-                    <td>${tipos[alarme.tipo] || alarme.tipo}</td>
-                    <td>${alarme.data}</td>
-                    <td>${traduzirLocal(alarme.local)}</td>
-                    <td>${alarme.medida}</td>
-                    <td>${alarme.observacoes}</td>
-                    <td>${alarme.usuario}</td>
-                    <td><button class="btn-expandir" title="Editar registro" style="background:#f1c40f;" onclick = "editarAlarme(${alarme.id})">✏️<span>Alterar</span></button><button class="btn-expandir" title="Excluir registro" style="background:#e74c3c;" onclick="excluirAlarme(${alarme.id})">🗑️<span>Excluir</span></button></td>
-                `;
-
-                if (alarme.central === "gat1") {
-                    tbody1.appendChild(tr);
-                } else if (alarme.central === "gat2") {
-                    tbody2.appendChild(tr);
-                }
-            });
-        })
-        .catch(err => console.error("Erro ao carregar:", err));
-}
-
-async function editarAlarme(id) {
-
-    console.log("botão funcionando");
-    document.getElementById("editId").value = id;
-    const acao = "buscar";
-    
-    const formData = new FormData();
-
-
-    formData.append("acao", acao);
-    formData.append("id", id);
-
-    try {
-        //Solicita os dados
-        const res = await fetch("php/editar_alarmes.php", {method: "POST", body: formData});
-        //Recebe os dados
-        const json = await res.json();
-        console.log("ok");
-        document.getElementById("central").value = json.dados.central;
-        document.getElementById("tipo").value = json.dados.tipo;
-        document.getElementById("local").value = json.dados.local;
-        document.getElementById("data").value = json.dados.data;
-        document.getElementById("medida").value = json.dados.medida;
-        document.getElementById("observacoes").value = json.dados.observacoes;
-        document.getElementById("usuario").value = json.dados.usuario;
-
-    } catch (error) {
-        console.error(error);
-        mostrarMensagem("Erro ao salvar registro", "error");
-    }
-    
-}
-function excluirAlarme(id) {
-    
-    console.log("botão funcionando");
-    if (!confirm("Tem certeza que deseja excluir?")) return;
-
-    fetch("php/excluir_alarme.php", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ id: id })
-    })
-    .then(res => res.json())
-    .then(resposta => {
-        if (resposta.success) {
-            mostrarMensagem("Excluído com sucesso!");
-            carregarAlarmes();
-        } else {
-            mostrarMensagem("Erro ao excluir.");
-        }
-    })
-    .catch(err => {
-        console.error(err);
-        alert("Erro na requisição.");
-    });
 }

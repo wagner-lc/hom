@@ -271,7 +271,7 @@ flex: 1;
     margin-right: auto;    
 }
 
-.tabela-padrao, .historico-tabela, .tipos-tabela, .tabela-gas, .tabela-legionella, .tabela-pragas, .tabela-elevadores, .tabela-extintores, .tabela-maquinas, .tabela-alarmes {
+.tabela-padrao, .historico-tabela, .tipos-tabela, .tabela-gas, .tabela-legionella, .tabela-pragas, .tabela-elevadores, .tabela-0, .tabela-maquinas, .tabela-alarmes {
   background: var(--cor-form2);
   border-radius: 10px;
     box-shadow: 0 0 10px var(--cor-preto);
@@ -285,14 +285,14 @@ flex: 1;
   border-collapse: separate; /* allow pseudo separators */
   border-spacing: 0;         /* no gaps between cells themselves */
 }
-.tabela-padrao thead tr, .historico-tabela thead tr, .tipos-tabela thead tr, .tabela-gas thead tr, .tabela-elevadores thead tr, .tabela-extintores thead tr, .tabela-maquinas thead tr, .tabela-alarmes thead tr{
+.tabela-padrao thead tr, .historico-tabela thead tr, .tipos-tabela thead tr, .tabela-gas thead tr, .tabela-elevadores thead tr, .tabela-0 thead tr, .tabela-maquinas thead tr, .tabela-alarmes thead tr{
     position: sticky;
     top: 2.4rem;
     z-index: 10;
 }
 
 /* Thead fixo + cor da fonte thead*/
-.tabela-padrao thead th, .historico-tabela thead th, .tipos-tabela thead th, .tabela-gas thead th, .tabela-legionella thead th, .tabela-pragas thead th, .tabela-elevadores thead th, .tabela-extintores thead th, .tabela-maquinas thead th, .tabela-alarmes thead th {
+.tabela-padrao thead th, .historico-tabela thead th, .tipos-tabela thead th, .tabela-gas thead th, .tabela-legionella thead th, .tabela-pragas thead th, .tabela-elevadores thead th, .tabela-0 thead th, .tabela-maquinas thead th, .tabela-alarmes thead th {
   background: var(--cor-form);
   padding: 0.5rem 0.9rem;
   text-align: center;
@@ -302,20 +302,20 @@ flex: 1;
   border-bottom: 2px solid black;
 }
 
-.tabela-padrao thead th:first-child, .historico-tabela thead th:first-child, .tipos-tabela thead th:first-child, .tabela-gas thead th:first-child, .tabela-legionella thead th:first-child, .tabela-pragas thead th:first-child, .tabela-elevadores thead th:first-child, .tabela-extintores thead th:first-child, .tabela-maquinas thead th:first-child, .tabela-alarmes thead th:first-child{
+.tabela-padrao thead th:first-child, .historico-tabela thead th:first-child, .tipos-tabela thead th:first-child, .tabela-gas thead th:first-child, .tabela-legionella thead th:first-child, .tabela-pragas thead th:first-child, .tabela-elevadores thead th:first-child, .tabela-0 thead th:first-child, .tabela-maquinas thead th:first-child, .tabela-alarmes thead th:first-child{
      border-top-left-radius: 10px;
 }
 
-.tabela-padrao thead th:last-child, .historico-tabela thead th:last-child, .tipos-tabela thead th:last-child, .tabela-gas thead th:last-child, .tabela-legionella thead th:last-child, .tabela-pragas thead th:last-child, .tabela-elevadores thead th:last-child, .tabela-extintores thead th:last-child, .tabela-maquinas thead th:last-child, .tabela-alarmes thead th:last-child{
+.tabela-padrao thead th:last-child, .historico-tabela thead th:last-child, .tipos-tabela thead th:last-child, .tabela-gas thead th:last-child, .tabela-legionella thead th:last-child, .tabela-pragas thead th:last-child, .tabela-elevadores thead th:last-child, .tabela-0 thead th:last-child, .tabela-maquinas thead th:last-child, .tabela-alarmes thead th:last-child{
   border-top-right-radius: 10px;
 }
 
-.tabela-padrao tbody tr:last-child td:first-child, .historico-tabela tbody tr:last-child td:first-child, .tipos-tabela tbody tr:last-child td:first-child, .tabela-gas tbody tr:last-child td:first-child, .tabela-legionella tbody tr:last-child td:first-child, .tabela-pragas tbody tr:last-child td:first-child, .tabela-elevadores tbody tr:last-child td:first-child, .tabela-extintores tbody tr:last-child td:first-child, .tabela-maquinas tbody tr:last-child td:first-child, .tabela-alarmes tbody tr:last-child td:first-child{
+.tabela-padrao tbody tr:last-child td:first-child, .historico-tabela tbody tr:last-child td:first-child, .tipos-tabela tbody tr:last-child td:first-child, .tabela-gas tbody tr:last-child td:first-child, .tabela-legionella tbody tr:last-child td:first-child, .tabela-pragas tbody tr:last-child td:first-child, .tabela-elevadores tbody tr:last-child td:first-child, .tabela-0 tbody tr:last-child td:first-child, .tabela-maquinas tbody tr:last-child td:first-child, .tabela-alarmes tbody tr:last-child td:first-child{
   border-bottom-left-radius: 10px;
   box-shadow: 0 0 10px var(--cor-cinza);
 }
 
-.tabela-padrao tbody tr:last-child td:last-child, .historico-tabela tbody tr:last-child td:last-child, .tipos-tabela tbody tr:last-child td:last-child, .tabela-gas tbody tr:last-child td:last-child, .tabela-legionella tbody tr:last-child td:last-child, .tabela-pragas tbody tr:last-child td:last-child, .tabela-elevadores tbody tr:last-child td:last-child, .tabela-extintores tbody tr:last-child td:last-child, .tabela-maquinas tbody tr:last-child td:last-child, .tabela-alarmes tbody tr:last-child td:last-child{
+.tabela-padrao tbody tr:last-child td:last-child, .historico-tabela tbody tr:last-child td:last-child, .tipos-tabela tbody tr:last-child td:last-child, .tabela-gas tbody tr:last-child td:last-child, .tabela-legionella tbody tr:last-child td:last-child, .tabela-pragas tbody tr:last-child td:last-child, .tabela-elevadores tbody tr:last-child td:last-child, .tabela-0 tbody tr:last-child td:last-child, .tabela-maquinas tbody tr:last-child td:last-child, .tabela-alarmes tbody tr:last-child td:last-child{
   border-bottom-right-radius: 10px;
   box-shadow: 0 0 10px var(--cor-cinza);
 }
@@ -324,7 +324,7 @@ flex: 1;
   background: #f0f0f0;
 }
 
-.tabela-padrao tbody tr,.historico-tabela tbody tr, .tipos-tabela tbody tr, .tabela-gas tbody tr, .tabela-legionella tbody tr, .tabela-pragas tbody tr, .tabela-elevadores tbody tr, .tabela-extintores tbody tr, .tabela-maquinas tbody tr, .tabela-alarmes tbody tr{
+.tabela-padrao tbody tr,.historico-tabela tbody tr, .tipos-tabela tbody tr, .tabela-gas tbody tr, .tabela-legionella tbody tr, .tabela-pragas tbody tr, .tabela-elevadores tbody tr, .tabela-0 tbody tr, .tabela-maquinas tbody tr, .tabela-alarmes tbody tr{
 	border-bottom: none;
 }
 
@@ -337,7 +337,7 @@ flex: 1;
 .tabela-legionella td, .tabela-legionella th, 
 .tabela-pragas td, .tabela-pragas th, 
 .tabela-elevadores th, .tabela-elevadores td, 
-.tabela-extintores td, 
+.tabela-0 td, 
 .tabela-maquinas td,
 .tabela-alarmes th, .tabela-alarmes td{
   padding: 0.45rem 0.9rem;
@@ -356,7 +356,7 @@ flex: 1;
 .tabela-legionella th:not(:last-child)::after, .tabela-legionella td:not(:last-child)::after, 
 .tabela-pragas th:not(:last-child)::after, .tabela-pragas td:not(:last-child)::after, 
 .tabela-elevadores th:not(:last-child)::after, .tabela-elevadores td:not(:last-child)::after, 
-.tabela-extintores td:not(:last-child)::after, 
+.tabela-0 td:not(:last-child)::after, 
 .tabela-maquinas th:not(:last-child)::after, .tabela-maquinas td:not(:last-child)::after,
 .tabela-alarmes th:not(:last-child)::after, .tabela-alarmes td:not(:last-child)::after{
   content: "";
@@ -378,7 +378,7 @@ flex: 1;
 .tabela-gas tbody tr:nth-child(even), 
 .tabela-pragas tbody tr:nth-child(even), 
 .tabela-elevadores tbody tr:nth-child(even), 
-.tabela-extintores tbody tr:nth-child(even), 
+.tabela-0 tbody tr:nth-child(even), 
 .tabela-maquinas tbody tr:nth-child(even),
 .tabela-alarmes tbody tr:nth-child(even){
   background-color: var(--cor-cinza);
@@ -391,7 +391,7 @@ flex: 1;
 .tipos-tabela thead th:first-child, 
 .tabela-pragas thead th:first-child, 
 .tabela-elevadores thead th:first-child, 
-.tabela-extintores thead th:first-child, 
+.tabela-0 thead th:first-child, 
 .tabela-maquinas thead th:first-child,
 .tabela-alarmes thead th:first-child{
   border-top-left-radius: 0.5rem;
@@ -412,7 +412,7 @@ flex: 1;
 .tipos-tabela tbody tr:last-child td:first-child, 
 .tabela-pragas tbody tr:last-child, 
 .tabela-elevadores tbody tr:last-child td:first-child, 
-.tabela-extintores tbody tr:last-child td:first-child, 
+.tabela-0 tbody tr:last-child td:first-child, 
 .tabela-maquinas tbody tr:last-child td:first-child,
 .tabela-alarmes tbody tr:last-child td:first-child{
   border-bottom-left-radius: 0.5rem;
@@ -423,7 +423,7 @@ flex: 1;
 .tipos-tabela tbody tr:last-child td:last-child, 
 .tabela-pragas tbody tr:last-child td:last-child, 
 .tabela-elevadores tbody tr:last-child td:last-child, 
-.tabela-extintores tbody tr:last-child td:last-child, 
+.tabela-0 tbody tr:last-child td:last-child, 
 .tabela-maquinas tbody tr:last-child td:last-child,
 .tabela-alarmes tbody tr:last-child td:last-child {
   border-bottom-right-radius: 0.5rem;
@@ -564,7 +564,7 @@ flex: 1;
 
 @media (max-width: 768px) {
     
-	.historico-tabela thead tr, .tipos-tabela thead tr, .tabela-gas thead tr, .tabela-pragas thead tr, .tabela-extintores thead tr, .tabela-maquinas thead tr, .tabela-alarmes thead tr  {
+	.historico-tabela thead tr, .tipos-tabela thead tr, .tabela-gas thead tr, .tabela-pragas thead tr, .tabela-0 thead tr, .tabela-maquinas thead tr, .tabela-alarmes thead tr  {
         position: sticky;
         top: 0.1rem;
 	}
@@ -706,7 +706,7 @@ body.menu-oculto #camposExtras {
 
 
    /* Sensor de incêndio */ 
-  .historico-tabela thead th, .tipos-tabela thead th, .tabela-legionella thead th, .tabela-gas thead th, .tabela-pragas thead th, .tabela-extintores thead th, .tabela-maquinas thead th{
+  .historico-tabela thead th, .tipos-tabela thead th, .tabela-legionella thead th, .tabela-gas thead th, .tabela-pragas thead th, .tabela-0 thead th, .tabela-maquinas thead th{
     position: sticky;
       top: 0; /* altura da top-bar + margem */
       
@@ -729,7 +729,7 @@ body.menu-oculto #camposExtras {
         word-break: break-word;
         
     }
-    .tabela-gas td, .tabela-gas thead th, .historico-tabela thead th, .historico-tabela td, .tabela-pragas thead th, .tabela-extintores thead th  {
+    .tabela-gas td, .tabela-gas thead th, .historico-tabela thead th, .historico-tabela td, .tabela-pragas thead th, .tabela-0 thead th  {
         padding: 0.3rem;
     }
   h4{    
@@ -765,7 +765,7 @@ body.menu-oculto #camposExtras {
  
 }
 
-/* Extintores ------------------------------------------------------------------------------------
+/* 0 ------------------------------------------------------------------------------------
 /* Cores do selo */
 .selo-azul {
     color: #1e88e5;
@@ -1059,7 +1059,7 @@ td.alterado{
     --cor-card: #2585c5;
 }
 
-.seguranca-extintores {
+.seguranca-0 {
     --cor-card: #d97732;
 }
 

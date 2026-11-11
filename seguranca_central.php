@@ -13,6 +13,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/gif" href="favicon.gif">
 
     <title>GatMan - Central de incêndio</title>
 
@@ -55,7 +56,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 
             <div class="titulo-pagina">
 
-                <i class="fa-solid fa-fire-flame-curved icone-slide"></i>
+                <i class="fa-solid fa-tower-broadcast icone-slide"></i>
 
                 <div class="titulo-pagina-texto">
                     <h2>Central de incêndio</h2>
@@ -177,6 +178,16 @@ $nome = $_SESSION['usuario_nome'] ?? '';
             <button type="button" id="btnExcluirSelecionadosManutencoesCentral" class="btn-contextual btn-contextual-excluir" title="Excluir selecionados">🗑 Excluir</button>
         <?php endif; ?>
         <button type="button" id="btnFecharContextualManutencoesCentral" class="btn-contextual-fechar" title="Cancelar seleção">×</button>
+    </div>
+</div>
+
+<div id="barraContextualAlarmesCentral" class="barra-contextual">
+    <div class="barra-contextual-info"><span id="contadorSelecionadosAlarmesCentral">0 selecionados</span></div>
+    <div class="barra-contextual-acoes">
+        <?php if ($nivel === 'admin'): ?>
+            <button type="button" id="btnExcluirSelecionadosAlarmesCentral" class="btn-contextual btn-contextual-excluir" title="Excluir selecionados">🗑 Excluir</button>
+        <?php endif; ?>
+        <button type="button" id="btnFecharContextualAlarmesCentral" class="btn-contextual-fechar" title="Cancelar seleção">×</button>
     </div>
 </div>
 

@@ -41,116 +41,19 @@ const locaisSensoresCentral = {
 
 let tabelaHistoricoSensoresCentral = null;
 let tabelaManutencoesSegurancaCentral = null;
+let tabelaAlarmesCentral = null;
 let imagensManutencoesSegurancaCentral = [];
-
-const configEdicaoManutencoesSegurancaCentral = {
-    tabela: "#tabelaManutencoesSegurancaCentral",
-    salvar: "php/editar_manutencao_central.php",
-    colunas: {
-        data: { tipo: "date" },
-        local: { tipo: "texto" },
-        manutencao: { tipo: "texto" },
-        tecnico: { tipo: "texto" },
-        obs: { tipo: "texto" }
-    }
-};
-
-const configModalManutencaoSegurancaCentral = {
-    titulo: "Nova manutenção da Central de incêndio",
-    campos: [
-        { id: "data", tipo: "date", nome: "data", label: "", required: true, value: new Date().toISOString().slice(0, 10) },
-        { id: "local", tipo: "select", nome: "local", label: "", required: true, placeholder: "Selecione o local", opcoes: [...new Set(Object.values(locaisSensoresCentral).flatMap(grupo => grupo.map(([, nome]) => nome)))].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true })) },
-        { id: "manutencao", tipo: "textarea", nome: "manutencao", label: "", required: true, placeholder: "Descreva a manutenção realizada" },
-        { id: "tecnico", tipo: "text", nome: "tecnico", label: "", required: true, placeholder: "Nome do técnico responsável" },
-        { id: "obs", tipo: "textarea", nome: "obs", label: "", placeholder: "Observações" },
-        { id: "fotoHVAC", tipo: "file", nome: "fotoHVAC", label: "Fotografias da manutenção", accept: "image/*" }
-    ],
-    salvar: async dados => {
-        const resposta = await fetch("php/salvar_manutencao_central.php", { method: "POST", body: dados, credentials: "same-origin" });
-        const resultado = await resposta.json();
-        if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Erro ao salvar manutenção.");
-        modalGatman.fechar();
-        mostrarMensagem("Manutenção da Central salva!", "success");
-        await carregarHistoricoManutencoesCentral();
-    }
-};
-
-function abrirModalManutencaoSegurancaCentral() {
-    modalGatman.abrir(configModalManutencaoSegurancaCentral);
-}
-
-async function carregarHistoricoManutencoesCentral() {
-    const container = document.getElementById("conteudoHistoricoManutencoes");
-    if (!container) return;
-    container.innerHTML = "Carregando manutenções...";
-    try {
-        const resposta = await fetch("php/historico_manutencoes_central.php", { credentials: "same-origin" });
-        const resultado = await resposta.json();
-        if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Erro ao carregar manutenções.");
-        const dados = (resultado.dados || []).map(item => ({
-            ...item,
-            data: String(item.data || "").slice(0, 10),
-            manutencao: item.manutencao || "",
-            tecnico: item.tecnico || "",
-            usuario: item.usuario || "",
-            obs: item.obs || "",
-            imagem: item.imagem || ""
-        }));
-        imagensManutencoesSegurancaCentral = dados.filter(item => item.imagem);
-        const linhas = dados.map(item => {
-            const indice = imagensManutencoesSegurancaCentral.findIndex(imagem => String(imagem.id) === String(item.id));
-            return `<tr data-id="${Number(item.id)}">
-                <td class="editavel" data-coluna="data">${item.data ? escaparHTMLSensoresCentral(item.data.split("-").reverse().join("/")) : "—"}</td>
-                <td class="editavel" data-coluna="local">${escaparHTMLSensoresCentral(item.local || "—")}</td>
-                <td class="editavel" data-coluna="manutencao">${escaparHTMLSensoresCentral(item.manutencao || "—")}</td>
-                <td class="editavel" data-coluna="tecnico">${escaparHTMLSensoresCentral(item.tecnico || "—")}</td>
-                <td>${escaparHTMLSensoresCentral(item.usuario || "—")}</td>
-                <td class="editavel" data-coluna="obs">${escaparHTMLSensoresCentral(item.obs || "—")}</td>
-                <td class="coluna-anexo">${item.imagem
-                    ? `<img src="${escaparHTMLSensoresCentral(item.imagem)}" class="thumb-img" alt="Anexo da manutenção" onclick="abrirGaleriaManutencoesSegurancaCentral(${indice})">`
-                    : nivelAcesso === "admin" ? `<button type="button" class="btn-adicionar-foto" title="Adicionar foto" onclick="substituirFotoManutencaoSegurancaCentral(${Number(item.id)})"><i class="fa-solid fa-camera"></i></button>` : `<span class="sem-anexo">Sem anexo</span>`}</td>
-            </tr>`;
-        }).join("");
-        container.innerHTML = `<div class="card-conteudo">
-            <div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaManutencoesSegurancaCentral" placeholder="Pesquisar..." aria-label="Pesquisar manutenções"></div><div class="acoes-tabela" id="acoesManutencoesSegurancaCentral"></div></div>
-            <div id="filtrosManutencoesSegurancaCentral" class="filtros-gatman"></div>
-            <div class="tabela-container"><table id="tabelaManutencoesSegurancaCentral" class="tabela-gatman" data-titulo="Manutenções da Central de incêndio">
-                <thead><tr><th>Data</th><th>Local</th><th>Manutenção</th><th>Técnico</th><th>Usuário</th><th>Observações</th><th>Anexos</th></tr></thead><tbody>${linhas}</tbody>
-            </table></div></div>`;
-        tabelaManutencoesSegurancaCentral = tabelaGatman.iniciar({
-            tabela: "#tabelaManutencoesSegurancaCentral", barraBotoes: "#acoesManutencoesSegurancaCentral", busca: "#buscaManutencoesSegurancaCentral",
-            titulo: "Manutenções da Central de incêndio", orientacao: "portrait",
-            filtros: { container: "#filtrosManutencoesSegurancaCentral", colunas: { periodo: 0, intervalo: 0, mes: 0, ano: 0, local: 1, usuario: 4, anexo: 6 } }
-        });
-        dataGrid.init(configEdicaoManutencoesSegurancaCentral);
-        selecaoTabela.init({
-            tabela: "#tabelaManutencoesSegurancaCentral", barraContextual: "#barraContextualManutencoesCentral",
-            contador: "#contadorSelecionadosManutencoesCentral", botaoExcluir: "#btnExcluirSelecionadosManutencoesCentral", botaoFechar: "#btnFecharContextualManutencoesCentral",
-            excluir: ids => excluirRegistros({ ids, url: "php/excluir_manutencoes_central.php", mensagem: "manutenções da Central", recarregar: carregarHistoricoManutencoesCentral })
-        });
-    } catch (erro) {
-        console.error("Erro ao carregar manutenções da Central:", erro);
-        container.innerHTML = `<p class="mensagem-erro">${escaparHTMLSensoresCentral(erro.message || "Erro ao carregar manutenções.")}</p>`;
-    }
-}
-
-function substituirFotoManutencaoSegurancaCentral(id) {
-    criarAcoesGaleriaGatman({ admin: nivelAcesso === "admin", prefixo: "central-incendio", substituir: "php/substituir_foto_manutencao_central.php", excluir: "php/excluir_foto_manutencao_central.php", atualizar: carregarHistoricoManutencoesCentral })
-        .onSubstituir({ id, imagem: null });
-}
-
-function abrirGaleriaManutencoesSegurancaCentral(indice) {
-    abrirGaleriaGatman(imagensManutencoesSegurancaCentral, indice, {
-        admin: nivelAcesso === "admin",
-        ...criarAcoesGaleriaGatman({ admin: nivelAcesso === "admin", prefixo: "central-incendio", substituir: "php/substituir_foto_manutencao_central.php", excluir: "php/excluir_foto_manutencao_central.php", atualizar: carregarHistoricoManutencoesCentral })
-    });
-}
 
 function escaparHTMLSensoresCentral(valor) {
     return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
     })[caractere]);
 }
+
+
+// =====================================================
+// 1ª ABA — SENSORES
+// =====================================================
 
 function abrirModalInspecaoSensoresCentral() {
     if (document.getElementById("modalInspecaoSensoresCentral")) return;
@@ -361,11 +264,42 @@ async function carregarHistoricoSensores() {
                     customize: win => {
                         const doc = win.document;
                         const style = doc.createElement("style");
-                        style.textContent = `@page{size:A4 landscape;margin:8mm}body{font-family:Arial,sans-serif;font-size:8px}table{width:100%!important;border-collapse:collapse!important}th,td{border:1px solid #888;padding:4px!important;font-size:8px!important}th{background:#e8f2ec!important;color:#111!important}`;
+                        style.textContent = `
+                            @page { size: A4 portrait; margin: 8mm 6mm; }
+                            body { font-family: Arial, sans-serif; font-size: 7px; color: #222; margin: 0; }
+                            .cabecalho-gatman { width: 100%; margin-bottom: 12px; }
+                            .cabecalho-topo { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
+                            .logo-gatman img { width: 48px; height: 48px; object-fit: contain; background: #000; border-radius: 50%; }
+                            .identificacao h1 { font-size: 18px; margin: 0 0 3px; text-align: left; }
+                            .identificacao h2 { font-size: 12px; margin: 0 0 3px; }
+                            .identificacao p { font-size: 9px; margin: 0; color: #555; }
+                            .cabecalho-info { display: flex; justify-content: space-between; font-size: 8px; color: #555; padding: 5px 0; border-top: 1px solid #999; border-bottom: 2px solid #222; }
+                            table { width: 100% !important; border-collapse: collapse !important; table-layout: fixed !important; }
+                            thead { display: table-header-group; }
+                            th, td { border: 1px solid #888 !important; padding: 3px !important; font-size: 6px !important; white-space: normal !important; overflow-wrap: anywhere !important; vertical-align: middle !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                            th { background: #e8f2ec !important; color: #111 !important; }
+                        `;
                         doc.head.appendChild(style);
-                        const heading = doc.createElement("h2");
-                        heading.textContent = "GatMan — Inspeções de sensores";
-                        doc.body.prepend(heading);
+                        const tituloPadrao = doc.querySelector("h1");
+                        if (tituloPadrao) tituloPadrao.remove();
+
+                        const cabecalho = doc.createElement("div");
+                        cabecalho.className = "cabecalho-gatman";
+                        cabecalho.innerHTML = `
+                            <div class="cabecalho-topo">
+                                <div class="logo-gatman"><img src="${new URL("favicon.gif", window.location.href).href}" alt="Logo do GatMan"></div>
+                                <div class="identificacao">
+                                    <h1>GatMan</h1>
+                                    <h2>Inspeções de sensores</h2>
+                                    <p>GAT Rossio · Manutenção</p>
+                                </div>
+                            </div>
+                            <div class="cabecalho-info">
+                                <span>Gerado em: ${new Date().toLocaleString("pt-PT")}</span>
+                                <span>Documento interno</span>
+                            </div>`;
+                        const tabela = doc.querySelector("table");
+                        if (tabela) tabela.parentNode.insertBefore(cabecalho, tabela);
                     }
                 },
                 {
@@ -431,6 +365,238 @@ function inicializarSelecaoColunaSensores(meses) {
     });
 }
 
+
+// =====================================================
+// 2ª ABA — BOTOEIRAS (reservada; ainda sem conteúdo)
+// =====================================================
+
+// =====================================================
+// 3ª ABA — MANUTENÇÕES
+// =====================================================
+
+const configEdicaoManutencoesSegurancaCentral = {
+    tabela: "#tabelaManutencoesSegurancaCentral",
+    salvar: "php/editar_manutencao_central.php",
+    colunas: {
+        data: { tipo: "date" },
+        local: { tipo: "texto" },
+        manutencao: { tipo: "texto" },
+        tecnico: { tipo: "texto" },
+        obs: { tipo: "texto" }
+    }
+};
+
+const configModalManutencaoSegurancaCentral = {
+    titulo: "Nova manutenção da Central de incêndio",
+    campos: [
+        { id: "data", tipo: "date", nome: "data", label: "", required: true, value: new Date().toISOString().slice(0, 10) },
+        { id: "local", tipo: "select", nome: "local", label: "", required: true, placeholder: "Selecione o local", opcoes: [...new Set(Object.values(locaisSensoresCentral).flatMap(grupo => grupo.map(([, nome]) => nome)))].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true })) },
+        { id: "manutencao", tipo: "textarea", nome: "manutencao", label: "", required: true, placeholder: "Descreva a manutenção realizada" },
+        { id: "tecnico", tipo: "text", nome: "tecnico", label: "", required: true, placeholder: "Nome do técnico responsável" },
+        { id: "obs", tipo: "textarea", nome: "obs", label: "", placeholder: "Observações" },
+        { id: "fotoHVAC", tipo: "file", nome: "fotoHVAC", label: "Fotografias da manutenção", accept: "image/*" }
+    ],
+    salvar: async dados => {
+        const resposta = await fetch("php/salvar_manutencao_central.php", { method: "POST", body: dados, credentials: "same-origin" });
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Erro ao salvar manutenção.");
+        modalGatman.fechar();
+        mostrarMensagem("Manutenção da Central salva!", "success");
+        await carregarHistoricoManutencoesCentral();
+    }
+};
+
+function abrirModalManutencaoSegurancaCentral() {
+    modalGatman.abrir(configModalManutencaoSegurancaCentral);
+}
+
+async function carregarHistoricoManutencoesCentral() {
+    const container = document.getElementById("conteudoHistoricoManutencoes");
+    if (!container) return;
+    container.innerHTML = "Carregando manutenções...";
+    try {
+        const resposta = await fetch("php/historico_manutencoes_central.php", { credentials: "same-origin" });
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Erro ao carregar manutenções.");
+        const dados = (resultado.dados || []).map(item => ({
+            ...item,
+            data: String(item.data || "").slice(0, 10),
+            manutencao: item.manutencao || "",
+            tecnico: item.tecnico || "",
+            usuario: item.usuario || "",
+            obs: item.obs || "",
+            imagem: item.imagem || ""
+        }));
+        imagensManutencoesSegurancaCentral = dados.filter(item => item.imagem);
+        const linhas = dados.map(item => {
+            const indice = imagensManutencoesSegurancaCentral.findIndex(imagem => String(imagem.id) === String(item.id));
+            return `<tr data-id="${Number(item.id)}">
+                <td class="editavel" data-coluna="data">${item.data ? escaparHTMLSensoresCentral(item.data.split("-").reverse().join("/")) : "—"}</td>
+                <td class="editavel" data-coluna="local">${escaparHTMLSensoresCentral(item.local || "—")}</td>
+                <td class="editavel" data-coluna="manutencao">${escaparHTMLSensoresCentral(item.manutencao || "—")}</td>
+                <td class="editavel" data-coluna="tecnico">${escaparHTMLSensoresCentral(item.tecnico || "—")}</td>
+                <td>${escaparHTMLSensoresCentral(item.usuario || "—")}</td>
+                <td class="editavel" data-coluna="obs">${escaparHTMLSensoresCentral(item.obs || "—")}</td>
+                <td class="coluna-anexo">${item.imagem
+                    ? `<img src="${escaparHTMLSensoresCentral(item.imagem)}" class="thumb-img" alt="Anexo da manutenção" onclick="abrirGaleriaManutencoesSegurancaCentral(${indice})">`
+                    : nivelAcesso === "admin" ? `<button type="button" class="btn-adicionar-foto" title="Adicionar foto" onclick="substituirFotoManutencaoSegurancaCentral(${Number(item.id)})"><i class="fa-solid fa-camera"></i></button>` : `<span class="sem-anexo">Sem anexo</span>`}</td>
+            </tr>`;
+        }).join("");
+        container.innerHTML = `<div class="card-conteudo">
+            <div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaManutencoesSegurancaCentral" placeholder="Pesquisar..." aria-label="Pesquisar manutenções"></div><div class="acoes-tabela" id="acoesManutencoesSegurancaCentral"></div></div>
+            <div id="filtrosManutencoesSegurancaCentral" class="filtros-gatman"></div>
+            <div class="tabela-container"><table id="tabelaManutencoesSegurancaCentral" class="tabela-gatman" data-titulo="Manutenções da Central de incêndio">
+                <thead><tr><th>Data</th><th>Local</th><th>Manutenção</th><th>Técnico</th><th>Usuário</th><th>Observações</th><th>Anexos</th></tr></thead><tbody>${linhas}</tbody>
+            </table></div></div>`;
+        tabelaManutencoesSegurancaCentral = tabelaGatman.iniciar({
+            tabela: "#tabelaManutencoesSegurancaCentral", barraBotoes: "#acoesManutencoesSegurancaCentral", busca: "#buscaManutencoesSegurancaCentral",
+            titulo: "Manutenções da Central de incêndio", orientacao: "portrait",
+            filtros: { container: "#filtrosManutencoesSegurancaCentral", colunas: { periodo: 0, intervalo: 0, mes: 0, ano: 0, local: 1, usuario: 4, anexo: 6 } }
+        });
+        dataGrid.init(configEdicaoManutencoesSegurancaCentral);
+        selecaoTabela.init({
+            tabela: "#tabelaManutencoesSegurancaCentral", barraContextual: "#barraContextualManutencoesCentral",
+            contador: "#contadorSelecionadosManutencoesCentral", botaoExcluir: "#btnExcluirSelecionadosManutencoesCentral", botaoFechar: "#btnFecharContextualManutencoesCentral",
+            excluir: ids => excluirRegistros({ ids, url: "php/excluir_manutencoes_central.php", mensagem: "manutenções da Central", recarregar: carregarHistoricoManutencoesCentral })
+        });
+    } catch (erro) {
+        console.error("Erro ao carregar manutenções da Central:", erro);
+        container.innerHTML = `<p class="mensagem-erro">${escaparHTMLSensoresCentral(erro.message || "Erro ao carregar manutenções.")}</p>`;
+    }
+}
+
+function substituirFotoManutencaoSegurancaCentral(id) {
+    criarAcoesGaleriaGatman({ admin: nivelAcesso === "admin", prefixo: "central-incendio", substituir: "php/substituir_foto_manutencao_central.php", excluir: "php/excluir_foto_manutencao_central.php", atualizar: carregarHistoricoManutencoesCentral })
+        .onSubstituir({ id, imagem: null });
+}
+
+function abrirGaleriaManutencoesSegurancaCentral(indice) {
+    abrirGaleriaGatman(imagensManutencoesSegurancaCentral, indice, {
+        admin: nivelAcesso === "admin",
+        ...criarAcoesGaleriaGatman({ admin: nivelAcesso === "admin", prefixo: "central-incendio", substituir: "php/substituir_foto_manutencao_central.php", excluir: "php/excluir_foto_manutencao_central.php", atualizar: carregarHistoricoManutencoesCentral })
+    });
+}
+
+
+// =====================================================
+// 4ª ABA — CENTRAL
+// =====================================================
+
+const opcoesLocaisAlarmeCentral = [...new Map([
+    ["gat1", "Gat 1 - Geral"], ["gat2", "Gat 2 - Geral"],
+    ["corredores", "Corredores"], ["elevador", "Elevador"], ["escada", "Escada principal"],
+    ["escada_emergencia", "Escada emergência"], ["elevador_gat2", "Elevador - Gat 2"],
+    ["garagem", "Garagem - Malagata/Gat 2"], ["1andar", "1º andar"],
+    ["terraco", "Terraço"], ["corredor_gat2", "Corredor - Gat 2"],
+    ["terraco_gat2", "Terraço - Gat 2"], ["escada_emergencia_gat2", "Escada emergência Gat 2"],
+    ["2andar", "2º andar"], ["3andar", "3º andar"], ["armazem", "Armazém"],
+    ["4andar", "4º andar"], ["5andar", "5º andar"], ["6andar", "6º andar"],
+    ...Object.values(locaisSensoresCentral).flatMap(grupo => grupo.map(([id, nome]) => [id, nome]))
+]).entries()].map(([value, label]) => ({ value, label }));
+
+const configEdicaoAlarmesCentral = {
+    tabela: "#tabelaAlarmesCentral",
+    salvar: "php/editar_alarmes_inline.php",
+    colunas: {
+        central: { tipo: "select", opcoes: ["Gat 1", "Gat 2"] },
+        tipo: { tipo: "select", opcoes: ["Fogo", "Avaria"] },
+        data: { tipo: "date" },
+        local: { tipo: "select", opcoes: [...new Set(opcoesLocaisAlarmeCentral.map(opcao => opcao.label))] },
+        medida: { tipo: "texto" },
+        observacoes: { tipo: "texto" },
+        usuario: { tipo: "texto" }
+    }
+};
+
+const camposModalAlarmeCentral = [
+    { id: "central", nome: "central", label: "", tipo: "select", required: true, placeholder: "Central", opcoes: [{ value: "gat1", label: "Gat 1" }, { value: "gat2", label: "Gat 2" }] },
+    { id: "tipo", nome: "tipo", label: "", tipo: "select", required: true, placeholder: "Tipo de alarme", opcoes: [{ value: "avaria", label: "Avaria" }, { value: "fogo", label: "Fogo" }] },
+    { id: "local", nome: "local", label: "", tipo: "select", required: true, placeholder: "Local", opcoes: opcoesLocaisAlarmeCentral },
+    { id: "data", nome: "data", label: "", tipo: "date", required: true, value: new Date().toISOString().slice(0, 10), placeholder: "Data" },
+    { id: "medida", nome: "medida", label: "", tipo: "text", required: true, placeholder: "Medida tomada" },
+    { id: "observacoes", nome: "observacoes", label: "", tipo: "textarea", placeholder: "Observações" },
+    { id: "usuario", nome: "usuario", label: "", tipo: "text", required: true, value: nomeUsuario || "", placeholder: "Feito por" }
+];
+
+function abrirModalAlarmeCentral(registro = null) {
+    const campos = camposModalAlarmeCentral.map(campo => ({
+        ...campo,
+        value: registro ? (registro[campo.nome] ?? "") : (campo.id === "data" ? new Date().toISOString().slice(0, 10) : campo.id === "usuario" ? (nomeUsuario || "") : "")
+    }));
+    modalGatman.abrir({
+        titulo: registro ? "Editar registro da Central" : "Novo registro da Central",
+        campos,
+        salvar: async dados => {
+            if (registro) dados.id = registro.id;
+            const resposta = await fetch("php/salvar_alarme.php", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dados), credentials: "same-origin"
+            });
+            const resultado = await resposta.json();
+            if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Não foi possível salvar o registro.");
+            modalGatman.fechar();
+            mostrarMensagem("Registro da Central salvo.", "success");
+            await carregarHistoricoCentral();
+        }
+    });
+}
+
+async function carregarHistoricoCentral() {
+    const container = document.getElementById("conteudoHistoricoCentral");
+    if (!container) return;
+    if (tabelaAlarmesCentral) {
+        tabelaAlarmesCentral.destroy();
+        tabelaAlarmesCentral = null;
+    }
+    container.innerHTML = "Carregando registros...";
+    try {
+        const resposta = await fetch("php/listar_alarmes.php", { credentials: "same-origin" });
+        if (!resposta.ok) throw new Error("Não foi possível carregar os registros.");
+        const registros = await resposta.json();
+        const traduzirLocal = valor => opcoesLocaisAlarmeCentral.find(opcao => opcao.value === valor)?.label || valor || "—";
+        const linhas = registros.map(registro => `<tr data-id="${Number(registro.id)}">
+            <td class="editavel" data-coluna="central">${escaparHTMLSensoresCentral(registro.central === "gat2" ? "Gat 2" : registro.central === "gat1" ? "Gat 1" : "")}</td>
+            <td class="editavel" data-coluna="tipo">${escaparHTMLSensoresCentral(registro.tipo === "fogo" ? "Fogo" : registro.tipo === "avaria" ? "Avaria" : "")}</td>
+            <td class="editavel" data-coluna="data">${escaparHTMLSensoresCentral(registro.data ? String(registro.data).split("-").reverse().join("/") : "")}</td>
+            <td class="editavel" data-coluna="local">${escaparHTMLSensoresCentral(registro.local ? traduzirLocal(registro.local) : "")}</td>
+            <td class="editavel" data-coluna="medida">${escaparHTMLSensoresCentral(registro.medida || "")}</td>
+            <td class="editavel" data-coluna="observacoes">${escaparHTMLSensoresCentral(registro.observacoes || "")}</td>
+            <td class="editavel" data-coluna="usuario">${escaparHTMLSensoresCentral(registro.usuario || "")}</td>
+        </tr>`).join("");
+        container.innerHTML = `<div class="card-conteudo">
+            <div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaAlarmesCentral" placeholder="Pesquisar..." aria-label="Pesquisar registros da Central"></div><div class="acoes-tabela" id="acoesAlarmesCentral"></div></div>
+            <div id="filtrosAlarmesCentral" class="filtros-gatman"></div>
+            <div class="tabela-container"><table id="tabelaAlarmesCentral" class="tabela-gatman" data-titulo="Registros da Central de incêndio">
+                <thead><tr><th>Central</th><th>Tipo</th><th>Data</th><th>Local</th><th>Medida tomada</th><th>Observações</th><th>Feito por</th></tr></thead><tbody>${linhas}</tbody>
+            </table></div></div>`;
+        tabelaAlarmesCentral = tabelaGatman.iniciar({
+            tabela: "#tabelaAlarmesCentral",
+            barraBotoes: "#acoesAlarmesCentral",
+            busca: "#buscaAlarmesCentral",
+            titulo: "Registros da Central de incêndio",
+            orientacao: "portrait",
+            filtros: {
+                container: "#filtrosAlarmesCentral",
+                colunas: { central: 0, tipo: 1, local: 3, mes: 2, ano: 2, usuario: 6 }
+            }
+        });
+        dataGrid.init(configEdicaoAlarmesCentral);
+        selecaoTabela.init({
+            tabela: "#tabelaAlarmesCentral",
+            barraContextual: "#barraContextualAlarmesCentral",
+            contador: "#contadorSelecionadosAlarmesCentral",
+            botaoExcluir: "#btnExcluirSelecionadosAlarmesCentral",
+            botaoFechar: "#btnFecharContextualAlarmesCentral",
+            excluir: ids => excluirRegistros({ ids, url: "php/excluir_alarmes.php", mensagem: "registros da Central", recarregar: carregarHistoricoCentral })
+        });
+    } catch (erro) {
+        console.error("Erro ao carregar registros da Central:", erro);
+        container.innerHTML = `<p class="mensagem-erro">${escaparHTMLSensoresCentral(erro.message || "Erro ao carregar registros.")}</p>`;
+    }
+}
+window.carregarHistoricoCentral = carregarHistoricoCentral;
+
+
 const configBreadcrumbSegurancaCentral = {
     container: ".breadcrumb-gatman",
     inicioUrl: "manutencoes.php",
@@ -477,7 +643,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const carregadores = {
                 sensores: carregarHistoricoSensores,
                 central: window.carregarHistoricoCentral,
-                botoeiras: window.carregarHistoricoBotoeiras,
+                botoeiras: () => {},
                 manutencoes: carregarHistoricoManutencoesCentral
             };
             if (typeof carregadores[id] === "function") carregadores[id]();
@@ -489,7 +655,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? abrirModalInspecaoSensoresCentral
                 : id === "manutencoes"
                     ? abrirModalManutencaoSegurancaCentral
-                    : null;
+                    : id === "central" ? () => abrirModalAlarmeCentral() : null;
         }
     });
 

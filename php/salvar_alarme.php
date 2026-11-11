@@ -87,13 +87,11 @@ if ($id == '') {
         }
 
         /* Verifica se algum registro foi alterado */
-        if ($stmt->rowCount() > 0) {
-            $response['success'] = true;
-            $response['message'] = "Registro atualizado.";
-        } else {
-            $response['success'] = false;
-            $response['message'] = "Nenhum registo foi alterado.";
-        }
+        // UPDATE também é sucesso quando o formulário foi salvo sem alterações.
+        $response['success'] = true;
+        $response['message'] = $stmt->rowCount() > 0
+            ? "Registro atualizado."
+            : "Nenhuma alteração necessária.";
 
         if ($stmt->rowCount() > 0){ //Caso usuário entre e não edite nada.
         registrarLog(
@@ -107,7 +105,10 @@ if ($id == '') {
         }
         
     } catch (PDOException $e) {
-        $response['error'] = 'Erro no banco de dados: ' . $e->getMessage();
+        $response = [
+            'success' => false,
+            'message' => 'Erro no banco de dados: ' . $e->getMessage()
+        ];
     } catch (Exception $e) {
             echo json_encode([
             "success" => false, 

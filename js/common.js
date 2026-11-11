@@ -469,7 +469,7 @@ function menuNav() {
                     <li><a href="sensor_incendio.php"><i class="fa-solid fa-bell"></i>Synclore - Manutenção de sensores de incêndio</a></li>
                     <li><a href="elevadores.php"><i class="fa-solid fa-elevator"></i>Enor - Manutenção de elevadores</a></li>
                     <li><a href="pragas.php"><i class="fa-solid fa-bug"></i>Prev & control - Controle de pragas</a></li>
-                    <li><a href="extintores.php"><i class="fa-solid fa-fire-extinguisher"></i>100 Fogo - Inspeção de extintores</a></li>
+                    <li><a href="seguranca_extintores.php"><i class="fa-solid fa-fire-extinguisher"></i>Extintores</a></li>
                     <li><a href="maquinas.php"><i class="fa-solid fa-gears"></i>Inspeção de máquinas</a></li>
                     <li><a href="seguranca.php"><i class="fa-solid fa-shield-halved"></i>Segurança</a></li>
                 </ul>
@@ -651,7 +651,7 @@ function mobileNav() {
     }
 
     // Detecta se a página atual é uma das de apontamentos
-    const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php"];
+    const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php"];
     const isApontamentoActive = apontPages.some(p => pathname.includes(p));
 
     nav.innerHTML = `
@@ -677,7 +677,7 @@ function mobileNav() {
             <a href="sensor_incendio.php" class="${isActive("sensor_incendio.php")}">Sensores</a>
             <a href="elevadores.php" class="${isActive("elevadores.php")}">Elevadores</a>
             <a href="pragas.php" class="${isActive("pragas.php")}">Pragas</a>
-            <a href="extintores.php" class="${isActive("extintores.php")}">Extintores</a>
+            <a href="seguranca_extintores.php" class="${isActive("seguranca_extintores.php")}">Extintores</a>
             <a href="maquinas.php" class="${isActive("maquinas.php")}">Máquinas</a>
             <a href="seguranca.php" class="${isActive("seguranca.php")}">Segurança</a>
         </div>
@@ -711,7 +711,7 @@ document.addEventListener("DOMContentLoaded", () => {
             apontMenu.classList.remove("show");
             // se não for página de apontamento, remove ativo também
             const pathname = window.location.pathname;
-            const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php"];
+            const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php"];
             const isApontamentoActive = apontPages.some(p => pathname.includes(p));
             if (!isApontamentoActive) {
             apontBtn.classList.remove("active");
@@ -1240,6 +1240,9 @@ const dataGrid = {
     // Seletor da tabela atual
     selector: null,
 
+    // Evita registrar um listener global de desfazer a cada troca/recarga de tabela
+    undoListenerInstalled: false,
+
     isSaving: false,
 
     init(config) {
@@ -1285,7 +1288,8 @@ const dataGrid = {
         // CTRL + Z GLOBAL
         // =================================================
 
-        document.addEventListener("keydown", e => {
+        if (!this.undoListenerInstalled) {
+            document.addEventListener("keydown", e => {
 
             if (
                 e.ctrlKey &&
@@ -1298,7 +1302,9 @@ const dataGrid = {
 
             }
 
-        });
+            });
+            this.undoListenerInstalled = true;
+        }
 
     },
 
@@ -2025,6 +2031,8 @@ const tabelaGatman = {
                                 width: 48px;
                                 height: 48px;
                                 object-fit: contain;
+                                background: #000;
+                                border-radius: 50%;
                             }
 
                             .identificacao h1 {
@@ -3318,6 +3326,9 @@ const filtrosGatman = {
         mes: "filtroMesGatman",
         ano: "filtroAnoGatman",
         tipo: "filtroTipoGatman",
+        pressao: "filtroPressaoGatman",
+        feito_por: "filtroFeitoPorGatman",
+        central: "filtroCentralGatman",
         local: "filtroLocalGatman",
         manutencao: "filtroManutencaoGatman",
         usuario: "filtroUsuarioGatman",
@@ -3476,6 +3487,9 @@ const filtrosGatman = {
             mes: "Mês",
             ano: "Ano",
             tipo: "Tipo",
+            pressao: "Pressão",
+            feito_por: "Feito por",
+            central: "Central",
             local: "Local",
             manutencao: "Manutenção",
             usuario: "Usuário",
@@ -3701,6 +3715,9 @@ const filtrosGatman = {
 
         const tiposDinamicos = [
             "tipo",
+            "pressao",
+            "feito_por",
+            "central",
             "local",
             "usuario",
             "status",
