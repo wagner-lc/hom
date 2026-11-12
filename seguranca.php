@@ -181,25 +181,8 @@ $totalPendencias = '--';
 
                     <div class="seguranca-card-detalhes">
 
-                        <div class="seguranca-card-dado">
-
-                            <span>Último registro</span>
-
-                            <strong>
-                                <?= htmlspecialchars($seguranca['central']['ultimo_registro']) ?>
-                            </strong>
-
-                        </div>
-
-                        <div class="seguranca-card-dado">
-
-                            <span>Última manutenção</span>
-
-                            <strong>
-                                <?= htmlspecialchars($seguranca['central']['ultima_manutencao']) ?>
-                            </strong>
-
-                        </div>
+                        <div class="seguranca-resumo" data-resumo="central-inspecao"></div>
+                        <div class="seguranca-resumo" data-resumo="central-manutencao"></div>
 
                     </div>
 
@@ -254,25 +237,8 @@ $totalPendencias = '--';
 
                     <div class="seguranca-card-detalhes">
 
-                        <div class="seguranca-card-dado">
-
-                            <span>Último registro</span>
-
-                            <strong>
-                                <?= htmlspecialchars($seguranca['extintores']['ultimo_registro']) ?>
-                            </strong>
-
-                        </div>
-
-                        <div class="seguranca-card-dado">
-
-                            <span>Última manutenção</span>
-
-                            <strong>
-                                <?= htmlspecialchars($seguranca['extintores']['ultima_manutencao']) ?>
-                            </strong>
-
-                        </div>
+                        <div class="seguranca-resumo" data-resumo="extintores-inspecao"></div>
+                        <div class="seguranca-resumo" data-resumo="extintores-manutencao"></div>
 
                     </div>
 
@@ -326,25 +292,8 @@ $totalPendencias = '--';
 
                     <div class="seguranca-card-detalhes">
 
-                        <div class="seguranca-card-dado">
-
-                            <span>Última inspeção</span>
-
-                            <strong>
-                                <?= htmlspecialchars($seguranca['protecao']['ultima_inspecao']) ?>
-                            </strong>
-
-                        </div>
-
-                        <div class="seguranca-card-dado">
-
-                            <span>Itens com problemas</span>
-
-                            <strong>
-                                <?= htmlspecialchars($seguranca['protecao']['itens_ruins']) ?>
-                            </strong>
-
-                        </div>
+                        <div class="seguranca-resumo" data-resumo="protecao-inspecao"></div>
+                        <div class="seguranca-resumo" data-resumo="protecao-manutencao"></div>
 
                     </div>
 
@@ -390,6 +339,7 @@ $totalPendencias = '--';
 
     <script src="js/common.js"></script>
     <script src="js/seguranca.js"></script>
+    <script src="js/seguranca_dashboard.js"></script>
     <script src="js/config.js" defer></script>
 
 

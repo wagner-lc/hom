@@ -26,12 +26,11 @@ $nome = $_SESSION['usuario_nome'] ?? '';
         <div class="cabecalho-pagina">
             <div class="titulo-pagina">
                 <i class="fa-solid fa-shield-halved icone-slide"></i>
-                <div class="titulo-pagina-texto"><h2>Proteção e emergência</h2><p>Inventário, inspeções e manutenções por edifício e andar.</p></div>
+                <div class="titulo-pagina-texto"><h2>Proteção e emergência</h2><p>Históricos de inspeção e manutenção dos equipamentos.</p></div>
             </div>
-            <div class="barra-acoes"><?php if ($nivel === 'admin'): ?><button type="button" class="btn-novo" id="btnNovo"><span>＋</span> Nova inspeção</button><?php endif; ?></div>
+            <div class="barra-acoes barra-acoes-protecao"><?php if ($nivel === 'admin'): ?><button type="button" class="btn-novo" id="btnNovo" hidden><span>＋</span> Novo</button><?php endif; ?></div>
         </div>
         <div id="seletorProtecaoEmergencia"></div>
-        <section id="paginaEquipamentosProtecao"><div id="conteudoEquipamentosProtecao"></div></section>
         <section id="paginaInspecoesProtecao" hidden><div id="conteudoInspecoesProtecao"></div></section>
         <section id="paginaManutencoesProtecao" hidden><div id="conteudoManutencoesProtecao"></div></section>
     </section>

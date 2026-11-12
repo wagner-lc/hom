@@ -1,8 +1,8 @@
 let registrosProtecaoEmergencia = [];
-let tabelaEquipamentosProtecao = null;
 let tabelaInspecoesProtecao = null;
 let tabelaManutencoesProtecao = null;
-let abaProtecaoAtiva = "equipamentos";
+let imagensManutencoesProtecao = [];
+let abaProtecaoAtiva = "inspecoes";
 
 function escaparProtecao(valor) {
     return String(valor ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]);
@@ -16,7 +16,7 @@ function listarEquipamentosProtecao() {
         const andar = andares[partes[1]] || partes[1];
         return Object.entries(setores).flatMap(([setor, itens]) => itens.map((nome, indice) => {
             const texto = nome.toLocaleLowerCase("pt-BR");
-            const tipo = texto.includes("porta") ? "Porta" : texto.includes("coluna") || texto.includes("válvula") ? "Coluna seca" : texto.includes("mangueira") ? "Mangueira" : texto.includes("luz") || texto.includes("placa") ? "Luz / sinalização" : "Outro";
+            const tipo = texto.includes("extração") || texto.includes("extracao") ? "Extração" : texto.includes("porta") ? "Porta" : texto.includes("coluna") || texto.includes("válvula") ? "Coluna seca" : texto.includes("mangueira") ? "Mangueira" : texto.includes("luz") || texto.includes("placa") ? "Luz / sinalização" : "Outro";
             return { codigo: `${chaveAndar}-${setor}-${String(indice + 1).padStart(2, "0")}`, edificio, andar, setor, item: nome, tipo };
         }));
     });
@@ -29,33 +29,16 @@ const opcoesEquipamentosProtecao = equipamentosProtecao.map(item => ({
 }));
 
 const configuracaoFiltrosProtecao = {
-    equipamentos: [{ tipo: "edificio", coluna: 0 }, { tipo: "andar", coluna: 1 }, { tipo: "tipo", coluna: 4 }, { tipo: "status", coluna: 6 }],
     inspecoes: [{ tipo: "periodo", coluna: 0 }, { tipo: "mes", coluna: 0 }, { tipo: "ano", coluna: 0 }, { tipo: "edificio", coluna: 1 }, { tipo: "andar", coluna: 2 }, { tipo: "status", coluna: 5 }],
-    manutencoes: [{ tipo: "periodo", coluna: 0 }, { tipo: "mes", coluna: 0 }, { tipo: "ano", coluna: 0 }, { tipo: "edificio", coluna: 1 }, { tipo: "andar", coluna: 2 }]
+    manutencoes: [{ tipo: "periodo", coluna: 0 }, { tipo: "mes", coluna: 0 }, { tipo: "ano", coluna: 0 }, { tipo: "edificio", coluna: 1 }, { tipo: "andar", coluna: 2 }, { tipo: "usuario", coluna: 8 }, { tipo: "anexo", coluna: 9 }]
 };
 
 function ativarFiltrosProtecao(aba) {
-    const tabela = { equipamentos: tabelaEquipamentosProtecao, inspecoes: tabelaInspecoesProtecao, manutencoes: tabelaManutencoesProtecao }[aba];
-    const container = { equipamentos: "#filtrosEquipamentosProtecao", inspecoes: "#filtrosInspecoesProtecao", manutencoes: "#filtrosManutencoesProtecao" }[aba];
-    if (tabela && document.querySelector(container)) filtrosGatman.iniciar({ container, tabela, filtros: configuracaoFiltrosProtecao[aba] });
-}
-
-function obterUltimaInspecaoProtecao() {
-    const ultimas = new Map();
-    registrosProtecaoEmergencia.filter(item => item.tipo_registro === "inspecao").forEach(item => {
-        const atual = ultimas.get(item.equipamento_codigo);
-        if (!atual || `${item.data}-${item.id}` > `${atual.data}-${atual.id}`) ultimas.set(item.equipamento_codigo, item);
-    });
-    return ultimas;
-}
-
-function obterUltimaManutencaoProtecao() {
-    const ultimas = new Map();
-    registrosProtecaoEmergencia.filter(item => item.tipo_registro === "manutencao").forEach(item => {
-        const atual = ultimas.get(item.equipamento_codigo);
-        if (!atual || `${item.data}-${item.id}` > `${atual.data}-${atual.id}`) ultimas.set(item.equipamento_codigo, item);
-    });
-    return ultimas;
+    const tabela = { inspecoes: tabelaInspecoesProtecao, manutencoes: tabelaManutencoesProtecao }[aba];
+    const container = { inspecoes: "#filtrosInspecoesProtecao", manutencoes: "#filtrosManutencoesProtecao" }[aba];
+    if (!tabela || !container || !document.querySelector(container)) return;
+    filtrosGatman.iniciar({ container, tabela, filtros: configuracaoFiltrosProtecao[aba] });
+    filtrosGatman.aberto = false;
 }
 
 function formatarDataProtecao(valor) {
@@ -64,31 +47,8 @@ function formatarDataProtecao(valor) {
     return /^\d{4}-\d{2}-\d{2}$/.test(texto) ? texto.split("-").reverse().join("/") : texto;
 }
 
-function statusProtecao(rotulo) {
-    const status = { bom: "Bom", ruim: "Problema", atencao: "Atenção" }[rotulo] || "Sem inspeção";
-    const classe = { Bom: "status-bom", Problema: "status-ruim", Atenção: "status-atencao", "Sem inspeção": "" }[status];
-    return `<span class="${classe}">${status}</span>`;
-}
-
 function destruirTabelaProtecao(tabela) {
     if (tabela) tabela.destroy();
-}
-
-function renderizarEquipamentosProtecao() {
-    destruirTabelaProtecao(tabelaEquipamentosProtecao);
-    const ultimas = obterUltimaInspecaoProtecao();
-    const ultimasManutencoes = obterUltimaManutencaoProtecao();
-    const linhas = equipamentosProtecao.map(equipamento => {
-        const ultima = ultimas.get(equipamento.codigo);
-        const ultimaManutencao = ultimasManutencoes.get(equipamento.codigo);
-        return `<tr><td>${escaparProtecao(equipamento.edificio)}</td><td>${escaparProtecao(equipamento.andar)}</td><td>${escaparProtecao(equipamento.setor)}</td><td>${escaparProtecao(equipamento.item)}</td><td>${escaparProtecao(equipamento.tipo)}</td><td>${ultima ? escaparProtecao(formatarDataProtecao(ultima.data)) : "—"}</td><td>${statusProtecao(ultima?.status)}</td><td>${ultimaManutencao ? escaparProtecao(formatarDataProtecao(ultimaManutencao.data)) : "—"}</td><td>${escaparProtecao(ultima?.observacoes || "—")}</td></tr>`;
-    }).join("");
-    document.getElementById("conteudoEquipamentosProtecao").innerHTML = `<div class="card-conteudo"><div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaEquipamentosProtecao" placeholder="Pesquisar equipamento..."></div><div class="acoes-tabela" id="acoesEquipamentosProtecao"></div></div><div id="filtrosEquipamentosProtecao" class="filtros-gatman"></div><div class="tabela-container"><table id="tabelaEquipamentosProtecao" class="tabela-gatman" data-titulo="Equipamentos de proteção e emergência"><thead><tr><th>Edifício</th><th>Andar</th><th>Setor</th><th>Equipamento</th><th>Tipo</th><th>Última inspeção</th><th>Estado</th><th>Última manutenção</th><th>Observações</th></tr></thead><tbody>${linhas}</tbody></table></div></div>`;
-    tabelaEquipamentosProtecao = tabelaGatman.iniciar({
-        tabela: "#tabelaEquipamentosProtecao", barraBotoes: "#acoesEquipamentosProtecao", busca: "#buscaEquipamentosProtecao",
-        titulo: "Equipamentos de proteção e emergência", orientacao: "portrait",
-        filtros: { container: "#filtrosEquipamentosProtecao", colunas: Object.fromEntries(configuracaoFiltrosProtecao.equipamentos.map(item => [item.tipo, item.coluna])) }
-    });
 }
 
 function renderizarHistoricosProtecao() {
@@ -96,12 +56,80 @@ function renderizarHistoricosProtecao() {
     destruirTabelaProtecao(tabelaManutencoesProtecao);
     const inspecoes = registrosProtecaoEmergencia.filter(item => item.tipo_registro === "inspecao");
     const manutencoes = registrosProtecaoEmergencia.filter(item => item.tipo_registro === "manutencao");
-    const montarLinhas = itens => itens.map(item => `<tr><td>${escaparProtecao(formatarDataProtecao(item.data))}</td><td>${escaparProtecao(item.edificio)}</td><td>${escaparProtecao(item.andar)}</td><td>${escaparProtecao(item.setor)}</td><td>${escaparProtecao(item.item)}</td><td>${escaparProtecao(item.status ? ({ bom: "Bom", ruim: "Problema", atencao: "Atenção" }[item.status] || item.status) : "—")}</td><td>${escaparProtecao(item.modelo || "—")}</td><td>${escaparProtecao(item.observacoes || "—")}</td><td>${escaparProtecao(item.usuario || "—")}</td></tr>`).join("");
-    document.getElementById("conteudoInspecoesProtecao").innerHTML = `<div class="card-conteudo"><div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaInspecoesProtecao" placeholder="Pesquisar inspeções..."></div><div class="acoes-tabela" id="acoesInspecoesProtecao"></div></div><div id="filtrosInspecoesProtecao" class="filtros-gatman"></div><div class="tabela-container"><table id="tabelaInspecoesProtecao" class="tabela-gatman" data-titulo="Inspeções de proteção e emergência"><thead><tr><th>Data</th><th>Edifício</th><th>Andar</th><th>Setor</th><th>Equipamento</th><th>Estado</th><th>Modelo</th><th>Observações</th><th>Feito por</th></tr></thead><tbody>${montarLinhas(inspecoes)}</tbody></table></div></div>`;
-    document.getElementById("conteudoManutencoesProtecao").innerHTML = `<div class="card-conteudo"><div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaManutencoesProtecao" placeholder="Pesquisar manutenções..."></div><div class="acoes-tabela" id="acoesManutencoesProtecao"></div></div><div id="filtrosManutencoesProtecao" class="filtros-gatman"></div><div class="tabela-container"><table id="tabelaManutencoesProtecao" class="tabela-gatman" data-titulo="Manutenções de proteção e emergência"><thead><tr><th>Data</th><th>Edifício</th><th>Andar</th><th>Setor</th><th>Equipamento</th><th>Serviço realizado</th><th>Técnico</th><th>Observações</th><th>Feito por</th></tr></thead><tbody>${montarLinhas(manutencoes.map(item => ({ ...item, status: item.manutencao, modelo: item.tecnico })))}</tbody></table></div></div>`;
-    tabelaInspecoesProtecao = tabelaGatman.iniciar({ tabela: "#tabelaInspecoesProtecao", barraBotoes: "#acoesInspecoesProtecao", busca: "#buscaInspecoesProtecao", titulo: "Inspeções de proteção e emergência", orientacao: "portrait", filtros: { container: "#filtrosInspecoesProtecao", colunas: Object.fromEntries(configuracaoFiltrosProtecao.inspecoes.map(item => [item.tipo, item.coluna])) } });
-    tabelaManutencoesProtecao = tabelaGatman.iniciar({ tabela: "#tabelaManutencoesProtecao", barraBotoes: "#acoesManutencoesProtecao", busca: "#buscaManutencoesProtecao", titulo: "Manutenções de proteção e emergência", orientacao: "portrait", filtros: { container: "#filtrosManutencoesProtecao", colunas: Object.fromEntries(configuracaoFiltrosProtecao.manutencoes.map(item => [item.tipo, item.coluna])) } });
+    imagensManutencoesProtecao = manutencoes.filter(item => item.imagem);
+    const statusInspecao = item => ({ novo: "Novo", bom: "Bom", ruim: "Ruim", atencao: "Atenção" }[String(item.status || "").toLowerCase()] || "—");
+    const linhasInspecoes = inspecoes.map(item => `<tr>
+        <td>${escaparProtecao(formatarDataProtecao(item.data))}</td><td>${escaparProtecao(item.edificio)}</td><td>${escaparProtecao(item.andar)}</td>
+        <td>${escaparProtecao(item.setor)}</td><td>${escaparProtecao(item.item)}</td><td>${escaparProtecao(statusInspecao(item))}</td>
+        <td>${escaparProtecao(item.modelo || "—")}</td><td>${escaparProtecao(item.observacoes || "—")}</td><td>${escaparProtecao(item.usuario || "—")}</td>
+    </tr>`).join("");
+    const linhasManutencoes = manutencoes.map(item => {
+        const indiceImagem = imagensManutencoesProtecao.findIndex(imagem => String(imagem.id) === String(item.id));
+        const anexo = item.imagem ? `<img src="${escaparProtecao(item.imagem)}" class="thumb-img thumb-anexo-protecao" alt="Anexo da manutenção" title="Abrir imagem" onclick="abrirAnexoManutencaoProtecao(${indiceImagem})">` : "—";
+        return `<tr><td>${escaparProtecao(formatarDataProtecao(item.data))}</td><td>${escaparProtecao(item.edificio)}</td><td>${escaparProtecao(item.andar)}</td>
+            <td>${escaparProtecao(item.setor)}</td><td>${escaparProtecao(item.item)}</td><td>${escaparProtecao(item.manutencao || "—")}</td>
+            <td>${escaparProtecao(item.tecnico || "—")}</td><td>${escaparProtecao(item.observacoes || "—")}</td><td>${escaparProtecao(item.usuario || "—")}</td><td>${anexo}</td></tr>`;
+    }).join("");
+
+    document.getElementById("conteudoInspecoesProtecao").innerHTML = `<div class="card-conteudo"><div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaInspecoesProtecao" placeholder="Pesquisar inspeções..."></div><div class="acoes-tabela" id="acoesInspecoesProtecao"></div></div><div id="filtrosInspecoesProtecao" class="filtros-gatman"></div><div class="tabela-container"><table id="tabelaInspecoesProtecao" class="tabela-gatman" data-titulo="Inspeções de proteção e emergência"><thead><tr><th>Data</th><th>Edifício</th><th>Andar</th><th>Setor</th><th>Equipamento</th><th>Status</th><th>Modelo</th><th>Observações</th><th>Usuário</th></tr></thead><tbody>${linhasInspecoes}</tbody></table></div></div>`;
+    document.getElementById("conteudoManutencoesProtecao").innerHTML = `<div class="card-conteudo"><div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaManutencoesProtecao" placeholder="Pesquisar manutenções..."></div><div class="acoes-tabela" id="acoesManutencoesProtecao"></div></div><div id="filtrosManutencoesProtecao" class="filtros-gatman"></div><div class="tabela-container"><table id="tabelaManutencoesProtecao" class="tabela-gatman" data-titulo="Manutenções de proteção e emergência"><thead><tr><th>Data</th><th>Edifício</th><th>Andar</th><th>Setor</th><th>Equipamento</th><th>Serviço realizado</th><th>Técnico</th><th>Observações</th><th>Usuário</th><th>Anexo</th></tr></thead><tbody>${linhasManutencoes}</tbody></table></div></div>`;
+
+    const filtros = aba => Object.fromEntries(configuracaoFiltrosProtecao[aba].map(item => [item.tipo, item.coluna]));
+    tabelaInspecoesProtecao = tabelaGatman.iniciar({ tabela: "#tabelaInspecoesProtecao", barraBotoes: "#acoesInspecoesProtecao", busca: "#buscaInspecoesProtecao", titulo: "Inspeções de proteção e emergência", orientacao: "landscape", filtros: { container: "#filtrosInspecoesProtecao", colunas: filtros("inspecoes") } });
+    tabelaManutencoesProtecao = tabelaGatman.iniciar({ tabela: "#tabelaManutencoesProtecao", barraBotoes: "#acoesManutencoesProtecao", busca: "#buscaManutencoesProtecao", titulo: "Manutenções de proteção e emergência", orientacao: "landscape", filtros: { container: "#filtrosManutencoesProtecao", colunas: filtros("manutencoes") } });
     ativarFiltrosProtecao(abaProtecaoAtiva);
+}
+
+function abrirAnexoManutencaoProtecao(indice) {
+    abrirGaleriaGatman(imagensManutencoesProtecao, indice, { admin: false });
+}
+
+function iconeEquipamentoProtecao(item) {
+    const texto = `${item.item} ${item.tipo}`.toLocaleLowerCase("pt-BR");
+    if (texto.includes("luz") || texto.includes("placa")) return "fa-lightbulb";
+    if (texto.includes("extração") || texto.includes("extracao")) return "fa-wind";
+    if (texto.includes("porta")) return "fa-door-open";
+    if (texto.includes("mangueira") || texto.includes("coluna seca")) return "fa-fire-extinguisher";
+    if (texto.includes("válvula") || texto.includes("valvula")) return "fa-faucet";
+    return "fa-shield-halved";
+}
+
+function montarSeletorEquipamentoManutencao() {
+    const modal = modalGatman.elemento;
+    const select = modal?.querySelector('#formModalGatman select[name="equipamento"]');
+    if (!select) return;
+    select.required = false;
+    select.setAttribute("aria-label", "Equipamento selecionado");
+    select.style.display = "none";
+    const campo = select.closest(".campo-form");
+    const picker = document.createElement("div");
+    picker.className = "protecao-equipment-picker";
+    picker.innerHTML = `<label for="buscaEquipamentoManutencaoProtecao">Equipamento</label><input id="buscaEquipamentoManutencaoProtecao" type="search" placeholder="Buscar por equipamento, andar ou setor"><div class="protecao-equipment-picker-list" role="listbox" aria-label="Equipamentos disponíveis"></div><p class="protecao-equipment-selecionado" aria-live="polite">Nenhum equipamento selecionado</p>`;
+    select.before(picker);
+    const busca = picker.querySelector("input");
+    const lista = picker.querySelector(".protecao-equipment-picker-list");
+    const renderizar = () => {
+        const termo = busca.value.trim().toLocaleLowerCase("pt-BR");
+        const itens = equipamentosProtecao.filter(item => `${item.item} ${item.edificio} ${item.andar} ${item.setor}`.toLocaleLowerCase("pt-BR").includes(termo));
+        const grupos = new Map();
+        itens.forEach(item => {
+            const grupo = `${item.edificio} · ${item.andar}`;
+            if (!grupos.has(grupo)) grupos.set(grupo, []);
+            grupos.get(grupo).push(item);
+        });
+        lista.innerHTML = grupos.size ? [...grupos].map(([grupo, equipamentos]) => `<section class="protecao-equipment-grupo"><h4>${escaparProtecao(grupo)}</h4><div>${equipamentos.map(item => `<button type="button" class="protecao-equipment-opcao${select.value === item.codigo ? " selecionado" : ""}" data-codigo="${escaparProtecao(item.codigo)}" role="option" aria-selected="${select.value === item.codigo}"><i class="fa-solid ${iconeEquipamentoProtecao(item)}" aria-hidden="true"></i><span>${escaparProtecao(item.item)}<small>${escaparProtecao(item.setor)}</small></span></button>`).join("")}</div></section>`).join("") : `<p class="protecao-equipment-vazio">Nenhum equipamento encontrado.</p>`;
+    };
+    lista.addEventListener("click", evento => {
+        const opcao = evento.target.closest("button[data-codigo]");
+        if (!opcao) return;
+        select.value = opcao.dataset.codigo;
+        const equipamento = equipamentosProtecao.find(item => item.codigo === select.value);
+        picker.querySelector(".protecao-equipment-selecionado").textContent = equipamento ? `Selecionado: ${equipamento.item} · ${equipamento.edificio} · ${equipamento.andar} · ${equipamento.setor}` : "Nenhum equipamento selecionado";
+        renderizar();
+    });
+    busca.addEventListener("input", renderizar);
+    renderizar();
+    campo?.classList.add("protecao-equipment-field");
 }
 
 async function carregarDadosProtecao() {
@@ -131,37 +159,110 @@ async function carregarDadosProtecao() {
             return registros;
         });
         registrosProtecaoEmergencia = [...(resultadoAtual.dados || []), ...historicoAntigo];
-        renderizarEquipamentosProtecao();
         renderizarHistoricosProtecao();
     } catch (erro) {
-        document.getElementById("conteudoEquipamentosProtecao").innerHTML = `<p class="mensagem-erro">${escaparProtecao(erro.message)}</p>`;
+        document.getElementById("conteudoInspecoesProtecao").innerHTML = `<p class="mensagem-erro">${escaparProtecao(erro.message)}</p>`;
     }
 }
 
+function abrirModalInspecaoProtecao() {
+    if (document.getElementById("modalInspecaoProtecao")) return;
+    const hoje = new Date();
+    const dataHoje = [hoje.getFullYear(), String(hoje.getMonth() + 1).padStart(2, "0"), String(hoje.getDate()).padStart(2, "0")].join("-");
+    const grupos = new Map();
+    equipamentosProtecao.forEach(item => {
+        const grupo = `${item.edificio} · ${item.andar}`;
+        if (!grupos.has(grupo)) grupos.set(grupo, []);
+        grupos.get(grupo).push(item);
+    });
+    const modal = document.createElement("div");
+    modal.id = "modalInspecaoProtecao";
+    modal.className = "modal-gatman hvac-modal-gatman";
+    modal.innerHTML = `<section class="modal-gatman-conteudo hvac-modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalInspecaoProtecao">
+        <header class="modal-gatman-header"><h3 id="tituloModalInspecaoProtecao">Nova inspeção de proteção e emergência</h3><button type="button" class="modal-gatman-fechar" aria-label="Fechar modal" title="Fechar">×</button></header>
+        <div class="modal-gatman-body"><p class="hvac-modal-instrucao">Selecione o estado de cada equipamento inspecionado.</p>
+            <div class="hvac-modal-campos"><label>Data da inspeção<input id="dataInspecaoProtecao" type="date" value="${dataHoje}"></label><label>Observações<textarea id="obsInspecaoProtecao" rows="2" placeholder="Observações da inspeção"></textarea></label></div>
+            <div class="protecao-inspecao-acoes"><p class="hvac-modal-legenda"><span class="protecao-legenda-novo">Novo</span><span class="protecao-legenda-bom">Bom</span><span class="protecao-legenda-ruim">Ruim</span><span>Clique para alternar: sem seleção → Novo → Bom → Ruim → sem seleção.</span></p><button type="button" class="protecao-marcar-todos"><i class="fa-solid fa-check-double" aria-hidden="true"></i> Marcar todos como Bom</button></div>
+            <div class="hvac-locais-lista">${[...grupos].map(([grupo, itens]) => `<section class="hvac-andar"><h4>${escaparProtecao(grupo)}</h4><div class="hvac-locais-grid">${itens.map(item => `<button type="button" class="hvac-local-btn protecao-equipamento-btn" data-codigo="${escaparProtecao(item.codigo)}" data-status="" aria-pressed="false" title="${escaparProtecao(item.setor)}"><i class="fa-solid ${iconeEquipamentoProtecao(item)}" aria-hidden="true"></i><span>${escaparProtecao(item.item)}<small>${escaparProtecao(item.setor)}</small></span></button>`).join("")}</div></section>`).join("")}</div>
+            <div class="botoes-form hvac-modal-footer"><button type="button" class="salvar-btn protecao-btn-cancelar" data-acao="cancelar">❌ Cancelar</button><button type="button" class="salvar-btn" id="btnSalvarInspecaoProtecao">💾 Salvar inspeção</button></div>
+        </div></section>`;
+    document.body.appendChild(modal);
+    const fechar = () => modal.remove();
+    const esc = evento => { if (evento.key === "Escape") fechar(); };
+    document.addEventListener("keydown", esc);
+    const remover = modal.remove.bind(modal);
+    modal.remove = () => { document.removeEventListener("keydown", esc); remover(); };
+    modal.querySelector(".modal-gatman-fechar").addEventListener("click", fechar);
+    modal.querySelector('[data-acao="cancelar"]').addEventListener("click", fechar);
+    modal.addEventListener("click", evento => { if (evento.target === modal) fechar(); });
+    const ciclo = ["", "novo", "bom", "ruim"];
+    const aplicarStatus = (botao, status) => {
+        botao.dataset.status = status;
+        botao.classList.remove("protecao-novo", "feito", "dnd");
+        botao.classList.toggle("protecao-novo", status === "novo");
+        botao.classList.toggle("feito", status === "bom");
+        botao.classList.toggle("dnd", status === "ruim");
+        botao.setAttribute("aria-pressed", String(Boolean(status)));
+    };
+    const botoesEquipamentos = [...modal.querySelectorAll(".protecao-equipamento-btn")];
+    botoesEquipamentos.forEach(botao => botao.addEventListener("click", () => {
+        const status = ciclo[(ciclo.indexOf(botao.dataset.status) + 1) % ciclo.length];
+        aplicarStatus(botao, status);
+    }));
+    modal.querySelector(".protecao-marcar-todos").addEventListener("click", () => {
+        botoesEquipamentos.forEach(botao => aplicarStatus(botao, "bom"));
+    });
+    modal.querySelector("#btnSalvarInspecaoProtecao").addEventListener("click", async evento => {
+        const botao = evento.currentTarget;
+        const selecionados = [...modal.querySelectorAll(".protecao-equipamento-btn[data-status]:not([data-status=''])")];
+        if (!selecionados.length) { mostrarMensagem("Nenhum equipamento selecionado.", "error"); return; }
+        botao.disabled = true;
+        const registros = selecionados.map(btn => {
+            const item = equipamentosProtecao.find(equipamento => equipamento.codigo === btn.dataset.codigo);
+            return { equipamento_codigo: item.codigo, edificio: item.edificio, andar: item.andar, setor: item.setor, item: item.item, status: btn.dataset.status };
+        });
+        try {
+            const resposta = await fetch("php/salvar_protecao_emergencia.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo_registro: "inspecao", data: modal.querySelector("#dataInspecaoProtecao").value, observacoes: modal.querySelector("#obsInspecaoProtecao").value, registros }) });
+            const resultado = await resposta.json();
+            if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Não foi possível salvar a inspeção.");
+            fechar();
+            mostrarMensagem("Inspeções salvas com sucesso.", "success");
+            await carregarDadosProtecao();
+        } catch (erro) { mostrarMensagem(erro.message || "Erro ao salvar inspeção.", "error"); botao.disabled = false; }
+    });
+}
+
 function abrirModalProtecao(tipo) {
-    const inspecao = tipo === "inspecao";
+    if (tipo === "inspecao") { abrirModalInspecaoProtecao(); return; }
     const equipamentoPorCodigo = new Map(equipamentosProtecao.map(item => [item.codigo, item]));
     const campos = [
         { id: "equipamento", nome: "equipamento", tipo: "select", label: "", required: true, placeholder: "Selecione o equipamento", opcoes: opcoesEquipamentosProtecao },
-        { id: "data", nome: "data", tipo: "date", label: "", required: true, value: new Date().toISOString().slice(0, 10), placeholder: "Data" },
-        ...(inspecao ? [
-            { id: "status", nome: "status", tipo: "select", label: "", required: true, placeholder: "Estado do equipamento", opcoes: [{ value: "bom", label: "Bom" }, { value: "ruim", label: "Problema" }, { value: "atencao", label: "Atenção / manutenção" }] },
-            { id: "modelo", nome: "modelo", tipo: "text", label: "", placeholder: "Modelo (opcional)" },
-            { id: "observacoes", nome: "observacoes", tipo: "textarea", label: "", placeholder: "Observações" }
-        ] : [
-            { id: "manutencao", nome: "manutencao", tipo: "textarea", label: "", required: true, placeholder: "Serviço realizado" },
-            { id: "tecnico", nome: "tecnico", tipo: "text", label: "", required: true, placeholder: "Técnico responsável" },
-            { id: "observacoes", nome: "observacoes", tipo: "textarea", label: "", placeholder: "Observações" }
-        ])
+        { id: "data", nome: "data", tipo: "date", label: "", required: true, value: new Date().toISOString().slice(0, 10) },
+        { id: "manutencao", nome: "manutencao", tipo: "textarea", label: "", required: true, placeholder: "Serviço realizado" },
+        { id: "tecnico", nome: "tecnico", tipo: "text", label: "", placeholder: "Técnico responsável (opcional)" },
+        { id: "observacoes", nome: "observacoes", tipo: "textarea", label: "", placeholder: "Observações" },
+        { id: "imagem", nome: "imagem", tipo: "file", label: "Anexo da manutenção", accept: "image/*" }
     ];
     modalGatman.abrir({
-        titulo: inspecao ? "Nova inspeção" : "Nova manutenção", campos,
+        titulo: "Nova manutenção", campos,
         salvar: async dados => {
-            const equipamento = equipamentoPorCodigo.get(dados.equipamento);
+            const equipamento = equipamentoPorCodigo.get(dados.get("equipamento"));
             if (!equipamento) throw new Error("Selecione um equipamento da lista.");
+            const formulario = new FormData();
+            formulario.append("tipo_registro", "manutencao");
+            formulario.append("equipamento_codigo", equipamento.codigo);
+            formulario.append("edificio", equipamento.edificio);
+            formulario.append("andar", equipamento.andar);
+            formulario.append("setor", equipamento.setor);
+            formulario.append("item", equipamento.item);
+            formulario.append("data", dados.get("data") || "");
+            formulario.append("manutencao", dados.get("manutencao") || "");
+            formulario.append("tecnico", dados.get("tecnico") || "");
+            formulario.append("observacoes", dados.get("observacoes") || "");
+            const imagem = dados.get("imagem");
+            if (imagem instanceof File && imagem.size) formulario.append("imagem", imagem);
             const resposta = await fetch("php/salvar_protecao_emergencia.php", {
-                method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ tipo_registro: tipo, equipamento_codigo: equipamento.codigo, edificio: equipamento.edificio, andar: equipamento.andar, setor: equipamento.setor, item: equipamento.item, data: dados.data, status: dados.status, modelo: dados.modelo, observacoes: dados.observacoes, manutencao: dados.manutencao, tecnico: dados.tecnico })
+                method: "POST", credentials: "same-origin", body: formulario
             });
             const resultado = await resposta.json();
             if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Não foi possível salvar o registro.");
@@ -170,6 +271,8 @@ function abrirModalProtecao(tipo) {
             await carregarDadosProtecao();
         }
     });
+    modalGatman.elemento?.classList.add("modal-protecao-emergencia");
+    montarSeletorEquipamentoManutencao();
 }
 
 const breadcrumbProtecaoEmergencia = { container: ".breadcrumb-gatman", inicioUrl: "manutencoes.php", itens: [{ nome: "Apontamentos" }, { nome: "Segurança", url: "seguranca.php" }, { nome: "Proteção e emergência" }] };
@@ -177,18 +280,23 @@ const breadcrumbProtecaoEmergencia = { container: ".breadcrumb-gatman", inicioUr
 document.addEventListener("DOMContentLoaded", () => {
     breadcrumbGatman.iniciar(breadcrumbProtecaoEmergencia);
     seletorGatman.iniciar({
-        container: "#seletorProtecaoEmergencia", selecionado: "equipamentos",
+        container: "#seletorProtecaoEmergencia",
+        selecionado: "inspecoes",
         opcoes: [
-            { id: "equipamentos", label: "Equipamentos", icone: "fa-solid fa-list-check", alvo: "#paginaEquipamentosProtecao" },
             { id: "inspecoes", label: "Inspeções", icone: "fa-solid fa-clipboard-check", alvo: "#paginaInspecoesProtecao" },
             { id: "manutencoes", label: "Manutenções", icone: "fa-solid fa-screwdriver-wrench", alvo: "#paginaManutencoesProtecao" }
         ],
-        aoSelecionar(id) { abaProtecaoAtiva = id; ativarFiltrosProtecao(id); },
+        aoSelecionar(id) {
+            abaProtecaoAtiva = id;
+            ativarFiltrosProtecao(id);
+            const tabela = { inspecoes: tabelaInspecoesProtecao, manutencoes: tabelaManutencoesProtecao }[id];
+            if (tabela) requestAnimationFrame(() => tabela.columns.adjust().draw(false));
+        },
         aoAtualizarAcoes(id) {
             const botao = document.getElementById("btnNovo");
             if (!botao) return;
-            botao.hidden = nivelAcesso !== "admin" || id === "equipamentos";
-            botao.textContent = id === "manutencoes" ? "＋ Nova manutenção" : "＋ Nova inspeção";
+            botao.hidden = nivelAcesso !== "admin";
+            botao.innerHTML = id === "manutencoes" ? "<span>＋</span> Nova manutenção" : "<span>＋</span> Nova inspeção";
             botao.onclick = id === "manutencoes" ? () => abrirModalProtecao("manutencao") : id === "inspecoes" ? () => abrirModalProtecao("inspecao") : null;
         }
     });

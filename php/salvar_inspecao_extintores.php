@@ -4,6 +4,13 @@ session_start();
 require_once "log.php";
 $usuarioId = $_SESSION['usuario_id'] ?? 0;
 $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
+$usuarioRegistro = $_SESSION['usuario_nome'] ?? 'Desconhecido';
+
+// Guarda também quem lançou o registro no sistema, separado de "feito_por" (empresa/equipe responsável).
+$colunaUsuarioRegistro = $pdo->query("SHOW COLUMNS FROM inspecao_extintores LIKE 'usuario_registro'")->fetch(PDO::FETCH_ASSOC);
+if (!$colunaUsuarioRegistro) {
+    $pdo->exec("ALTER TABLE inspecao_extintores ADD COLUMN usuario_registro VARCHAR(150) DEFAULT NULL AFTER feito_por");
+}
 
 $data = $_POST['data'] ?? '';
 $feitoPor = $_POST['feitoPor'] ?? '';
@@ -49,8 +56,8 @@ if ($feitoPor === "manutencao") {
     exit;
 }
 $sql = "INSERT INTO inspecao_extintores 
-        (data, feito_por, mudancas, observacao)
-        VALUES (?, ?, ?, ?)";
+        (data, feito_por, usuario_registro, mudancas, observacao)
+        VALUES (?, ?, ?, ?, ?)";
 
 $stmt = $pdo->prepare($sql);
 
@@ -64,7 +71,7 @@ $stmt = $pdo->prepare($sql);
     );
 
 
-if ($stmt->execute([$data, $feitoPorFinal, $mudancas, $obs])) {
+if ($stmt->execute([$data, $feitoPorFinal, $usuarioRegistro, $mudancas, $obs])) {
     echo json_encode(["status" => "ok"]);
 } else {
     echo json_encode(["status" => "erro"]);

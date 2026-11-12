@@ -463,14 +463,12 @@ function menuNav() {
             </li>
             <li><a href="#"><i class="fa-solid fa-clipboard-list"></i> Apontamentos</a>
                 <ul>
+                    <li><a href="apontamentos.php"><i class="fa-solid fa-table-cells-large"></i>Visão geral</a></li>
                     <li><a href="legionella.php"><i class="fa-solid fa-bacteria"></i></i>Medidas de prevenção a Legionella</a></li>
                     <li><a href="gas.php"><i class="fa-solid fa-fire-flame-curved"></i>Leitura de gás</a></li>
-                    <li><a href="filtros_hvac.php"><i class="fa-solid fa-wind"></i>Arciteg - Manutenção de filtros HVAC</a></li>
-                    <li><a href="sensor_incendio.php"><i class="fa-solid fa-bell"></i>Synclore - Manutenção de sensores de incêndio</a></li>
-                    <li><a href="elevadores.php"><i class="fa-solid fa-elevator"></i>Enor - Manutenção de elevadores</a></li>
-                    <li><a href="pragas.php"><i class="fa-solid fa-bug"></i>Prev & control - Controle de pragas</a></li>
-                    <li><a href="seguranca_extintores.php"><i class="fa-solid fa-fire-extinguisher"></i>Extintores</a></li>
-                    <li><a href="seguranca_protecao.php"><i class="fa-solid fa-shield-halved"></i>Proteção e emergência</a></li>
+                    <li><a href="filtros_hvac.php"><i class="fa-solid fa-wind"></i>Manutenção de filtros HVAC</a></li>
+                    <li><a href="elevadores.php"><i class="fa-solid fa-elevator"></i>Manutenção de elevadores</a></li>
+                    <li><a href="pragas.php"><i class="fa-solid fa-bug"></i>Controle de pragas</a></li>
                     <li><a href="maquinas.php"><i class="fa-solid fa-gears"></i>Inspeção de máquinas</a></li>
                     <li><a href="seguranca.php"><i class="fa-solid fa-shield-halved"></i>Segurança</a></li>
                 </ul>
@@ -652,7 +650,7 @@ function mobileNav() {
     }
 
     // Detecta se a página atual é uma das de apontamentos
-    const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php", "seguranca_protecao.php"];
+    const apontPages = ["apontamentos.php", "legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php", "seguranca_protecao.php"];
     const isApontamentoActive = apontPages.some(p => pathname.includes(p));
 
     nav.innerHTML = `
@@ -672,15 +670,13 @@ function mobileNav() {
         </button>
 
         <div class="apontamentos-dropdown">
-            <a href="legionella.php" class="${isActive("legionella.php")}">Legionella</a>
-            <a href="gas.php" class="${isActive("gas.php")}">Gás</a>
-            <a href="filtros_hvac.php" class="${isActive("filtros_hvac.php")}">Filtros HVAC</a>
-            <a href="sensor_incendio.php" class="${isActive("sensor_incendio.php")}">Sensores</a>
-            <a href="elevadores.php" class="${isActive("elevadores.php")}">Elevadores</a>
-            <a href="pragas.php" class="${isActive("pragas.php")}">Pragas</a>
-            <a href="seguranca_extintores.php" class="${isActive("seguranca_extintores.php")}">Extintores</a>
-            <a href="seguranca_protecao.php" class="${isActive("seguranca_protecao.php")}">Proteção e emergência</a>
-            <a href="maquinas.php" class="${isActive("maquinas.php")}">Máquinas</a>
+            <a href="apontamentos.php" class="${isActive("apontamentos.php")}">Visão geral</a>
+            <a href="legionella.php" class="${isActive("legionella.php")}">Medidas de prevenção a Legionella</a>
+            <a href="gas.php" class="${isActive("gas.php")}">Leitura de gás</a>
+            <a href="filtros_hvac.php" class="${isActive("filtros_hvac.php")}">Manutenção de filtros HVAC</a>
+            <a href="elevadores.php" class="${isActive("elevadores.php")}">Manutenção de elevadores</a>
+            <a href="pragas.php" class="${isActive("pragas.php")}">Controle de pragas</a>
+            <a href="maquinas.php" class="${isActive("maquinas.php")}">Inspeção de máquinas</a>
             <a href="seguranca.php" class="${isActive("seguranca.php")}">Segurança</a>
         </div>
         </div>
@@ -713,7 +709,7 @@ document.addEventListener("DOMContentLoaded", () => {
             apontMenu.classList.remove("show");
             // se não for página de apontamento, remove ativo também
             const pathname = window.location.pathname;
-            const apontPages = ["legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php", "seguranca_protecao.php"];
+            const apontPages = ["apontamentos.php", "legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php", "seguranca_protecao.php"];
             const isApontamentoActive = apontPages.some(p => pathname.includes(p));
             if (!isApontamentoActive) {
             apontBtn.classList.remove("active");
@@ -2354,21 +2350,22 @@ const breadcrumbGatman = {
                 `;
 
                 const ultimo = index === config.itens.length - 1;
+                const urlItem = item.url || (item.nome === "Apontamentos" ? "apontamentos.php" : null);
 
-                if (ultimo) {
+                if (urlItem) {
+
+                    html += `
+                        <a href="${urlItem}" class="breadcrumb-link${ultimo ? " breadcrumb-link-atual" : ""}">
+                            ${item.nome}
+                        </a>
+                    `;
+
+                } else if (ultimo) {
 
                     html += `
                         <span class="breadcrumb-atual">
                             ${item.nome}
                         </span>
-                    `;
-
-                } else if (item.url) {
-
-                    html += `
-                        <a href="${item.url}" class="breadcrumb-link">
-                            ${item.nome}
-                        </a>
                     `;
 
                 } else {

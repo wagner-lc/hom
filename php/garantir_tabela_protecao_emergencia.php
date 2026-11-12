@@ -20,4 +20,9 @@ function garantirTabelaProtecaoEmergencia(PDO $pdo): void
         INDEX idx_protecao_tipo_data (tipo_registro, data),
         INDEX idx_protecao_equipamento (equipamento_codigo)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $colunaImagem = $pdo->query("SHOW COLUMNS FROM seguranca_protecao_registros LIKE 'imagem'")->fetch(PDO::FETCH_ASSOC);
+    if (!$colunaImagem) {
+        $pdo->exec('ALTER TABLE seguranca_protecao_registros ADD COLUMN imagem VARCHAR(255) DEFAULT NULL AFTER tecnico');
+    }
 }

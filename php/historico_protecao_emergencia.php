@@ -5,7 +5,7 @@ require_once __DIR__ . '/conexao.php';
 require_once __DIR__ . '/garantir_tabela_protecao_emergencia.php';
 try {
     garantirTabelaProtecaoEmergencia($pdo);
-    $stmt = $pdo->query('SELECT id, tipo_registro, data, equipamento_codigo, edificio, andar, setor, item, status, modelo, observacoes, manutencao, tecnico, usuario FROM seguranca_protecao_registros ORDER BY data DESC, id DESC');
+    $stmt = $pdo->query('SELECT id, tipo_registro, data, equipamento_codigo, edificio, andar, setor, item, status, modelo, observacoes, manutencao, tecnico, usuario, imagem FROM seguranca_protecao_registros ORDER BY data DESC, id DESC');
     echo json_encode(['success' => true, 'dados' => $stmt->fetchAll(PDO::FETCH_ASSOC)], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $erro) {
     http_response_code(500);
