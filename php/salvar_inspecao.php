@@ -208,6 +208,24 @@ function sanitize($s) {
     return htmlspecialchars(strip_tags(trim((string)$s)));
 }
 
+function normalizarStatusInspecaoPHP($status): ?string {
+    $chave = mb_strtolower(trim((string)$status), 'UTF-8');
+    $chave = strtr($chave, [
+        'á' => 'a', 'à' => 'a', 'ã' => 'a', 'â' => 'a',
+        'é' => 'e', 'ê' => 'e', 'í' => 'i',
+        'ó' => 'o', 'ô' => 'o', 'õ' => 'o', 'ú' => 'u', 'ç' => 'c'
+    ]);
+
+    return [
+        'novo' => 'Novo',
+        'bom' => 'Bom',
+        'ruim' => 'Ruim',
+        'manutencao' => 'manutencao',
+        'atencao' => 'manutencao',
+        'atencao necessaria' => 'manutencao'
+    ][$chave] ?? null;
+}
+
 function handleUpload($file, $quartoId, $itemType, $subitem = null, $index) {
     if (!isset($file['error']) || $file['error'] !== UPLOAD_ERR_OK) return null;
 
@@ -258,8 +276,14 @@ try {
     foreach ($itens as $item) {
         $local = sanitize($item['local'] ?? '');
         $tipo  = sanitize($item['item_type'] ?? '');
-        $sub   = $item['subitem'] !== '' ? sanitize($item['subitem']) : null;
-        $status = sanitize($item['status'] ?? '');
+        $subitemRecebido = $item['subitem'] ?? null;
+        $sub = ($subitemRecebido === null || trim((string)$subitemRecebido) === '')
+            ? null
+            : sanitize($subitemRecebido);
+        $status = normalizarStatusInspecaoPHP($item['status'] ?? '');
+        if ($status === null) {
+            throw new InvalidArgumentException('A inspeção contém um status inválido. Selecione Novo, Bom, Ruim ou Atenção.');
+        }
         $obs   = sanitize($item['observacoes'] ?? '');
         $qtd   = isset($item['quantidade_funcionando']) ? (int)$item['quantidade_funcionando'] : 0;
 
@@ -269,7 +293,7 @@ try {
             WHERE quarto_id = :quarto_id
               AND local = :local
               AND item_type = :item_type
-              AND ((:subitem IS NULL AND subitem IS NULL) OR subitem = :subitem)
+              AND COALESCE(NULLIF(TRIM(subitem), ''), '') = COALESCE(:subitem, '')
             LIMIT 1
         ");
         $check->execute([
@@ -284,18 +308,20 @@ try {
             $row = $check->fetch(PDO::FETCH_ASSOC);
             $update = $pdo->prepare("
                 UPDATE quartos_itens
-                SET status = CASE WHEN status = 'Novo' THEN 'Novo' ELSE :status END,
+                SET status = CASE WHEN LOWER(TRIM(status)) = 'novo' THEN 'Novo' ELSE :status_salvar END,
                     observacoes = CASE WHEN :observacoes <> '' THEN :observacoes ELSE observacoes END,
                     quantidade_funcionando = CASE WHEN :quantidade <> 0 THEN :quantidade ELSE quantidade_funcionando END,
-                    data_registro = :data_registro,
-                    data_manutencao = CASE WHEN :status = 'Ruim' THEN :data_registro ELSE data_manutencao END
+                    data_registro = :data_registro_atual,
+                    data_manutencao = CASE WHEN LOWER(TRIM(:status_data)) = 'ruim' THEN :data_manutencao_atual ELSE data_manutencao END
                 WHERE id = :id
             ");
             $update->execute([
-                ':status'       => $status,
+                ':status_salvar' => $status,
+                ':status_data'  => $status,
                 ':observacoes'  => $obs,
                 ':quantidade'   => $qtd,
-                ':data_registro'=> $dataAtual,
+                ':data_registro_atual' => $dataAtual,
+                ':data_manutencao_atual' => $dataAtual,
                 ':id'           => $row['id']
             ]);
         } else {
@@ -303,18 +329,20 @@ try {
             $insert = $pdo->prepare("
                 INSERT INTO quartos_itens
                 (quarto_id, local, item_type, subitem, status, observacoes, quantidade_funcionando, data_registro, data_manutencao)
-                VALUES (:quarto_id, :local, :item_type, :subitem, :status, :observacoes, :quantidade, :data_registro,
-                    CASE WHEN :status = 'Ruim' THEN :data_registro ELSE NULL END)
+                VALUES (:quarto_id, :local, :item_type, :subitem, :status_salvar, :observacoes, :quantidade, :data_registro_insert,
+                    CASE WHEN LOWER(TRIM(:status_data)) = 'ruim' THEN :data_manutencao_insert ELSE NULL END)
             ");
             $insert->execute([
                 ':quarto_id'    => $quartoId,
                 ':local'        => $local,
                 ':item_type'    => $tipo,
                 ':subitem'      => $sub,
-                ':status'       => $status,
+                ':status_salvar' => $status,
+                ':status_data'  => $status,
                 ':observacoes'  => $obs,
                 ':quantidade'   => $qtd,
-                ':data_registro'=> $dataAtual
+                ':data_registro_insert' => $dataAtual,
+                ':data_manutencao_insert' => $dataAtual
             ]);
 
         }
@@ -424,6 +452,9 @@ try {
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('Erro Geral: ' . $e->getMessage());
+    if ($e instanceof InvalidArgumentException) {
+        http_response_code(422);
+    }
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }
 

@@ -38,10 +38,12 @@ if ($user_id) {
         <link rel="stylesheet" href="css/config.css">
         <link rel="stylesheet" href="css/main.css">
         <link rel="stylesheet" href="css/manutencoes.css">
+        <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
+        <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
         <link rel="icon" type="image/gif" href="favicon.gif">
         <title>GatMan - Manutenções</title>
     </head>
-    <body data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
+    <body class="pagina-manutencoes" data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
         data-theme="<?php echo $userPref['theme'] ?? 'light'; ?>">
         <header>
             <div id="infoLinha">
@@ -52,18 +54,34 @@ if ($user_id) {
             <!--<div id="menuNav"></div>-->
         </header>
         <div id="google_translate_element" style="display: none;"></div>
+        <nav id="menuNav" class="menuNav"></nav>
         <main>
             <section id="manutencoes">
-                <div id="divisorH2">
-                    <h2>Manutenções</h2>
+                <div class="breadcrumb-gatman"></div>
+                <div class="cabecalho-pagina">
+                    <div class="titulo-pagina">
+                        <i class="fa-solid fa-screwdriver-wrench icone-slide" aria-hidden="true"></i>
+                        <div class="titulo-pagina-texto">
+                            <h2>Manutenções</h2>
+                            <p>Acompanhe solicitações pendentes e serviços finalizados. Duplo clique nas células para editar.</p>
+                        </div>
+                    </div>
+                    <?php if ($nivel === 'admin'): ?>
+                    <div class="barra-acoes">
+                        <button type="button" class="btn-novo" id="btnNovoManutencao" aria-label="Nova manutenção"><span>＋</span> Novo</button>
+                    </div>
+                    <?php endif; ?>
                 </div>
 
-                <div class="top-bar">
-                    <button title="Cadastro de manutenções"class="active" onclick="mostrarSecao('cadastro')">📝 Cadastro</button>
-                    <button title="Histórico de manutenções pendentes" onclick="mostrarSecao('pendentes')">🔴 Pendentes</button>
-                    <button title="Histórico de manutenções finalizadas" onclick="mostrarSecao('finalizadas')">✅ Finalizadas</button>
-                </div>
+                <div id="seletorManutencoes"></div>
 
+                <div id="modalCadastroManutencao" class="modal-gatman" hidden>
+                    <div class="modal-gatman-conteudo modal-manutencao-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalManutencao">
+                        <div class="modal-gatman-header">
+                            <h3 id="tituloModalManutencao">Nova manutenção</h3>
+                            <button type="button" class="modal-gatman-fechar" id="fecharCadastroManutencao" aria-label="Fechar">×</button>
+                        </div>
+                        <div class="modal-gatman-body modal-manutencao-body">
                 <div id="cadastro">
                     <div id="formManutencao" class="secao-manutencao" style="display: block;">
                         <div id="divisorH3">
@@ -754,11 +772,14 @@ if ($user_id) {
                     </div>
                 </div>
 
-                <div id="pendentes" style="display: none;"><!--JS-->
-                    <?php if ($nivel === 'admin'): ?><?php endif; ?>
+                </div>
+                </div>
                 </div>
 
-                <div id="finalizadas" style="display: none;"><!--JS-->
+                <div id="pendentes"><!-- tabela carregada pelo JavaScript -->
+                </div>
+
+                <div id="finalizadas" hidden><!-- tabela carregada pelo JavaScript -->
                 </div>
                 
                     <!-- Modal de edição -->
@@ -1152,34 +1173,40 @@ if ($user_id) {
                     </div>
             </section>  
         </main>
+        <div id="barraContextual" class="barra-contextual">
+            <div class="barra-contextual-info"><span id="contadorSelecionados">0 selecionados</span></div>
+            <div class="barra-contextual-acoes">
+                <button type="button" id="btnEditarManutencaoSelecionada" class="btn-contextual" title="Editar detalhes"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Editar</button>
+                <button type="button" id="btnStatusManutencaoSelecionada" class="btn-contextual" title="Alterar estado"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> Finalizar</button>
+                <button type="button" id="btnReplayManutencaoSelecionada" class="btn-contextual" title="Executar replay"><i class="fa-solid fa-repeat" aria-hidden="true"></i> Replay</button>
+                <?php if ($nivel === 'admin'): ?>
+                <button type="button" id="btnExcluirSelecionados" class="btn-contextual btn-contextual-excluir" title="Excluir selecionados"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Excluir</button>
+                <?php endif; ?>
+                <button type="button" id="btnFecharContextual" class="btn-contextual-fechar" title="Cancelar seleção" aria-label="Fechar barra">×</button>
+            </div>
+        </div>
         <div id="mensagemStatus" class="toast"></div>
-        <div id="gatman-toast-container"><!-- Popup de Novidades GatMan -->
+        <div id="gatman-toast-container"><!-- Popup de Novidades GatMan --></div>
         <!-- Scripts -->
         <script>
             const nivelAcesso = "<?php echo $_SESSION['nivel_acesso'] ?? ''; ?>";
             const nomeUsuario = "<?php echo htmlspecialchars($_SESSION['usuario_nome'] ?? '', ENT_QUOTES); ?>";
         </script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
         <script src="js/common.js"></script>
+        <script src="https://cdn.datatables.net/3.1.3/js/dataTables.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/4.1.2/js/dataTables.buttons.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.html5.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.print.min.js"></script>
         <script src="js/manutencoes.js"></script>
         <!--Tradutor 
         <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>-->
         <script src="js/config.js"></script>
         <script src="js/fast.js"></script>
-        <script>mostrarClimaComFrase();</script>
-        <script>menuNav();</script>
         <script>ativarOtimizacaoDeImagens({maxDim: 800, quality: 0.7, forceJpeg: true, onlyIfBiggerThanKB: 150});</script>    
         <script>
             document.addEventListener("DOMContentLoaded", () => {
                 ativarLightbox();
-                // Adiciona botão de imprimir
-                inserirBotaoNaTopBar({
-                icone: "/imagens/upload/print.png",
-                titulo: "Imprimir tabela",
-                callback: imprimirTabelaVisivel,
-                posicao: "fim"
-                });
-                criarBotaoFiltrosGlobal();
             });
         </script>
 

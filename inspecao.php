@@ -37,10 +37,12 @@ if ($user_id) {
         <link rel="stylesheet" href="css/main.css">
         <link rel="stylesheet" href="css/config.css">
         <link rel="stylesheet" href="css/inspecao.css">
+        <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
+        <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
         <link rel="icon" type="image/gif" href="favicon.gif">
         <title>GatMan - Inspeção</title>
     </head>
-    <body data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
+    <body class="pagina-inspecao" data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
       data-theme="<?php echo $userPref['theme'] ?? 'light'; ?>">
         <header>
             <div id="infoLinha">
@@ -50,19 +52,34 @@ if ($user_id) {
             <div id="headerGat"><!--js --></div>
         </header>
 		<div id="google_translate_element" style="display: none;"></div>
+        <nav id="menuNav" class="menuNav"></nav>
         <main>
             <section id="inspecoes">
-                <div id="divisorH2">
-                    <h2>Inspeção</h2>
+                <div class="inspecao-cabecalho">
+                    <div class="breadcrumb-gatman"></div>
+                    <div class="cabecalho-pagina">
+                        <div class="titulo-pagina">
+                            <i class="fa-solid fa-clipboard-check icone-slide" aria-hidden="true"></i>
+                            <div class="titulo-pagina-texto">
+                                <h2>Inspeções</h2>
+                                <p>Registre as condições dos quartos e acompanhe o histórico.</p>
+                            </div>
+                        </div>
+                        <?php if ($nivel === 'admin'): ?>
+                        <div class="barra-acoes">
+                            <button type="button" class="btn-novo" id="btnNovoInspecao" aria-label="Nova inspeção"><span aria-hidden="true">＋</span> Novo</button>
+                        </div>
+                        <?php endif; ?>
+                    </div>
                 </div>
 
-                <div class="top-bar">
-                    <?php if ($nivel === 'admin'): ?>
-                    <button class="active"  title="Cadastro de inspeções" onclick="mostrarSecao('cadastro')">Cadastro</button>
-                    <?php endif; ?>
-                    <button  title="Histórico de inspeções" onclick="mostrarSecao('historico')">Histórico</button>
-                </div>
-
+                <div id="modalCadastroInspecao" class="modal-gatman" hidden>
+                    <div class="modal-gatman-conteudo modal-inspecao-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalInspecao">
+                        <div class="modal-gatman-header">
+                            <h3 id="tituloModalInspecao">Nova inspeção</h3>
+                            <button type="button" class="modal-gatman-fechar" id="fecharModalInspecao" aria-label="Fechar">×</button>
+                        </div>
+                        <div class="modal-gatman-body modal-inspecao-body">
                 <div id="cadastro">
                     <div class="main-form">
                             <select id="quartoSelect">Quarto:
@@ -1338,43 +1355,37 @@ if ($user_id) {
                                                     </tbody>
                                                 </table>
                 </div>
-
-                <div id="historico" style="display: none;">
-                    <table id="inspecoesRealizadas" data-titulo="Histórico de inspeções">
-                        <thead>
-
-                            <tr>
-                                <th>Data</th>
-                                <th>Quarto</th>
-                                <th>Usuário</th>
-                                <th>Excluir</th>
-                            <colgroup>
-                                <col style="width: 32%;">
-                                <col style="width: 31%;">
-                                <col style="width: 32%;">
-                                <col style="width: 5%;">
-                            </colgroup>
-                            </tr>
-                        </thead>
-                            <tbody>
-                            </tbody>
-                    </table>
-                </div>
-                <div id="modalConflitos" class="modal" style="display:none;">
-                <div class="modal-content">
-                    <h3>Conflitos de status encontrados</h3>
-                    <form id="formConflitos"></form>
-                    <button id="confirmarConflitos">Confirmar</button>
-                    <button id="cancelarConflitos">Cancelar</button>
-                </div>
+                        </div>
+                    </div>
                 </div>
 
-                <style>
-                .modal { position:fixed; top:0; left:0; width:100%; height:100%;
-                        background:rgba(0,0,0,0.5); display:flex; justify-content:center; align-items:center; }
-                .modal-content { background:#fff; padding:20px; border-radius:8px; width:80%; max-width:500px; }
-                .conf-item { margin-bottom:10px; }
-                </style>
+                <div id="historico">
+                    <div class="card-conteudo">
+                        <div class="barra-tabela">
+                            <div class="busca-tabela">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                <input type="search" id="buscaHistoricoInspecao" placeholder="Pesquisar inspeções..." aria-label="Pesquisar histórico de inspeções">
+                            </div>
+                            <div class="acoes-tabela" id="acoesHistoricoInspecao"></div>
+                        </div>
+                        <div id="filtrosHistoricoInspecao" class="filtros-gatman"></div>
+                        <div class="tabela-container">
+                            <table id="inspecoesRealizadas" class="tabela-gatman" data-titulo="Histórico de inspeções">
+                                <thead><tr><th>Data</th><th>Quarto</th><th>Usuário</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <?php if ($nivel === 'admin'): ?>
+                <div id="barraContextual" class="barra-contextual">
+                    <div class="barra-contextual-info"><span id="contadorSelecionados">0 selecionados</span></div>
+                    <div class="barra-contextual-acoes">
+                        <button type="button" id="btnExcluirSelecionados" class="btn-contextual btn-contextual-excluir" title="Excluir selecionados"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Excluir</button>
+                        <button type="button" id="btnFecharContextual" class="btn-contextual-fechar" title="Cancelar seleção" aria-label="Fechar barra">×</button>
+                    </div>
+                </div>
+                <?php endif; ?>
             </section> 
         </main>
 
@@ -1397,31 +1408,20 @@ if ($user_id) {
             const nivelAcesso = "<?php echo $_SESSION['nivel_acesso']; ?>";
             const nomeUsuario = "<?php echo htmlspecialchars($_SESSION['usuario_nome'] ?? '', ENT_QUOTES); ?>";
         </script>
+        <script src="https://cdn.datatables.net/3.1.3/js/dataTables.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/4.1.2/js/dataTables.buttons.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.html5.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.print.min.js"></script>
         <script src="js/inspecao.js"></script>
         <script src="js/common.js"></script>
         <!--Comentar linha abaixo 
     <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>-->
     	<script src="js/config.js"></script>
-        <script>headerEye();</script>
-        <script>mostrarClimaComFrase();</script>
-        <script>menuNav();</script>
         <script>ativarOtimizacaoDeImagens({maxDim: 800, quality: 0.6, forceJpeg: true, onlyIfBiggerThanKB: 150});</script> 
         <div id="mensagemStatus" class="toast"></div>
         
-        <div id="gatman-toast-container"><!-- Popup de Novidades GatMan -->
-        <script>
-            document.addEventListener("DOMContentLoaded", () => {
-            // Adiciona botão de imprimir
-            inserirBotaoNaTopBar({
-            icone: "/imagens/upload/print.png",
-            titulo: "Imprimir tabela",
-            callback: imprimirTabelaVisivel,
-            posicao: "fim"
-            });
-                criarBotaoFiltrosGlobal();
-            });
-            
-        </script>
+        <div id="gatman-toast-container"><!-- Popup de Novidades GatMan --></div>
 
     </body>
 </html>

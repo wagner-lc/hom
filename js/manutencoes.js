@@ -1,31 +1,172 @@
+let tabelaManutencoesAtiva = null;
+let tipoManutencaoAtivo = "pendentes";
+let dadosManutencoes = { pendentes: [], finalizadas: [] };
+
 function mostrarSecao(secao) {
-    // Controla qual seção principal é visível
-    ['cadastro', 'pendentes', 'finalizadas'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = id === secao ? 'block' : 'none';
+    if (secao === "cadastro") abrirCadastroManutencao();
+    else if (["pendentes", "finalizadas"].includes(secao)) {
+        seletorGatman.selecionar("#seletorManutencoes", secao, true);
+    }
+}
+
+function abrirCadastroManutencao() {
+    const modal = document.getElementById("modalCadastroManutencao");
+    modal?.removeAttribute("hidden");
+    document.body.classList.add("modal-aberto-gatman");
+    document.getElementById("dataManutencao")?.focus();
+}
+
+function fecharCadastroManutencao() {
+    document.getElementById("modalCadastroManutencao")?.setAttribute("hidden", "");
+    document.body.classList.remove("modal-aberto-gatman");
+}
+
+function selecionarManutencoes(tipo) {
+    tipoManutencaoAtivo = tipo;
+    if (tabelaManutencoesAtiva) {
+        tabelaManutencoesAtiva.destroy();
+        tabelaManutencoesAtiva = null;
+    }
+    const div = document.getElementById(tipo);
+    const tabela = div?.querySelector("table.tabela-gatman");
+    if (!tabela) return;
+
+    const suffix = tipo === "pendentes" ? "Pendentes" : "Finalizadas";
+    tabelaManutencoesAtiva = tabelaGatman.iniciar({
+        tabela: `#${tabela.id}`,
+        barraBotoes: `#acoesManutencoes${suffix}`,
+        busca: `#buscaManutencoes${suffix}`,
+        titulo: `Manutenções ${tipo}`,
+        orientacao: "landscape",
+        filtros: {
+            container: `#filtrosManutencoes${suffix}`,
+            colunas: { periodo: 0, intervalo: 0, mes: 0, ano: 0, local: 1, usuario: 7, anexo: 6 }
+        }
     });
 
-    // Ativa o botão correto
-    document.querySelectorAll('.top-bar button').forEach(btn => btn.classList.remove('active'));
-    const idx = ['cadastro', 'pendentes', 'finalizadas'].indexOf(secao);
-    if (idx >= 0) document.querySelectorAll('.top-bar button')[idx].classList.add('active');
-
-    // Ações específicas por seção
-    if (secao === 'pendentes') {
-        document.getElementById('formManutencao').style.display = 'none';
-        document.getElementById('tabelaManutencao').style.display = 'block';
-        exibirManutencoes();
-
+    if (nivelAcesso === "admin") {
+        dataGrid.init({
+            tabela: `#${tabela.id}`,
+            salvar: "php/editar_manutencao_campo.php",
+            colunas: {
+                data: { tipo: "date" },
+                local: { tipo: "text" },
+                problema: { tipo: "text" },
+                tipo: { tipo: "text" },
+                observacoes: { tipo: "text" }
+            },
+            onCellSaved: td => tabelaManutencoesAtiva?.cell(td).data(td.innerHTML)
+        });
     }
 
-    if (secao === 'cadastro') {
-        document.getElementById('formManutencao').style.display = 'block';
-        document.getElementById('tabelaManutencao').style.display = 'none';
-    }
+    selecaoTabela.init({
+        tabela: `#${tabela.id}`,
+        barraContextual: "#barraContextual",
+        contador: "#contadorSelecionados",
+        botaoExcluir: "#btnExcluirSelecionados",
+        botaoFechar: "#btnFecharContextual",
+        excluir: ids => excluirRegistros({
+            ids,
+            url: "php/excluir_manutencao.php",
+            mensagem: ids.length === 1 ? "manutenção" : "manutenções",
+            recarregar: exibirManutencoes
+        })
+    });
+    configurarAcoesContextuaisManutencao();
+}
 
-    if (secao === 'finalizadas') {
-        carregarFinalizadas();
+function linhasSelecionadasManutencao() {
+    return (selecaoTabela.linhasSelecionadas || [])
+        .filter(linha => linha?.dataset?.id)
+        .map(linha => ({ linha, id: Number(linha.dataset.id) }));
+}
+
+function configurarAcoesContextuaisManutencao() {
+    const botaoStatus = document.getElementById("btnStatusManutencaoSelecionada");
+    const botaoEditar = document.getElementById("btnEditarManutencaoSelecionada");
+    const botaoReplay = document.getElementById("btnReplayManutencaoSelecionada");
+    if (botaoStatus) {
+        botaoStatus.innerHTML = tipoManutencaoAtivo === "pendentes"
+            ? '<i class="fa-solid fa-check" aria-hidden="true"></i> Finalizar'
+            : '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reabrir';
+        if (!botaoStatus.dataset.eventoInstalado) {
+            botaoStatus.addEventListener("click", async () => {
+                const selecionadas = linhasSelecionadasManutencao();
+                if (!selecionadas.length) return;
+                const novoStatus = tipoManutencaoAtivo === "pendentes" ? "finalizada" : "pendente";
+                try {
+                    for (const { id } of selecionadas) {
+                        const resposta = await fetch("php/atualizar_status.php", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ id, novoStatus })
+                        });
+                        const dados = await resposta.json();
+                        if (!resposta.ok || !dados.sucesso) throw new Error(dados.erro || "Falha ao atualizar o estado.");
+                    }
+                    mostrarMensagem(novoStatus === "finalizada" ? "Manutenção(ões) finalizada(s)." : "Manutenção(ões) reaberta(s).", "success");
+                    selecaoTabela.limparSelecao();
+                    await exibirManutencoes();
+                } catch (erro) {
+                    mostrarMensagem(erro.message, "error");
+                }
+            });
+            botaoStatus.dataset.eventoInstalado = "1";
+        }
     }
+    if (botaoEditar && !botaoEditar.dataset.eventoInstalado) {
+        botaoEditar.addEventListener("click", () => {
+            const selecionadas = linhasSelecionadasManutencao();
+            if (selecionadas.length !== 1) {
+                mostrarMensagem("Selecione uma manutenção para editar os detalhes.", "info");
+                return;
+            }
+            alterarManutencao(selecionadas[0].id, tipoManutencaoAtivo);
+        });
+        botaoEditar.dataset.eventoInstalado = "1";
+    }
+    if (botaoReplay && !botaoReplay.dataset.eventoInstalado) {
+        botaoReplay.addEventListener("click", async () => {
+            const selecionadas = linhasSelecionadasManutencao()
+                .filter(({ linha }) => linha.dataset.replay === "1");
+            if (!selecionadas.length) {
+                mostrarMensagem("Nenhuma das manutenções selecionadas tem replay ativo.", "info");
+                return;
+            }
+            try {
+                for (const { id } of selecionadas) {
+                    const resposta = await fetch("php/atualizar_status.php", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ id, novoStatus: "finalizada", replay: true })
+                    });
+                    const dados = await resposta.json();
+                    if (!resposta.ok || !dados.sucesso) throw new Error(dados.erro || "Falha ao executar replay.");
+                }
+                mostrarMensagem("Replay executado.", "success");
+                selecaoTabela.limparSelecao();
+                await exibirManutencoes();
+            } catch (erro) {
+                mostrarMensagem(erro.message, "error");
+            }
+        });
+        botaoReplay.dataset.eventoInstalado = "1";
+    }
+    configurarModalCadastroManutencao();
+}
+
+function configurarModalCadastroManutencao() {
+    const modal = document.getElementById("modalCadastroManutencao");
+    if (!modal || modal.dataset.eventosInstalados) return;
+    document.getElementById("btnNovoManutencao")?.addEventListener("click", abrirCadastroManutencao);
+    document.getElementById("fecharCadastroManutencao")?.addEventListener("click", fecharCadastroManutencao);
+    modal.addEventListener("click", evento => {
+        if (evento.target === modal) fecharCadastroManutencao();
+    });
+    document.addEventListener("keydown", evento => {
+        if (evento.key === "Escape" && !modal.hidden) fecharCadastroManutencao();
+    });
+    modal.dataset.eventosInstalados = "1";
 }
 
 //Cadastro de manutenções**************************************************************************************
@@ -234,6 +375,7 @@ function mostrarSecao(secao) {
                 if (form) form.reset();
 
                 mostrarMensagem("Salvo!", "success");
+                fecharCadastroManutencao();
                 if (typeof exibirManutencoes === "function") exibirManutencoes();
             })
             .catch((error) => {
@@ -251,7 +393,7 @@ function mostrarSecao(secao) {
 //Exibir manutenções
 
     function exibirManutencoes() {
-        fetch('/php/exibir_manutencoes.php', {
+        fetch('php/exibir_manutencoes.php', {
             headers: {
                 'Accept': 'application/json; charset=utf-8'
             }
@@ -270,12 +412,15 @@ function mostrarSecao(secao) {
                 const pendentes = data.pendentes || [];
                 const finalizadas = data.concluidas || [];
 
-                // Atualizar as tabelas
+                // Atualiza as duas listas e inicializa somente a tabela visível.
+                dadosManutencoes = { pendentes, finalizadas };
+                if (tabelaManutencoesAtiva) {
+                    tabelaManutencoesAtiva.destroy();
+                    tabelaManutencoesAtiva = null;
+                }
                 atualizarTabela("pendentes", pendentes);
                 atualizarTabela("finalizadas", finalizadas);
-
-                // inicializa toggles (chamada idempotente)
-                setupCardToggles();
+                selecionarManutencoes(tipoManutencaoAtivo);
                 
                 // Agendar/mostrar lembretes
                 scheduleReminders(pendentes);
@@ -294,7 +439,7 @@ function mostrarSecao(secao) {
 // Replay de manutenções
 
     function replayManutencao(id) {
-        fetch('/php/atualizar_status.php', {
+        fetch('php/atualizar_status.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ 
@@ -419,7 +564,7 @@ function mostrarSecao(secao) {
         container.appendChild(box);
         
         function atualizarLembrete(id, acao, fecharCallback) {
-            fetch('/php/atualizar_lembrete.php', {
+            fetch('php/atualizar_lembrete.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: new URLSearchParams({ id, acao })
@@ -483,128 +628,79 @@ function mostrarSecao(secao) {
         }
     }
 
-// --- atualizarTabela (adiciona coluna Checkout e destaque de prioridade) ---
-    function atualizarTabela(tipo, lista) {
-        const div = document.getElementById(tipo);
-        if (!div) return;
+// Constrói as duas visões; a tabela ativa recebe DataTable e edição em linha.
+function escaparHtmlManutencao(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    })[caractere]);
+}
 
-        // ordenar localmente: prioridade primeiro (caso necessário)
-        if (tipo === 'pendentes') {
-            lista = (lista || []).slice().sort((a, b) => {
-                const pa = (a.prioridade == 1 || a.prioridade === true || a.prioridade === '1') ? 1 : 0;
-                const pb = (b.prioridade == 1 || b.prioridade === true || b.prioridade === '1') ? 1 : 0;
-                if (pb !== pa) return pb - pa;
-                // fallback por data (mais recente primeiro)
-                return new Date(b.data) - new Date(a.data);
-            });
-        }
+function atualizarTabela(tipo, lista) {
+    const div = document.getElementById(tipo);
+    if (!div) return;
 
-        let html = `
-            <div id="divisorH3">
-                <h3>Manutenções ${tipo === 'pendentes' ? 'Pendentes' : 'Finalizadas'}</h3>
-            </div>
-            <div class="table-wrapper ${tipo === 'pendentes' ? 'wrapper-pendentes' : 'wrapper-finalizadas'}">
-            <table id="manutencoes-${tipo}">
-                <thead>
-                    <tr>
-                        <th>Data</th>
-                        <th>Local</th>
-                        <th>Problema</th>
-                        <th>Manutenção</th>
-                        <th>Observações</th>
-                        <th>Anexo</th>
-                        <th>Usuário</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
-			//<td data-label="Checkout">${checkoutHtml}</td>
-        
-        (lista || []).forEach(manutencao => {
-            const isPrior = (manutencao.prioridade == 1 || manutencao.prioridade === true || manutencao.prioridade === '1');
-            const rowClass = isPrior ? 'linha-prioridade' : '';
-            const checkoutHtml = manutencao.checkout ? formatarDataBR(manutencao.checkout) : '—';
-            function limparProblemaTexto(problema) {
-                if (!problema) return "";
-                const partes = problema.split(" > ").filter(Boolean);
-                // Se houver pelo menos 3 partes, remove a segunda
-                if (partes.length >= 3) partes.splice(1, 1);
-                return partes.join(" > ");
-            }
-
-
-            html += `
-                <tr id="manutencao-${manutencao.id}" class="${rowClass}">
-                    <td data-label="Data">${formatarDataBR(manutencao.data)}</td>                   
-                    <td data-label="Local">${manutencao.local}</td>
-                    <td data-label="Problema" class="emoji-suportado">${limparProblemaTexto(manutencao.problema)}</td>
-                    <td data-label="Manutenção">${manutencao.tipo}</td>
-                    <td data-label="Observações">${manutencao.observacoes}</td>
-                    <td data-label="Anexo">
-                        ${manutencao.imagem ? `<img src="${manutencao.imagem}" class="thumb-img">` : 'Sem anexo'}
-                    </td>
-                    <td data-label="Usuário">${manutencao.usuario_nome}</td>
-                    <td data-label="Ações">
-
-                        <button class="btn-expandir" onclick="mudarManutencaoStatus(${manutencao.id}, '${manutencao.status}')" title="Mover manutenção" style="background:#2ecc71;">
-                            ${manutencao.status === 'pendente' ? '✅<span> Finalizar</span>' : '↩️<span> Pendentes</span>'}
-                        </button>
-						<button class="btn-expandir" onclick="alterarManutencao(${manutencao.id}, 'pendente')" title="Alterar manutenção" style="background:#f1c40f;">✏️<span> Alterar</span></button>
-
-                        <button class="btn-expandir" onclick="excluirManutencao(${manutencao.id})" title="Excluir manutenção" style="background:#e74c3c;">🗑️<span> Excluir</span></button>
-
-                        ${manutencao.checkout ? `
-                            <button class="btn-expandir" title="Checkout" style="background:#3498db;">
-                                📅<span> ${formatarDataBR(manutencao.checkout)}</span>
-                            </button>` : ''}
-
-                        ${manutencao.lembrete ? `
-                            <button class="btn-expandir" title="Lembrete" style="background:white;">
-                                ⏰<span> ${formatarDataHoraBR(manutencao.lembrete)}</span>
-                            </button>` : ''}
-                       	${manutencao.replay == 1 ? `
-                            <button class="btn-expandir"
-                                onclick="replayManutencao(${manutencao.id})"
-                                style="background:purple;">
-                                🔁<span> Replay</span>
-                            </button>
-                            ` : ''}
-                    </td>
-                </tr>
-            `;
+    const ordenada = (lista || []).slice();
+    if (tipo === "pendentes") {
+        ordenada.sort((a, b) => {
+            const prioridadeA = Number(a.prioridade) === 1 ? 1 : 0;
+            const prioridadeB = Number(b.prioridade) === 1 ? 1 : 0;
+            return prioridadeB - prioridadeA || new Date(b.data) - new Date(a.data);
         });
-                           		
-		function formatarDataHoraBR(dataHora) {
-            const d = new Date(dataHora);
-            if (isNaN(d)) return dataHora;
-            const data = d.toLocaleDateString('pt-BR');
-            const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-            return `${data} ${hora}`;
-        }
-
-        html += `</tbody></table></div>`;
-        div.innerHTML = html;
-        ativarLightbox();
-
-        // Inicializa os filtros APÓS criar a tabela (índices atualizados)
-        setTimeout(() => {
-            const tabelaId = `manutencoes-${tipo}`;
-            if (document.getElementById(tabelaId)) {
-                inicializarFiltrosTabela(tabelaId, {
-                    data: 0,
-                    local: 1,
-                    usuario: 6,
-                    anexo: 5
-                });
-            }
-        }, 100);
     }
+
+    const suffix = tipo === "pendentes" ? "Pendentes" : "Finalizadas";
+    const linhas = ordenada.map(manutencao => {
+        const id = Number(manutencao.id);
+        const prioridade = Number(manutencao.prioridade) === 1;
+        const extras = [
+            manutencao.checkout ? `<span class="selo-extra-manutencao"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Checkout: ${escaparHtmlManutencao(formatarDataBR(manutencao.checkout))}</span>` : "",
+            manutencao.lembrete ? `<span class="selo-extra-manutencao"><i class="fa-solid fa-bell" aria-hidden="true"></i> ${escaparHtmlManutencao(formatarDataBR(manutencao.lembrete))} ${escaparHtmlManutencao(String(manutencao.lembrete).slice(11, 16))}</span>` : "",
+            Number(manutencao.replay) === 1 ? '<span class="selo-extra-manutencao"><i class="fa-solid fa-repeat" aria-hidden="true"></i> Replay</span>' : ""
+        ].filter(Boolean).join(" ") || "—";
+        const imagem = manutencao.imagem
+            ? `<img src="${escaparHtmlManutencao(manutencao.imagem)}" class="thumb-img" alt="Anexo da manutenção" loading="lazy">`
+            : '<span class="sem-anexo">Sem anexo</span>';
+        return `
+            <tr id="manutencao-${id}" data-id="${id}" data-status="${escaparHtmlManutencao(manutencao.status)}"
+                data-replay="${Number(manutencao.replay) === 1 ? 1 : 0}"
+                data-checkout="${escaparHtmlManutencao(manutencao.checkout || "")}"
+                data-lembrete="${escaparHtmlManutencao(manutencao.lembrete || "")}" data-prioridade="${prioridade ? 1 : 0}"
+                class="${prioridade ? "linha-prioridade" : ""}">
+                <td class="editavel" data-coluna="data" data-label="Data" data-order="${escaparHtmlManutencao(manutencao.data)}" title="Duplo clique para editar">${escaparHtmlManutencao(formatarDataBR(manutencao.data))}</td>
+                <td class="editavel" data-coluna="local" data-label="Local">${escaparHtmlManutencao(manutencao.local)}</td>
+                <td class="editavel emoji-suportado" data-coluna="problema" data-label="Problema">${escaparHtmlManutencao(manutencao.problema)}</td>
+                <td class="editavel" data-coluna="tipo" data-label="Manutenção">${escaparHtmlManutencao(manutencao.tipo)}</td>
+                <td class="editavel" data-coluna="observacoes" data-label="Observações">${escaparHtmlManutencao(manutencao.observacoes)}</td>
+                <td class="extras-manutencao" data-label="Programação">${extras}</td>
+                <td class="coluna-anexo" data-label="Anexo">${imagem}</td>
+                <td data-label="Usuário">${escaparHtmlManutencao(manutencao.usuario_nome)}</td>
+            </tr>`;
+    }).join("");
+
+    div.innerHTML = `
+        <div class="card-conteudo">
+            <div class="historico-manutencoes-header"><h3>Manutenções ${tipo}</h3></div>
+            <div class="barra-tabela">
+                <div class="busca-tabela"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="buscaManutencoes${suffix}" placeholder="Pesquisar manutenções..." aria-label="Pesquisar manutenções ${tipo}">
+                </div>
+                <div class="acoes-tabela" id="acoesManutencoes${suffix}"></div>
+            </div>
+            <div id="filtrosManutencoes${suffix}" class="filtros-gatman"></div>
+            <div class="tabela-container">
+                <table id="manutencoes-${tipo}" class="tabela-gatman" data-titulo="Manutenções ${tipo}">
+                    <thead><tr><th>Data</th><th>Local</th><th>Problema</th><th>Manutenção</th><th>Observações</th><th>Programação</th><th>Anexo</th><th>Usuário</th></tr></thead>
+                    <tbody>${linhas}</tbody>
+                </table>
+            </div>
+        </div>`;
+    ativarLightbox();
+}
 
     function mudarManutencaoStatus(id, statusAtual) {
         const novoStatus = statusAtual === 'pendente' ? 'finalizada' : 'pendente';
 
-        fetch('/php/atualizar_status.php', {
+        fetch('php/atualizar_status.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id, novoStatus })
@@ -642,7 +738,7 @@ function mostrarSecao(secao) {
         if (!confirm("Deseja realmente excluir esta manutenção?")) 
             return;
 
-        fetch('/php/excluir_manutencao.php', {
+        fetch('php/excluir_manutencao.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id })
@@ -774,7 +870,7 @@ function mostrarSecao(secao) {
 
         // busca a linha certa (procura em todas as tbodys)
         const linha = [...document.querySelectorAll("tbody tr")]
-            .find(tr => tr.querySelector(`button[onclick*="alterarManutencao(${id}"]`));
+            .find(tr => Number(tr.dataset.id) === Number(id));
 
         if (!linha) {
             mostrarMensagem("Manutenção não encontrada.", "error");
@@ -782,7 +878,7 @@ function mostrarSecao(secao) {
         }
 
         const celulas = linha.querySelectorAll("td");
-        const imagemCelula = celulas[6] ? celulas[6].querySelector("img") : null;
+        const imagemCelula = celulas[5] ? celulas[5].querySelector("img") : null;
         const imagemAtualSrc = imagemCelula ? imagemCelula.src : "";
 
         const imagemAtual = document.getElementById("imagemAtualManutencao");
@@ -1018,87 +1114,28 @@ function mostrarSecao(secao) {
         }
     }
 
-//Dropdown mobile
-// garante que só instalamos uma vez
-let __manut_toggle_installed = false;
-
-function setupCardToggles() {
-  if (__manut_toggle_installed) return;
-  __manut_toggle_installed = true;
-
-  // delegação no elemento tabela (criado dinamicamente em atualizarTabela)
-  const tabela = document.getElementById('manutencoes-pendentes');
-  if (!tabela) {
-    // se a tabela ainda não existe no load, tentamos novamente depois
-    // (ou você pode chamar setupCardToggles() manualmente após criar tabela)
-    setTimeout(setupCardToggles, 200);
-    return;
-  }
-
-  tabela.addEventListener('click', (event) => {
-    // se clicou em botão/link/input dentro do tr, ignora toggle
-    const ignore = event.target.closest('button, a, input, label, .no-toggle');
-    if (ignore) {
-      // permite que botões ainda funcionem normalmente
-      return;
-    }
-
-    // procura o TR mais próximo (pode clicar em um TD)
-    const tr = event.target.closest('tr');
-    if (!tr || !tabela.contains(tr)) return;
-
-    // toggle apenas em mobile (evita interferir no desktop)
-    if (window.matchMedia && !window.matchMedia('(max-width: 768px)').matches) {
-      return;
-    }
-
-    tr.classList.toggle('open');
-  });
-}
-
-// Finalizadas
-    function formatarDataBR(dataISO) {
-        if (!dataISO) return "";
-        const [ano, mes, dia] = dataISO.split("-");
-        return `${dia}-${mes}-${ano}`;
-    }
-
-const observer = new MutationObserver(function(mutations) {
-    mutations.forEach(function(mutation) {
-    });
-});
-
-// Configurar o observer
-const config = { childList: true, subtree: true, characterData: true };
-
-// Observar a tabela de manutenções
-const tabela = document.querySelector('#manutencoesPendentes tbody');
-if (tabela) {
-    observer.observe(tabela, config);
+function formatarDataBR(dataISO) {
+    if (!dataISO) return "";
+    const [ano, mes, dia] = String(dataISO).slice(0, 10).split("-");
+    return ano && mes && dia ? `${dia}-${mes}-${ano}` : String(dataISO);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    seletorGatman.iniciar({
+        container: "#seletorManutencoes",
+        selecionado: "pendentes",
+        opcoes: [
+            { id: "pendentes", label: "Pendentes", icone: "fa-solid fa-clock", alvo: "#pendentes" },
+            { id: "finalizadas", label: "Finalizadas", icone: "fa-solid fa-circle-check", alvo: "#finalizadas" }
+        ],
+        aoSelecionar: tipo => selecionarManutencoes(tipo)
+    });
+
+    configurarModalCadastroManutencao();
+    breadcrumbGatman.iniciar({
+        container: ".breadcrumb-gatman",
+        inicioUrl: "index.php",
+        itens: [{ nome: "Manutenções" }]
+    });
     exibirManutencoes();
 });
-// Excel--------------------------------------------------------
-    document.getElementById("btnExcel").addEventListener("click", function () {
-    const tabelaPendentes = document.getElementById("manutencoes-pendentes");
-    const tabelaFinalizadas = document.getElementById("manutencoes-finalizadas");
-
-    if (!tabelaPendentes || !tabelaFinalizadas) {
-        alert("Alguma das tabelas não foi encontrada!");
-        return;
-    }
-
-    // Converte as tabelas HTML em sheets
-    const ws1 = XLSX.utils.table_to_sheet(tabelaPendentes);
-    const ws2 = XLSX.utils.table_to_sheet(tabelaFinalizadas);
-
-    // Cria a pasta de trabalho
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws1, "Pendentes");
-    XLSX.utils.book_append_sheet(wb, ws2, "Finalizadas");
-
-    // Salva o arquivo
-    XLSX.writeFile(wb, "manutencoes_completo.xlsx");
-    });

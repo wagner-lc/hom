@@ -1,66 +1,59 @@
 <?php
-header('Content-Type: application/json');
-require_once __DIR__ . '/conexao.php';
+header('Content-Type: application/json; charset=utf-8');
 session_start();
-require_once "log.php";
-$usuarioId = $_SESSION['usuario_id'] ?? 0;
-$nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
 
-// Habilita erros para depuração (remova em produção)
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+if (!isset($_SESSION['usuario_id']) || ($_SESSION['nivel_acesso'] ?? '') !== 'admin') {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Apenas administradores podem excluir inspeções.']);
+    exit;
+}
+
+require_once __DIR__ . '/conexao.php';
+require_once __DIR__ . '/log.php';
 
 try {
-    // Verifica se a conexão com o banco está ativa
-    if (!$pdo) {
-        throw new Exception("Erro na conexão com o banco de dados");
+    $payload = json_decode(file_get_contents('php://input'), true);
+    $ids = $payload['ids'] ?? [];
+    if (!is_array($ids)) $ids = [$ids];
+    $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn($id) => $id > 0)));
+
+    if (!$ids) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Selecione ao menos uma inspeção válida.']);
+        exit;
     }
 
-    // Pega o ID da URL (GET) em vez do corpo (POST) para compatibilidade com o fetch do JavaScript
-    $id = $_GET['id'] ?? null;
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    $pdo->beginTransaction();
+    $stmt = $pdo->prepare("DELETE FROM inspecoes WHERE id IN ($placeholders)");
+    $stmt->execute($ids);
+    $excluidos = $stmt->rowCount();
 
-    if (!$id || !is_numeric($id)) {
-        throw new Exception("ID inválido ou não fornecido");
+    if ($excluidos === 0) {
+        $pdo->rollBack();
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'Nenhuma das inspeções selecionadas foi encontrada.']);
+        exit;
     }
 
-    // Prepara e executa a exclusão
-    $stmt = $pdo->prepare("DELETE FROM inspecoes WHERE id = :id");
-    $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-    
-    if (!$stmt->execute()) {
-        $errorInfo = $stmt->errorInfo();
-        throw new Exception("Erro ao executar a exclusão: " . $errorInfo[2]);
-    }
     registrarLog(
         $pdo,
-        $usuarioId,
-        $nome,
-        "DELETE",
-        "Inspeções",
-        "deletou inspeção de quarto."
+        $_SESSION['usuario_id'],
+        $_SESSION['usuario_nome'] ?? 'Desconhecido',
+        'DELETE',
+        'Inspeções',
+        "excluiu $excluidos inspeção(ões) de quartos."
     );
+    $pdo->commit();
 
-    // Verifica se alguma linha foi afetada
-    if ($stmt->rowCount() === 0) {
-        throw new Exception("Nenhuma inspeção encontrada com o ID fornecido");
-    }
-
-    // Retorna sucesso
     echo json_encode([
         'success' => true,
-        'message' => 'Inspeção excluída'
+        'message' => $excluidos === 1 ? 'Inspeção excluída com sucesso.' : "$excluidos inspeções excluídas com sucesso.",
+        'excluidos' => $excluidos
     ]);
-
-} catch (PDOException $e) {
-    echo json_encode([
-        'success' => false,
-        'error' => 'Erro no banco de dados: ' . $e->getMessage()
-    ]);
-} catch (Exception $e) {
-    echo json_encode([
-        'success' => false,
-        'error' => $e->getMessage()
-    ]);
+} catch (Throwable $e) {
+    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
+    error_log('Erro ao excluir inspeções: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Não foi possível excluir as inspeções.']);
 }
-?>

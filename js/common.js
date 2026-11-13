@@ -581,19 +581,10 @@ function menuNav() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-        let nivelAcesso = 'visitante'; // valor padrão
-
-        fetch('php/obter_nivel.php')
-            .then(res => res.json())
-            .then(data => {
-                nivelAcesso = data.nivel;
-                menuNav(); // só chama o menu depois de saber o nível
-            })
-            .catch(err => {
-                console.error("Erro ao obter nível de acesso:", err);
-                menuNav(); // ainda assim chama, com menu mínimo
-            });
-    //menuNav();
+    // O menu é estático; não precisa consultar obter_nivel.php nem ser
+    // reconstruído quando a página já o montou.
+    const menu = document.getElementById('menuNav');
+    if (menu && !menu.children.length) menuNav();
 
     const main = document.getElementById('main');
     const pathname = window.location.pathname;
@@ -1421,6 +1412,10 @@ const dataGrid = {
             // Mostra o novo valor na célula
             this.renderCell(td, novoValor);
 
+            if (typeof this.config.onCellSaved === "function") {
+                this.config.onCellSaved(td, novoValor, coluna);
+            }
+
 
             // Marca a linha como modificada
             this.highlightRow(td);
@@ -1772,7 +1767,9 @@ const dataGrid = {
         // Datas recebem formatação visual
         if (campo?.tipo === "date") {
 
-            valor = formatarDataBR(valor);
+            const dataISO = this.formatDateInput(valor);
+            td.dataset.order = dataISO;
+            valor = formatarDataBR(dataISO);
 
         }
 

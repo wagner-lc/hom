@@ -1,16 +1,41 @@
-function mostrarSecao(secao) {
-    document.getElementById('cadastro').style.display = secao === 'cadastro' ? 'block' : 'none';
-    document.getElementById('historico').style.display = secao === 'historico' ? 'block' : 'none';
+let tabelaHistoricoInspecao = null;
 
-    const botoes = document.querySelectorAll('.top-bar button');
-    botoes.forEach(btn => btn.classList.remove('active'));
+function escaparHtmlInspecao(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    })[caractere]);
+}
 
-    const ativo = secao === 'cadastro' ? botoes[0] : botoes[1];
-    ativo.classList.add('active');
+function normalizarStatusInspecao(status) {
+    const chave = String(status ?? "")
+        .trim()
+        .toLocaleLowerCase("pt-BR")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    return ({
+        "atencao": "manutencao",
+        "atencao necessaria": "manutencao"
+    })[chave] || chave;
+}
 
-    if (secao === 'historico') {
-        carregarInspecoes();
-    }
+function rotuloAmigavelItemInspecao(item) {
+    const localBruto = String(item.local ?? '').trim();
+    const local = ({
+        quarto: 'Quarto',
+        casa_banho: 'Casa de banho'
+    })[localBruto.toLocaleLowerCase('pt-BR')] || localBruto.replace(/[_-]+/g, ' ');
+    const tipo = String(item.item_type ?? '').trim();
+    const subitem = String(item.subitem ?? '').trim();
+    const nomeRadio = [localBruto, tipo, subitem].filter(Boolean).join('-');
+    const radio = [...document.querySelectorAll('#cadastro input[type="radio"]')]
+        .find(campo => campo.name === nomeRadio);
+    const nomeLinha = radio?.closest('tr')?.cells?.[0]?.textContent?.trim();
+    const titulo = texto => texto
+        .split(/\s+/)
+        .map(palavra => palavra ? palavra[0].toLocaleUpperCase('pt-BR') + palavra.slice(1) : '')
+        .join(' ');
+    const partesLegiveis = [local, tipo, nomeLinha || subitem].filter(Boolean);
+    return [...new Set(partesLegiveis.map(titulo))].join(' · ');
 }
 
 
@@ -49,31 +74,35 @@ document.getElementById('salvarInspecaoBtn').addEventListener('click', async fun
     // 2) Busca status atuais (para comparar)
     let atuais = [];
     try {
-        const resp = await fetch(`/php/get_status_itens.php?quarto_id=${quartoId}`, { cache: 'no-store' });
-        if (resp.ok) {
-            const data = await resp.json();
-            if (data.success && Array.isArray(data.itens)) {
-                atuais = data.itens;
-            }
+        const resp = await fetch(`php/get_status_itens.php?quarto_id=${encodeURIComponent(quartoId)}`, { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`Falha HTTP ${resp.status}`);
+        const data = await resp.json();
+        if (!data.success || !Array.isArray(data.itens)) {
+            throw new Error(data.message || "Resposta inválida ao conferir os status atuais.");
         }
+        atuais = data.itens;
     } catch (e) {
-        console.warn('Falha ao buscar status atuais, seguindo sem modal.', e);
+        console.error('Falha ao buscar os status atuais:', e);
+        mostrarMensagem("Não foi possível conferir os status atuais. A inspeção não foi salva; tente novamente.", "error");
+        return;
     }
 
     // 3) Monta diffs (ignora itens cujo atual é "Novo")
 const alteracoes = [];
 itens.forEach(novo => {
     const existente = atuais.find(it =>
-        it.local === novo.local &&
-        it.item_type === novo.item_type &&
-        (it.subitem || '') === (novo.subitem || '')
+        String(it.local ?? '').trim() === String(novo.local ?? '').trim() &&
+        String(it.item_type ?? '').trim() === String(novo.item_type ?? '').trim() &&
+        String(it.subitem ?? '').trim() === String(novo.subitem ?? '').trim()
     );
 
     // Só cria entrada se realmente houve mudança de status
-    if (existente && existente.status !== 'Novo' && existente.status !== novo.status) {
+    const statusAtual = normalizarStatusInspecao(existente?.status);
+    const statusNovo = normalizarStatusInspecao(novo.status);
+    if (existente && statusAtual !== 'novo' && statusAtual !== statusNovo) {
         alteracoes.push({
             key: `${novo.local}-${novo.item_type}${novo.subitem ? '-' + novo.subitem : ''}`,
-            label: `${novo.local} — ${novo.item_type}${novo.subitem ? ' — ' + novo.subitem : ''}`,
+            label: rotuloAmigavelItemInspecao(novo),
             atual: existente.status,
             novo: novo.status || existente.status // mantém o novo status real
         });
@@ -107,11 +136,13 @@ async function salvarInspecao(quartoId, itens) {
     });
 
     try {
-        const resp = await fetch('/php/salvar_inspecao.php', { method: 'POST', body: fd });
+        const resp = await fetch('php/salvar_inspecao.php', { method: 'POST', body: fd });
         const data = await resp.json();
 
         if (data.success) {
             mostrarMensagem('💾 Inspeção salva com sucesso!', 'success');
+            fecharModalCadastroInspecao(true);
+            window.carregarHistoricoInspecao?.();
         } else {
             mostrarMensagem('Erro: ' + (data.message || 'Erro desconhecido'), 'error');
         }
@@ -129,30 +160,25 @@ function ensureModal() {
     if (!modal) {
         modal = document.createElement('div');
         modal.id = 'modalAlteracoes';
-        modal.style.cssText = `
-            position: fixed; inset: 0; background: rgba(0,0,0,.5);
-            display: none; align-items: center; justify-content: center; z-index: 9999;
-        `;
+        modal.className = 'modal-conflitos-inspecao';
 
         const box = document.createElement('div');
-        box.style.cssText = `
-            background: #fff; max-width: 900px; width: 95%;
-            border-radius: 8px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.2);
-        `;
+        box.className = 'modal-conflitos-inspecao-conteudo';
 
         const header = document.createElement('div');
-        header.style.cssText = 'display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;';
-        header.innerHTML = `<h3 style="margin:0; font-size:18px;">Confirme as alterações de status</h3>`;
+        header.className = 'modal-conflitos-inspecao-cabecalho';
+        header.innerHTML = `<div><span class="modal-conflitos-inspecao-selo"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Revisão necessária</span><h3>Confirme as alterações de status</h3></div>`;
         const btnClose = document.createElement('button');
+        btnClose.type = 'button';
+        btnClose.className = 'modal-conflitos-inspecao-fechar';
+        btnClose.setAttribute('aria-label', 'Fechar confirmação');
         btnClose.textContent = '✕';
-        btnClose.style.cssText = 'border:none;background:transparent;font-size:18px;cursor:pointer;';
         btnClose.addEventListener('click', () => modal.style.display = 'none');
         header.appendChild(btnClose);
 
         conteudo = document.createElement('div');
         conteudo.id = 'modalAlteracoesConteudo';
-        conteudo.style.maxHeight = '65vh';
-        conteudo.style.overflow = 'auto';
+        conteudo.className = 'modal-conflitos-inspecao-corpo';
 
         box.appendChild(header);
         box.appendChild(conteudo);
@@ -176,30 +202,30 @@ function mostrarModalAlteracoes(alteracoes, itens, quartoId) {
     const { modal, conteudo } = ensureModal();
 
     let html = `
-        <div style="margin-bottom:10px; font-size:14px;">
+        <p class="modal-conflitos-inspecao-intro">
             Foram detectadas mudanças de status. Escolha ação por item:
+        </p>
+        <div class="modal-conflitos-inspecao-lote">
+            <button type="button" id="btnManterTodos"><i class="fa-solid fa-hand" aria-hidden="true"></i> Manter todos</button>
+            <button type="button" id="btnModificarTodos"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Modificar todos</button>
         </div>
-        <div style="margin-bottom:10px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="btnManterTodos" style="padding:6px 10px; cursor:pointer;">Manter todos</button>
-            <button id="btnModificarTodos" style="padding:6px 10px; cursor:pointer;">Modificar todos</button>
-        </div>
-        <table style="width:100%; border-collapse: collapse;">
+        <div class="modal-conflitos-inspecao-tabela-wrap"><table class="modal-conflitos-inspecao-tabela">
             <thead>
-                <tr style="background:#f4f4f4;">
-                    <th style="padding:8px; border:1px solid #ddd; text-align:left;">Item</th>
-                    <th style="padding:8px; border:1px solid #ddd;">Status atual</th>
-                    <th style="padding:8px; border:1px solid #ddd;">Novo status</th>
-                    <th style="padding:8px; border:1px solid #ddd;">Ação</th>
+                <tr>
+                    <th>Componente</th>
+                    <th>Status atual</th>
+                    <th>Novo status</th>
+                    <th>Ação</th>
                 </tr>
             </thead>
             <tbody>
                 ${alteracoes.map((alt, idx) => `
                     <tr>
-                        <td style="padding:8px; border:1px solid #ddd;">${alt.label}</td>
-                        <td style="padding:8px; border:1px solid #ddd; text-transform:uppercase;">${alt.atual}</td>
-                        <td style="padding:8px; border:1px solid #ddd; text-transform:uppercase;">${alt.novo}</td>
-                        <td style="padding:8px; border:1px solid #ddd;">
-                            <label style="margin-right:10px;">
+                        <td class="modal-conflitos-inspecao-item">${escaparHtmlInspecao(alt.label)}</td>
+                        <td><span class="status-inspecao-atual">${escaparHtmlInspecao(alt.atual)}</span></td>
+                        <td><span class="status-inspecao-novo">${escaparHtmlInspecao(alt.novo)}</span></td>
+                        <td class="modal-conflitos-inspecao-escolha">
+                            <label>
                                 <input type="radio" name="acao-${idx}" value="manter" checked>
                                 Manter
                             </label>
@@ -211,10 +237,10 @@ function mostrarModalAlteracoes(alteracoes, itens, quartoId) {
                     </tr>
                 `).join('')}
             </tbody>
-        </table>
-        <div style="margin-top:12px; text-align:right;">
-            <button id="btnCancelarModal" style="padding:8px 12px; margin-right:8px; background: red; cursor:pointer;">Cancelar</button>
-            <button id="btnConfirmarModal" style="padding:8px 12px; background: green; cursor:pointer;">Salvar</button>
+        </table></div>
+        <div class="modal-conflitos-inspecao-acoes">
+            <button type="button" id="btnCancelarModal" class="modal-conflitos-inspecao-cancelar">Cancelar</button>
+            <button type="button" id="btnConfirmarModal" class="modal-conflitos-inspecao-salvar"><i class="fa-solid fa-check" aria-hidden="true"></i> Confirmar inspeção</button>
         </div>
     `;
 
@@ -280,12 +306,15 @@ document.getElementById('btnConfirmarModal').onclick = () => {
 document.addEventListener('DOMContentLoaded', function () {
     function formatarDataBR(dataISO) {
         if (!dataISO) return '';
-        const data = new Date(dataISO);
-        return data.toLocaleDateString('pt-BR') + ' ' + data.toLocaleTimeString('pt-BR');
+        const partes = String(dataISO).match(/^(\d{4})-(\d{2})-(\d{2})/);
+        const data = partes
+            ? new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]))
+            : new Date(dataISO);
+        return data.toLocaleDateString('pt-BR');
     }
 
     function carregarInspecoes() {
-        fetch('/php/exibir_inspecoes.php')
+        fetch('php/exibir_inspecoes.php')
             .then(response => {
                 if (!response.ok) throw new Error("Erro ao buscar inspeções: " + response.status);
                 return response.json();
@@ -296,49 +325,83 @@ document.addEventListener('DOMContentLoaded', function () {
                 const tabelaRealizadas = document.querySelector("#inspecoesRealizadas tbody");
                 if (!tabelaRealizadas) throw new Error("Tabela de inspeções não encontrada");
 
+                if (tabelaHistoricoInspecao) {
+                    tabelaHistoricoInspecao.destroy();
+                    tabelaHistoricoInspecao = null;
+                }
+
+                const campoBusca = document.getElementById("buscaHistoricoInspecao");
+                document.getElementById("acoesHistoricoInspecao")?.replaceChildren();
+
                 tabelaRealizadas.innerHTML = "";
                 data.realizadas.forEach((inspecao) => {
-                    const botaoExcluir = (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin')
-                        ? `<button class="btn-expandir" title="Excluir inspeção" style="background:#e74c3c;" onclick="excluirInspecao(${inspecao.id})">🗑️ <span>Excluir</span></button>`
-                        : "";
-
+                    const dataISO = String(inspecao.data_inspecao || '').slice(0, 10);
                     const linha = `
-                        <tr>
-                            <td>${formatarDataBR(inspecao.data_inspecao)}</td>
-                            <td>${inspecao.quarto_id}</td>
-                            <td>${inspecao.usuario_nome || 'N/A'}</td>
-                            <td>${botaoExcluir}</td>
+                        <tr data-id="${Number(inspecao.id)}">
+                            <td data-order="${escaparHtmlInspecao(inspecao.data_inspecao)}" data-search="${escaparHtmlInspecao(dataISO)}">${escaparHtmlInspecao(formatarDataBR(inspecao.data_inspecao))}</td>
+                            <td>${escaparHtmlInspecao(inspecao.quarto_id)}</td>
+                            <td>${escaparHtmlInspecao(inspecao.usuario_nome || 'N/A')}</td>
                         </tr>
                     `;
                     tabelaRealizadas.innerHTML += linha;
                 });
+
+                tabelaHistoricoInspecao = tabelaGatman.iniciar({
+                    tabela: "#inspecoesRealizadas",
+                    barraBotoes: "#acoesHistoricoInspecao",
+                    busca: "#buscaHistoricoInspecao",
+                    titulo: "Histórico de inspeções",
+                    orientacao: "portrait",
+                    filtros: {
+                        container: "#filtrosHistoricoInspecao",
+                        colunas: {
+                            periodo: 0,
+                            intervalo: 0,
+                            mes: 0,
+                            ano: 0,
+                            usuario: 2
+                        }
+                    }
+                });
+                if (typeof nivelAcesso !== 'undefined' && nivelAcesso === 'admin') {
+                    selecaoTabela.init({
+                        tabela: "#inspecoesRealizadas",
+                        barraContextual: "#barraContextual",
+                        contador: "#contadorSelecionados",
+                        botaoExcluir: "#btnExcluirSelecionados",
+                        botaoFechar: "#btnFecharContextual",
+                        excluir: ids => excluirRegistros({
+                            ids,
+                            url: "php/excluir_inspecao.php",
+                            mensagem: ids.length === 1 ? "inspeção" : "inspeções",
+                            recarregar: carregarInspecoes
+                        })
+                    });
+                }
             })
             .catch(error => {
                 console.error('Erro:', error);
-                alert("Erro ao carregar inspeções: " + error.message);
+                mostrarMensagem("Erro ao carregar inspeções: " + error.message, "error");
             });
     }
 
     carregarInspecoes();
+    window.carregarHistoricoInspecao = carregarInspecoes;
 
-    window.excluirInspecao = function (id) {
-        if (confirm('Tem certeza que deseja excluir esta inspeção?')) {
-            fetch(`/php/excluir_inspecao.php?id=${id}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        mostrarMensagem("Inspeção excluída com sucesso!", "success");
-                        carregarInspecoes();
-                    } else {
-                        alert('Erro ao excluir: ' + (data.message || 'Erro desconhecido'));
-                    }
-                })
-                .catch(error => {
-                    console.error('Erro:', error);
-                    mostrarMensagem('Erro ao excluir inspeção, por favor tente mais tarde!', "error");
-                });
-        }
+    const modalCadastro = document.getElementById('modalCadastroInspecao');
+    const abrirCadastro = () => {
+        modalCadastro?.removeAttribute('hidden');
+        document.body.classList.add('modal-aberto-gatman');
+        document.getElementById('quartoSelect')?.focus();
     };
+    document.getElementById('btnNovoInspecao')?.addEventListener('click', abrirCadastro);
+    document.getElementById('fecharModalInspecao')?.addEventListener('click', () => fecharModalCadastroInspecao(false));
+    modalCadastro?.addEventListener('click', evento => {
+        if (evento.target === modalCadastro) fecharModalCadastroInspecao(false);
+    });
+    document.addEventListener('keydown', evento => {
+        if (evento.key === 'Escape' && modalCadastro && !modalCadastro.hidden) fecharModalCadastroInspecao(false);
+    });
 
     // === INJETAR ÍCONE DE CÂMERA E PREVIEW (mantido) ===
     document.querySelectorAll('input[type="file"][id^="foto1"]').forEach(input => {
@@ -381,4 +444,24 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    breadcrumbGatman.iniciar({
+        container: ".breadcrumb-gatman",
+        inicioUrl: "index.php",
+        itens: [{ nome: "Inspeções" }]
+    });
+
 });
+
+function fecharModalCadastroInspecao(limpar) {
+    const modal = document.getElementById('modalCadastroInspecao');
+    if (!modal) return;
+    modal.setAttribute('hidden', '');
+    document.body.classList.remove('modal-aberto-gatman');
+    if (!limpar) return;
+    const quartoSelect = document.getElementById('quartoSelect');
+    if (quartoSelect) quartoSelect.value = '';
+    document.querySelectorAll('#cadastro input[type="radio"], #cadastro input[type="file"], #cadastro input[type="text"]').forEach(campo => {
+        if (campo.type === 'radio') campo.checked = false;
+        else campo.value = '';
+    });
+}

@@ -1,47 +1,72 @@
 <?php
-header('Content-Type: application/json');
-require_once __DIR__ . '/conexao.php';
+header('Content-Type: application/json; charset=utf-8');
 session_start();
-require_once "log.php";
-$usuarioId = $_SESSION['usuario_id'] ?? 0;
-$nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
-$dados = json_decode(file_get_contents("php://input"), true);
 
-if (!isset($dados['id'])) {
-    echo json_encode(['sucesso' => false, 'erro' => 'ID não fornecido']);
+if (!isset($_SESSION['usuario_id']) || ($_SESSION['nivel_acesso'] ?? '') !== 'admin') {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'sucesso' => false, 'message' => 'Apenas administradores podem excluir manutenções.']);
     exit;
 }
 
-$id = $dados['id'];
+require_once __DIR__ . '/conexao.php';
+require_once __DIR__ . '/log.php';
 
-// 1. Buscar o caminho da imagem
-$stmt = $pdo->prepare("SELECT problema, imagem FROM manutencoes WHERE id = ?");
-$stmt->execute([$id]);
-$manutencao = $stmt->fetch(PDO::FETCH_ASSOC);
-$problema = $manutencao['problema'] ?? '';
+try {
+    $dados = json_decode(file_get_contents('php://input'), true) ?? [];
+    $idsRecebidos = $dados['ids'] ?? [$dados['id'] ?? null];
+    if (!is_array($idsRecebidos)) $idsRecebidos = [$idsRecebidos];
+    $ids = array_values(array_unique(array_filter(array_map('intval', $idsRecebidos), static fn($id) => $id > 0)));
 
-if ($manutencao && !empty($manutencao['imagem'])) {
-    $caminhoImagem = __DIR__ . '/../' . $manutencao['imagem'];
-
-    // 2. Verificar se o arquivo existe e excluir
-    if (file_exists($caminhoImagem)) {
-        unlink($caminhoImagem);
+    if (!$ids) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'sucesso' => false, 'message' => 'Selecione ao menos uma manutenção válida.']);
+        exit;
     }
-}
 
-// 3. Excluir a manutenção do banco
-$stmt = $pdo->prepare("DELETE FROM manutencoes WHERE id = ?");
-if ($stmt->execute([$id])) {
-    echo json_encode(['sucesso' => true]);
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    $select = $pdo->prepare("SELECT id, problema, imagem FROM manutencoes WHERE id IN ($placeholders)");
+    $select->execute($ids);
+    $registros = $select->fetchAll(PDO::FETCH_ASSOC);
+    if (!$registros) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'sucesso' => false, 'message' => 'Nenhuma manutenção selecionada foi encontrada.']);
+        exit;
+    }
+
+    $pdo->beginTransaction();
+    $delete = $pdo->prepare("DELETE FROM manutencoes WHERE id IN ($placeholders)");
+    $delete->execute($ids);
+    $excluidos = $delete->rowCount();
+    if ($excluidos < 1) {
+        $pdo->rollBack();
+        throw new RuntimeException('Não foi possível excluir as manutenções selecionadas.');
+    }
+
     registrarLog(
         $pdo,
-        $usuarioId,
-        $nome,
-        "DELETE",
-        "Manutenções",
-        "deletou a manutenção '$problema'."
+        $_SESSION['usuario_id'],
+        $_SESSION['usuario_nome'] ?? 'Desconhecido',
+        'DELETE',
+        'Manutenções',
+        "excluiu $excluidos manutenção(ões)."
     );
-} else {
-    echo json_encode(['sucesso' => false, 'erro' => 'Erro ao excluir manutenção do banco']);
+    $pdo->commit();
+
+    foreach ($registros as $registro) {
+        $imagem = (string)($registro['imagem'] ?? '');
+        if ($imagem === '') continue;
+        $caminho = realpath(__DIR__ . '/../' . ltrim($imagem, '/\\'));
+        $pastaPermitida = realpath(__DIR__ . '/../imagens');
+        if ($caminho && $pastaPermitida && str_starts_with($caminho, $pastaPermitida . DIRECTORY_SEPARATOR) && is_file($caminho)) {
+            @unlink($caminho);
+        }
+    }
+
+    $mensagem = $excluidos === 1 ? 'Manutenção excluída com sucesso.' : "$excluidos manutenções excluídas com sucesso.";
+    echo json_encode(['success' => true, 'sucesso' => true, 'message' => $mensagem, 'excluidos' => $excluidos]);
+} catch (Throwable $e) {
+    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
+    error_log('Erro ao excluir manutenção: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'sucesso' => false, 'message' => 'Não foi possível excluir as manutenções selecionadas.', 'erro' => 'Não foi possível excluir as manutenções selecionadas.']);
 }
-?>
