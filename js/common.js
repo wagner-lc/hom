@@ -4281,6 +4281,9 @@ function criarAcoesGaleriaGatman(config) {
         const dados = new FormData();
 
         dados.append("id", registro.id);
+        if (registro.campoFoto) {
+            dados.append("campoFoto", registro.campoFoto);
+        }
         dados.append(
             "foto",
             blob,
@@ -4645,6 +4648,9 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
                         // Guarda os botões para controlar a visibilidade
                         estadoGaleriaGatman.atualizarBotoes = (admin) => {
                             element.style.display = admin ? "flex" : "none";
+                            btnEditar.hidden = typeof estadoGaleriaGatman.onEditar !== "function";
+                            btnSubstituir.hidden = typeof estadoGaleriaGatman.onSubstituir !== "function";
+                            btnExcluir.hidden = typeof estadoGaleriaGatman.onExcluir !== "function";
                         };
 
                         estadoGaleriaGatman.atualizarBotoes(

@@ -4745,6 +4745,10 @@ body.menu-oculto main > section {
     transition: background 0.2s ease;
 }
 
+.gm-photoswipe-btn[hidden] {
+    display: none !important;
+}
+
 .gm-photoswipe-btn:hover {
     background: rgba(80, 80, 80, 0.95);
 }

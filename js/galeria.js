@@ -1,595 +1,347 @@
-/* =========================
-   script.js (com salvar + carregar + excluir)
-   Cole este arquivo por cima do seu JS atual
-   ========================= */
-// ativa drag & drop + preview em caixas de upload
-function initUploadBox(id, inputName, previewId) {
-  const box = document.getElementById(id);
-  if (!box) return;
-  const input = box.querySelector(`input[name="${inputName}"]`);
-  const img = document.getElementById(previewId);
-  const placeholder = box.querySelector(".upload-placeholder");
+let registrosGaleria = [];
+let fotosGaleria = [];
+let tabelaGaleria = null;
+let interacoesGaleriaInicializadas = false;
+let eventoBuscaGaleria = null;
 
-  // clique na área abre input
-  box.addEventListener("click", () => input.click());
-
-  // drag & drop
-  box.addEventListener("dragover", e => {
-    e.preventDefault();
-    box.classList.add("dragover");
-  });
-  box.addEventListener("dragleave", e => {
-    e.preventDefault();
-    box.classList.remove("dragover");
-  });
-  box.addEventListener("drop", e => {
-    e.preventDefault();
-    box.classList.remove("dragover");
-    if (e.dataTransfer.files.length) {
-      input.files = e.dataTransfer.files;
-      input.dispatchEvent(new Event("change", { bubbles: true }));
+const configEdicaoGaleria = {
+    tabela: "#tabelaGaleria",
+    salvar: "php/editar_galeria_inline.php",
+    colunas: {
+        data: { tipo: "date" },
+        titulo: { tipo: "text" },
+        descricao: { tipo: "text" }
     }
-  });
+};
 
-  // preview
-  input.addEventListener("change", () => {
-    if (input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = ev => {
-        img.src = ev.target.result;
-        img.style.display = "block";
-        if (placeholder) placeholder.style.display = "none";
-      };
-      reader.readAsDataURL(input.files[0]);
-    }
-  });
+function escaparGaleria(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    })[caractere]);
 }
 
-// ativar caixas quando DOM estiver pronto
-document.addEventListener("DOMContentLoaded", () => {
-  // Novo registro (com drag & drop)
-  initUploadBox("dropAntes", "fotoAntes", "img-fotoGaleria");
-  initUploadBox("dropDepois", "fotoDepois", "img-fotoGaleria2");
-
-  // Edição (apenas input file + preview direto)
-  const editAntes = document.getElementById("editFotoAntes");
-  const editDepois = document.getElementById("editFotoDepois");
-
-  if (editAntes) {
-    editAntes.addEventListener("change", e => {
-      if (e.target.files && e.target.files[0]) {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          document.getElementById("previewAntesEdit").src = ev.target.result;
-        };
-        reader.readAsDataURL(e.target.files[0]);
-      }
-    });
-  }
-
-  if (editDepois) {
-    editDepois.addEventListener("change", e => {
-      if (e.target.files && e.target.files[0]) {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          document.getElementById("previewDepoisEdit").src = ev.target.result;
-        };
-        reader.readAsDataURL(e.target.files[0]);
-      }
-    });
-  }
-
-  carregarGaleria();
-});
-
-function mostrarSecao(secao) {
-    // Controla qual seção principal é visível
-    ['novo', 'galeria', 'lista'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = id === secao ? 'block' : 'none';
-    });
-
-    // Ativa o botão correto
-    document.querySelectorAll('.top-bar button').forEach(btn => btn.classList.remove('active'));
-    const idx = ['novo', 'galeria', 'lista'].indexOf(secao);
-    if (idx >= 0) document.querySelectorAll('.top-bar button')[idx].classList.add('active');
-
-    // Ações específicas por seção
-    if (secao === 'novo') {
-        document.getElementById('formNovo').style.display = 'block';
-        document.getElementById('cardsGaleria').style.display = 'none';
-        document.getElementByClassName('lista-item').style.display = 'none';
-    }
-
-    if (secao === 'galeria') {
-        document.getElementById('formNovo').style.display = 'none';
-        document.getElementById('cardsGaleria').style.display = 'block';
-        document.getElementByClassName('lista-item').style.display = 'none';
-    }
-
-    if (secao === 'lista') {
-        document.getElementById('formNovo').style.display = 'none';
-        document.getElementById('cardsGaleria').style.display = 'none';
-        document.getElementByClassName('lista-item').style.display = 'block';
-    }
-}   
-/*
-// --- Controle de Swipe para abas e páginas ---
-document.addEventListener("DOMContentLoaded", function () {
-  const secoes = ["novo", "galeria", "lista"];
-  let currentIndex = 0;
-
-  // pega o index da seção já ativa
-  document.querySelectorAll(".top-bar button").forEach((btn, i) => {
-    if (btn.classList.contains("active")) currentIndex = i;
-  });
-
-  let startX = 0;
-
-  document.addEventListener("touchstart", function (e) {
-    startX = e.touches[0].clientX;
-  });
-
-  document.addEventListener("touchend", function (e) {
-    const endX = e.changedTouches[0].clientX;
-
-    if (startX > endX + 50 && currentIndex < secoes.length - 1) {
-      // swipe → (próxima aba)
-      currentIndex++;
-      mostrarSecao(secoes[currentIndex]);
-    } 
-    else if (startX < endX - 50 && currentIndex > 0) {
-      // swipe ← (aba anterior)
-      currentIndex--;
-      mostrarSecao(secoes[currentIndex]);
-    }
-  });
-});*/
-
-/* =========================
-   Swipe inteligente (substitua seu bloco antigo por este)
-   - detecta abas (.top-bar button) dinamicamente
-   - detecta menu de páginas (.menu a) dinamicamente
-   - troca abas chamando button.click() (mantém sua lógica existente)
-   - se estiver no limite das abas, muda de página via menu
-   - evita ativar quando o gesto é principalmente vertical
-   - curto cooldown para evitar duplo-trigger
-   ========================= */
-
-(function () {
-  let startX = 0, startY = 0;
-  let lastHandled = 0;
-  const COOLDOWN = 450; // ms
-  const MIN_SWIPE = 50; // px
-
-  // util: pega botões da top-bar (em ordem no DOM)
-  function getTopBarButtons() {
-    return Array.from(document.querySelectorAll('.top-bar button'));
-  }
-
-  // util: pega links de menu (em ordem)
-  function getMenuLinks() {
-    return Array.from(document.querySelectorAll('.menu a'));
-  }
-
-  // util: encontra índice ativo nos botões (procura class 'active' ou 'ativo')
-  function getActiveTopIndex(buttons) {
-    if (!buttons || !buttons.length) return -1;
-    for (let i = 0; i < buttons.length; i++) {
-      const b = buttons[i];
-      if (b.classList.contains('active') || b.classList.contains('ativo')) return i;
-    }
-    // fallback: tenta inferir por seção visível (se os buttons chamam mostrarSecao)
-    const ids = buttons.map(btn => {
-      // tenta extrair seção do onclick (ex: mostrarSecao('galeria')) - se não conseguir, retorna null
-      const oc = btn.getAttribute('onclick') || '';
-      const m = oc.match(/['"]([a-zA-Z0-9_-]+)['"]/);
-      return m ? m[1] : null;
-    });
-    for (let i = 0; i < ids.length; i++) {
-      const id = ids[i];
-      if (!id) continue;
-      const el = document.getElementById(id);
-      if (el && window.getComputedStyle(el).display !== 'none') return i;
-    }
-    // default: 0
-    return 0;
-  }
-
-  // util: encontra índice ativo no menu (vários critérios)
-  function getActiveMenuIndex(links) {
-    if (!links || !links.length) return -1;
-    for (let i = 0; i < links.length; i++) {
-      const a = links[i];
-      if (a.classList.contains('active') || a.classList.contains('ativo')) return i;
-    }
-    // fallback: match de URL
-    const current = location.href.split('#')[0];
-    for (let i = 0; i < links.length; i++) {
-      try {
-        const href = new URL(links[i].href, location.origin).href.split('#')[0];
-        if (current === href || current.startsWith(href)) return i;
-      } catch (e) { /* ignore */ }
-    }
-    return -1;
-  }
-
-  // muda aba chamando botão .click() (mantém a lógica existente do seu projeto)
-  function activateTopIndex(buttons, idx) {
-    if (!buttons || !buttons.length) return;
-    const btn = buttons[idx];
-    if (!btn) return;
-    try {
-      btn.click();
-    } catch (e) {
-      // fallback: adiciona class localmente se click não estiver presente
-      buttons.forEach(b => b.classList.remove('active', 'ativo'));
-      btn.classList.add('active');
-    }
-  }
-
-  // muda página usando menu links (redireciona)
-  function changePageByMenu(links, idx) {
-    if (!links || !links.length) return;
-    const target = links[idx];
-    if (!target) return;
-    // usa href diretamente
-    window.location.href = target.href;
-  }
-
-  // principal: executa ação de next/prev
-  function doSwipeAction(direction) {
-    const now = Date.now();
-    if (now - lastHandled < COOLDOWN) return; // evita triggers repetidos
-    lastHandled = now;
-
-    const topButtons = getTopBarButtons();
-    const menuLinks = getMenuLinks();
-
-    if (topButtons.length) {
-      const activeIdx = getActiveTopIndex(topButtons);
-      if (direction === 'next') {
-        if (activeIdx < topButtons.length - 1) {
-          activateTopIndex(topButtons, activeIdx + 1);
-          return;
-        }
-      } else {
-        if (activeIdx > 0) {
-          activateTopIndex(topButtons, activeIdx - 1);
-          return;
-        }
-      }
-    }
-
-    // se chegou aqui, não conseguiu trocar aba -> tenta trocar página
-    if (menuLinks.length) {
-      const activeMenuIdx = getActiveMenuIndex(menuLinks);
-      if (activeMenuIdx === -1) return;
-      if (direction === 'next' && activeMenuIdx < menuLinks.length - 1) {
-        changePageByMenu(menuLinks, activeMenuIdx + 1);
-      } else if (direction === 'prev' && activeMenuIdx > 0) {
-        changePageByMenu(menuLinks, activeMenuIdx - 1);
-      }
-    }
-  }
-
-  // touch handlers: detecta se é horizontal e com força suficiente
-  document.addEventListener('touchstart', function (ev) {
-    if (!ev.changedTouches || !ev.changedTouches[0]) return;
-    startX = ev.changedTouches[0].clientX;
-    startY = ev.changedTouches[0].clientY;
-  }, {passive: true});
-
-  document.addEventListener('touchend', function (ev) {
-    if (!ev.changedTouches || !ev.changedTouches[0]) return;
-    const endX = ev.changedTouches[0].clientX;
-    const endY = ev.changedTouches[0].clientY;
-    const dx = endX - startX;
-    const dy = endY - startY;
-
-    // ignora quando vertical predominante
-    if (Math.abs(dx) < Math.abs(dy)) return;
-
-    if (Math.abs(dx) < MIN_SWIPE) return;
-
-    if (dx > 0) {
-      doSwipeAction('prev'); // swipe para a direita -> aba/página anterior
-    } else {
-      doSwipeAction('next'); // swipe para a esquerda -> próxima
-    }
-  }, {passive: true});
-})();
-
-
-/* alias simples */
-function alternarListaGaleria(secao) {
-  mostrarSecao(secao);
+function caminhoFotoGaleria(nome) {
+    return `php/arquivo_galeria.php?nome=${encodeURIComponent(String(nome || ""))}`;
 }
 
-/* utilitário seguro */
-function escapeHtml(str) {
-  if (!str && str !== 0) return "";
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+function formatarDataGaleria(valor) {
+    const data = String(valor || "").slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(data) ? data.split("-").reverse().join("/") : "—";
 }
 
-/* =========================
-   Carrega galeria + lista do servidor (única fonte)
-   ========================= */
 async function carregarGaleria() {
-  const galeriaContainer = document.getElementById("cardsGaleria");
-  const listaContainer = document.getElementById("lista");
+    const container = document.getElementById("cardsGaleria");
+    if (!container) return;
+    container.innerHTML = `<div class="galeria-estado"><i class="fa-solid fa-spinner fa-spin"></i> Carregando galeria...</div>`;
 
-  if (!galeriaContainer || !listaContainer) {
-    console.error("Containers não encontrados (#cardsGaleria ou #lista).");
-    return;
-  }
-
-  galeriaContainer.innerHTML = "Carregando...";
-  listaContainer.innerHTML = "";
-
-  try {
-    const res = await fetch("php/exibir_galeria.php", {
-      cache: "no-store"
-    });
-    const json = await res.json();
-
-    if (json.status !== "sucesso") {
-      galeriaContainer.innerHTML = "Erro ao carregar galeria.";
-      console.error(json.msg);
-      return;
+    try {
+        const resposta = await fetch("php/exibir_galeria.php", { cache: "no-store", credentials: "same-origin" });
+        const resultado = await resposta.json();
+        if (!resposta.ok || resultado.status !== "sucesso") throw new Error(resultado.msg || "Não foi possível carregar a galeria.");
+        registrosGaleria = Array.isArray(resultado.dados) ? resultado.dados : [];
+        fotosGaleria = registrosGaleria.flatMap(item => [
+            { id: item.id, campoFoto: "foto_antes", imagem: caminhoFotoGaleria(item.foto_antes), alt: `${item.titulo || "Item"} — antes` },
+            { id: item.id, campoFoto: "foto_depois", imagem: caminhoFotoGaleria(item.foto_depois), alt: `${item.titulo || "Item"} — depois` }
+        ]);
+        renderizarGaleria();
+        renderizarListaGaleria();
+    } catch (erro) {
+        container.innerHTML = `<div class="galeria-estado galeria-erro"><i class="fa-solid fa-circle-exclamation"></i> ${escaparGaleria(erro.message || "Erro ao carregar galeria.")}</div>`;
     }
-
-    const dados = Array.isArray(json.dados) ? json.dados : [];
-
-    galeriaContainer.innerHTML = "";
-    listaContainer.innerHTML = "";
-
-    if (dados.length === 0) {
-      galeriaContainer.innerHTML = "<div style='padding:20px;color:#666;'>Nenhum registro encontrado.</div>";
-      listaContainer.innerHTML = "<div style='padding:10px;color:#666;'>Nenhum registro.</div>";
-      return;
-    }
-
-    dados.forEach(item => {
-      // --- Galeria ---
-      const galeriaItem = document.createElement("div");
-      galeriaItem.className = "galeria-item";
-      galeriaItem.id = "galeria-item-" + item.id;
-      galeriaItem.innerHTML = `
-        <div class="comparador">
-          <div class="imagem antes"><img src="imagens/galeria/${escapeHtml(item.foto_antes)}" alt="Antes"></div>
-          <div class="imagem depois"><img src="imagens/galeria/${escapeHtml(item.foto_depois)}" alt="Depois"></div>
-          <input type="range" min="0" max="100" value="50" class="slider">
-        </div>
-        <div class="info">
-          <h3>${escapeHtml(item.titulo)}</h3>
-          <small>${escapeHtml(item.data)}</small>
-          <p>${escapeHtml(item.descricao)}</p>
-        </div>
-      `;
-      galeriaContainer.appendChild(galeriaItem);
-
-      // --- Lista ---
-      const listaItem = document.createElement("div");
-      listaItem.className = "lista-item";
-      listaItem.innerHTML = `
-        <div class="lista-top">
-          <img src="imagens/galeria/${escapeHtml(item.foto_antes)}" alt="Antes">
-          <img src="imagens/galeria/${escapeHtml(item.foto_depois)}" alt="Depois">
-          <h3>
-            <a href="#galeria-item-${item.id}" onclick="mostrarItemGaleria('${item.id}');return false;">
-              ${escapeHtml(item.titulo)}
-            </a>
-          <small>${escapeHtml(item.data)}</small>
-          </h3>
-          
-        </div>
-        <div class="lista-text">
-          <p>${escapeHtml(item.descricao)}</p>
-        </div>
-        <div class="lista-acoes">
-          <button class="btn-editar" title= "Editar item"onclick="abrirModalEdicao(${item.id}, '${item.titulo}', '${item.data}', \`${item.descricao}\`, '${item.foto_antes}', '${item.foto_depois}')">✏️ Editar</button>
-          <button class="btn-excluir" title= "Excluir item"onclick="excluirItem(${item.id})">🗑️ Excluir</button>
-        </div>
-      `;
-      listaContainer.appendChild(listaItem);
-    });
-
-    // ativa sliders (após DOM criado)
-    galeriaContainer.querySelectorAll(".comparador").forEach(comp => {
-      const slider = comp.querySelector(".slider");
-      const depois = comp.querySelector(".depois");
-      if (!slider || !depois) return;
-      // posição inicial
-      depois.style.clipPath = `inset(0 0 0 ${slider.value}%)`;
-      slider.addEventListener("input", e => {
-        depois.style.clipPath = `inset(0 0 0 ${e.target.value}%)`;
-      });
-    });
-
-  } catch (err) {
-    galeriaContainer.innerHTML = "Erro ao carregar galeria.";
-    console.error("carregarGaleria erro:", err);
-  }
-}
-/*----Modal Edição----*/
-function abrirModalEdicao(id, titulo, data, descricao, fotoAntes, fotoDepois) {
-  const modal = document.getElementById("modalEdicao");
-  modal.style.display = "flex";
-
-  // Preenche os campos
-  document.getElementById("editId").value = id;
-  document.getElementById("editTitulo").value = titulo;
-  document.getElementById("editData").value = data;
-  document.getElementById("editDescricao").value = descricao;
-
-  // Previews iniciais (fotos atuais do banco)
-  document.getElementById("previewAntesEdit").src = "imagens/galeria/" + fotoAntes + "?t=" + Date.now();
-  document.getElementById("previewDepoisEdit").src = "imagens/galeria/" + fotoDepois + "?t=" + Date.now();
-
 }
 
-function fecharModalEdicao() {
-  document.getElementById("modalEdicao").style.display = "none";
-}
-
-document.getElementById("formEditar").addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const form = e.target;
-  const formData = new FormData(form);
-
-  try {
-    const res = await fetch("php/editar_galeria.php", {
-      method: "POST",
-      body: formData
-    });
-    const json = await res.json();
-
-    if (json.status === "sucesso") {
-      alert("✅ Alterações salvas!");
-      fecharModalEdicao();
-      carregarGaleria(); // recarrega lista+galeria
-    } else {
-      alert("⚠️ " + json.msg);
-    }
-  } catch (err) {
-    console.error(err);
-    alert("Erro ao salvar edição.");
-  }
-});
-
-/* ---- Extras: ESC + clique fora ---- */
-window.addEventListener("keydown", function(e) {
-  if (e.key === "Escape") {
-    fecharModalEdicao();
-  }
-});
-
-window.addEventListener("click", function(e) {
-  const modal = document.getElementById("modalEdicao");
-  if (e.target === modal) {
-    fecharModalEdicao();
-  }
-});
-
-
-/* =========================
-   Mostrar item específico (a partir da lista)
-   ========================= */
-function mostrarItemGaleria(id) {
-  mostrarSecao("galeria");
-  setTimeout(() => {
-    const el = document.getElementById("galeria-item-" + id);
-    if (el) {
-      el.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-      el.classList.add("destaque");
-      setTimeout(() => el.classList.remove("destaque"), 1500);
-    }
-  }, 100);
-}
-
-/* =========================
-   Excluir item (chama PHP)
-   ========================= */
-async function excluirItem(id) {
-  if (!confirm("Tem certeza que deseja excluir este item?")) return;
-
-  try {
-    const res = await fetch("php/excluir_galeria.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded"
-      },
-      body: "id=" + encodeURIComponent(id)
-    });
-    const json = await res.json();
-
-    if (json.status === "sucesso") {
-      alert("✅ " + json.msg);
-      carregarGaleria();
-    } else {
-      alert("⚠️ " + json.msg);
-    }
-  } catch (err) {
-    console.error(err);
-    alert("Erro ao excluir. Veja console.");
-  }
-}
-
-/* =========================
-   Envio do form (salvar)
-   ========================= */
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("formNovo");
-  if (form) {
-    form.addEventListener("submit", async function(e) {
-      e.preventDefault();
-
-      // pega campos por name (compatível com seu HTML)
-      const titulo = form.querySelector('[name="titulo"]') ? form.querySelector('[name="titulo"]').value.trim() : "";
-      const data = form.querySelector('[name="data"]') ? form.querySelector('[name="data"]').value : "";
-      const descricao = form.querySelector('[name="descricao"]') ? form.querySelector('[name="descricao"]').value.trim() : "";
-      const antes = form.querySelector('[name="fotoAntes"]') ? form.querySelector('[name="fotoAntes"]').files[0] : null;
-      const depois = form.querySelector('[name="fotoDepois"]') ? form.querySelector('[name="fotoDepois"]').files[0] : null;
-
-      if (!titulo || !data || !antes || !depois) {
-        alert("Por favor preencha título, data e escolha as duas fotos.");
+function renderizarGaleria() {
+    const container = document.getElementById("cardsGaleria");
+    if (!container) return;
+    if (!registrosGaleria.length) {
+        container.innerHTML = `<div class="galeria-estado"><i class="fa-regular fa-images"></i> Ainda não há itens na galeria.</div>`;
         return;
-      }
+    }
 
-      const formData = new FormData();
-      formData.append("titulo", titulo);
-      formData.append("data", data);
-      formData.append("descricao", descricao);
-      formData.append("fotoAntes", antes);
-      formData.append("fotoDepois", depois);
+    container.innerHTML = registrosGaleria.map((item, indice) => {
+        const antes = escaparGaleria(caminhoFotoGaleria(item.foto_antes));
+        const depois = escaparGaleria(caminhoFotoGaleria(item.foto_depois));
+        const titulo = escaparGaleria(item.titulo || "Sem título");
+        const descricao = escaparGaleria(item.descricao || "");
+        return `<article class="galeria-item" id="galeria-item-${Number(item.id)}">
+            <div class="galeria-comparador" data-comparador>
+                <div class="galeria-camada galeria-antes"><img src="${antes}" data-indice-foto="${indice * 2}" alt="${titulo} — antes" loading="lazy"></div>
+                <div class="galeria-camada galeria-depois"><img src="${depois}" data-indice-foto="${indice * 2 + 1}" alt="${titulo} — depois" loading="lazy"></div>
+                <input type="range" min="0" max="100" value="50" aria-label="Comparar as fotos antes e depois">
+                <span class="galeria-etiqueta galeria-etiqueta-antes">Antes</span><span class="galeria-etiqueta galeria-etiqueta-depois">Depois</span>
+                <span class="galeria-ampliar"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i> Clique na foto para ampliar</span>
+            </div>
+            <div class="galeria-item-info">
+            <div class="galeria-item-cabecalho"><h3>${titulo}</h3><div class="galeria-item-meta"><time datetime="${escaparGaleria(String(item.data || "").slice(0, 10))}"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> ${formatarDataGaleria(item.data)}</time><span><i class="fa-solid fa-user" aria-hidden="true"></i> ${escaparGaleria(item.usuario || "—")}</span></div></div>
+                ${descricao ? `<p>${descricao}</p>` : `<p class="galeria-sem-descricao">Sem descrição.</p>`}
+            </div>
+        </article>`;
+    }).join("");
 
-      // enviar para o PHP de salvar — mantive o caminho que você usava
-      try {
-        const res = await fetch("/php/editar_galeria.php", {
-          method: "POST",
-          body: formData
-        });
-        const json = await res.json();
-        console.log("Resposta do servidor (salvar):", json);
-
-        if (json.status === "sucesso") {
-          alert("✅ " + json.msg);
-          form.reset();
-          // reset previews se existirem
-          const img1 = document.getElementById('img-fotoGaleria');
-          if (img1) img1.src = 'default.jpg';
-          const img2 = document.getElementById('img-fotoGaleria2');
-          if (img2) img2.src = 'default.jpg';
-          mostrarSecao('galeria');
-          // espera um pouquinho e recarrega a galeria do servidor
-          setTimeout(carregarGaleria, 300);
-        } else {
-          alert("⚠️ " + (json.msg || "Erro ao salvar"));
-          console.warn("Detalhes:", json);
-        }
-      } catch (err) {
-        console.error("Erro no envio:", err);
-        alert("Erro na requisição. Veja console.");
-      }
+    container.querySelectorAll("[data-comparador]").forEach(comparador => {
+        const controle = comparador.querySelector('input[type="range"]');
+        const camadaDepois = comparador.querySelector(".galeria-depois");
+        const atualizar = () => { camadaDepois.style.clipPath = `inset(0 0 0 ${controle.value}%)`; };
+        controle.addEventListener("input", atualizar);
+        atualizar();
     });
-  }
 
-  // inicializa visual
-  carregarGaleria();
+    container.querySelectorAll("img[data-indice-foto]").forEach(img => {
+        img.addEventListener("error", () => {
+            img.hidden = true;
+            img.closest(".galeria-camada")?.classList.add("galeria-foto-ausente");
+        }, { once: true });
+    });
+}
 
-  // fechar modal se você usar modal clicando fora (se aplicável)
-  const modal = document.getElementById("modalNovo");
-  if (modal) modal.addEventListener("click", e => {
-    if (e.target === modal) modal.style.display = 'none';
-  });
+function renderizarListaGaleria() {
+    const corpo = document.querySelector("#tabelaGaleria tbody");
+    if (!corpo) return;
+    if (tabelaGaleria) {
+        tabelaGaleria.destroy();
+        tabelaGaleria = null;
+    }
+
+    corpo.innerHTML = registrosGaleria.map((item, indice) => `
+        <tr data-id="${Number(item.id)}">
+            <td class="editavel" data-coluna="data">${formatarDataGaleria(item.data)}</td>
+            <td>${escaparGaleria(item.usuario || "—")}</td>
+            <td class="editavel" data-coluna="titulo">${escaparGaleria(item.titulo || "—")}</td>
+            <td class="editavel galeria-descricao-celula" data-coluna="descricao">${escaparGaleria(item.descricao || "—")}</td>
+            <td><img class="galeria-miniatura" src="${escaparGaleria(caminhoFotoGaleria(item.foto_antes))}" data-indice-foto="${indice * 2}" alt="Foto antes: ${escaparGaleria(item.titulo)}"></td>
+            <td><img class="galeria-miniatura" src="${escaparGaleria(caminhoFotoGaleria(item.foto_depois))}" data-indice-foto="${indice * 2 + 1}" alt="Foto depois: ${escaparGaleria(item.titulo)}"></td>
+        </tr>
+    `).join("");
+
+    corpo.querySelectorAll("img.galeria-miniatura").forEach(img => {
+        img.addEventListener("error", () => {
+            img.hidden = true;
+            img.title = "Arquivo da foto não encontrado.";
+        }, { once: true });
+    });
+
+    document.getElementById("acoesGaleria")?.replaceChildren();
+
+    tabelaGaleria = tabelaGatman.iniciar({
+        tabela: "#tabelaGaleria",
+        barraBotoes: "#acoesGaleria",
+        titulo: "Galeria GatMan",
+        orientacao: "landscape",
+        filtros: { container: "#filtrosGaleria", colunas: { mes: 0, ano: 0 } }
+    });
+
+    const busca = document.getElementById("buscaGaleria");
+    if (busca) {
+        if (eventoBuscaGaleria) busca.removeEventListener("input", eventoBuscaGaleria);
+        eventoBuscaGaleria = () => tabelaGaleria?.search(busca.value).draw();
+        busca.addEventListener("input", eventoBuscaGaleria);
+    }
+
+    if (!interacoesGaleriaInicializadas && nivelAcesso === "admin") {
+        dataGrid.init(configEdicaoGaleria);
+        selecaoTabela.init({
+            tabela: "#tabelaGaleria",
+            barraContextual: "#barraContextual",
+            contador: "#contadorSelecionados",
+            botaoExcluir: "#btnExcluirSelecionados",
+            botaoFechar: "#btnFecharContextual",
+            excluir: ids => excluirRegistros({
+                ids,
+                url: "php/excluir_galeria.php",
+                mensagem: ids.length === 1 ? "item" : "itens",
+                recarregar: carregarGaleria
+            })
+        });
+        interacoesGaleriaInicializadas = true;
+    }
+}
+
+function personalizarModalGaleria() {
+    const modal = modalGatman.elemento;
+    if (!modal) return;
+    const linha = modal.querySelector(".linha-form");
+    if (!linha) return;
+
+    const arquivos = [...linha.querySelectorAll('input[type="file"]')];
+    linha.querySelector('input[type="date"]')?.setAttribute("aria-label", "Data");
+    const primeiroArquivo = arquivos[0]?.closest(".campo-form");
+    if (primeiroArquivo) {
+        const tituloFotos = document.createElement("h4");
+        tituloFotos.className = "galeria-modal-titulo-fotos";
+        tituloFotos.textContent = "Fotos";
+        linha.insertBefore(tituloFotos, primeiroArquivo);
+    }
+}
+
+function abrirModalGaleria() {
+    const campos = [
+        { id: "titulo", nome: "titulo", tipo: "text", label: "", required: true, placeholder: "Título" },
+        { id: "data", nome: "data", tipo: "date", label: "", required: true, value: new Date().toISOString().slice(0, 10) },
+        { id: "descricao", nome: "descricao", tipo: "textarea", label: "", placeholder: "Descrição" },
+        { id: "fotoAntes", nome: "fotoAntes", tipo: "file", label: "Foto Antes", accept: "image/jpeg,image/png,image/gif,image/webp", required: true },
+        { id: "fotoDepois", nome: "fotoDepois", tipo: "file", label: "Foto Depois", accept: "image/jpeg,image/png,image/gif,image/webp", required: true }
+    ];
+
+    modalGatman.abrir({
+        titulo: "Novo registro fotográfico",
+        campos,
+        salvar: async dados => {
+            if (!dados.get("fotoAntes")?.size || !dados.get("fotoDepois")?.size) {
+                throw new Error("Selecione as fotos Antes e Depois.");
+            }
+            const resposta = await fetch("php/editar_galeria.php", { method: "POST", body: dados, credentials: "same-origin" });
+            const resultado = await resposta.json();
+            if (!resposta.ok || resultado.status !== "sucesso") throw new Error(resultado.msg || "Não foi possível salvar o item.");
+            modalGatman.fechar();
+            mostrarMensagem(resultado.msg || "Registro salvo com sucesso.", "success");
+            await carregarGaleria();
+        }
+    });
+    personalizarModalGaleria();
+}
+
+async function abrirFotoGaleria(imagem) {
+    if (!imagem || !fotosGaleria.length) return;
+    const indice = Number(imagem.dataset.indiceFoto);
+    const inicioRegistro = Math.floor(indice / 2) * 2;
+    const par = fotosGaleria.slice(inicioRegistro, inicioRegistro + 2);
+    const carregadas = await Promise.all(par.map(async foto => {
+        const teste = new Image();
+        try {
+            await new Promise((resolve, reject) => {
+                teste.onload = resolve;
+                teste.onerror = reject;
+                teste.src = foto.imagem;
+                if (teste.complete && teste.naturalWidth) resolve();
+            });
+            return { ...foto, largura: teste.naturalWidth, altura: teste.naturalHeight };
+        } catch {
+            return null;
+        }
+    }));
+    const disponiveis = carregadas.filter(Boolean);
+    const fotoSelecionada = fotosGaleria[indice];
+    const indiceDisponivel = disponiveis.findIndex(foto => foto.imagem === fotoSelecionada?.imagem);
+    if (indiceDisponivel < 0) {
+        mostrarMensagem("O arquivo desta foto não foi encontrado no servidor.", "error");
+        return;
+    }
+    abrirComparadorGaleriaTelaCheia(fotoSelecionada.id);
+}
+
+function acoesImagemGaleria() {
+    return criarAcoesGaleriaGatman({
+        admin: nivelAcesso === "admin",
+        prefixo: "galeria",
+        substituir: "php/substituir_foto_galeria.php",
+        atualizar: carregarGaleria
+    });
+}
+
+function fecharComparadorGaleriaTelaCheia() {
+    const modal = document.getElementById("galeriaComparadorFullscreen");
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove("galeria-comparador-aberto");
+}
+
+function abrirComparadorGaleriaTelaCheia(id) {
+    const item = registrosGaleria.find(registro => String(registro.id) === String(id));
+    if (!item) return;
+
+    let modal = document.getElementById("galeriaComparadorFullscreen");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "galeriaComparadorFullscreen";
+        modal.className = "galeria-fullscreen-overlay";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.setAttribute("aria-label", "Comparação de fotos antes e depois");
+        document.body.appendChild(modal);
+    }
+
+    const indice = registrosGaleria.indexOf(item);
+    const antes = fotosGaleria[indice * 2];
+    const depois = fotosGaleria[indice * 2 + 1];
+    const admin = nivelAcesso === "admin";
+    modal.innerHTML = `
+        <section class="galeria-fullscreen-painel">
+            <header class="galeria-fullscreen-cabecalho">
+                <div><h2>${escaparGaleria(item.titulo || "Sem título")}</h2><p><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> ${formatarDataGaleria(item.data)} <span>·</span> <i class="fa-solid fa-user" aria-hidden="true"></i> ${escaparGaleria(item.usuario || "—")}</p></div>
+                <button type="button" class="galeria-fullscreen-fechar" aria-label="Fechar comparação"><i class="fa-solid fa-xmark"></i></button>
+            </header>
+            <div class="galeria-fullscreen-comparador" data-comparador-fullscreen>
+                <div class="galeria-fullscreen-camada galeria-fullscreen-antes"><img src="${escaparGaleria(caminhoFotoGaleria(item.foto_antes))}" alt="${escaparGaleria(item.titulo)} — antes"></div>
+                <div class="galeria-fullscreen-camada galeria-fullscreen-depois"><img src="${escaparGaleria(caminhoFotoGaleria(item.foto_depois))}" alt="${escaparGaleria(item.titulo)} — depois"></div>
+                <input type="range" min="0" max="100" value="50" aria-label="Deslize para comparar as fotos antes e depois">
+                <span class="galeria-etiqueta galeria-etiqueta-antes">Antes</span><span class="galeria-etiqueta galeria-etiqueta-depois">Depois</span>
+            </div>
+            ${admin ? `<footer class="galeria-fullscreen-acoes">
+                <div><strong>Foto Antes</strong><button type="button" data-acao-foto="editar" data-lado="antes"><i class="fa-solid fa-crop-simple"></i> Editar</button><button type="button" data-acao-foto="substituir" data-lado="antes"><i class="fa-solid fa-rotate"></i> Substituir</button></div>
+                <div><strong>Foto Depois</strong><button type="button" data-acao-foto="editar" data-lado="depois"><i class="fa-solid fa-crop-simple"></i> Editar</button><button type="button" data-acao-foto="substituir" data-lado="depois"><i class="fa-solid fa-rotate"></i> Substituir</button></div>
+            </footer>` : ""}
+        </section>`;
+    modal.hidden = false;
+    document.body.classList.add("galeria-comparador-aberto");
+
+    const comparador = modal.querySelector("[data-comparador-fullscreen]");
+    const controle = comparador.querySelector('input[type="range"]');
+    const camadaDepois = comparador.querySelector(".galeria-fullscreen-depois");
+    const atualizar = () => { camadaDepois.style.clipPath = `inset(0 0 0 ${controle.value}%)`; };
+    controle.addEventListener("input", atualizar);
+    atualizar();
+
+    modal.querySelector(".galeria-fullscreen-fechar").addEventListener("click", fecharComparadorGaleriaTelaCheia);
+    modal.onclick = evento => {
+        if (evento.target === modal) fecharComparadorGaleriaTelaCheia();
+    };
+    modal.querySelectorAll(".galeria-fullscreen-camada img").forEach(img => {
+        img.addEventListener("error", () => {
+            img.hidden = true;
+            img.parentElement.classList.add("galeria-fullscreen-foto-ausente");
+        }, { once: true });
+    });
+    modal.querySelectorAll("[data-acao-foto]").forEach(botao => {
+        botao.addEventListener("click", () => {
+            const registroFoto = botao.dataset.lado === "antes" ? antes : depois;
+            const acoes = acoesImagemGaleria();
+            fecharComparadorGaleriaTelaCheia();
+            if (botao.dataset.acaoFoto === "editar") acoes.onEditar(registroFoto);
+            else acoes.onSubstituir(registroFoto);
+        });
+    });
+}
+
+function configurarSeletorGaleria() {
+    seletorGatman.iniciar({
+        container: "#seletorGaleria",
+        selecionado: "galeria",
+        opcoes: [
+            { id: "galeria", label: "Galeria", icone: "fa-solid fa-images", alvo: "#vistaGaleria" },
+            { id: "lista", label: "Lista", icone: "fa-solid fa-list", alvo: "#vistaLista" }
+        ],
+        aoSelecionar(id) {
+            if (id === "lista" && tabelaGaleria) requestAnimationFrame(() => tabelaGaleria.columns.adjust().draw(false));
+        }
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    breadcrumbGatman.iniciar({ container: ".breadcrumb-gatman", inicioUrl: "index.php", itens: [{ nome: "Galeria" }] });
+    configurarSeletorGaleria();
+    document.getElementById("btnNovoGaleria")?.addEventListener("click", abrirModalGaleria);
+    document.getElementById("cardsGaleria")?.addEventListener("click", evento => {
+        abrirFotoGaleria(evento.target.closest("img[data-indice-foto]"));
+    });
+    document.getElementById("tabelaGaleria")?.addEventListener("click", evento => {
+        const imagem = evento.target.closest("img[data-indice-foto]");
+        if (!imagem) return;
+        evento.preventDefault();
+        evento.stopPropagation();
+        abrirFotoGaleria(imagem);
+    }, true);
+    document.addEventListener("keydown", evento => {
+        if (evento.key === "Escape") fecharComparadorGaleriaTelaCheia();
+    });
+    carregarGaleria();
 });

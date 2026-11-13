@@ -1,170 +1,141 @@
 <?php
-require_once "conexao.php";
-header("Content-Type: application/json");
-session_start();
-require_once "log.php";
-$usuarioId = $_SESSION['usuario_id'] ?? 0;
-$nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+header('Content-Type: application/json; charset=utf-8');
+
+if (($_SESSION['nivel_acesso'] ?? '') !== 'admin') {
+    http_response_code(403);
+    echo json_encode(['status' => 'erro', 'msg' => 'Apenas administradores podem alterar a galeria.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+require_once __DIR__ . '/conexao.php';
+require_once __DIR__ . '/log.php';
+
+$arquivosCriados = [];
+
+function responderGaleria(string $status, string $mensagem, int $codigo = 200): void
+{
+    http_response_code($codigo);
+    echo json_encode(['status' => $status, 'msg' => $mensagem], JSON_UNESCAPED_UNICODE);
+}
+
+function salvarFotoGaleria(string $campo, string $prefixo, string $diretorio): ?string
+{
+    if (!isset($_FILES[$campo]) || $_FILES[$campo]['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if ($_FILES[$campo]['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($_FILES[$campo]['tmp_name'])) {
+        throw new RuntimeException("Falha no envio da foto {$prefixo}.");
+    }
+
+    $arquivo = $_FILES[$campo];
+    if ($arquivo['size'] < 1 || $arquivo['size'] > 10 * 1024 * 1024) {
+        throw new InvalidArgumentException("A foto {$prefixo} deve ter até 10 MB.");
+    }
+
+    $info = @getimagesize($arquivo['tmp_name']);
+    if ($info === false) {
+        throw new InvalidArgumentException("O arquivo selecionado para a foto {$prefixo} não é uma imagem válida.");
+    }
+
+    $extensoes = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/gif' => 'gif',
+        'image/webp' => 'webp'
+    ];
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($arquivo['tmp_name']);
+    if (!isset($extensoes[$mime]) || ($info['mime'] ?? '') !== $mime) {
+        throw new InvalidArgumentException("Formato não suportado para a foto {$prefixo}. Use JPG, PNG, GIF ou WebP.");
+    }
+
+    $nome = $prefixo . '_' . bin2hex(random_bytes(12)) . '.' . $extensoes[$mime];
+    $destino = $diretorio . $nome;
+    if (!move_uploaded_file($arquivo['tmp_name'], $destino)) {
+        throw new RuntimeException("Não foi possível salvar a foto {$prefixo}.");
+    }
+    return $nome;
+}
 
 try {
-    $titulo = $_POST["titulo"] ?? null;
-    $data = $_POST["data"] ?? null;
-    $descricao = $_POST["descricao"] ?? "";
-    $id = $_POST["id"] ?? null;
+    $titulo = trim($_POST['titulo'] ?? '');
+    $data = trim($_POST['data'] ?? '');
+    $descricao = trim($_POST['descricao'] ?? '');
+    $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
 
-    // validação mínima
-    if (empty($titulo) || empty($data)) {
-        echo json_encode(["status" => "erro", "msg" => "Título e data são obrigatórios."]);
+    if ($titulo === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $data)) {
+        responderGaleria('erro', 'Informe um título e uma data válida.', 422);
+        exit;
+    }
+    if (!$id && (empty($_FILES['fotoAntes']['name']) || empty($_FILES['fotoDepois']['name']))) {
+        responderGaleria('erro', 'As duas fotos são obrigatórias para um novo item.', 422);
         exit;
     }
 
-    $dir = __DIR__ . "/../imagens/galeria/";
-    if (!is_dir($dir)) {
-        mkdir($dir, 0777, true);
+    $diretorio = __DIR__ . '/../imagens/galeria/';
+    if (!is_dir($diretorio) && !mkdir($diretorio, 0755, true) && !is_dir($diretorio)) {
+        throw new RuntimeException('Não foi possível preparar a pasta da galeria.');
     }
 
-    // Função para salvar imagem em JPG
-    function salvarComoJpg($tmp, $destino) {
-        $info = getimagesize($tmp);
-        if ($info === false) {
-            return false;
-        }
-
-        switch ($info["mime"]) {
-            case "image/jpeg":
-                $imagem = imagecreatefromjpeg($tmp);
-                break;
-            case "image/png":
-                $imagem = imagecreatefrompng($tmp);
-                break;
-            case "image/gif":
-                $imagem = imagecreatefromgif($tmp);
-                break;
-            default:
-                return false;
-        }
-
-        imagejpeg($imagem, $destino, 85);
-        imagedestroy($imagem);
-
-        return true;
-    }
-
-    // Processa fotos apenas se foram enviadas
-    $fotoAntesNome = null;
-    $fotoDepoisNome = null;
-
-    if (!empty($_FILES["fotoAntes"]["name"])) {
-        $fotoAntesNome = "antes_" . time() . "_" . uniqid() . ".jpg";
-        $caminhoAntes = $dir . $fotoAntesNome;
-        if (!salvarComoJpg($_FILES["fotoAntes"]["tmp_name"], $caminhoAntes)) {
-            echo json_encode(["status" => "erro", "msg" => "Erro ao processar foto 'antes'."]);
+    $registroAtual = null;
+    if ($id) {
+        $stmt = $pdo->prepare('SELECT id, titulo, foto_antes, foto_depois FROM galeria WHERE id = ?');
+        $stmt->execute([$id]);
+        $registroAtual = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$registroAtual) {
+            responderGaleria('erro', 'Item não encontrado.', 404);
             exit;
         }
     }
 
-    if (!empty($_FILES["fotoDepois"]["name"])) {
-        $fotoDepoisNome = "depois_" . time() . "_" . uniqid() . ".jpg";
-        $caminhoDepois = $dir . $fotoDepoisNome;
-        if (!salvarComoJpg($_FILES["fotoDepois"]["tmp_name"], $caminhoDepois)) {
-            echo json_encode(["status" => "erro", "msg" => "Erro ao processar foto 'depois'."]);
-            exit;
+    $fotoAntes = salvarFotoGaleria('fotoAntes', 'antes', $diretorio);
+    if ($fotoAntes) $arquivosCriados[] = $diretorio . $fotoAntes;
+    $fotoDepois = salvarFotoGaleria('fotoDepois', 'depois', $diretorio);
+    if ($fotoDepois) $arquivosCriados[] = $diretorio . $fotoDepois;
+
+    if (!$id && (!$fotoAntes || !$fotoDepois)) {
+        throw new RuntimeException('As duas fotos são obrigatórias para um novo item.');
+    }
+
+    if ($id) {
+        $fotoAntesFinal = $fotoAntes ?: $registroAtual['foto_antes'];
+        $fotoDepoisFinal = $fotoDepois ?: $registroAtual['foto_depois'];
+        $stmt = $pdo->prepare('UPDATE galeria SET titulo = ?, data = ?, descricao = ?, foto_antes = ?, foto_depois = ? WHERE id = ?');
+        $stmt->execute([$titulo, $data, $descricao, $fotoAntesFinal, $fotoDepoisFinal, $id]);
+        $acao = 'UPDATE';
+        $descricaoLog = "editou o item {$titulo} na galeria.";
+        foreach ([[$fotoAntes, $registroAtual['foto_antes']], [$fotoDepois, $registroAtual['foto_depois']]] as [$novo, $antigo]) {
+            if ($novo && $antigo) {
+                $caminhoAntigo = $diretorio . basename($antigo);
+                if (is_file($caminhoAntigo)) @unlink($caminhoAntigo);
+            }
         }
+        $mensagem = 'Item atualizado com sucesso.';
+    } else {
+        $stmt = $pdo->prepare('INSERT INTO galeria (titulo, data, descricao, foto_antes, foto_depois) VALUES (?, ?, ?, ?, ?)');
+        $stmt->execute([$titulo, $data, $descricao, $fotoAntes, $fotoDepois]);
+        $acao = 'CREATE';
+        $descricaoLog = "criou o item {$titulo} na galeria.";
+        $mensagem = 'Item adicionado com sucesso.';
     }
 
-    // --- INSERIR ---
-    if (empty($id)) {
-        if (empty($fotoAntesNome) || empty($fotoDepoisNome)) {
-            echo json_encode(["status" => "erro", "msg" => "As duas fotos são obrigatórias para um novo registro."]);
-            exit;
-        }
-
-        $sql = "INSERT INTO galeria (titulo, data, descricao, foto_antes, foto_depois) 
-                VALUES (:titulo, :data, :descricao, :fotoAntes, :fotoDepois)";
-        registrarLog(
-            $pdo,
-            $usuarioId,
-            $nome,
-            "CREATE",
-            "Galeria",
-            "criou o item $titulo em galeria."
-        );
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([
-            ":titulo" => $titulo,
-            ":data" => $data,
-            ":descricao" => $descricao,
-            ":fotoAntes" => $fotoAntesNome,
-            ":fotoDepois" => $fotoDepoisNome
-        ]);
-
-        echo json_encode(["status" => "sucesso", "msg" => "Registro inserido com sucesso!"]);
-        exit;
+    try {
+        registrarLog($pdo, $_SESSION['usuario_id'] ?? 0, $_SESSION['usuario_nome'] ?? 'Desconhecido', $acao, 'Galeria', $descricaoLog);
+    } catch (Throwable $erroLog) {
+        error_log('Não foi possível registar a ação da galeria: ' . $erroLog->getMessage());
     }
-
-    // --- ATUALIZAR ---
-    // Busca fotos atuais para manter se não houver upload novo
-    $stmt = $pdo->prepare("SELECT foto_antes, foto_depois FROM galeria WHERE id = :id");
-    $stmt->execute([":id" => $id]);
-    $registro = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$registro) {
-        echo json_encode(["status" => "erro", "msg" => "Registro não encontrado."]);
-        exit;
+    $arquivosCriados = [];
+    responderGaleria('sucesso', $mensagem);
+} catch (Throwable $erro) {
+    foreach ($arquivosCriados as $caminho) {
+        if (is_file($caminho)) @unlink($caminho);
     }
-
-    $dir = __DIR__ . "/../imagens/galeria/";
-
-    // Se foi enviada uma nova foto "antes", apaga a antiga
-    if (!empty($_FILES["fotoAntes"]["name"])) {
-        $fotoAntesAntiga = $registro["foto_antes"];
-        if ($fotoAntesAntiga && file_exists($dir . $fotoAntesAntiga)) {
-            unlink($dir . $fotoAntesAntiga);
-        }
-    }
-
-    // Se foi enviada uma nova foto "depois", apaga a antiga
-    if (!empty($_FILES["fotoDepois"]["name"])) {
-        $fotoDepoisAntiga = $registro["foto_depois"];
-        if ($fotoDepoisAntiga && file_exists($dir . $fotoDepoisAntiga)) {
-            unlink($dir . $fotoDepoisAntiga);
-        }
-    }
-
-    // Se não enviou novas fotos, mantém as antigas
-    if (empty($fotoAntesNome)) {
-        $fotoAntesNome = $registro["foto_antes"];
-    }
-    if (empty($fotoDepoisNome)) {
-        $fotoDepoisNome = $registro["foto_depois"];
-    }
-
-    $sql = "UPDATE galeria 
-            SET titulo = :titulo, data = :data, descricao = :descricao, 
-                foto_antes = :fotoAntes, foto_depois = :fotoDepois
-            WHERE id = :id";
-        registrarLog(
-            $pdo,
-            $usuarioId,
-            $nome,
-            "UPDATE",
-            "Galeria",
-            "editou o item $titulo em galeria."
-        );
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        ":titulo" => $titulo,
-        ":data" => $data,
-        ":descricao" => $descricao,
-        ":fotoAntes" => $fotoAntesNome,
-        ":fotoDepois" => $fotoDepoisNome,
-        ":id" => $id
-    ]);
-
-    echo json_encode(["status" => "sucesso", "msg" => "Registro atualizado com sucesso!"]);
-
-
-} catch (Exception $e) {
-    echo json_encode(["status" => "erro", "msg" => "Erro: " . $e->getMessage()]);
+    error_log('Erro ao salvar item da galeria: ' . $erro->getMessage());
+    responderGaleria(
+        'erro',
+        $erro instanceof InvalidArgumentException ? $erro->getMessage() : 'Não foi possível salvar o item da galeria.',
+        $erro instanceof InvalidArgumentException ? 422 : 500
+    );
 }

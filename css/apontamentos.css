@@ -216,6 +216,29 @@ flex: 1;
 .protecao-marcar-todos { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .5rem .75rem; color: #fff; background: var(--gm-green); border: 1px solid var(--gm-green); border-radius: var(--gm-radius-sm); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .protecao-marcar-todos:hover { background: var(--gm-green-hover); border-color: var(--gm-green-hover); }
 .thumb-anexo-protecao { display: block; width: 84px !important; height: 64px !important; max-width: 100%; object-fit: cover; border-radius: 6px; cursor: pointer; margin: 0 auto; }
+
+/* Mantém os anexos compactos e alinhados nas tabelas de apontamentos. */
+.coluna-anexo {
+    box-sizing: border-box;
+    width: 112px !important;
+    min-width: 112px !important;
+    max-width: 112px !important;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.coluna-anexo .thumb-img {
+    display: block;
+    box-sizing: border-box;
+    width: 84px !important;
+    min-width: 84px;
+    max-width: 100%;
+    height: 64px !important;
+    object-fit: cover;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 0 auto;
+}
 #tabelaManutencoesProtecao td:last-child { width: 100px; min-width: 100px; text-align: center; }
 .hvac-modal-footer { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1rem; }
 .hvac-modal-footer [data-acao="cancelar"] { background: var(--gm-surface-raised); color: var(--gm-text); }
