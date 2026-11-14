@@ -1,33 +1,1968 @@
+const catalogoLocaisManutencao = [
+  {
+    "value": "gat1",
+    "label": "Gat 1 - Geral",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "gat2",
+    "label": "Gat 2 - Geral",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "corredores",
+    "label": "Corredores",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "recepcao",
+    "label": "Recepção",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "back",
+    "label": "Back Office",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "oficio_0",
+    "label": "Ofício Housekeeping",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "servidores",
+    "label": "Servidores",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "elevador",
+    "label": "Elevador",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "waiting_room",
+    "label": "Waiting Room",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "escritorio",
+    "label": "Escritório gerência",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "escada",
+    "label": "Escada principal",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "escada_emergencia",
+    "label": "Escada emergência",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "casas_banho",
+    "label": "C/B clientes",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "bastidor_malagata",
+    "label": "Bastidor da Malagata",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "malagata",
+    "label": "Malagata",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "elevador_gat2",
+    "label": "Elevador - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "garagem",
+    "label": "Garagem - Malagata/Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "1andar",
+    "label": "1º andar",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "101",
+    "label": "101",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "102",
+    "label": "102",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "103",
+    "label": "103",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "104",
+    "label": "104",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "105",
+    "label": "105",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "113",
+    "label": "113 - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "114",
+    "label": "114 - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "115",
+    "label": "115 - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "116",
+    "label": "116 - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "117",
+    "label": "117 - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "pequeno_almoco",
+    "label": "Área de Pequeno almoço",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "oficio_1",
+    "label": "Ofício Housekeeping",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "room_room",
+    "label": "Room Room",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "terracogat1",
+    "label": "Terraço",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "corredor_gat2",
+    "label": "Corredor - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "terracogat2",
+    "label": "Terraço - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "escada_emergencia_Gat2",
+    "label": "Escada emergência Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "2andar",
+    "label": "2º andar",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "201",
+    "label": "201",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "202",
+    "label": "202",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "203",
+    "label": "203",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "204",
+    "label": "204",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "205",
+    "label": "205",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "206",
+    "label": "206",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "207",
+    "label": "207",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "208",
+    "label": "208",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "209",
+    "label": "209",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "210",
+    "label": "210",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "211",
+    "label": "211",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "212",
+    "label": "212",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "213",
+    "label": "213 - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "214",
+    "label": "214 - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "215",
+    "label": "215 - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "216",
+    "label": "216 - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "217",
+    "label": "217 - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "vestiario_feminino",
+    "label": "Vestiário feminino",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "vestiario_masculino",
+    "label": "Vestiário masculino",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "refeitorio",
+    "label": "Refeitório - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "3andar",
+    "label": "3º andar",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "301",
+    "label": "301",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "302",
+    "label": "302",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "303",
+    "label": "303",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "304",
+    "label": "304",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "305",
+    "label": "305",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "306",
+    "label": "306",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "307",
+    "label": "307",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "308",
+    "label": "308",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "309",
+    "label": "309",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "310",
+    "label": "310",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "311",
+    "label": "311",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "312",
+    "label": "312",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "oficio_3",
+    "label": "Ofício Housekeeping",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "armazem",
+    "label": "Armazém",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "area_tecnica_gat2",
+    "label": "Área Técnica - Gat 2",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "4andar",
+    "label": "4º andar",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "401",
+    "label": "401",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "402",
+    "label": "402",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "403",
+    "label": "403",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "404",
+    "label": "404",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "405",
+    "label": "405",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "406",
+    "label": "406",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "407",
+    "label": "407",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "408",
+    "label": "408",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "409",
+    "label": "409",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "410",
+    "label": "410",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "411",
+    "label": "411",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "412",
+    "label": "412",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "oficio_manutencao",
+    "label": "Ofício Manutenção",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "oficio_4",
+    "label": "Ofício Housekeeping",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "5andar",
+    "label": "5º andar",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "501",
+    "label": "501",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "502",
+    "label": "502",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "503",
+    "label": "503",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "504",
+    "label": "504",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "505",
+    "label": "505",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "506",
+    "label": "506",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "507",
+    "label": "507",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "508",
+    "label": "508",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "509",
+    "label": "509",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "510",
+    "label": "510",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "511",
+    "label": "511",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "512",
+    "label": "512",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "lavanderia",
+    "label": "Lavanderia",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "oficio_chefia",
+    "label": "Ofício Housekeeping chefia",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "6andar",
+    "label": "6º andar",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "601",
+    "label": "601",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "602",
+    "label": "602",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "603",
+    "label": "603",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "604",
+    "label": "604",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "605",
+    "label": "605",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "606",
+    "label": "606",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "607",
+    "label": "607",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "608",
+    "label": "608",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "area_tecnica",
+    "label": "Área Técnica",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "oficio_6",
+    "label": "Ofício Housekeeping",
+    "group": "",
+    "subitem": ""
+  }
+];
+const catalogoProblemasManutencao = [
+  {
+    "value": "outro",
+    "label": "📝 Outro",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "medicaoLegionella",
+    "label": "Medidas de controle de legionella",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "medicaoAgua",
+    "label": "Leitura de água",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "medicaoGas",
+    "label": "Leitura de gás",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "acenderLareira",
+    "label": "Acender Lareira",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "levarCarroRoupa",
+    "label": "Levar carro de roupa",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "trazerCarroRoupa",
+    "label": "Trazer carro de roupa",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "abrirFecharToldos",
+    "label": "Abrir/fechar toldos",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "abrirPortasStaff",
+    "label": "Abrir portas Staff",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "fecharPortasStaff",
+    "label": "Fechar portas Staff",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "fecharPortadas",
+    "label": "Fechar portadas PA",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "limpezaGelo",
+    "label": "Limpeza de máquina de gelo",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "limpezaLustre",
+    "label": "Limpeza de lustres",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "vasosEntrada",
+    "label": "Vasos da entrada fora de lugar",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "regarPlantas",
+    "label": "Regar plantas",
+    "group": "Tarefas de manutencão",
+    "subitem": ""
+  },
+  {
+    "value": "aspiradorQuebrado",
+    "label": "Aspirador não funciona",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "aspiradorSaturado",
+    "label": "Troca de saco do aspirador",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "computadorQuebrado",
+    "label": "Problema no computador",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "vending",
+    "label": "Vending machine não funciona",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "maquinaGelo",
+    "label": "Máquina de gelo não funciona",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "maquinaSumo",
+    "label": "Máquina de sumo não funciona",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "maquinaCafe",
+    "label": "Máquina de café não funciona",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "frigorifico",
+    "label": "Frigorífico não funciona",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "maquinaFiambre",
+    "label": "Máquina de fiambre não funciona",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "trocaProduto",
+    "label": "Troca de refil de produto de limpeza",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "camaExtra",
+    "label": "Colocar cama extra",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "berco",
+    "label": "Colocar berço",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "retirarCama",
+    "label": "Retirar cama extra",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "Retirarberco",
+    "label": "Retirar berço",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "inseto",
+    "label": "Verificação percevejos",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "barata",
+    "label": "Verificação baratas",
+    "group": "Fora dos quartos",
+    "subitem": ""
+  },
+  {
+    "value": "outro",
+    "label": "📝 Bloqueio (motivo)",
+    "group": "Bloqueio e Pinturas",
+    "subitem": ""
+  },
+  {
+    "value": "reforma",
+    "label": "Reforma e pintura",
+    "group": "Bloqueio e Pinturas",
+    "subitem": "reforma"
+  },
+  {
+    "value": "naoFecha",
+    "label": "Não fecha bem",
+    "group": "🚪 Porta - Quarto",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "desnivelada",
+    "label": "Desnivelada",
+    "group": "🚪 Porta - Quarto",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "danificadaPorta",
+    "label": "Danificada/deteriorada",
+    "group": "🚪 Porta - Quarto",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "danificadaguarnicao",
+    "label": "Guarnição danificada/deteriorada",
+    "group": "🚪 Porta - Quarto",
+    "subitem": "guarnicoes"
+  },
+  {
+    "value": "danificadafechadura",
+    "label": "Fechadura danificada/deteriorada",
+    "group": "🚪 Porta - Quarto",
+    "subitem": "fechadura"
+  },
+  {
+    "value": "manutencaoFeita",
+    "label": "Maçaneta danificada/deteriorada",
+    "group": "🚪 Porta - Quarto",
+    "subitem": "macanetas"
+  },
+  {
+    "value": "pilhasTrocadas",
+    "label": "Sinal vermelho piscante (Sem bateria)",
+    "group": "🚪 Porta - Quarto",
+    "subitem": "pilhas"
+  },
+  {
+    "value": "manchadaParede",
+    "label": "Manchada",
+    "group": "🧱 Parede - Quarto",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "danificadaParede",
+    "label": "Danificada/deteriorada",
+    "group": "🧱 Parede - Quarto",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "infiltracaoParede",
+    "label": "Infiltração",
+    "group": "🧱 Parede - Quarto",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "interruptorNaoFunciona",
+    "label": "Não funciona",
+    "group": "💡 Interruptor - Quarto",
+    "subitem": "interruptores"
+  },
+  {
+    "value": "interruptorDanificado",
+    "label": "Danificado/deteriorado",
+    "group": "💡 Interruptor - Quarto",
+    "subitem": "interruptores"
+  },
+  {
+    "value": "cabidesDanificados",
+    "label": "Danificados/deteriorados",
+    "group": "🧥 Cabides - Quarto",
+    "subitem": "cabides"
+  },
+  {
+    "value": "cabidesDesapertados",
+    "label": "Desapertados",
+    "group": "🧥 Cabides - Quarto",
+    "subitem": "cabides"
+  },
+  {
+    "value": "cabidesArrancados",
+    "label": "Arrancados",
+    "group": "🧥 Cabides - Quarto",
+    "subitem": "cabides"
+  },
+  {
+    "value": "EspelhoDanificado",
+    "label": "Danificado/deteriorado",
+    "group": "🪞 Espelho - Quarto",
+    "subitem": "espelho"
+  },
+  {
+    "value": "EspelhoDescolado",
+    "label": "Descolado",
+    "group": "🪞 Espelho - Quarto",
+    "subitem": "espelho"
+  },
+  {
+    "value": "EspelhoDesapertado",
+    "label": "Desapertado",
+    "group": "🪞 Espelho - Quarto",
+    "subitem": "espelho"
+  },
+  {
+    "value": "acDanificado",
+    "label": "Danificado/deteriorado",
+    "group": "❄️ Ar Condicionado",
+    "subitem": "ar_condicionado"
+  },
+  {
+    "value": "acNaoLiga",
+    "label": "Não liga/desliga",
+    "group": "❄️ Ar Condicionado",
+    "subitem": "ar_condicionado"
+  },
+  {
+    "value": "acNaoEsfria",
+    "label": "Não esfria/esquenta",
+    "group": "❄️ Ar Condicionado",
+    "subitem": "ar_condicionado"
+  },
+  {
+    "value": "acBarulho",
+    "label": "Barulho",
+    "group": "❄️ Ar Condicionado",
+    "subitem": "ar_condicionado"
+  },
+  {
+    "value": "grelhaAcDanificado",
+    "label": "Danificada/deteriorada",
+    "group": "❄️️️ Grelha A/C",
+    "subitem": "grelha"
+  },
+  {
+    "value": "grelhaAcSolta",
+    "label": "Solta",
+    "group": "❄️️️ Grelha A/C",
+    "subitem": "grelha"
+  },
+  {
+    "value": "grelhaAcSuja",
+    "label": "Suja",
+    "group": "❄️️️ Grelha A/C",
+    "subitem": "grelha"
+  },
+  {
+    "value": "cofreTrancado",
+    "label": "Trancado",
+    "group": "🔒 Cofre",
+    "subitem": "cofre"
+  },
+  {
+    "value": "cofreDanificado",
+    "label": "Danificado/Deteriorado",
+    "group": "🔒 Cofre",
+    "subitem": "cofre"
+  },
+  {
+    "value": "cofrePilhasDescarregadas",
+    "label": "Pilhas descarregadas",
+    "group": "🔒 Cofre",
+    "subitem": "cofre"
+  },
+  {
+    "value": "tvNaoFunciona",
+    "label": "Não funciona",
+    "group": "📺 TV",
+    "subitem": "tv"
+  },
+  {
+    "value": "tvDanificada",
+    "label": "Danificada/Deteriorada",
+    "group": "📺 TV",
+    "subitem": "tv"
+  },
+  {
+    "value": "tvCanaisForaSintonia",
+    "label": "Canais fora de sintonia",
+    "group": "📺 TV",
+    "subitem": "tv"
+  },
+  {
+    "value": "tvCanaisChuviscos",
+    "label": "Canais com chuviscos",
+    "group": "📺 TV",
+    "subitem": "tv"
+  },
+  {
+    "value": "tvControleSemPilhas",
+    "label": "Controle remoto sem pilhas",
+    "group": "📺 TV",
+    "subitem": "controle"
+  },
+  {
+    "value": "tvControleDanificado",
+    "label": "Controle remoto danificado/deteriorado",
+    "group": "📺 TV",
+    "subitem": "controle"
+  },
+  {
+    "value": "telefoneNaoFunciona",
+    "label": "Não funciona",
+    "group": "📞 Telefone",
+    "subitem": "telefone"
+  },
+  {
+    "value": "telefoneDanificado",
+    "label": "Danificado/Deteriorado",
+    "group": "📞 Telefone",
+    "subitem": "telefone"
+  },
+  {
+    "value": "camaPeDesapertado",
+    "label": "Pé desapertado",
+    "group": "️️️️️️️️️🛏️️ Cama",
+    "subitem": "cama"
+  },
+  {
+    "value": "camaDanificada",
+    "label": "Danificada/Deteriorada",
+    "group": "️️️️️️️️️🛏️️ Cama",
+    "subitem": "cama"
+  },
+  {
+    "value": "cabideQuebrado",
+    "label": "Deteriorados/danificados",
+    "group": "🛏️ Móveis",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "cabideQuebrado",
+    "label": "Cabides deteriorados/danificados",
+    "group": "🛏️ Móveis",
+    "subitem": "cabides"
+  },
+  {
+    "value": "lixeiraQuebrado",
+    "label": "Lixeira deteriorada/danificada",
+    "group": "🛏️ Móveis",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "stepQuebrado",
+    "label": "Banco WC (step) deteriorada/danificada",
+    "group": "🛏️ Móveis",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "tampasDanificado",
+    "label": "Danificada/deteriorada",
+    "group": "⚡ Tampas Elétricas",
+    "subitem": "tampas"
+  },
+  {
+    "value": "tampasDesapertadas",
+    "label": "Desapertadas",
+    "group": "⚡ Tampas Elétricas",
+    "subitem": "tampas"
+  },
+  {
+    "value": "lavarCortina",
+    "label": "Retira de cortina para lavagem",
+    "group": "📏 Varão e cortinas",
+    "subitem": "varao_cortinas"
+  },
+  {
+    "value": "varaoDesapertado",
+    "label": "Desapertado",
+    "group": "📏 Varão e cortinas",
+    "subitem": "varao_cortinas"
+  },
+  {
+    "value": "varaoCaido",
+    "label": "Caído",
+    "group": "📏 Varão e cortinas",
+    "subitem": "varao_cortinas"
+  },
+  {
+    "value": "tomadasNaoFuncionam",
+    "label": "Não funcionam",
+    "group": "🔌 Tomadas",
+    "subitem": "tomadas"
+  },
+  {
+    "value": "tomadasDanificadas",
+    "label": "Danificadas/deterioradas",
+    "group": "🔌 Tomadas",
+    "subitem": "tomadas"
+  },
+  {
+    "value": "tomadasPlug",
+    "label": "Plug preso",
+    "group": "🔌 Tomadas",
+    "subitem": "tomadas"
+  },
+  {
+    "value": "quadroBarulho",
+    "label": "Barulho",
+    "group": "⚡ Quadro de elétrico",
+    "subitem": "quadro_luz"
+  },
+  {
+    "value": "quadroDanificado",
+    "label": "Danificado/deteriorado",
+    "group": "⚡ Quadro de elétrico",
+    "subitem": "quadro_luz"
+  },
+  {
+    "value": "quadroAperto",
+    "label": "Aperto de parafusos",
+    "group": "⚡ Quadro de elétrico",
+    "subitem": "quadro_luz"
+  },
+  {
+    "value": "janelaNaoFecha",
+    "label": "Não fecha bem",
+    "group": "🪟 Janela - Quarto",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "janelaMacanetaDanificada",
+    "label": "Maçaneta danificada/deteriorada",
+    "group": "🪟 Janela - Quarto",
+    "subitem": "travas"
+  },
+  {
+    "value": "janelaTrava",
+    "label": "Trava danificada/deteriorada",
+    "group": "🪟 Janela - Quarto",
+    "subitem": "travas"
+  },
+  {
+    "value": "danificadaJanela",
+    "label": "Danificada/deteriorada",
+    "group": "🪟 Janela - Quarto",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "janelaVedacao",
+    "label": "Entra água (vedação deteriorada)",
+    "group": "🪟 Janela - Quarto",
+    "subitem": "vedacao"
+  },
+  {
+    "value": "janelaVaranda",
+    "label": "Varanda danificada/suja/deteriorada",
+    "group": "🪟 Janela - Quarto",
+    "subitem": "varanda"
+  },
+  {
+    "value": "corrimaoDanificado",
+    "label": "Danificado/deteriorado",
+    "group": "🟩 Corrimão verde",
+    "subitem": "corrimao_verde"
+  },
+  {
+    "value": "luzPiscando",
+    "label": "Piscando",
+    "group": "💡 Luzes",
+    "subitem": "foto_luz"
+  },
+  {
+    "value": "luzCaida",
+    "label": "Lâmpada caída",
+    "group": "💡 Luzes",
+    "subitem": "foto_luz"
+  },
+  {
+    "value": "luzFotoNaoFunciona",
+    "label": "(Foto): Não funciona",
+    "group": "💡 Luzes",
+    "subitem": "foto_luz"
+  },
+  {
+    "value": "luzTopoNaoFunciona",
+    "label": "(Topo): Não funciona",
+    "group": "💡 Luzes",
+    "subitem": "topo"
+  },
+  {
+    "value": "luzLeituraNaoFunciona",
+    "label": "(Leitura): Não funciona",
+    "group": "💡 Luzes",
+    "subitem": "leitura"
+  },
+  {
+    "value": "luzNoturnaNaoFunciona",
+    "label": "(Noturna): Não funciona",
+    "group": "💡 Luzes",
+    "subitem": "noturna"
+  },
+  {
+    "value": "luzMesaNaoFunciona",
+    "label": "(Mesa): Não funciona",
+    "group": "💡 Luzes",
+    "subitem": "mesa"
+  },
+  {
+    "value": "luzVerdeNaoFunciona",
+    "label": "(Verde): Não funciona",
+    "group": "💡 Luzes",
+    "subitem": "verde"
+  },
+  {
+    "value": "luzCbNaoFunciona",
+    "label": "(Casa de banho): Não funciona",
+    "group": "💡 Luzes",
+    "subitem": "banho"
+  },
+  {
+    "value": "pisoManchado",
+    "label": "Manchado",
+    "group": "🧱 Piso - Quarto",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "pisoDanificado",
+    "label": "Danificado/deteriorado",
+    "group": "🧱 Piso - Quarto",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "pisoStopperDanificado",
+    "label": "Stopper danificado/deteriorado",
+    "group": "🧱 Piso - Quarto",
+    "subitem": "stopper"
+  },
+  {
+    "value": "pisoStopperSolto",
+    "label": "Stopper solto",
+    "group": "🧱 Piso - Quarto",
+    "subitem": "stopper"
+  },
+  {
+    "value": "pisoRodape",
+    "label": "Rodapé",
+    "group": "🧱 Piso - Quarto",
+    "subitem": "rodape"
+  },
+  {
+    "value": "tetoDanificado",
+    "label": "Deteriorado/deteriorado",
+    "group": "🛑 Teto - Quarto",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "sensorIncendioSujo",
+    "label": "Sensor de incêndio sujo",
+    "group": "🛑 Teto - Quarto",
+    "subitem": "sensor_incendio"
+  },
+  {
+    "value": "sensorIncendioDanificado",
+    "label": "Sensor de incêndio danificado/deteriorado",
+    "group": "🛑 Teto - Quarto",
+    "subitem": "sensor_incendio"
+  },
+  {
+    "value": "naoCBFecha",
+    "label": "Não fecha bem",
+    "group": "🚪 Porta - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "desniveladaCB",
+    "label": "Desnivelada",
+    "group": "🚪 Porta - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "danificadaCBPorta",
+    "label": "Danificada/deteriorada",
+    "group": "🚪 Porta - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "danificadaCBguarnicao",
+    "label": "Guarnição danificada/deteriorada",
+    "group": "🚪 Porta - Casa de banho",
+    "subitem": "guarnicoes"
+  },
+  {
+    "value": "danificadaCBfechadura",
+    "label": "Fechadura danificada/deteriorada",
+    "group": "🚪 Porta - Casa de banho",
+    "subitem": "fechadura"
+  },
+  {
+    "value": "manutencaoCBFeita",
+    "label": "Maçaneta danificada/deteriorada",
+    "group": "🚪 Porta - Casa de banho",
+    "subitem": "macanetas"
+  },
+  {
+    "value": "manchadaCBParede",
+    "label": "Manchada",
+    "group": "🧱 Parede - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "danificadaCBParede",
+    "label": "Danificada/deteriorada",
+    "group": "🧱 Parede - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "infiltracaoCBParede",
+    "label": "Infiltração",
+    "group": "🧱 Parede - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "suporteToalhasDanificado",
+    "label": "Suporte de toalhas danificado/deteriorado",
+    "group": "🧱 Parede - Casa de banho",
+    "subitem": "suporte_toalhas"
+  },
+  {
+    "value": "suportePHDanificado",
+    "label": "Suporte de papel higiênico danificado/deteriorado",
+    "group": "🧱 Parede - Casa de banho",
+    "subitem": "suporte_papel"
+  },
+  {
+    "value": "janelaCBNaoFecha",
+    "label": "Não fecha bem",
+    "group": "🪟 Janela - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "janelaCBMacanetaDanificada",
+    "label": "Maçaneta danificada/deteriorada",
+    "group": "🪟 Janela - Casa de banho",
+    "subitem": "travas"
+  },
+  {
+    "value": "janelaCBTrava",
+    "label": "Trava danificada/deteriorada",
+    "group": "🪟 Janela - Casa de banho",
+    "subitem": "travas"
+  },
+  {
+    "value": "danificadaCBJanela",
+    "label": "Danificada/deteriorada",
+    "group": "🪟 Janela - Casa de banho",
+    "subitem": ""
+  },
+  {
+    "value": "janelaCBVedacao",
+    "label": "Entra água (vedação deteriorada)",
+    "group": "🪟 Janela - Casa de banho",
+    "subitem": "vedacao"
+  },
+  {
+    "value": "persianacbDanificada",
+    "label": "Persiana danificada/deteriorada",
+    "group": "🪟 Janela - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "persianacbCaida",
+    "label": "Persiana caída",
+    "group": "🪟 Janela - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "secadorNaoFunciona",
+    "label": "Não funciona",
+    "group": "💨 Secador",
+    "subitem": "secador"
+  },
+  {
+    "value": "secadorDanificado",
+    "label": "Danificado/Deteriorado",
+    "group": "💨 Secador",
+    "subitem": "secador"
+  },
+  {
+    "value": "sanitaEntupida",
+    "label": "Entupida",
+    "group": "🚽 Sanita",
+    "subitem": "sanita"
+  },
+  {
+    "value": "sanitaTampaSolta",
+    "label": "Tampa solta",
+    "group": "🚽 Sanita",
+    "subitem": "sanita"
+  },
+  {
+    "value": "sanitaDanificada",
+    "label": "Danificada/deteriorada",
+    "group": "🚽 Sanita",
+    "subitem": "sanita"
+  },
+  {
+    "value": "autoclismoNaoParaAgua",
+    "label": "Não para água",
+    "group": "🚽 Autoclismo",
+    "subitem": "autoclismo"
+  },
+  {
+    "value": "autoclismoBarulho",
+    "label": "Barulho",
+    "group": "🚽 Autoclismo",
+    "subitem": "autoclismo"
+  },
+  {
+    "value": "autoclismoDanificado",
+    "label": "Danificado/Deteriorado",
+    "group": "🚽 Autoclismo",
+    "subitem": "autoclismo"
+  },
+  {
+    "value": "autoclismoNaoFunciona",
+    "label": "Não funciona",
+    "group": "🚽 Autoclismo",
+    "subitem": "autoclismo"
+  },
+  {
+    "value": "piacabaDanificada",
+    "label": "Danificada/deteriorada",
+    "group": "🧹 Piaçaba",
+    "subitem": "piacaba"
+  },
+  {
+    "value": "piacabaDesapertada",
+    "label": "Desapertada",
+    "group": "🧹 Piaçaba",
+    "subitem": "piacaba"
+  },
+  {
+    "value": "valvulasDanificadas",
+    "label": "Danificadas/deterioradas",
+    "group": "🔘 Válvulas",
+    "subitem": "valvulas"
+  },
+  {
+    "value": "lavatorioSemAguaQuenteFria",
+    "label": "Sem água quente/fria",
+    "group": "🚰 Lavatório",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "lavatorioEntupido",
+    "label": "Entupido",
+    "group": "🚰 Lavatório",
+    "subitem": "ralo"
+  },
+  {
+    "value": "lavatorioVazamento",
+    "label": "Vazamento",
+    "group": "🚰 Lavatório",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "lavatorioTorneiraDanificada",
+    "label": "Torneira danificada/deteriorada",
+    "group": "🚰 Lavatório",
+    "subitem": "torneira"
+  },
+  {
+    "value": "lavatorioSifaoDanificado",
+    "label": "Sifão danificado/deteriorado",
+    "group": "🚰 Lavatório",
+    "subitem": "sifao"
+  },
+  {
+    "value": "suporteProdutosDanificado",
+    "label": "Suporte de gel/sabão/creme danificado/deteriorado",
+    "group": "🚰 Lavatório",
+    "subitem": "suporte_creme"
+  },
+  {
+    "value": "suporteProdutosDesapertado",
+    "label": "Suporte de gel/sabão/creme desapertado",
+    "group": "🚰 Lavatório",
+    "subitem": "suporte_creme"
+  },
+  {
+    "value": "suporteProdutosTroca",
+    "label": "Troca de produto",
+    "group": "🚰 Lavatório",
+    "subitem": "suporte_creme"
+  },
+  {
+    "value": "EspelhoDanificado",
+    "label": "Danificado/deteriorado",
+    "group": "🪞 Espelho",
+    "subitem": "espelho"
+  },
+  {
+    "value": "EspelhoDescolado",
+    "label": "Descolado",
+    "group": "🪞 Espelho",
+    "subitem": "espelho"
+  },
+  {
+    "value": "EspelhoDesapertado",
+    "label": "Desapertado",
+    "group": "🪞 Espelho",
+    "subitem": "espelho"
+  },
+  {
+    "value": "banhoSemAguaQuenteFria",
+    "label": "Sem água quente/fria",
+    "group": "🚿 Banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "banhoChuveiroDanificado",
+    "label": "Chuveiro danificado/deteriorado",
+    "group": "🚿 Banho",
+    "subitem": "chuveiro"
+  },
+  {
+    "value": "banhoSuporteDuchasDanificado",
+    "label": "Suporte de ducha danificado/deteriorado",
+    "group": "🚿 Banho",
+    "subitem": "suporte_ducha"
+  },
+  {
+    "value": "banhoSemVazaoAgua",
+    "label": "Sem vazão de água",
+    "group": "🚿 Banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "banhoVazamento",
+    "label": "Vazamento",
+    "group": "🚿 Banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "banhoMangueiraDanificada",
+    "label": "Mangueira danificada/deteriorada",
+    "group": "🚿 Banho",
+    "subitem": "mangueira"
+  },
+  {
+    "value": "banhoRegistroDanificado",
+    "label": "Valvula danificada/deteriorada",
+    "group": "🚿 Banho",
+    "subitem": "registro"
+  },
+  {
+    "value": "banhoRaloEntupido",
+    "label": "Ralo entupido",
+    "group": "🚿 Banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "banhoSuporteCortinasDanificado",
+    "label": "Suporte de cortinas danificado/deteriorado",
+    "group": "🚿 Banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "banhoRedutorPressaoDanificado",
+    "label": "Redutor de pressão danificado/deteriorado",
+    "group": "🚿 Banho",
+    "subitem": "redutor_pressao"
+  },
+  {
+    "value": "azulejoDanificado",
+    "label": "Azulejo danificado",
+    "group": "🚿 Banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "rejunteDanificado",
+    "label": "Rejunte danificado",
+    "group": "🚿 Banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "pisoManchado",
+    "label": "Manchado",
+    "group": "🧱 Piso - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "pisoCBDanificado",
+    "label": "Danificado/deteriorado",
+    "group": "🧱 Piso - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "StopperCBDanificado",
+    "label": "Stopper danificado/deteriorado",
+    "group": "🧱 Piso - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "StopperCBSolto",
+    "label": "Stopper solto",
+    "group": "🧱 Piso - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "tampaDanificada",
+    "label": "Tampa danificada/deteriorada",
+    "group": "🧱 Piso - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "tetoCBDanificado",
+    "label": "Danificado/deteriorado",
+    "group": "🛑 Teto - Casa de banho",
+    "subitem": "condicoes"
+  },
+  {
+    "value": "alcapaoDanificado",
+    "label": "Alçapão danificado/deteriorado",
+    "group": "🛑 Teto - Casa de banho",
+    "subitem": "sensor_incendio"
+  },
+  {
+    "value": "exaustorSujo",
+    "label": "Exaustor sujo",
+    "group": "🛑 Teto - Casa de banho",
+    "subitem": "exaustores"
+  },
+  {
+    "value": "exaustorDanificado",
+    "label": "Exaustor danificado/deteriorado",
+    "group": "🛑 Teto - Casa de banho",
+    "subitem": "exaustores"
+  }
+];
+const catalogoTiposManutencao = [
+  {
+    "value": "outro",
+    "label": "📝 Outro",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "allSet",
+    "label": "All set",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "manutencaoFeita",
+    "label": "Manutenção feita",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "retirarCama",
+    "label": "Retirar cama",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "retirarBerço",
+    "label": "Retirar berço",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "funcionaNormalmente",
+    "label": "Funciona normalmente",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "cofreAbertoComPinkey",
+    "label": "Cofre aberto com pinkey",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "trocadoPorOutroNovo",
+    "label": "Trocado(a) por outro(a) (Novo)",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "pilhasTrocadas",
+    "label": "Pilhas trocadas (Novo)",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "encaminhadoParaEmpresaTerceira",
+    "label": "Encaminhado para empresa terceira",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "desentupido",
+    "label": "Desentupido(a)",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "resetFeito",
+    "label": "Reset feito",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "pinturaFeita",
+    "label": "Pintura feita",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "limpezaFeita",
+    "label": "Limpeza feita",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "vedacaoRefeita",
+    "label": "Vedação refeita",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "lubrificacaoRefeita",
+    "label": "Lubrificação feita",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "movelReparado",
+    "label": "Reparo feito",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "sincroniaFeita",
+    "label": "Sincronia feita",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "configuracaoFeita",
+    "label": "Configuração feita",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "recolocadoNoLugar",
+    "label": "Recolocado no lugar",
+    "group": "",
+    "subitem": ""
+  }
+];
+
+const imagemManutencaoIndisponivel = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="280" viewBox="0 0 420 280"><rect width="420" height="280" fill="#edf1ee"/><path d="M153 96h114v88H153z" fill="none" stroke="#7b8980" stroke-width="8"/><circle cx="190" cy="124" r="10" fill="#7b8980"/><path d="m160 171 31-29 23 20 17-15 35 34" fill="none" stroke="#7b8980" stroke-width="8"/><text x="210" y="222" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#526057">Foto indisponível</text></svg>'
+);
 let tabelaManutencoesAtiva = null;
 let tipoManutencaoAtivo = "pendentes";
-let dadosManutencoes = { pendentes: [], finalizadas: [] };
-
-function mostrarSecao(secao) {
-    if (secao === "cadastro") abrirCadastroManutencao();
-    else if (["pendentes", "finalizadas"].includes(secao)) {
-        seletorGatman.selecionar("#seletorManutencoes", secao, true);
-    }
-}
 
 function abrirCadastroManutencao() {
-    const modal = document.getElementById("modalCadastroManutencao");
-    modal?.removeAttribute("hidden");
-    document.body.classList.add("modal-aberto-gatman");
-    document.getElementById("dataManutencao")?.focus();
+    estadoCadastroManutencao = "pendente";
+    const mapearOpcoes = (opcoes, incluirGrupo = false) => opcoes.map(opcao => {
+        const categoria = (opcao.group || "").replace(/^[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+/, "").trim();
+        const label = incluirGrupo && opcao.group && opcao.value !== "outro"
+            ? [categoria, opcao.subitem, opcao.label].filter(Boolean).join(" > ")
+            : opcao.label;
+        return { value: opcao.value === "outro" ? "outro" : label, label };
+    });
+    configModalManutencao.campos.find(campo => campo.id === "localManutencao").opcoes = mapearOpcoes(catalogoLocaisManutencao);
+    configModalManutencao.campos.find(campo => campo.id === "problema").opcoes = mapearOpcoes(catalogoProblemasManutencao, true);
+    configModalManutencao.campos.find(campo => campo.id === "tipoManutencao").opcoes = mapearOpcoes(catalogoTiposManutencao);
+    modalGatman.abrir(configModalManutencao);
+    modalGatman.elemento?.querySelectorAll("[data-campo-outro] label").forEach(label => label.remove());
+    prepararOpcoesModalManutencao();
 }
 
-function fecharCadastroManutencao() {
-    document.getElementById("modalCadastroManutencao")?.setAttribute("hidden", "");
-    document.body.classList.remove("modal-aberto-gatman");
+const configModalManutencao = {
+    titulo: "Nova manutenção",
+    campos: [
+        { id: "dataManutencao", nome: "dataManutencao", tipo: "date", required: true },
+        { id: "localManutencao", nome: "localManutencao", tipo: "select", placeholder: "Local", required: true, opcoes: [] },
+        { id: "problema", nome: "problema", tipo: "select", placeholder: "Problema", required: true, opcoes: [], outro: { valor: "outro", placeholder: "Descreva o problema" } },
+        { id: "tipoManutencao", nome: "tipoManutencao", tipo: "select", placeholder: "Manutenção feita", opcoes: [], outro: { valor: "outro", placeholder: "Descreva a manutenção" } },
+        { id: "obsManutencao", nome: "obsManutencao", tipo: "textarea", placeholder: "Observações" },
+        { id: "fotoManutencao", nome: "fotoManutencao", tipo: "file", accept: "image/*" }
+    ],
+    salvar: async campos => {
+        const valor = chave => campos instanceof FormData ? campos.get(chave) : campos[chave];
+        const formulario = modalGatman.elemento?.querySelector("#formModalGatman");
+        const opcaoAtiva = id => formulario?.querySelector(`#${id}`)?.checked || false;
+        const checkout = opcaoAtiva("incluirCheckout") ? formulario.querySelector("#checkoutOpcional")?.value : "";
+        const lembrete = opcaoAtiva("incluirLembrete") ? formulario.querySelector("#lembreteOpcional")?.value : "";
+        const prioridade = opcaoAtiva("incluirPrioridade") ? 1 : 0;
+        const replay = opcaoAtiva("incluirReplay") ? 1 : 0;
+        const dados = {
+            dataManutencao: valor("dataManutencao"),
+            localManutencao: valor("localManutencao"),
+            problema: valor("problema"),
+            tipoManutencao: valor("tipoManutencao"),
+            obsManutencao: valor("obsManutencao"),
+            statusManutencao: estadoCadastroManutencao,
+            checkout: checkout || null,
+            lembrete: lembrete ? lembrete.replace("T", " ") + ":00" : null,
+            prioridade,
+            replay
+        };
+        const formData = new FormData();
+        formData.append("dados", JSON.stringify(dados));
+        const foto = valor("fotoManutencao");
+        if (foto?.size) formData.append("fotoManutencao", foto);
+        const resposta = await fetch("php/salvar_manutencao.php", { method: "POST", body: formData });
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.sucesso) throw new Error(resultado.erro || "Não foi possível salvar a manutenção.");
+        modalGatman.fechar();
+        mostrarMensagem("Manutenção salva!", "success");
+        await exibirManutencoes();
+    }
+};
+
+let estadoCadastroManutencao = "pendente";
+
+function prepararOpcoesModalManutencao() {
+    const form = modalGatman.elemento?.querySelector("#formModalGatman");
+    const acoes = form?.querySelector(".botoes-form");
+    const campos = form?.querySelector(".linha-form");
+    if (!form || !acoes || !campos) return;
+
+    const salvarPadrao = acoes.querySelector('[data-acao="salvar"]');
+    salvarPadrao?.remove();
+    const criarBotao = (estado, texto, classe) => {
+        const botao = document.createElement("button");
+        botao.type = "submit";
+        botao.className = `salvar-btn ${classe}`;
+        botao.textContent = texto;
+        botao.addEventListener("click", () => { estadoCadastroManutencao = estado; });
+        acoes.appendChild(botao);
+    };
+    criarBotao("pendente", "🔴 Pendente", "botao-pendente");
+    if (nivelAcesso === "admin") criarBotao("finalizada", "✅ Finalizada", "botao-finalizada");
+
+    const opcoes = document.createElement("div");
+    opcoes.className = "opcoes-adicionais-manutencao";
+    opcoes.innerHTML = `
+        <button type="button" class="btn-opcoes-manutencao" aria-expanded="false">＋ Opções adicionais</button>
+        <div class="lista-opcoes-manutencao" hidden>
+            <div class="opcao-extra-manutencao"><label><input type="checkbox" id="incluirCheckout"> Checkout</label><input type="date" id="checkoutOpcional" placeholder="Checkout" hidden></div>
+            <div class="opcao-extra-manutencao"><label><input type="checkbox" id="incluirLembrete"> Lembrete</label><input type="datetime-local" id="lembreteOpcional" placeholder="Lembrete" hidden></div>
+            <div class="opcao-extra-manutencao"><label><input type="checkbox" id="incluirPrioridade"> Prioridade</label></div>
+            <div class="opcao-extra-manutencao"><label><input type="checkbox" id="incluirReplay"> Replay</label></div>
+        </div>`;
+    campos.appendChild(opcoes);
+    opcoes.querySelector(".btn-opcoes-manutencao").addEventListener("click", evento => {
+        const lista = opcoes.querySelector(".lista-opcoes-manutencao");
+        lista.hidden = !lista.hidden;
+        evento.currentTarget.setAttribute("aria-expanded", String(!lista.hidden));
+    });
+    opcoes.querySelectorAll(".opcao-extra-manutencao input[type=checkbox]").forEach(controle => {
+        controle.addEventListener("change", () => {
+            const valor = controle.closest(".opcao-extra-manutencao").querySelector("input:not([type=checkbox]), select");
+            if (valor) {
+                valor.hidden = !controle.checked;
+                valor.required = controle.checked;
+            }
+        });
+    });
 }
 
 function selecionarManutencoes(tipo) {
+    if (!["pendentes", "finalizadas"].includes(tipo)) return;
     tipoManutencaoAtivo = tipo;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("aba") !== tipo) {
+        url.searchParams.set("aba", tipo);
+        window.history.replaceState({}, "", url);
+    }
     if (tabelaManutencoesAtiva) {
         tabelaManutencoesAtiva.destroy();
         tabelaManutencoesAtiva = null;
     }
     const div = document.getElementById(tipo);
+    if (div) div.hidden = tipo !== tipoManutencaoAtivo;
     const tabela = div?.querySelector("table.tabela-gatman");
     if (!tabela) return;
 
@@ -48,6 +1983,7 @@ function selecionarManutencoes(tipo) {
         busca: `#buscaManutencoes${suffix}`,
         titulo: `Manutenções ${tipo}`,
         orientacao: "landscape",
+        order: tipo === "pendentes" ? [] : undefined,
         filtros: {
             container: `#filtrosManutencoes${suffix}`,
             colunas: { periodo: 0, intervalo: 0, mes: 0, ano: 0, local: 1, usuario: 7, anexo: 6 }
@@ -94,7 +2030,6 @@ function linhasSelecionadasManutencao() {
 
 function configurarAcoesContextuaisManutencao() {
     const botaoStatus = document.getElementById("btnStatusManutencaoSelecionada");
-    const botaoEditar = document.getElementById("btnEditarManutencaoSelecionada");
     const botaoReplay = document.getElementById("btnReplayManutencaoSelecionada");
     if (botaoStatus) {
         botaoStatus.innerHTML = tipoManutencaoAtivo === "pendentes"
@@ -125,17 +2060,6 @@ function configurarAcoesContextuaisManutencao() {
             botaoStatus.dataset.eventoInstalado = "1";
         }
     }
-    if (botaoEditar && !botaoEditar.dataset.eventoInstalado) {
-        botaoEditar.addEventListener("click", () => {
-            const selecionadas = linhasSelecionadasManutencao();
-            if (selecionadas.length !== 1) {
-                mostrarMensagem("Selecione uma manutenção para editar os detalhes.", "info");
-                return;
-            }
-            alterarManutencao(selecionadas[0].id, tipoManutencaoAtivo);
-        });
-        botaoEditar.dataset.eventoInstalado = "1";
-    }
     if (botaoReplay && !botaoReplay.dataset.eventoInstalado) {
         botaoReplay.addEventListener("click", async () => {
             const selecionadas = linhasSelecionadasManutencao()
@@ -163,245 +2087,13 @@ function configurarAcoesContextuaisManutencao() {
         });
         botaoReplay.dataset.eventoInstalado = "1";
     }
-    configurarModalCadastroManutencao();
 }
 
 function configurarModalCadastroManutencao() {
-    const modal = document.getElementById("modalCadastroManutencao");
-    if (!modal || modal.dataset.eventosInstalados) return;
     document.getElementById("btnNovoManutencao")?.addEventListener("click", abrirCadastroManutencao);
-    document.getElementById("fecharCadastroManutencao")?.addEventListener("click", fecharCadastroManutencao);
-    modal.addEventListener("click", evento => {
-        if (evento.target === modal) fecharCadastroManutencao();
-    });
-    document.addEventListener("keydown", evento => {
-        if (evento.key === "Escape" && !modal.hidden) fecharCadastroManutencao();
-    });
-    modal.dataset.eventosInstalados = "1";
 }
 
-//Cadastro de manutenções**************************************************************************************
-    //Campo Outro
-        document.addEventListener('DOMContentLoaded', function () {
-            const selectProblema = document.getElementById('problemaManutencao');
-            const outroContainer = document.getElementById('outroContainer');
-            const outroTexto = document.getElementById('outroTexto');
-            
-
-            selectProblema.addEventListener('change', function () {
-                if (selectProblema.value === 'outro') {
-                    outroContainer.style.display = 'block';
-                } else {
-                    outroContainer.style.display = 'none';
-                    outroTexto.value = '';
-                }
-            });
-        });
-        //Manutenção Feita/outro
-        document.addEventListener('DOMContentLoaded', function () {
-            const selectTipo = document.getElementById('tipoManutencao');
-            const outroTipoContainer = document.getElementById('outroTipoContainer');
-            const outroTipoTexto = document.getElementById('outroTipoTexto');
-            
-
-            selectTipo.addEventListener('change', function () {
-                if (selectTipo.value === 'outro') {
-                    outroTipoContainer.style.display = 'block';
-                } else {
-                    outroTipoContainer.style.display = 'none';
-                    outroTipoTexto.value = '';
-                }
-            });
-        });
-        //Edit
-        document.addEventListener('DOMContentLoaded', function () {
-            const selectEditProblema = document.getElementById('editProblemaManutencao');
-            const editOutroContainer = document.getElementById('editOutroContainer');
-            const editOutroTexto = document.getElementById('editOutroTexto');
-
-            selectEditProblema.addEventListener('change', function () {
-                if (selectEditProblema.value === 'outro') {
-                    editOutroContainer.style.display = 'block';
-                } else {
-                    editOutroContainer.style.display = 'none';
-                    editOutroTexto.value = '';
-                }
-            });
-        });
-        //Edit Finalizada
-        document.addEventListener('DOMContentLoaded', function () {
-            const selectEditTipoManutencao = document.getElementById('editTipoManutencao');
-            const editOutroTipoContainer = document.getElementById('editOutroTipoContainer');
-            const editOutroTipoTexto = document.getElementById('editOutroTipoTexto');
-
-            selectEditTipoManutencao.addEventListener('change', function () {
-                if (selectEditTipoManutencao.value === 'outro') {
-                    editOutroTipoContainer.style.display = 'block';
-                } else {
-                    editOutroTipoContainer.style.display = 'none';
-                    editOutroTipoTexto.value = '';
-                }
-            });
-        });
-    //Botão +
-    function toggleExtras() {
-        const container = document.getElementById('extras-container');
-        if (container.style.display === 'none' || container.style.display === '') {
-            container.style.display = 'flex'; // agora aparece centralizado
-        } else {
-            container.style.display = 'none'; // esconde
-        }
-    }
-
-    function toggleDate(inputId, show) {
-        const input = document.getElementById(inputId);
-        if (input) {
-            input.style.display = show ? 'inline-block' : 'none';
-        }
-
-        // Se for o lembrete, também controla o campo de hora
-        if (inputId === 'lembreteDate') {
-            const inputHora = document.getElementById("lembreteHora");
-            if (inputHora) {
-                inputHora.style.display = show ? 'inline-block' : 'none';
-            }
-        }
-    }
-
-    // Função para salvar uma nova manutenção
-    function salvarManutencao(status) {
-        // Coletar elementos
-        const dataManutencao = document.getElementById("dataManutencao").value;
-        const localManutencao = document.getElementById("localManutencao");
-        const problemaSelect = document.getElementById("problemaManutencao");
-        const selectTipo = document.getElementById("tipoManutencao");
-        const fotoInput = document.getElementById("fotoManutencao");
-        
-
-        const localTexto = localManutencao.options[localManutencao.selectedIndex]?.text || "";
-
-        // --- helpers locais ---
-        const limparPrefixos = (label) =>
-            (label || "").replace(/^[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+/, "").trim();
-
-        const montarProblemaTexto = () => {
-            if (problemaSelect.value === "outro") {
-                const txt = (document.getElementById("outroTexto")?.value || "").trim();
-                if (!txt) {
-                    mostrarMensagem("Descreva o problema.", "error");
-                    return null;
-                }
-                return `Outro > ${txt}`;
-            }
-
-            const opt = problemaSelect.options[problemaSelect.selectedIndex];
-            if (!opt) return null;
-
-            const optgroup = opt.parentElement?.tagName === "OPTGROUP" ? opt.parentElement : null;
-            const categoria = limparPrefixos(optgroup?.label || "");
-            const subitem = (opt.dataset.subitem || "").trim();
-            const descricao = (opt.text || "").trim();
-
-            // 🔹 volta a linha que você sentiu falta
-            const partes = [categoria, subitem, descricao].filter(Boolean);
-            return partes.join(" > ");
-        };
-
-
-        const problemaTexto = montarProblemaTexto();
-        if (!problemaTexto) return;
-
-        let tipoTexto;
-        if (selectTipo.value === "outro") {
-            tipoTexto = (document.getElementById("outroTipoTexto")?.value || "").trim();
-            if (!tipoTexto) {
-                mostrarMensagem("Descreva o tipo de manutenção.", "error");
-                return;
-            }
-        } else {
-            tipoTexto = selectTipo.options[selectTipo.selectedIndex]?.text || "";
-        }
-
-        if (!dataManutencao || !localTexto || !problemaTexto) {
-            mostrarMensagem("Preencha os campos Data, Local e Problema.", "error");
-            return;
-        }
-
-        // --- CAMPOS EXTRAS --- //
-        const checkoutAtivo = document.getElementById("checkoutToggle")?.checked || false;
-        const checkoutDate = checkoutAtivo ? document.getElementById("checkoutDate").value : null;
-        const lembreteAtivo = document.getElementById("lembreteToggle")?.checked || false;
-        const replay = document.getElementById("replayToggle")?.checked ? 1 : 0;
-        let lembrete = null;
-        if (lembreteAtivo) {
-            const ld = document.getElementById("lembreteDate")?.value || "";
-            const lh = document.getElementById("lembreteHora")?.value || "";
-            if (ld && lh) {
-                lembrete = `${ld} ${lh}:00`; // junta data e hora
-            }
-        }
-
-        const prioridade = document.getElementById("prioridadeToggle")?.checked ? 1 : 0;
-
-        // Criar objeto com os dados
-        const dados = {
-            dataManutencao: dataManutencao,
-            localManutencao: localTexto,
-            problema: problemaTexto,
-            tipoManutencao: tipoTexto,
-            obsManutencao: document.getElementById("obsManutencao").value,
-            statusManutencao: status,
-            checkout: checkoutDate,
-            lembrete: lembrete,
-            prioridade: prioridade,
-            replay: replay
-        };
-
-        // FormData
-        const formData = new FormData();
-        formData.append("dados", JSON.stringify(dados));
-        if (fotoInput.files && fotoInput.files[0]) {
-            formData.append("fotoManutencao", fotoInput.files[0]);
-        }
-
-        // Enviar
-        const botao = document.querySelector(status === "pendente" ? ".botao-pendente" : ".botao-finalizada");
-        const textoOriginal = botao ? botao.innerHTML : null;
-        if (botao) {
-            botao.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
-            botao.disabled = true;
-        }
-
-        fetch("php/salvar_manutencao.php", { method: "POST", body: formData })
-            .then((response) => response.json())
-            .then((data) => {
-                if (!data.sucesso) throw new Error(data.erro || "Erro ao salvar");
-
-                // Resetar
-                const fotoEl = document.getElementById("fotoManutencao");
-                if (fotoEl) fotoEl.value = "";
-                const imgPrev = document.getElementById("img-fotoManutencao");
-                if (imgPrev) imgPrev.src = "default.jpg";
-                const form = document.getElementById("formCadastro");
-                if (form) form.reset();
-
-                mostrarMensagem("Salvo!", "success");
-                fecharCadastroManutencao();
-                if (typeof exibirManutencoes === "function") exibirManutencoes();
-            })
-            .catch((error) => {
-                mostrarMensagem(error.message, "error");
-                console.error("Erro:", error);
-            })
-            .finally(() => {
-                if (botao && textoOriginal !== null) {
-                    botao.disabled = false;
-                    botao.innerHTML = textoOriginal;
-                }
-            });
-    }
-
-//Exibir manutenções
+// Carregamento das tabelas usa os motores globais.
 
 async function exibirManutencoes() {
     try {
@@ -415,8 +2107,6 @@ async function exibirManutencoes() {
 
         const pendentes = Array.isArray(data.pendentes) ? data.pendentes : [];
         const finalizadas = Array.isArray(data.concluidas) ? data.concluidas : [];
-        dadosManutencoes = { pendentes, finalizadas };
-
         if (tabelaManutencoesAtiva) {
             tabelaManutencoesAtiva.destroy();
             tabelaManutencoesAtiva = null;
@@ -431,28 +2121,7 @@ async function exibirManutencoes() {
         mostrarMensagem(error.message || "Erro ao carregar dados das manutenções", "error");
     }
 }
-// Replay de manutenções
-
-    function replayManutencao(id) {
-        fetch('php/atualizar_status.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                id, 
-                novoStatus: 'finalizada',
-                replay: true
-            })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.sucesso) {
-                mostrarMensagem("Replay executado!", "success");
-                exibirManutencoes();
-            }
-        });
-    }
-
-    // --- agendamento de lembretes ---
+// Agendamento de lembretes
     function scheduleReminders(pendentes) {
         if (!Array.isArray(pendentes) || pendentes.length === 0) return;
 
@@ -630,6 +2299,10 @@ function escaparHtmlManutencao(valor) {
     })[caractere]);
 }
 
+function manutencaoTemPrioridade(valor) {
+    return valor === true || ["1", "true", "sim", "yes"].includes(String(valor ?? "").trim().toLowerCase());
+}
+
 function atualizarTabela(tipo, lista) {
     const div = document.getElementById(tipo);
     if (!div) return;
@@ -638,8 +2311,8 @@ function atualizarTabela(tipo, lista) {
     const ordenada = (lista || []).slice();
     if (tipo === "pendentes") {
         ordenada.sort((a, b) => {
-            const prioridadeA = Number(a.prioridade) === 1 ? 1 : 0;
-            const prioridadeB = Number(b.prioridade) === 1 ? 1 : 0;
+        const prioridadeA = manutencaoTemPrioridade(a.prioridade) ? 1 : 0;
+        const prioridadeB = manutencaoTemPrioridade(b.prioridade) ? 1 : 0;
             return prioridadeB - prioridadeA || new Date(b.data) - new Date(a.data);
         });
     }
@@ -647,15 +2320,17 @@ function atualizarTabela(tipo, lista) {
     const suffix = tipo === "pendentes" ? "Pendentes" : "Finalizadas";
     const linhas = ordenada.map(manutencao => {
         const id = Number(manutencao.id);
-        const prioridade = Number(manutencao.prioridade) === 1;
+        const prioridade = manutencaoTemPrioridade(manutencao.prioridade);
         const extras = [
             manutencao.checkout ? `<span class="selo-extra-manutencao"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Checkout: ${escaparHtmlManutencao(formatarDataBR(manutencao.checkout))}</span>` : "",
             manutencao.lembrete ? `<span class="selo-extra-manutencao"><i class="fa-solid fa-bell" aria-hidden="true"></i> ${escaparHtmlManutencao(formatarDataBR(manutencao.lembrete))} ${escaparHtmlManutencao(String(manutencao.lembrete).slice(11, 16))}</span>` : "",
             Number(manutencao.replay) === 1 ? '<span class="selo-extra-manutencao"><i class="fa-solid fa-repeat" aria-hidden="true"></i> Replay</span>' : ""
         ].filter(Boolean).join(" ") || "—";
         const imagem = manutencao.imagem
-            ? `<img src="${escaparHtmlManutencao(manutencao.imagem)}" class="thumb-img" alt="Anexo da manutenção" loading="lazy">`
-            : '<span class="sem-anexo">Sem anexo</span>';
+            ? `<img src="${escaparHtmlManutencao(manutencao.imagem)}" class="thumb-img" data-galeria-manutencao="${id}" alt="Anexo da manutenção" loading="lazy" title="Abrir galeria de fotos">`
+            : nivelAcesso === "admin"
+                ? `<button type="button" class="btn-adicionar-foto" data-adicionar-foto-manutencao="${id}" title="Adicionar foto"><i class="fa-solid fa-camera" aria-hidden="true"></i></button>`
+                : '<span class="sem-anexo">Sem anexo</span>';
         return `
             <tr id="manutencao-${id}" data-id="${id}" data-status="${escaparHtmlManutencao(manutencao.status)}"
                 data-replay="${Number(manutencao.replay) === 1 ? 1 : 0}"
@@ -690,425 +2365,63 @@ function atualizarTabela(tipo, lista) {
                 </table>
             </div>
         </div>`;
-    ativarLightbox();
-}
 
-    function mudarManutencaoStatus(id, statusAtual) {
-        const novoStatus = statusAtual === 'pendente' ? 'finalizada' : 'pendente';
+    const imagens = ordenada.filter(item => item.imagem);
+    div.querySelectorAll("[data-galeria-manutencao]").forEach(miniatura => {
+        const usarImagemIndisponivel = () => {
+            miniatura.dataset.fotoIndisponivel = "1";
+            miniatura.classList.add("thumb-img-indisponivel");
+            miniatura.src = imagemManutencaoIndisponivel;
+            miniatura.alt = "Foto indisponível. Clique para substituir ou remover.";
+        };
+        miniatura.addEventListener("error", usarImagemIndisponivel, { once: true });
+        if (miniatura.complete && miniatura.naturalWidth === 0) usarImagemIndisponivel();
 
-        fetch('php/atualizar_status.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id, novoStatus })
-        })
-        .then(response => response.text()) // ← TROQUEI AQUI
-        .then(text => {
-            console.log("Resposta PHP:", text);
+        miniatura.addEventListener("click", evento => {
+            evento.stopPropagation();
+            const indice = imagens.findIndex(item => String(item.id) === miniatura.dataset.galeriaManutencao);
+            if (indice < 0) return;
 
-            let data;
-            try {
-                data = JSON.parse(text);
-            } catch (e) {
-                console.error("Erro ao converter JSON:", text);
-                mostrarMensagem("Erro no servidor (resposta inválida)", "error");
+            if (miniatura.dataset.fotoIndisponivel === "1") {
+                const acoes = criarAcoesGaleriaGatman({
+                    admin: nivelAcesso === "admin",
+                    prefixo: "manutencao",
+                    substituir: "php/substituir_foto_manutencao.php",
+                    excluir: "php/excluir_foto_manutencao.php",
+                    atualizar: exibirManutencoes
+                });
+                acoes.onEditar = null;
+                abrirGaleriaGatman([
+                    { ...imagens[indice], imagem: imagemManutencaoIndisponivel }
+                ], 0, { admin: nivelAcesso === "admin", ...acoes });
                 return;
             }
 
-            if (data.sucesso) {
-                mostrarMensagem("Status atualizado com sucesso!", "success");
-
-                // 🔥 RECARREGA TUDO (sem tentar remover linha manualmente)
-                exibirManutencoes();
-
-            } else {
-                mostrarMensagem("Erro: " + (data.erro || "Falha ao atualizar"), "error");
-            }
-        })
-        .catch(error => {
-            console.error("Erro na requisição:", error);
-            mostrarMensagem("Erro de conexão", "error");
+            abrirGaleriaGatman(imagens, indice, {
+                admin: nivelAcesso === "admin",
+                ...criarAcoesGaleriaGatman({
+                    admin: nivelAcesso === "admin",
+                    prefixo: "manutencao",
+                    substituir: "php/substituir_foto_manutencao.php",
+                    excluir: "php/excluir_foto_manutencao.php",
+                    atualizar: exibirManutencoes
+                })
+            });
         });
-    }
-
-    function excluirManutencao(id) {
-        if (!confirm("Deseja realmente excluir esta manutenção?")) 
-            return;
-
-        fetch('php/excluir_manutencao.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.sucesso) {
-                mostrarMensagem("Manutenção excluída!", "success");
-                exibirManutencoes();
-            } else {
-                mostrarMensagem("Erro ao excluir manutenção", "error");
-            }
+    });
+    div.querySelectorAll("[data-adicionar-foto-manutencao]").forEach(botao => {
+        botao.addEventListener("click", evento => {
+            evento.stopPropagation();
+            criarAcoesGaleriaGatman({
+                admin: nivelAcesso === "admin",
+                prefixo: "manutencao",
+                substituir: "php/substituir_foto_manutencao.php",
+                excluir: "php/excluir_foto_manutencao.php",
+                atualizar: exibirManutencoes
+            }).onSubstituir({ id: Number(botao.dataset.adicionarFotoManutencao), imagem: null });
         });
-    }
-
-// Editar MANUTENÇÃO-------------------------------------------------
-    // === resetarModalManutencao ===
-    // Botão + no modal
-    function toggleEditExtras() {
-        const container = document.getElementById('editExtrasContainer');
-        if (container.style.display === 'none' || container.style.display === '') {
-            container.style.display = 'flex';
-        } else {
-            container.style.display = 'none';
-        }
-    }
-
-    // Toggle das datas no modal
-    function toggleEditDate(inputId, show) {
-        const input = document.getElementById(inputId);
-        if (input) {
-            input.style.display = show ? 'inline-block' : 'none';
-        }
-
-        // Se for o lembrete, também controla o campo de hora
-        if (inputId === 'editLembreteDate') {
-            const inputHora = document.getElementById("editLembreteHora");
-            if (inputHora) {
-                inputHora.style.display = show ? 'inline-block' : 'none';
-            }
-        }
-    }
-
-    function resetarModalManutencao() {
-        // reset do form (limpa selects/inputs normais)
-        const form = document.getElementById("formEdicaoManutencao");
-        if (form) form.reset();
-        console.log(form);
-        // Esconde/limpa campos "outro"
-        const outro = document.getElementById("editOutroContainer");
-        if (outro) outro.style.display = "none";
-        const outroTipo = document.getElementById("editOutroTipoContainer");
-        if (outroTipo) outroTipo.style.display = "none";
-        const outroTexto = document.getElementById("editOutroTexto");
-        if (outroTexto) outroTexto.value = "";
-        const outroTipoTexto = document.getElementById("editOutroTipoTexto");
-        if (outroTipoTexto) outroTipoTexto.value = "";
-
-        // Limpa preview da imagem atual no modal
-        const img = document.getElementById("imagemAtualManutencao");
-        if (img) {
-            img.src = "";
-            img.style.display = "none";
-        }
-        // Limpar extras
-        const extrasIds = [
-            'editCheckoutToggle', 'editLembreteToggle', 'editPrioridadeToggle',
-            'editCheckoutDate', 'editLembreteDate', 'editLembreteHora'
-        ];
-
-        extrasIds.forEach(id => {
-            const el = document.getElementById(id);
-            if (el) {
-                if (el.type === 'checkbox') {
-                    el.checked = false;
-                } else if (el.type === 'date' || el.type === 'time') {
-                    el.value = '';
-                    el.style.display = 'none';
-                }
-            }
-        });
-        
-        const extrasContainer = document.getElementById('editExtrasContainer');
-        if (extrasContainer) extrasContainer.style.display = 'none';
-        // Esconde botão remover imagem e limpa handler
-        const btnRemover = document.getElementById("btnRemoverImagemManutencao");
-        if (btnRemover) {
-            btnRemover.style.display = "none";
-            btnRemover.onclick = null;
-        }
-
-        // Campo oculto de "remover imagem"
-        const removerInput = document.getElementById("editRemoverImagemManutencao");
-        if (removerInput) removerInput.value = "0";
-
-        // Reseta input file e remove listener antigo
-        const inputFile = document.getElementById("editImagemManutencao");
-        if (inputFile) {
-            try { inputFile.value = ""; } catch (e) {}
-            inputFile.onchange = null;
-        }
-
-        // Esvazia campos text/hidden por segurança
-        const ids = [
-            "editIdManutencao",
-            "editDataManutencao",
-            "editProblemaManutencao",
-            "editTipoManutencao",
-            "editObsManutencao"
-        ];
-        ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
-    }
-
-    // === fecharModalManutencao ===
-    function fecharModalManutencao() {
-        const modal = document.getElementById("modalEdicaoManutencao");
-        if (modal) modal.style.display = "none";
-        // também limpa tudo para garantir estado fresh
-        resetarModalManutencao();
-    }
-
-    // === alterarManutencao (completa e robusta) ===
-    function alterarManutencao(id, status) {
-        // limpa modal (previne imagens "presas")
-        resetarModalManutencao();
-        // garante que o hidden de remoção esteja zerado
-        const removerHidden = document.getElementById("editRemoverImagemManutencao");
-        if (removerHidden) removerHidden.value = "0";
-
-        // busca a linha certa (procura em todas as tbodys)
-        const linha = [...document.querySelectorAll("tbody tr")]
-            .find(tr => Number(tr.dataset.id) === Number(id));
-
-        if (!linha) {
-            mostrarMensagem("Manutenção não encontrada.", "error");
-            return;
-        }
-
-        const celulas = linha.querySelectorAll("td");
-        const imagemCelula = celulas[5] ? celulas[5].querySelector("img") : null;
-        const imagemAtualSrc = imagemCelula ? imagemCelula.src : "";
-
-        const imagemAtual = document.getElementById("imagemAtualManutencao");
-        const btnRemover = document.getElementById("btnRemoverImagemManutencao");
-        const inputImagem = document.getElementById("editImagemManutencao");
-        const inputRemover = document.getElementById("editRemoverImagemManutencao");
-        // Preencher dados EXTRAS da linha da tabela
-        const checkoutData = linha.dataset.checkout || '';
-        const lembreteData = linha.dataset.lembrete || '';
-        const prioridade = parseInt(linha.dataset.prioridade) || 0;
-        
-        // Preencher checkout
-        const checkoutToggle = document.getElementById('editCheckoutToggle');
-        const checkoutDate = document.getElementById('editCheckoutDate');
-        if (checkoutToggle && checkoutDate) {
-            checkoutToggle.checked = !!checkoutData;
-            checkoutDate.value = checkoutData;
-            checkoutDate.style.display = checkoutData ? 'inline-block' : 'none';
-        }
-        
-        // Preencher lembrete
-        const lembreteToggle = document.getElementById('editLembreteToggle');
-        const lembreteDate = document.getElementById('editLembreteDate');
-        const lembreteHora = document.getElementById('editLembreteHora');
-        if (lembreteToggle && lembreteDate && lembreteHora) {
-            if (lembreteData) {
-                const [data, hora] = lembreteData.split(' ');
-                lembreteToggle.checked = true;
-                lembreteDate.value = data;
-                lembreteHora.value = hora ? hora.substring(0, 5) : '';
-                lembreteDate.style.display = 'inline-block';
-                lembreteHora.style.display = 'inline-block';
-            } else {
-                lembreteToggle.checked = false;
-                lembreteDate.style.display = 'none';
-                lembreteHora.style.display = 'none';
-            }
-        }
-        
-        // Preencher prioridade
-        const prioridadeToggle = document.getElementById('editPrioridadeToggle');
-        if (prioridadeToggle) {
-            prioridadeToggle.checked = prioridade === 1;
-        }
-        // mostra a imagem atual no modal (se tiver)
-        if (imagemAtual) {
-            imagemAtual.src = imagemAtualSrc;
-            imagemAtual.style.display = imagemAtualSrc ? "block" : "none";
-        }
-        if (btnRemover) btnRemover.style.display = imagemAtualSrc ? "inline-block" : "none";
-
-        // configurar remover
-        if (btnRemover) {
-            btnRemover.onclick = () => {
-                if (imagemAtual) { imagemAtual.src = ""; imagemAtual.style.display = "none"; }
-                btnRemover.style.display = "none";
-                if (inputRemover) inputRemover.value = "1";
-                if (inputImagem) try { inputImagem.value = ""; } catch(e) {}
-            };
-        }
-
-        // configurar preview ao trocar o arquivo (SE o input existir)
-        if (inputImagem) {
-            try { inputImagem.value = ""; } catch (e) {}
-            inputImagem.onchange = function() {
-                if (this.files && this.files.length > 0) {
-                    const file = this.files[0];
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        if (imagemAtual) {
-                            imagemAtual.src = e.target.result;  // Mostra no modal
-                            imagemAtual.style.display = "block";
-                        }
-                        if (btnRemover) btnRemover.style.display = "inline-block";
-                        if (inputRemover) inputRemover.value = "0"; // garante que não será removida
-                    };
-                    reader.readAsDataURL(file);
-                }
-            };
-        }
-
-        // Preenche data convertendo dd-mm-aaaa -> aaaa-mm-dd
-        const dataBR = celulas[0] ? celulas[0].textContent.trim() : "";
-        const parts = dataBR.split("-");
-        if (document.getElementById("editDataManutencao")) {
-            document.getElementById("editDataManutencao").value = (parts.length === 3) ? `${parts[2]}-${parts[1]}-${parts[0]}` : "";
-        }
-        if (document.getElementById("editIdManutencao")) document.getElementById("editIdManutencao").value = id;
-
-        // Preencher problema (considerando optgroup)
-        const problemaTexto = celulas[2] ? celulas[2].textContent.trim() : "";
-        const selectProblema = document.getElementById("editProblemaManutencao");
-        if (selectProblema) {
-            let encontrouProblema = false;
-            for (let i = 0; i < selectProblema.options.length; i++) {
-                const option = selectProblema.options[i];
-                const optgroup = option.parentElement;
-                const grupo = optgroup && optgroup.tagName === "OPTGROUP" ? optgroup.label : "";
-                const textoCompleto = grupo ? `${grupo} - ${option.text.trim()}` : option.text.trim();
-                if (textoCompleto === problemaTexto) {
-                    selectProblema.selectedIndex = i;
-                    encontrouProblema = true;
-                    break;
-                }
-            }
-            if (!encontrouProblema) {
-                selectProblema.value = "outro";
-                const c = document.getElementById("editOutroContainer"); if (c) c.style.display = "block";
-                const t = document.getElementById("editOutroTexto"); if (t) t.value = problemaTexto;
-            } else {
-                const c = document.getElementById("editOutroContainer"); if (c) c.style.display = "none";
-                const t = document.getElementById("editOutroTexto"); if (t) t.value = "";
-            }
-        }
-
-        // Preencher tipo (manutenção feita)
-        const tipoTexto = celulas[3] ? celulas[3].textContent.trim() : "";
-        const selectTipo = document.getElementById("editTipoManutencao");
-        if (selectTipo) {
-            let encontrouTipo = false;
-            for (let i = 0; i < selectTipo.options.length; i++) {
-                if (selectTipo.options[i].text.trim() === tipoTexto) {
-                    selectTipo.selectedIndex = i;
-                    encontrouTipo = true;
-                    break;
-                }
-            }
-            if (!encontrouTipo && document.getElementById("editOutroTipoTexto")) {
-                selectTipo.value = "outro";
-                const c = document.getElementById("editOutroTipoContainer"); if (c) c.style.display = "block";
-                const t = document.getElementById("editOutroTipoTexto"); if (t) t.value = tipoTexto;
-            }
-        }
-
-        if (document.getElementById("editObsManutencao")) {
-            document.getElementById("editObsManutencao").value = celulas[4] ? celulas[4].textContent.trim() : "";
-        }
-
-        // Exibe modal
-        const modal = document.getElementById("modalEdicaoManutencao");
-        if (modal) modal.style.display = "block";
-
-        // Submissão do form (aplica listener único)
-        const form = document.getElementById("formEdicaoManutencao");
-        if (form) {
-            form.onsubmit = null; // remove handler antigo
-            form.onsubmit = function(e) {
-                e.preventDefault();
-
-                // Coleta de valores finais
-                const selectTipoNow = document.getElementById("editTipoManutencao");
-                const selectProblemaNow = document.getElementById("editProblemaManutencao");
-
-                let tipoTextoFinal = "";
-                if (selectTipoNow && selectTipoNow.value === "outro") {
-                    const v = document.getElementById("editOutroTipoTexto");
-                    tipoTextoFinal = v ? v.value.trim() : "";
-                    if (!tipoTextoFinal) { mostrarMensagem("Descreva o tipo de manutenção.", "error"); return; }
-                } else if (selectTipoNow) {
-                    tipoTextoFinal = selectTipoNow.options[selectTipoNow.selectedIndex].text.trim();
-                }
-
-                let problemaTextoFinal = "";
-                if (selectProblemaNow && selectProblemaNow.value === "outro") {
-                    const v = document.getElementById("editOutroTexto");
-                    problemaTextoFinal = v ? v.value.trim() : "";
-                    if (!problemaTextoFinal) { mostrarMensagem("Descreva o problema.", "error"); return; }
-                } else if (selectProblemaNow) {
-                    const option = selectProblemaNow.options[selectProblemaNow.selectedIndex];
-                    const grupo = option.parentElement.tagName === "OPTGROUP" ? option.parentElement.label : "";
-                    const texto = option.text.trim();
-                    problemaTextoFinal = grupo ? `${grupo} - ${texto}` : texto;
-                }
-
-                const formData = new FormData();
-                formData.append("id", id);
-
-                // Coletar valores dos EXTRAS
-                const checkoutAtivo = document.getElementById("editCheckoutToggle")?.checked || false;
-                const checkoutDate = checkoutAtivo ? document.getElementById("editCheckoutDate").value : '';
-
-                const lembreteAtivo = document.getElementById("editLembreteToggle")?.checked || false;
-                let lembrete = '';
-                if (lembreteAtivo) {
-                    const ld = document.getElementById("editLembreteDate")?.value || "";
-                    const lh = document.getElementById("editLembreteHora")?.value || "";
-                    if (ld && lh) {
-                        lembrete = `${ld} ${lh}:00`;
-                    }
-                }
-
-                const prioridade = document.getElementById("editPrioridadeToggle")?.checked ? 1 : 0;
-
-                // Adicionar extras ao FormData
-                formData.append("checkout", checkoutDate);
-                formData.append("lembrete", lembrete);
-                formData.append("prioridade", prioridade.toString());
-
-                const dataField = document.getElementById("editDataManutencao");
-                if (dataField) formData.append("data", dataField.value);
-                formData.append("tipo", tipoTextoFinal);
-                formData.append("problema", problemaTextoFinal);
-                const obsFieldNow = document.getElementById("editObsManutencao");
-                if (obsFieldNow) formData.append("observacoes", obsFieldNow.value);
-                formData.append("status", status);
-                const rem = document.getElementById("editRemoverImagemManutencao");
-                if (rem) formData.append("removerImagemManutencao", rem.value);
-
-                const inputImgNow = document.getElementById("editImagemManutencao");
-                if (inputImgNow && inputImgNow.files && inputImgNow.files.length > 0) {
-                    formData.append("imagem", inputImgNow.files[0]);
-                }
-
-
-                // enviar e tratar resposta (manter como estava)
-                fetch("php/editar_manutencao.php", { method: "POST", body: formData })
-                    .then(res => res.json())
-                    .then(res => {
-                        if (res.sucesso) {
-                            mostrarMensagem("Manutenção atualizada com sucesso!", "success");
-                            fecharModalManutencao();
-                            exibirManutencoes();
-                        } else {
-                            mostrarMensagem(res.erro || "Erro ao editar a manutenção.", "error");
-                            console.error(res.erro);
-                        }
-                    })
-                    .catch(err => {
-                        mostrarMensagem("Erro na requisição.", "error");
-                        console.error(err);
-                    });
-            };
-        }
-    }
+    });
+}
 
 function formatarDataBR(dataISO) {
     if (!dataISO) return "";
@@ -1119,7 +2432,7 @@ function formatarDataBR(dataISO) {
 document.addEventListener("DOMContentLoaded", () => {
     seletorGatman.iniciar({
         container: "#seletorManutencoes",
-        selecionado: "pendentes",
+        selecionado: tipoManutencaoAtivo,
         opcoes: [
             { id: "pendentes", label: "Pendentes", icone: "fa-solid fa-clock", alvo: "#pendentes" },
             { id: "finalizadas", label: "Finalizadas", icone: "fa-solid fa-circle-check", alvo: "#finalizadas" }

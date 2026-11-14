@@ -319,6 +319,7 @@ function menuNav() {
     */
     let html = `
         <ul>
+            <li><a href="index.php"><i class="fa-solid fa-house"></i> Início</a></li>
             <li><a href="manutencoes.php"><i class="fa-solid fa-screwdriver-wrench"></i> Manutenções</a></li>                
             <li><a href="inspecao.php"><i class="fa-solid fa-clipboard-check"></i> Inspeções</a></li>
             <li><a href="#"><i class="fa-solid fa-bed"></i> Status</a>
@@ -645,6 +646,9 @@ function mobileNav() {
     const isApontamentoActive = apontPages.some(p => pathname.includes(p));
 
     nav.innerHTML = `
+        <a href="index.php" class="${isActive("index.php")}">
+        <i class="fa-solid fa-house"></i><span>Início</span>
+        </a>
         <a href="manutencoes.php" class="${isActive("manutencoes.php")}">
         <i class="fa-solid fa-screwdriver-wrench"></i><span>Manutenções</span>
         </a>
@@ -1926,6 +1930,8 @@ const tabelaGatman = {
     iniciar(config) {
 
         const tabela = new DataTable(config.tabela, {
+
+            order: config.order ?? [[0, "asc"]],
 
             layout: {
                 topStart: null,
@@ -4454,32 +4460,52 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
             "https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.esm.min.js"
         );
 
-        // Prepara as fotos com suas dimensões reais
-        const itens = await Promise.all(
-            registros.map(async registro => {
+        // Uma foto ausente não deve impedir a abertura das outras imagens.
+        const fotosCarregadas = await Promise.all(
+            registros.map(async (registro, indiceOriginal) => {
                 const img = new Image();
 
-                await new Promise((resolve, reject) => {
-                    img.onload = resolve;
-                    img.onerror = () => reject(
-                        new Error(`Falha ao carregar a imagem do registro ${registro.id}`)
-                    );
+                try {
+                    await new Promise((resolve, reject) => {
+                        img.onload = resolve;
+                        img.onerror = () => reject(
+                            new Error(`Falha ao carregar a imagem do registro ${registro.id}`)
+                        );
 
-                    img.src = registro.imagem;
+                        img.src = registro.imagem;
 
-                    if (img.complete && img.naturalWidth > 0) {
-                        resolve();
-                    }
-                });
+                        if (img.complete && img.naturalWidth > 0) resolve();
+                    });
 
-                return {
-                    src: registro.imagem,
-                    width: img.naturalWidth,
-                    height: img.naturalHeight,
-                    alt: `Foto do registro ${registro.id ?? ""}`
-                };
+                    return {
+                        indiceOriginal,
+                        registro,
+                        item: {
+                            src: registro.imagem,
+                            width: img.naturalWidth,
+                            height: img.naturalHeight,
+                            alt: `Foto do registro ${registro.id ?? ""}`
+                        }
+                    };
+                } catch (erro) {
+                    console.warn(`Galeria GatMan: foto ausente no registro ${registro.id}.`, erro);
+                    return null;
+                }
             })
         );
+
+        const fotosValidas = fotosCarregadas.filter(Boolean);
+        const indiceGaleria = fotosValidas.findIndex(
+            foto => foto.indiceOriginal === indice
+        );
+
+        if (indiceGaleria < 0) {
+            mostrarMensagem?.("A foto selecionada não está disponível no servidor.", "erro");
+            return;
+        }
+
+        registros = fotosValidas.map(foto => foto.registro);
+        const itens = fotosValidas.map(foto => foto.item);
 
         // Atualiza os dados da galeria global
         estadoGaleriaGatman = {
@@ -4661,7 +4687,7 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
         }
 
         // Abre a imagem solicitada
-        lightboxGatman.loadAndOpen(indice, itens);
+        lightboxGatman.loadAndOpen(indiceGaleria, itens);
 
     } catch (erro) {
         console.error("Erro na galeria global GatMan:", erro);

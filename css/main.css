@@ -2588,6 +2588,11 @@ body:has(.menuNav:focus-within) main {
     animation: fundoModalGatman .2s ease;
 }
 
+/* display:flex na camada do modal sobrepõe o display:none padrão de [hidden]. */
+.modal-gatman[hidden] {
+    display: none !important;
+}
+
 /* CONTEÚDO */
 .modal-gatman-conteudo {
     display: flex;

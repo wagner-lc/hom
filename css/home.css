@@ -1,0 +1,107 @@
+#homeGatman {
+    width: min(100% - 2rem, 1500px);
+    margin: 0 auto;
+}
+
+#homeGatman .home-cabecalho {
+    margin-bottom: 1.25rem;
+}
+
+.home-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 390px));
+    align-items: start;
+    gap: 1rem;
+}
+
+.home-card {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    min-height: 190px;
+    box-sizing: border-box;
+    padding: 1.35rem;
+    overflow: hidden;
+    color: var(--gm-text, var(--cor-font));
+    background: var(--gm-surface, var(--cor-form2));
+    border: 1px solid var(--gm-border, rgba(127, 127, 127, .25));
+    border-radius: 16px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .09);
+}
+
+.home-card::after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    content: "";
+    background: var(--gm-green, #168653);
+}
+
+.home-card-icone {
+    display: grid;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    color: var(--gm-green, #168653);
+    background: var(--gm-green-soft, rgba(22, 134, 83, .12));
+    border-radius: 14px;
+    font-size: 1.25rem;
+}
+
+.home-card-conteudo {
+    min-width: 0;
+}
+
+.home-card-etiqueta {
+    color: var(--gm-text-muted, #718096);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+.home-card h3 {
+    margin: .35rem 0;
+    color: var(--gm-text, var(--cor-font));
+    font-size: 1.25rem;
+}
+
+.home-card p {
+    margin: 0;
+    color: var(--gm-text-muted, #718096);
+    line-height: 1.5;
+}
+
+.home-info-linha {
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    margin-top: 1rem;
+    padding-top: .8rem;
+    color: var(--gm-text, var(--cor-font));
+    border-top: 1px solid var(--gm-border, rgba(127, 127, 127, .25));
+    font-size: .88rem;
+    line-height: 1.45;
+}
+
+.home-info-linha > i {
+    margin-top: .1rem;
+    color: var(--gm-green, #168653);
+}
+
+@media (max-width: 600px) {
+    #homeGatman {
+        width: min(100% - 1.25rem, 1500px);
+    }
+
+    .home-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-card {
+        min-height: auto;
+        padding: 1.1rem;
+    }
+}

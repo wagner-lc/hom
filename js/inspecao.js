@@ -317,13 +317,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     tabelaHistoricoInspecao = null;
                 }
 
-                const campoBusca = document.getElementById("buscaHistoricoInspecao");
                 document.getElementById("acoesHistoricoInspecao")?.replaceChildren();
 
-                tabelaRealizadas.innerHTML = "";
-                data.realizadas.forEach((inspecao) => {
+                tabelaRealizadas.innerHTML = data.realizadas.map((inspecao) => {
                     const dataISO = String(inspecao.data_inspecao || '').slice(0, 10);
-                    const linha = `
+                    return `
                         <tr data-id="${Number(inspecao.id)}">
                             <td data-order="${escaparHtmlInspecao(inspecao.data_inspecao)}" data-search="${escaparHtmlInspecao(dataISO)}">${escaparHtmlInspecao(formatarDataBR(inspecao.data_inspecao))}</td>
                             <td>${escaparHtmlInspecao(inspecao.quarto_id)}</td>
@@ -331,8 +329,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <td>${escaparHtmlInspecao(inspecao.usuario_nome || 'N/A')}</td>
                         </tr>
                     `;
-                    tabelaRealizadas.innerHTML += linha;
-                });
+                }).join("");
 
                 tabelaHistoricoInspecao = tabelaGatman.iniciar({
                     tabela: "#inspecoesRealizadas",
@@ -369,6 +366,8 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .catch(error => {
                 console.error('Erro:', error);
+                const tbody = document.querySelector("#inspecoesRealizadas tbody");
+                if (tbody) tbody.innerHTML = '<tr><td colspan="4">Não foi possível carregar as inspeções.</td></tr>';
                 mostrarMensagem("Erro ao carregar inspeções: " + error.message, "error");
             });
     }
@@ -377,10 +376,23 @@ document.addEventListener('DOMContentLoaded', function () {
     window.carregarHistoricoInspecao = carregarInspecoes;
 
     const modalCadastro = document.getElementById('modalCadastroInspecao');
+    const formularioCadastro = modalCadastro?.querySelector('#cadastro .main-form');
+    const atualizarAlturaBarraInspecao = () => {
+        if (!modalCadastro || !formularioCadastro) return;
+        const altura = Math.ceil(formularioCadastro.getBoundingClientRect().height);
+        modalCadastro.style.setProperty('--inspecao-toolbar-height', `${altura + 12}px`);
+    };
+    if (formularioCadastro && 'ResizeObserver' in window) {
+        new ResizeObserver(atualizarAlturaBarraInspecao).observe(formularioCadastro);
+    }
+    window.addEventListener('resize', atualizarAlturaBarraInspecao, { passive: true });
     const abrirCadastro = () => {
         modalCadastro?.removeAttribute('hidden');
         document.body.classList.add('modal-aberto-gatman');
-        document.getElementById('quartoSelect')?.focus();
+        requestAnimationFrame(() => {
+            atualizarAlturaBarraInspecao();
+            document.getElementById('quartoSelect')?.focus();
+        });
     };
     document.getElementById('btnNovoInspecao')?.addEventListener('click', abrirCadastro);
     document.getElementById('fecharModalInspecao')?.addEventListener('click', () => fecharModalCadastroInspecao(false));

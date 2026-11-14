@@ -7654,3 +7654,15 @@ Array
 (
     [dados] => {"dataManutencao":"2026-10-22","localManutencao":"Gat 1 - Geral","problema":"Tarefas de manutencão > Leitura de água","tipoManutencao":"Manutenção feita","obsManutencao":"","statusManutencao":"pendente","checkout":null,"lembrete":null,"prioridade":0,"replay":0}
 )
+Array
+(
+    [dados] => {"checkout":null,"lembrete":null,"prioridade":0,"replay":0}
+)
+Array
+(
+    [dados] => {"dataManutencao":"2026-11-14","localManutencao":"Gat 1 - Geral","problema":"Tarefas de manutencão > Medidas de controle de legionella","tipoManutencao":"All set","obsManutencao":"","statusManutencao":"pendente","checkout":null,"lembrete":null,"prioridade":1,"replay":1}
+)
+Array
+(
+    [dados] => {"dataManutencao":"2026-11-14","localManutencao":"Gat 1 - Geral","problema":"Tarefas de manutencão > Leitura de água","tipoManutencao":"Manutenção feita","obsManutencao":"","statusManutencao":"pendente","checkout":"2026-11-04","lembrete":"2026-11-10 18:06:00","prioridade":1,"replay":1}
+)

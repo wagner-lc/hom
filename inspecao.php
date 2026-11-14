@@ -13,6 +13,8 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="Inspeções de quartos">
+        <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+        <link rel="preconnect" href="https://cdn.datatables.net" crossorigin>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
         <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
         <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
@@ -21,8 +23,7 @@
         <link rel="icon" type="image/gif" href="favicon.gif">
         <title>GatMan - Inspeção</title>
     </head>
-    <body class="pagina-inspecao" data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
-      data-theme="<?php echo $userPref['theme'] ?? 'light'; ?>">
+    <body class="pagina-inspecao">
         <header>
             <div id="infoLinha">
                 <span id="dataAtual">Carregando data...</span>
@@ -33,7 +34,6 @@
         <nav id="menuNav" class="menuNav"></nav>
         <main>
             <section id="inspecoes">
-                <div class="inspecao-cabecalho">
                     <div class="breadcrumb-gatman"></div>
                     <div class="cabecalho-pagina">
                         <div class="titulo-pagina">
@@ -49,7 +49,6 @@
                         </div>
                         <?php endif; ?>
                     </div>
-                </div>
 
                 <div id="modalCadastroInspecao" class="modal-gatman" hidden>
                     <div class="modal-gatman-conteudo modal-inspecao-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalInspecao">
@@ -142,11 +141,9 @@
 
                         	<button id="salvarInspecaoBtn" class="radio-btn"  title="Salva inspeção" style="background-color: #3ab826;">💾 Salvar</button>
 
-                            <label class="observacoes-gerais-inspecao" for="observacoesInspecao">
-                                <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
-                                <span>Observações gerais</span>
-                                <textarea id="observacoesInspecao" rows="2" placeholder="Observações desta inspeção..."></textarea>
-                            </label>
+                            <div class="observacoes-gerais-inspecao">
+                                <textarea id="observacoesInspecao" rows="2" aria-label="Observações gerais" placeholder="Observações desta inspeção..."></textarea>
+                            </div>
 
                         	<input type="radio" name="geral" id="geral_novo" value="Novo">
                             <label for="geral_novo" class="radio-btn" title="Marca Novo em todos" style="background-color: #3498db;">Novo</label>
@@ -1234,7 +1231,7 @@
                         <div class="tabela-container">
                             <table id="inspecoesRealizadas" class="tabela-gatman" data-titulo="Histórico de inspeções">
                                 <thead><tr><th>Data</th><th>Quarto</th><th>Observações</th><th>Usuário</th></tr></thead>
-                                <tbody></tbody>
+                                <tbody><tr><td colspan="4" class="inspecao-carregando">Carregando inspeções...</td></tr></tbody>
                             </table>
                         </div>
                     </div>
@@ -1270,17 +1267,15 @@
             const nivelAcesso = "<?php echo $_SESSION['nivel_acesso']; ?>";
             const nomeUsuario = "<?php echo htmlspecialchars($_SESSION['usuario_nome'] ?? '', ENT_QUOTES); ?>";
         </script>
-        <script src="https://cdn.datatables.net/3.1.3/js/dataTables.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-        <script src="https://cdn.datatables.net/buttons/4.1.2/js/dataTables.buttons.min.js"></script>
-        <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.html5.min.js"></script>
-        <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.print.min.js"></script>
-        <script src="js/inspecao.js"></script>
-        <script src="js/common.js"></script>
-        <!--Comentar linha abaixo
-    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>-->
-    	<script src="js/config.js"></script>
-        <script>ativarOtimizacaoDeImagens({maxDim: 800, quality: 0.6, forceJpeg: true, onlyIfBiggerThanKB: 150});</script>
+        <script defer src="https://cdn.datatables.net/3.1.3/js/dataTables.js"></script>
+        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+        <script defer src="https://cdn.datatables.net/buttons/4.1.2/js/dataTables.buttons.min.js"></script>
+        <script defer src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.html5.min.js"></script>
+        <script defer src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.print.min.js"></script>
+        <script defer src="js/common.js"></script>
+        <script defer src="js/inspecao.js"></script>
+        <script defer src="js/config.js"></script>
+        <script>document.addEventListener("DOMContentLoaded", () => ativarOtimizacaoDeImagens({maxDim: 800, quality: 0.6, forceJpeg: true, onlyIfBiggerThanKB: 150}));</script>
         <div id="mensagemStatus" class="toast"></div>
 
         <div id="gatman-toast-container"><!-- Popup de Novidades GatMan --></div>

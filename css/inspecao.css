@@ -2,7 +2,7 @@
    (cabeçalho, tabela GatMan, botão Novo e barra contextual) vêm de main.css. */
 
 .pagina-inspecao #infoLinha {
-  display: none !important;
+  visibility: hidden;
 }
 
 /* Cadastro */
@@ -16,9 +16,10 @@
   color: var(--gm-text, #18212b);
   background: var(--gm-surface, #fff);
   border: 0;
-  border-left: 4px solid var(--gm-green, #087c55);
+  border-bottom: 1px solid var(--gm-border, #d9dee5);
   border-radius: 7px;
   font-size: 1rem;
+  text-align: center;
 }
 
 .pagina-inspecao #cadastro .main-form {
@@ -72,10 +73,25 @@
   transition: background .16s ease, color .16s ease, border-color .16s ease;
 }
 
-.pagina-inspecao #cadastro .main-form input[name="geral"]:checked + .radio-btn {
+.pagina-inspecao #cadastro .main-form #geral_novo:checked + .radio-btn {
   color: #fff;
-  background: var(--gm-green, #087c55);
-  border-color: var(--gm-green, #087c55);
+  background: #2585c5;
+  border-color: #2585c5;
+}
+.pagina-inspecao #cadastro .main-form #geral_bom:checked + .radio-btn {
+  color: #fff;
+  background: #28a745;
+  border-color: #28a745;
+}
+.pagina-inspecao #cadastro .main-form #geral_ruim:checked + .radio-btn {
+  color: #222;
+  background: #ffc107;
+  border-color: #ffc107;
+}
+.pagina-inspecao #cadastro .main-form #geral_manutencao:checked + .radio-btn {
+  color: #fff;
+  background: #dc3545;
+  border-color: #dc3545;
 }
 
 .pagina-inspecao #cadastro #salvarInspecaoBtn {
@@ -137,52 +153,45 @@
   cursor: pointer;
 }
 
-.pagina-inspecao #cadastro .tabela-inspecao td:nth-child(3) input[type="radio"] { accent-color: #2585c5; }
-.pagina-inspecao #cadastro .tabela-inspecao td:nth-child(4) input[type="radio"] { accent-color: #28a745; }
+.pagina-inspecao #cadastro .tabela-inspecao td:nth-child(2) input[type="radio"] { accent-color: #2585c5; }
+.pagina-inspecao #cadastro .tabela-inspecao td:nth-child(3) input[type="radio"] { accent-color: #28a745; }
+.pagina-inspecao #cadastro .tabela-inspecao td:nth-child(4) input[type="radio"] { accent-color: #e7a923; }
 .pagina-inspecao #cadastro .tabela-inspecao td:nth-child(5) input[type="radio"] { accent-color: #dc3545; }
-.pagina-inspecao #cadastro .tabela-inspecao td:nth-child(6) input[type="radio"] { accent-color: #e7a923; }
 
 .pagina-inspecao #inspecoesRealizadas tbody tr { cursor: pointer; }
 .pagina-inspecao #inspecoesRealizadas tbody tr.linha-selecionada { background: color-mix(in srgb, var(--gm-green, #087c55) 16%, transparent); }
 
 /* Modais exclusivos da inspeção */
-.pagina-inspecao .modal-gatman[hidden] { display: none !important; }
 .pagina-inspecao .modal-inspecao-conteudo { width: min(1180px, calc(100vw - 2rem)); max-height: min(94dvh, 1100px); }
 .pagina-inspecao .modal-inspecao-body { padding: 1rem; overflow: auto; }
-.pagina-inspecao .modal-inspecao-body #cadastro .main-form { max-height: none; overflow: visible; }
 .pagina-inspecao .modal-inspecao-body .tabela-inspecao { margin-bottom: 1rem; }
 .pagina-inspecao .modal-inspecao-body #cadastro .main-form {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 30;
   width: calc(100% + 2rem);
   max-width: none;
+  max-height: none;
+  overflow: visible;
   margin: 0 0 .75rem -1rem;
   background: var(--gm-surface, #fff);
   box-shadow: 0 5px 12px rgba(15, 23, 42, .12);
 }
 .pagina-inspecao .modal-inspecao-body #cadastro h3 {
   position: sticky;
-  top: 140px;
-  z-index: 15;
+  top: var(--inspecao-toolbar-height, 0px);
+  z-index: 20;
   margin-top: 0;
   background: var(--gm-surface, #fff);
   box-shadow: 0 3px 8px rgba(15, 23, 42, .08);
+  text-align: center;
 }
 .pagina-inspecao .observacoes-gerais-inspecao {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: .3rem .45rem;
-  min-width: min(290px, 100%);
-  color: var(--gm-text, #18212b);
-  font-size: .82rem;
-  font-weight: 650;
+  min-width: min(250px, 100%);
 }
 .pagina-inspecao .observacoes-gerais-inspecao textarea {
-  grid-column: 1 / -1;
   width: 100%;
-  min-height: 48px;
+  min-height: 42px;
   padding: .45rem .6rem;
   resize: vertical;
   color: var(--gm-text, #18212b);
@@ -192,7 +201,7 @@
   font: inherit;
   font-weight: 400;
 }
-.pagina-inspecao.modal-aberto-gatman { overflow: hidden; }
+body.modal-aberto-gatman { overflow: hidden; }
 
 .modal-conflitos-inspecao {
   position: fixed;
@@ -246,20 +255,17 @@ body.dark-mode .status-inspecao-atual { color: #e2e8f0; background: #384250; }
 body.dark-mode .status-inspecao-novo { color: #a7f3d0; background: #164e3b; }
 
 @media (max-width: 768px) {
-  .pagina-inspecao .breadcrumb-gatman { display: flex; width: fit-content; margin: .5rem 0 .75rem; }
-  .pagina-inspecao .acoes-tabela { display: flex; }
   .pagina-inspecao .modal-inspecao-body #cadastro .main-form {
     position: sticky;
-    top: auto;
     bottom: 0;
-    z-index: 25;
+    z-index: 30;
     display: block;
     width: calc(100% + 1.2rem);
     margin: 0 0 -.6rem -.6rem;
     padding: .65rem;
     box-shadow: 0 -5px 14px rgba(15, 23, 42, .16);
   }
-  .pagina-inspecao .modal-inspecao-body #cadastro h3 { top: 0; z-index: 20; margin-top: .5rem; }
+  .pagina-inspecao .modal-inspecao-body #cadastro h3 { top: 0; z-index: 20; margin-top: .5rem; text-align: center; }
   .pagina-inspecao .observacoes-gerais-inspecao { min-width: 0; margin-top: .35rem; }
   .pagina-inspecao #cadastro .main-form select,
   .pagina-inspecao #cadastro #salvarInspecaoBtn { margin: 0 .4rem .5rem 0; }
