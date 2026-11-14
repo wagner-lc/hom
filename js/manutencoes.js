@@ -31,6 +31,16 @@ function selecionarManutencoes(tipo) {
     const tabela = div?.querySelector("table.tabela-gatman");
     if (!tabela) return;
 
+    // Os filtros globais usam IDs fixos. Manter filtros dos dois painéis
+    // simultaneamente cria IDs duplicados e direciona os controles ao painel oculto.
+    document.querySelectorAll(".filtros-gatman").forEach(container => {
+        container.replaceChildren();
+        container.classList.remove("visivel");
+    });
+    document.querySelectorAll(".acoes-tabela").forEach(container => container.replaceChildren());
+    const campoBusca = document.querySelector(`#buscaManutencoes${tipo === "pendentes" ? "Pendentes" : "Finalizadas"}`);
+    if (campoBusca) campoBusca.replaceWith(campoBusca.cloneNode(true));
+
     const suffix = tipo === "pendentes" ? "Pendentes" : "Finalizadas";
     tabelaManutencoesAtiva = tabelaGatman.iniciar({
         tabela: `#${tabela.id}`,
@@ -43,6 +53,7 @@ function selecionarManutencoes(tipo) {
             colunas: { periodo: 0, intervalo: 0, mes: 0, ano: 0, local: 1, usuario: 7, anexo: 6 }
         }
     });
+    div.removeAttribute("data-carregando");
 
     if (nivelAcesso === "admin") {
         dataGrid.init({
@@ -392,50 +403,34 @@ function configurarModalCadastroManutencao() {
 
 //Exibir manutenções
 
-    function exibirManutencoes() {
-        fetch('php/exibir_manutencoes.php', {
-            headers: {
-                'Accept': 'application/json; charset=utf-8'
-            }
-        })
-        .then(response => {
-            if (!response.ok) throw new Error('Erro na resposta do servidor');
-            return response.text(); // Primeiro recebemos como texto
-        })
-        .then(text => {
-            try {
-                // Decodificar o texto antes de parsear como JSON
-                const decodedText = decodeUTF8(text);
-                const data = JSON.parse(decodedText);
-                
-                // Separar pendentes e finalizadas diretamente
-                const pendentes = data.pendentes || [];
-                const finalizadas = data.concluidas || [];
-
-                // Atualiza as duas listas e inicializa somente a tabela visível.
-                dadosManutencoes = { pendentes, finalizadas };
-                if (tabelaManutencoesAtiva) {
-                    tabelaManutencoesAtiva.destroy();
-                    tabelaManutencoesAtiva = null;
-                }
-                atualizarTabela("pendentes", pendentes);
-                atualizarTabela("finalizadas", finalizadas);
-                selecionarManutencoes(tipoManutencaoAtivo);
-                
-                // Agendar/mostrar lembretes
-                scheduleReminders(pendentes);
-                
-            } catch (error) {
-                console.error('Erro ao processar dados:', error);
-                mostrarMensagem("Erro ao processar dados das manutenções", "error");
-            }
-        })
-        .catch(error => {
-            console.error('Erro ao carregar manutenções:', error);
-            mostrarMensagem("Erro ao carregar dados das manutenções", "error");
+async function exibirManutencoes() {
+    try {
+        const response = await fetch('php/exibir_manutencoes.php', {
+            headers: { 'Accept': 'application/json; charset=utf-8' }
         });
+        if (!response.ok) throw new Error(`Erro HTTP ${response.status} ao carregar manutenções.`);
 
+        const data = JSON.parse(decodeUTF8(await response.text()));
+        if (!data.success) throw new Error(data.erro || "Não foi possível carregar as manutenções.");
+
+        const pendentes = Array.isArray(data.pendentes) ? data.pendentes : [];
+        const finalizadas = Array.isArray(data.concluidas) ? data.concluidas : [];
+        dadosManutencoes = { pendentes, finalizadas };
+
+        if (tabelaManutencoesAtiva) {
+            tabelaManutencoesAtiva.destroy();
+            tabelaManutencoesAtiva = null;
+        }
+
+        atualizarTabela("pendentes", pendentes);
+        atualizarTabela("finalizadas", finalizadas);
+        selecionarManutencoes(tipoManutencaoAtivo);
+        scheduleReminders(pendentes);
+    } catch (error) {
+        console.error('Erro ao carregar manutenções:', error);
+        mostrarMensagem(error.message || "Erro ao carregar dados das manutenções", "error");
     }
+}
 // Replay de manutenções
 
     function replayManutencao(id) {
@@ -638,6 +633,7 @@ function escaparHtmlManutencao(valor) {
 function atualizarTabela(tipo, lista) {
     const div = document.getElementById(tipo);
     if (!div) return;
+    div.dataset.carregando = "1";
 
     const ordenada = (lista || []).slice();
     if (tipo === "pendentes") {

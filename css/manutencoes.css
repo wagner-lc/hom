@@ -77,13 +77,16 @@
 .pagina-manutencoes #formEdicaoManutencao img { display: block; width: min(240px, 100%); max-height: 180px; margin: .75rem auto; object-fit: contain; border-radius: 8px; }
 
 .pagina-manutencoes .linha-prioridade td:first-child { color: var(--gm-blue, #2585c5); font-weight: 750; }
+.pagina-manutencoes [data-carregando="1"] { visibility: hidden; }
 .pagina-manutencoes .thumb-img { display: block; width: auto; max-width: 90px; height: auto; max-height: 56px; margin: auto; object-fit: cover; border-radius: 6px; cursor: zoom-in; }
 .pagina-manutencoes .sem-anexo { color: var(--gm-text-muted, #64748b); font-size: .8rem; }
 .pagina-manutencoes .tabela-gatman td.editavel { cursor: text; }
 .pagina-manutencoes .selo-extra-manutencao { display: inline-flex; align-items: center; gap: .3rem; margin: .1rem; padding: .25rem .45rem; color: var(--gm-text); background: var(--gm-surface-raised); border-radius: 999px; font-size: .76rem; white-space: nowrap; }
 .pagina-manutencoes .historico-manutencoes-header h3 { margin: .15rem 0 .75rem; color: var(--gm-text); font-size: 1rem; }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
+  .pagina-manutencoes .breadcrumb-gatman { display: flex; width: fit-content; margin: .5rem 0 .75rem; }
+  .pagina-manutencoes .acoes-tabela { display: flex; }
   .pagina-manutencoes .modal-manutencao-conteudo { width: 100%; max-height: 96dvh; }
   .pagina-manutencoes .modal-manutencao-body { padding: .55rem; }
   .pagina-manutencoes #formularioManutencao,

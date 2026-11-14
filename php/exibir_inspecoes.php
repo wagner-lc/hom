@@ -9,7 +9,7 @@ try {
     }
 
     // Consulta corrigida - verifique se o nome da tabela está correto (manutencoes ou inspecoes?)
-    $stmt = $pdo->query("SELECT id, quarto_id, data_inspecao, usuario_nome FROM inspecoes ORDER BY data_inspecao DESC");
+    $stmt = $pdo->query("SELECT id, quarto_id, data_inspecao, observacoes, usuario_nome FROM inspecoes ORDER BY data_inspecao DESC");
     
     if (!$stmt) {
         $error = $pdo->errorInfo();

@@ -5,30 +5,6 @@
   display: none !important;
 }
 
-.pagina-inspecao .inspecao-cabecalho {
-  margin: 0 0 1rem;
-}
-
-.pagina-inspecao .inspecao-cabecalho .cabecalho-pagina {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0;
-  padding: .25rem 0 .85rem;
-  border-bottom: 1px solid var(--gm-border, #d9dee5);
-}
-
-.pagina-inspecao .inspecao-cabecalho .titulo-pagina {
-  min-width: 0;
-  flex: 1;
-}
-
-.pagina-inspecao .inspecao-cabecalho .barra-acoes {
-  flex: 0 0 auto;
-  margin-left: auto;
-}
-
 /* Cadastro */
 .pagina-inspecao #cadastro {
   min-width: 0;
@@ -166,22 +142,6 @@
 .pagina-inspecao #cadastro .tabela-inspecao td:nth-child(5) input[type="radio"] { accent-color: #dc3545; }
 .pagina-inspecao #cadastro .tabela-inspecao td:nth-child(6) input[type="radio"] { accent-color: #e7a923; }
 
-.pagina-inspecao #cadastro .tabela-inspecao input[type="text"] {
-  width: 100%;
-  min-width: 90px;
-  padding: .4rem .55rem;
-  color: var(--gm-text, #18212b);
-  background: var(--gm-surface, #fff);
-  border: 1px solid var(--gm-border, #d9dee5);
-  border-radius: 7px;
-}
-
-.pagina-inspecao #cadastro .file-btn img.preview-img {
-  width: 32px;
-  height: 24px;
-  object-fit: contain;
-}
-
 .pagina-inspecao #inspecoesRealizadas tbody tr { cursor: pointer; }
 .pagina-inspecao #inspecoesRealizadas tbody tr.linha-selecionada { background: color-mix(in srgb, var(--gm-green, #087c55) 16%, transparent); }
 
@@ -189,21 +149,48 @@
 .pagina-inspecao .modal-gatman[hidden] { display: none !important; }
 .pagina-inspecao .modal-inspecao-conteudo { width: min(1180px, calc(100vw - 2rem)); max-height: min(94dvh, 1100px); }
 .pagina-inspecao .modal-inspecao-body { padding: 1rem; overflow: auto; }
-.pagina-inspecao .modal-inspecao-body .main-form { position: static; width: 100%; max-height: none; overflow: visible; box-shadow: none; }
+.pagina-inspecao .modal-inspecao-body #cadastro .main-form { max-height: none; overflow: visible; }
 .pagina-inspecao .modal-inspecao-body .tabela-inspecao { margin-bottom: 1rem; }
-.pagina-inspecao #cadastro .main-form {
+.pagina-inspecao .modal-inspecao-body #cadastro .main-form {
   position: sticky;
   top: 0;
   z-index: 20;
+  width: calc(100% + 2rem);
+  max-width: none;
+  margin: 0 0 .75rem -1rem;
   background: var(--gm-surface, #fff);
   box-shadow: 0 5px 12px rgba(15, 23, 42, .12);
 }
-.pagina-inspecao #cadastro > h3 {
+.pagina-inspecao .modal-inspecao-body #cadastro h3 {
   position: sticky;
-  top: 84px;
+  top: 140px;
   z-index: 15;
+  margin-top: 0;
   background: var(--gm-surface, #fff);
   box-shadow: 0 3px 8px rgba(15, 23, 42, .08);
+}
+.pagina-inspecao .observacoes-gerais-inspecao {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: .3rem .45rem;
+  min-width: min(290px, 100%);
+  color: var(--gm-text, #18212b);
+  font-size: .82rem;
+  font-weight: 650;
+}
+.pagina-inspecao .observacoes-gerais-inspecao textarea {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 48px;
+  padding: .45rem .6rem;
+  resize: vertical;
+  color: var(--gm-text, #18212b);
+  background: var(--gm-surface, #fff);
+  border: 1px solid var(--gm-border, #d9dee5);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
 }
 .pagina-inspecao.modal-aberto-gatman { overflow: hidden; }
 
@@ -259,26 +246,29 @@ body.dark-mode .status-inspecao-atual { color: #e2e8f0; background: #384250; }
 body.dark-mode .status-inspecao-novo { color: #a7f3d0; background: #164e3b; }
 
 @media (max-width: 768px) {
-  .pagina-inspecao .inspecao-cabecalho .cabecalho-pagina { align-items: flex-start; }
-  .pagina-inspecao #cadastro .main-form {
+  .pagina-inspecao .breadcrumb-gatman { display: flex; width: fit-content; margin: .5rem 0 .75rem; }
+  .pagina-inspecao .acoes-tabela { display: flex; }
+  .pagina-inspecao .modal-inspecao-body #cadastro .main-form {
     position: sticky;
     top: auto;
     bottom: 0;
     z-index: 25;
     display: block;
+    width: calc(100% + 1.2rem);
+    margin: 0 0 -.6rem -.6rem;
     padding: .65rem;
     box-shadow: 0 -5px 14px rgba(15, 23, 42, .16);
   }
-  .pagina-inspecao #cadastro > h3 { top: 0; z-index: 20; }
+  .pagina-inspecao .modal-inspecao-body #cadastro h3 { top: 0; z-index: 20; margin-top: .5rem; }
+  .pagina-inspecao .observacoes-gerais-inspecao { min-width: 0; margin-top: .35rem; }
   .pagina-inspecao #cadastro .main-form select,
   .pagina-inspecao #cadastro #salvarInspecaoBtn { margin: 0 .4rem .5rem 0; }
   .pagina-inspecao #cadastro .tabela-inspecao { width: 100%; margin: .5rem 0; }
   .pagina-inspecao #cadastro .tabela-inspecao th,
   .pagina-inspecao #cadastro .tabela-inspecao td { padding: .35rem .4rem; font-size: .8rem; }
-  .pagina-inspecao #cadastro .tabela-inspecao input[type="text"] { min-width: 60px; padding: .25rem .35rem; font-size: .75rem; }
   .pagina-inspecao #cadastro .tabela-inspecao input[type="radio"] { width: 16px; height: 16px; }
   .pagina-inspecao .modal-inspecao-conteudo { width: 100%; max-height: 96dvh; }
-  .pagina-inspecao .modal-inspecao-body { padding: .6rem; }
+  .pagina-inspecao .modal-inspecao-body { padding: .6rem .6rem 10rem; }
   .modal-conflitos-inspecao { padding: .5rem; }
   .modal-conflitos-inspecao-conteudo { max-height: 94dvh; border-radius: 12px; }
   .modal-conflitos-inspecao-cabecalho { padding: .9rem; }

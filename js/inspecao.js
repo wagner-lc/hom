@@ -42,6 +42,7 @@ function rotuloAmigavelItemInspecao(item) {
 // ===== SALVAR COM COMPARAÇÃO DE STATUS (modal) =====
 document.getElementById('salvarInspecaoBtn').addEventListener('click', async function () {
     const quartoId = document.getElementById('quartoSelect').value;
+    const observacoesGerais = document.getElementById('observacoesInspecao')?.value.trim() || '';
     if (!quartoId) {
         mostrarMensagem("Por favor selecione um quarto!", "error");
         return;
@@ -61,8 +62,6 @@ document.getElementById('salvarInspecaoBtn').addEventListener('click', async fun
                 observacoes: '',
                 quantidade_funcionando: 0
             };
-            const obsInput = document.querySelector(`input[name="obs-${radio.name}"]`);
-            if (obsInput) item.observacoes = obsInput.value;
 
             const qtdSelect = document.querySelector(`select[name="qtd-${radio.name}"]`);
             if (qtdSelect) item.quantidade_funcionando = parseInt(qtdSelect.value || 0, 10);
@@ -110,30 +109,18 @@ itens.forEach(novo => {
 });
     // 4) Se houver diferenças -> abre modal para decidir; senão salva direto
     if (alteracoes.length > 0) {
-        mostrarModalAlteracoes(alteracoes, itens, quartoId);
+        mostrarModalAlteracoes(alteracoes, itens, quartoId, observacoesGerais);
     } else {
-        salvarInspecao(quartoId, itens);
+        salvarInspecao(quartoId, itens, observacoesGerais);
     }
 });
 
-// ===== SALVAR (mantém fluxo das FOTOS) =====
-async function salvarInspecao(quartoId, itens) {
-    // Usa FormData (necessário para arquivos)
+// ===== SALVAR INSPEÇÃO =====
+async function salvarInspecao(quartoId, itens, observacoesGerais = '') {
     const fd = new FormData();
     fd.append('quarto_id', quartoId);
     fd.append('itens', JSON.stringify(itens));
-
-    // Anexa fotos por item (até 3 por item), conforme seu HTML:
-    // <input type="file" name="foto1[quarto-porta-guarnicoes]"> etc.
-    const allRadios = document.querySelectorAll('input[type="radio"]:checked:not([name="geral"])');
-    allRadios.forEach(radio => {
-        for (let i = 1; i <= 3; i++) {
-            const inp = document.querySelector(`input[name="foto${i}[${radio.name}]"]`);
-            if (inp && inp.files && inp.files[0]) {
-                fd.append(`foto${i}[${radio.name}]`, inp.files[0]);
-            }
-        }
-    });
+    fd.append('observacoes', observacoesGerais);
 
     try {
         const resp = await fetch('php/salvar_inspecao.php', { method: 'POST', body: fd });
@@ -198,7 +185,7 @@ function ensureModal() {
 }
 
 // ===== MODAL DINÂMICO DE ALTERAÇÕES =====
-function mostrarModalAlteracoes(alteracoes, itens, quartoId) {
+function mostrarModalAlteracoes(alteracoes, itens, quartoId, observacoesGerais = '') {
     const { modal, conteudo } = ensureModal();
 
     let html = `
@@ -292,7 +279,7 @@ document.getElementById('btnConfirmarModal').onclick = () => {
     modal.style.display = 'none';
 
     if (itensFinal.length > 0) {
-        salvarInspecao(quartoId, itensFinal);
+        salvarInspecao(quartoId, itensFinal, observacoesGerais);
     } else {
         console.log("Nenhuma modificação detectada — nada a salvar.");
     }
@@ -340,6 +327,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <tr data-id="${Number(inspecao.id)}">
                             <td data-order="${escaparHtmlInspecao(inspecao.data_inspecao)}" data-search="${escaparHtmlInspecao(dataISO)}">${escaparHtmlInspecao(formatarDataBR(inspecao.data_inspecao))}</td>
                             <td>${escaparHtmlInspecao(inspecao.quarto_id)}</td>
+                            <td>${escaparHtmlInspecao(inspecao.observacoes || '—')}</td>
                             <td>${escaparHtmlInspecao(inspecao.usuario_nome || 'N/A')}</td>
                         </tr>
                     `;
@@ -359,7 +347,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             intervalo: 0,
                             mes: 0,
                             ano: 0,
-                            usuario: 2
+                            usuario: 3
                         }
                     }
                 });
@@ -403,47 +391,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (evento.key === 'Escape' && modalCadastro && !modalCadastro.hidden) fecharModalCadastroInspecao(false);
     });
 
-    // === INJETAR ÍCONE DE CÂMERA E PREVIEW (mantido) ===
-    document.querySelectorAll('input[type="file"][id^="foto1"]').forEach(input => {
-        let label = document.querySelector(`label[for="${input.id}"]`);
-        if (!label) {
-            label = document.createElement("label");
-            label.setAttribute("for", input.id);
-            label.classList.add("file-btn");
-
-            const img = document.createElement("img");
-            img.src = "../imagens/upload/camera.png";
-            img.alt = "Upload";
-            img.classList.add("preview-img");
-
-            label.appendChild(img);
-            input.insertAdjacentElement("afterend", label);
-        }
-
-        const preview = label.querySelector("img");
-        const iconeCamera = "../imagens/upload/camera.png";
-
-        input.addEventListener("change", function () {
-            if (this.files && this.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    preview.src = e.target.result;
-                    preview.style.objectFit = "cover";
-                    preview.style.width = "80%";
-                    preview.style.height = "80%";
-                    preview.style.borderRadius = "4px";
-                };
-                reader.readAsDataURL(this.files[0]);
-            } else {
-                preview.src = iconeCamera;
-                preview.style.objectFit = "contain";
-                preview.style.width = "28px";
-                preview.style.height = "24px";
-                preview.style.borderRadius = "0";
-            }
-        });
-    });
-
     breadcrumbGatman.iniciar({
         container: ".breadcrumb-gatman",
         inicioUrl: "index.php",
@@ -464,4 +411,6 @@ function fecharModalCadastroInspecao(limpar) {
         if (campo.type === 'radio') campo.checked = false;
         else campo.value = '';
     });
+    const observacoes = document.getElementById('observacoesInspecao');
+    if (observacoes) observacoes.value = '';
 }

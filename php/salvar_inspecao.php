@@ -51,7 +51,7 @@ function parseItemKey($key) {
 }
 
 try {
-    
+
     $payload = json_decode(file_get_contents('php://input'), true);
     if (!$payload && !empty($_POST)) {
         $payload = $_POST;
@@ -66,6 +66,7 @@ try {
 
     $quartoId  = (int)$payload['quarto_id'];
     $itens     = is_array($payload['itens'] ?? null) ? $payload['itens'] : [];
+    $observacoesGerais = sanitize($payload['observacoes'] ?? '');
     $dataAtual = date('Y-m-d H:i:s');
 
     $pdo->beginTransaction();
@@ -73,8 +74,8 @@ try {
     // 1) Atualiza/insere cada item da inspeção (mantendo suas regras)
     foreach ($itens as $item) {
         $stmt1 = $pdo->prepare("
-            INSERT INTO quartos_itens 
-            (quarto_id, local, item_type, subitem, status, observacoes, quantidade_funcionando, data_registro) 
+            INSERT INTO quartos_itens
+            (quarto_id, local, item_type, subitem, status, observacoes, quantidade_funcionando, data_registro)
             VALUES (:quarto_id, :local, :item_type, :subitem, :status, :observacoes, :quantidade, :data_registro)
             ON DUPLICATE KEY UPDATE
                 status = IF(quartos_itens.status = 'Novo', 'Novo', VALUES(status)),
@@ -130,7 +131,7 @@ try {
                     $sqlFoto = "
                         INSERT INTO quartos_itens (quarto_id, local, item_type, subitem, foto{$i}, data_registro)
                         VALUES (?, ?, ?, ?, ?, ?)
-                        ON DUPLICATE KEY UPDATE 
+                        ON DUPLICATE KEY UPDATE
                             foto{$i} = VALUES(foto{$i}),
                             data_registro = VALUES(data_registro)
                     ";
@@ -159,7 +160,7 @@ try {
             $sqlFoto = "
                 INSERT INTO quartos_itens (quarto_id, local, item_type, subitem, foto{$i}, data_registro)
                 VALUES (?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE 
+                ON DUPLICATE KEY UPDATE
                     foto{$i} = VALUES(foto{$i}),
                     data_registro = VALUES(data_registro)
             ";
@@ -176,12 +177,13 @@ try {
 
     // Insere a nova inspeção
     $stmt2 = $pdo->prepare("
-        INSERT INTO inspecoes (quarto_id, data_inspecao, usuario_nome) 
-        VALUES (:quarto_id, :data_inspecao, :usuario_nome)
+        INSERT INTO inspecoes (quarto_id, data_inspecao, observacoes, usuario_nome)
+        VALUES (:quarto_id, :data_inspecao, :observacoes, :usuario_nome)
     ");
     $stmt2->execute([
         ':quarto_id'     => $quartoId,
         ':data_inspecao' => $dataAtual,
+        ':observacoes'   => $observacoesGerais,
         ':usuario_nome'  => $nome
     ]);
 
@@ -273,6 +275,7 @@ try {
     $pdo->beginTransaction();
 
     // === INSERIR/ATUALIZAR ITENS (CHECK MANUAL) ===
+    $observacoesGerais = sanitize($payload['observacoes'] ?? '');
     foreach ($itens as $item) {
         $local = sanitize($item['local'] ?? '');
         $tipo  = sanitize($item['item_type'] ?? '');
@@ -382,7 +385,7 @@ try {
                     $sqlFoto = "
                         INSERT INTO quartos_itens (quarto_id, local, item_type, subitem, foto{$i}, data_registro)
                         VALUES (?, ?, ?, ?, ?, ?)
-                        ON DUPLICATE KEY UPDATE 
+                        ON DUPLICATE KEY UPDATE
                             foto{$i} = VALUES(foto{$i}),
                             data_registro = VALUES(data_registro)
                     ";
@@ -411,7 +414,7 @@ try {
             $sqlFoto = "
                 INSERT INTO quartos_itens (quarto_id, local, item_type, subitem, foto{$i}, data_registro)
                 VALUES (?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE 
+                ON DUPLICATE KEY UPDATE
                     foto{$i} = VALUES(foto{$i}),
                     data_registro = VALUES(data_registro)
             ";
@@ -426,12 +429,13 @@ try {
         ->execute([$quartoId, $dataHoje]);
 
     $stmt2 = $pdo->prepare("
-        INSERT INTO inspecoes (quarto_id, data_inspecao, usuario_nome) 
-        VALUES (:quarto_id, :data_inspecao, :usuario_nome)
+        INSERT INTO inspecoes (quarto_id, data_inspecao, observacoes, usuario_nome)
+        VALUES (:quarto_id, :data_inspecao, :observacoes, :usuario_nome)
     ");
     $stmt2->execute([
         ':quarto_id'     => $quartoId,
         ':data_inspecao' => $dataAtual,
+        ':observacoes'   => $observacoesGerais,
         ':usuario_nome'  => $nome
     ]);
     registrarLog(
