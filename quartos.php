@@ -69,7 +69,7 @@ if ($user_id) {
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
 
 
-	<title>GatMan - Locais</title>
+	<title>GatMan - Quartos</title>
 </head>
 <body data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
       data-theme="<?php echo $userPref['theme'] ?? 'light'; ?>">
@@ -81,10 +81,18 @@ if ($user_id) {
         <div id="headerGat"><!--js --></div>
     </header>
 	<div id="google_translate_element" style="display: none;"></div>
+	<nav id="menuNav" class="menuNav"></nav>
 	<main>
-            
-            <div id="divisorH2">
-                <h2>Status dos quartos</h2>
+        <section id="paginaQuartos" class="pagina-quartos">
+            <div class="breadcrumb-gatman"></div>
+            <div class="cabecalho-pagina">
+                <div class="titulo-pagina">
+                    <i class="fa-solid fa-bed icone-slide" aria-hidden="true"></i>
+                    <div class="titulo-pagina-texto">
+                        <h2>Quartos</h2>
+                        <p>Consulte e acompanhe as condições dos quartos e casas de banho.</p>
+                    </div>
+                </div>
             </div>
             <div class="top-bar">
                 <button class="active" title= "Status individual de quarto" onclick="mostrarSecao('formExibicao')" >👁️ Exibição</button>
@@ -2383,6 +2391,7 @@ if ($user_id) {
                     </form>
                 </section>
             </div>
+        </section>
     </main>
     
     <script>
@@ -2394,8 +2403,6 @@ if ($user_id) {
     <script src="js/config.js"></script>
     <script src="js/quartos.js"></script>
     <script src="js/common.js"></script>
-    <script>mostrarClimaComFrase();</script>
-    <script>menuNav();</script>
     <div id="mensagemStatus" class="toast"></div>
 	<div id="gatman-toast-container"><!-- Popup de Novidades GatMan -->
     <script>

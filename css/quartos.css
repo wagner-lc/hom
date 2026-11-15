@@ -1,4 +1,19 @@
 
+/* Estrutura GatMan 2.0 da página; os estilos legados abaixo seguem limitados
+   aos componentes internos de Quartos durante esta etapa de transição. */
+.pagina-quartos {
+  width: 100%;
+  min-width: 0;
+}
+
+.pagina-quartos > .breadcrumb-gatman {
+  margin-bottom: 0.75rem;
+}
+
+.pagina-quartos > .cabecalho-pagina {
+  margin-bottom: 1rem;
+}
+
 #divisorH2 {
   position: sticky;
   top: 0;

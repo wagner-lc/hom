@@ -937,7 +937,7 @@
             data_manutencao: (reformaSelect === 'sim') ? dataReforma : null
         };
 
-        fetch('/php/salvar_item_quarto.php', {
+        fetch('php/salvar_item_quarto.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(dados)
@@ -993,7 +993,7 @@
         observacoes: textBloqueio || null
     };
 
-    fetch('/php/salvar_item_quarto.php', {
+    fetch('php/salvar_item_quarto.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados)
@@ -1075,7 +1075,7 @@
 //Funções para modo de exibição------------------------------------------------------------------------------------------------
     function getQuartoIdFromURL() {
         const params = new URLSearchParams(window.location.search);
-        return params.get('quarto_id');
+        return params.get('quarto') || params.get('quarto_id');
     }
 
     function trocarQuarto(quartoId, pushState = true) {
@@ -1136,11 +1136,6 @@
     }
 
 //Modo exibição------------------------------------------------------------------------------------------------
-    function getQuartoIdFromURL() {
-        const params = new URLSearchParams(window.location.search);
-        return params.get('quarto_id');
-    }
-
 //Cabeçalho
     function preencherCabecalho(info) {
     //console.log('Dados recebidos pelo cabeçalho:', info); // Debug
@@ -1205,23 +1200,21 @@
 
     //Carregar e visualizar quartos
     function carregarDadosQuarto(quartoId) {
-        fetch(`/php/carregar_quarto.php?quarto_id=${quartoId}`)
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    + renderizarDadosQuarto(data.dados, String(quartoId).trim().toLowerCase(), data.cabecalho);
-				
+        if (!quartoId) return;
 
-                } else {
-                    alert(data.message || 'Erro ao carregar dados');
-                }
-            if (data.cabecalho && data.cabecalho.foto1) {
-                document.getElementById('img-capa').src = data.cabecalho.foto1;
-            }
-
+        fetch(`php/carregar_quarto.php?quarto_id=${encodeURIComponent(quartoId)}`)
+            .then(async res => {
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || `Falha HTTP ${res.status}`);
+                return data;
             })
-            .catch(() => {
-                alert('Erro na requisição');
+            .then(data => {
+                if (!data.success) throw new Error(data.message || 'Erro ao carregar dados do quarto.');
+                renderizarDadosQuarto(data.dados, String(quartoId).trim().toLowerCase(), data.cabecalho);
+            })
+            .catch(error => {
+                console.error('Erro ao carregar quarto:', error);
+                alert(`Não foi possível carregar o quarto ${quartoId}: ${error.message}`);
             });
     }
     //Formatar status - bom --> Bom
@@ -1271,7 +1264,7 @@
             // Buscar tarefas pendentes
             let tarefasPendentes = [];
             try {
-                const response = await fetch('/php/exibir_tarefas.php');
+                const response = await fetch('php/exibir_tarefas.php');
                 if (response.ok) {
                     const data = await response.json();
                     tarefasPendentes = data.andamento
@@ -1292,7 +1285,7 @@
             // Buscar manutenções pendentes
             let manutencoesPendentes = [];
             try {
-                const response = await fetch('/php/exibir_manutencoes.php');
+                const response = await fetch('php/exibir_manutencoes.php');
                 if (response.ok) {
                     const data = await response.json();
                     manutencoesPendentes = data.pendentes
@@ -1356,7 +1349,7 @@
 
 
             const statusQuarto = calcularStatusDoLocal(statusDosTiposPorLocal["quarto"] || []);
-            const statusCB = calcularStatusDoLocal(statusDosTiposPorLocal["cb"] || []);
+            const statusCB = calcularStatusDoLocal(statusDosTiposPorLocal["casa_banho"] || []);
             const statusGeral = calcularMediaGeral([statusQuarto, statusCB]);
 
             const bloqueioItem = dados.find(item => item.item_type === 'bloqueio');
@@ -1598,42 +1591,17 @@
         }
 
     }
-   //Unificação de Drops
-        document.getElementById('quartoSelect').addEventListener('change', function () {
-            const quarto = this.value;
-
-            if (quarto) {
-                carregarQuarto(quarto); // já sincroniza o form
-
-                fetch(`/php/carregar_quarto.php?quarto_id=${quartoId}`)
-                    .then(response => response.json())
-                    .then(dados => {
-                        preencherCabecalho(dados.cabecalho);
-                        renderizarDadosQuarto(dados.dados); // <- aqui o array correto
-                    })
-
-                    .catch(error => {
-                        console.error("Erro ao carregar dados do quarto:", error);
-                    });
-            }
-        });
-
-    // Auto-load quando abre a página
-        const quartoId = getQuartoIdFromURL();
-        if (quartoId) {
-            carregarDadosQuarto(quartoId);
-        }
-
-    //(Opcional) Dropdown para testar manualmente também
+   // Troca de quarto: sincroniza os formulários e carrega a visualização uma vez.
         const dropdown = document.getElementById('quartoSelect');
-        if (quartoSelect) {
-            quartoSelect.addEventListener('change', function() {
-                const quartoId = this.value;
-                if (quartoId) {
-                    carregarDadosQuarto(quartoId);
-                }
-            });
-        }
+        dropdown?.addEventListener('change', function() {
+            const quartoIdSelecionado = this.value;
+            if (!quartoIdSelecionado) {
+                document.getElementById('cabecalhoQuarto').innerHTML = '';
+                document.getElementById('visualizacaoQuarto').innerHTML = '';
+                return;
+            }
+            trocarQuarto(quartoIdSelecionado);
+        });
 
         function criarItemInspecao(nome, estado) {
         const div = document.createElement('div');
@@ -1863,32 +1831,19 @@
     };
 
     function getComponentesRelevantes(ambiente, tipo) {
+        const normalizarNome = valor => String(valor || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[_-]+/g, ' ')
+            .trim();
+
         return (mapaItens[ambiente] || [])
-            .filter(item => 
-                item.item_type.toLowerCase() === tipo.toLowerCase() && 
-                !['condicoes', 'condições gerais'].includes(item.subitem.toLowerCase())
+            .filter(item =>
+                normalizarNome(item.item_type) === normalizarNome(tipo) &&
+                !['condicoes', 'condicoes gerais'].includes(normalizarNome(item.subitem))
             )
-            .map(item => item.subitem.toLowerCase().replace(/_/g, ' '));
-
-        try {
-            if (!mapaItens[ambiente]) {
-                console.warn(`Ambiente ${ambiente} não encontrado no mapaItens`);
-                return [];
-            }
-
-            const itensFiltrados = mapaItens[ambiente].filter(item => {
-                return item.item_type === tipo && item.subitem !== 'condicoes';
-            });
-
-            if (itensFiltrados.length === 0) {
-                console.warn(`Nenhum item encontrado para ${ambiente} > ${tipo}`);
-            }
-
-            return itensFiltrados.map(item => item.subitem);
-        } catch (error) {
-            console.error('Erro em getComponentesRelevantes:', error);
-            return [];
-        }
+            .map(item => normalizarNome(item.subitem));
     }
 
     function calcularStatusCondicoesGerais(itensGrupo, ambiente, tipo) {
@@ -1898,30 +1853,46 @@
                 return 'Bom';
             }
 
+            const normalizarStatus = valor => {
+                const status = String(valor || 'bom')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase()
+                    .trim();
+
+                if (status.includes('manutencao') || status.includes('atencao')) return 'manutencao';
+                if (status === 'novo') return 'novo';
+                if (status === 'ruim') return 'ruim';
+                return 'bom';
+            };
+            const normalizarNome = valor => String(valor || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .replace(/[_-]+/g, ' ')
+                .trim();
+
             const componentesRelevantes = getComponentesRelevantes(ambiente, tipo);
-            const componentes = itensGrupo.filter(item => 
-                item && item.subitem && 
-                componentesRelevantes.includes(item.subitem.toLowerCase().replace(/_/g, ' '))
-            );
-
-            const statusComponentes = componentes.map(c => {
-                if (!c.status) return 'bom';
-                return c.status.toLowerCase();
+            const statusPorComponente = new Map();
+            (itensGrupo || []).forEach(item => {
+                const nome = normalizarNome(item?.subitem);
+                if (nome && componentesRelevantes.includes(nome)) {
+                    statusPorComponente.set(nome, normalizarStatus(item.status));
+                }
             });
-        //Card-tipo (Porta, Janela...etc)
-        if (statusComponentes.some(s => s.includes('manutencao'))) {
-            return 'manutencao';
-        }
-        if (statusComponentes.every(s => s === 'novo')) return 'Novo';
-        
-        const contagemBom = statusComponentes.filter(s => s === 'bom').length;
-        const contagemRuim = statusComponentes.filter(s => s === 'ruim').length;
 
-        if (contagemRuim > contagemBom) return 'Ruim';
-        if (contagemBom > contagemRuim) return 'Bom';
-        if (contagemBom === contagemRuim && contagemBom > 0) return 'Bom';
-    
-        return 'Bom';
+            const statusComponentes = [...statusPorComponente.values()];
+            if (statusComponentes.length === 0) return 'Bom';
+
+            // Atenção/manutenção prevalece sobre qualquer outro estado.
+            if (statusComponentes.includes('manutencao')) return 'manutencao';
+            if (statusComponentes.every(status => status === 'novo')) return 'Novo';
+
+            const quantidadeRuim = statusComponentes.filter(status => status === 'ruim').length;
+            const quantidadeBom = statusComponentes.length - quantidadeRuim;
+
+            // Ruim exige maioria estrita; empate e maioria Bom resultam em Bom.
+            return quantidadeRuim > quantidadeBom ? 'Ruim' : 'Bom';
         } catch (error) {
             console.error('Erro ao calcular status:', error);
             return 'Bom'; // Valor padrão em caso de erro
@@ -2005,3 +1976,13 @@
         
         return pendencias;
     }
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof breadcrumbGatman !== 'undefined') {
+        breadcrumbGatman.iniciar({
+            container: '.breadcrumb-gatman',
+            inicioUrl: 'index.php',
+            itens: [{ nome: 'Quartos' }]
+        });
+    }
+});
