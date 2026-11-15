@@ -291,7 +291,7 @@ function abrirGaleriaManutencoesSegurancaExtintores(indice) {
 
 const configBreadcrumbSegurancaExtintores = {
     container: ".breadcrumb-gatman",
-    inicioUrl: "manutencoes.php",
+    inicioUrl: "index.php",
     itens: [{ nome: "Apontamentos" }, { nome: "Segurança", url: "seguranca.php" }, { nome: "Extintores" }]
 };
 

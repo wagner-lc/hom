@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json');
 require_once __DIR__ . '/conexao.php';
+require_once __DIR__ . '/garantir_colunas_lembrete.php';
 session_start();
 require_once "log.php";
 $usuarioId = $_SESSION['usuario_id'] ?? 0;
@@ -8,6 +9,7 @@ $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
 $response = ['sucesso' => false, 'erro' => ''];
 
 try {
+    garantirColunasLembrete($pdo);
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = $_POST['id'] ?? null;
         $data = $_POST['data'] ?? null;
@@ -17,17 +19,20 @@ try {
         $removerImagem = $_POST['removerImagemManutencao'] ?? '0';
 
         $checkout = $_POST['checkout'] ?? '';
-        $lembrete = $_POST['lembrete'] ?? '';
+        $lembrete = trim((string)($_POST['lembrete'] ?? ''));
+        $lembrete = $lembrete === '' ? null : str_replace('T', ' ', $lembrete);
+        if ($lembrete !== null && strlen($lembrete) === 16) $lembrete .= ':00';
         $prioridade = isset($_POST['prioridade']) ? (int)$_POST['prioridade'] : 0;
 
         // Pega usuário da sessão (ignora qualquer valor vindo do front)
         $usuario = $_SESSION['usuario_nome'] ?? 'desconhecido';
 
         // Buscar a imagem atual
-        $stmt = $pdo->prepare("SELECT imagem FROM manutencoes WHERE id = ?");
+        $stmt = $pdo->prepare("SELECT imagem, lembrete FROM manutencoes WHERE id = ?");
         $stmt->execute([$id]);
         $manutencao = $stmt->fetch(PDO::FETCH_ASSOC);
         $imagemAtual = $manutencao['imagem'] ?? null;
+        $lembreteAtual = $manutencao['lembrete'] ?? null;
 
         $imagemNovaPath = null;
 
@@ -56,6 +61,10 @@ try {
         $sql = "UPDATE manutencoes 
                    SET data = ?, problema = ?, tipo = ?, observacoes = ?, usuario_nome = ?, checkout = ?, lembrete = ?, prioridade = ?";
         $params = [$data, $problema, $tipo, $observacoes, $usuario, $checkout, $lembrete, $prioridade];
+
+        if (($lembreteAtual ?: null) !== $lembrete) {
+            $sql .= ", lembrete_proximo = NULL, lembrete_silenciado = 0, lembrete_ultima_interacao = NULL, lembrete_ultima_acao = NULL";
+        }
 
         // Se foi enviada nova imagem ou marcado para remover
         if ($imagemNovaPath !== null) {

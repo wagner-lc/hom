@@ -426,7 +426,7 @@ const configBreadcrumbElevadores = {
 
     container: ".breadcrumb-gatman",
 
-    inicioUrl: "manutencoes.php",
+    inicioUrl: "index.php",
 
     itens: [
 

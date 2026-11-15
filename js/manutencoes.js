@@ -2115,169 +2115,26 @@ async function exibirManutencoes() {
         atualizarTabela("pendentes", pendentes);
         atualizarTabela("finalizadas", finalizadas);
         selecionarManutencoes(tipoManutencaoAtivo);
-        scheduleReminders(pendentes);
+        window.atualizarLembretesMenu?.(pendentes.map(item => ({ ...item, tipo_lembrete: "manutencao" })), "manutencao");
     } catch (error) {
         console.error('Erro ao carregar manutenções:', error);
         mostrarMensagem(error.message || "Erro ao carregar dados das manutenções", "error");
     }
 }
-// Agendamento de lembretes
-    function scheduleReminders(pendentes) {
-        if (!Array.isArray(pendentes) || pendentes.length === 0) return;
+function dataLembreteLocal(valor) {
+    if (!valor) return null;
+    const partes = String(valor).trim().replace("T", " ").match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?/);
+    if (!partes) return null;
+    const data = new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]), Number(partes[4] || 0), Number(partes[5] || 0), Number(partes[6] || 0));
+    return Number.isNaN(data.getTime()) ? null : data;
+}
 
-        const now = new Date();
-
-        pendentes.forEach(m => {
-            if (!m.lembrete || m.lembrete_silenciado == 1) return;
-
-            const target = new Date(m.lembrete);
-            if (isNaN(target.getTime())) return;
-
-            if (now <= target) {
-                const diff = target - now;
-                setTimeout(() => showLembreteModal(m), diff);
-            } else {
-                showLembreteModal(m);
-            }
-        });
-    }
-
-    function showLembreteModal(manutencao, lembreteKey) {
-        if (document.getElementById(`lembrete-modal-${manutencao.id}`)) return;
-
-        const containerId = "lembrete-container";
-        let container = document.getElementById(containerId);
-        if (!container) {
-            container = document.createElement("div");
-            container.id = containerId;
-            document.body.appendChild(container);
-
-            // CSS fixo no canto inferior direito
-            const style = document.createElement("style");
-            style.innerHTML = `
-                #${containerId} {
-                    position: fixed;
-                    bottom: 10px;
-                    right: 10px;
-                    display: flex;
-                    flex-direction: column-reverse; /* novos embaixo */
-                    gap: 10px;
-                    z-index: 9999;
-                }
-                .lembrete-box {
-                    background: #fff;
-                    padding: 14px;
-                    border-radius: 8px;
-                    width: 280px;
-                    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
-                    font-family: sans-serif;
-                    animation: slideIn 0.3s ease-out;
-                }
-                .lembrete-box h3 {
-                    margin: 0 0 6px;
-                    font-size: 16px;
-                    color: #333;
-                }
-                .lembrete-box p { margin: 4px 0; font-size: 14px; }
-                .lembrete-actions {
-                    text-align: right;
-                    margin-top: 8px;
-                }
-                .lembrete-actions button {
-                    margin-left: 6px;
-                    padding: 4px 10px;
-                    border: none;
-                    border-radius: 6px;
-                    cursor: pointer;
-                    font-size: 13px;
-                }
-                .btn-silenciar { background: #ddd; }
-                .btn-repetir { background: #f0c040; }
-                .btn-amanha { background: #40c0f0; }
-                @keyframes slideIn {
-                    from { opacity: 0; transform: translateY(20px); }
-                    to { opacity: 1; transform: translateY(0); }
-                }
-            `;
-            document.head.appendChild(style);
-        }
-
-        function formatarDataHoraBR(str) {
-            if (!str) return '';
-            // str no formato "2025-09-08 23:17:00"
-            const [data, hora] = str.split(' ');
-            const [ano, mes, dia] = data.split('-');
-            return `${dia}/${mes}/${ano} ${hora.slice(0,5)}`; // 08/09/2025 23:17
-        }
-
-        const box = document.createElement("div");
-        box.className = "lembrete-box";
-        box.id = `lembrete-modal-${manutencao.id}`;
-        box.innerHTML = `
-            <h3>⏰ Lembrete de manutenção</h3>
-            <p><strong>Local:</strong> ${manutencao.local}</p>
-            <p><strong>Problema:</strong> <span class="emoji-suportado">${manutencao.problema}</span></p>
-            <p><strong>Lembrete:</strong> ${formatarDataHoraBR(manutencao.lembrete)}</p>
-            <div class="lembrete-actions">
-                <button class="btn-silenciar" id="silenciar-${manutencao.id}">🔕 Silenciar</button>
-                <button class="btn-adiar5" id="adiar5-${manutencao.id}">🔁 +5 min</button>
-                <button class="btn-amanha" id="amanha-${manutencao.id}">📅 Amanhã</button>
-            </div>
-        `;
-
-        container.appendChild(box);
-        
-        function atualizarLembrete(id, acao, fecharCallback) {
-            fetch('php/atualizar_lembrete.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({ id, acao })
-            })
-            .then(r => r.json())
-            .then(res => {
-                if (res.sucesso) {
-                    fecharCallback(); // fecha modal
-                    exibirManutencoes(); // recarrega lista com lembrete atualizado
-                } else {
-                    alert(res.erro || "Erro ao atualizar lembrete");
-                }
-            })
-            .catch(err => {
-                console.error("Erro no fetch:", err);
-                alert("Falha na comunicação com servidor");
-            });
-        }
-        // função para fechar o modal
-        function fechar() {
-            box.remove();
-        }
-
-        // eventos dos botões → tudo tratado no servidor
-        document.getElementById(`silenciar-${manutencao.id}`).addEventListener('click', () => {
-            atualizarLembrete(manutencao.id, "silenciar", fechar);
-        });
-        document.getElementById(`adiar5-${manutencao.id}`).addEventListener('click', () => {
-            atualizarLembrete(manutencao.id, "adiar5", fechar);
-        });
-        document.getElementById(`amanha-${manutencao.id}`).addEventListener('click', () => {
-            atualizarLembrete(manutencao.id, "amanha", fechar);
-        });
-
-
-            // salva novo lembrete no localStorage
-            const novoKey = `lembrete-${manutencao.id}-${amanha.toISOString()}`;
-            localStorage.removeItem(lembreteKey); // apaga o atual
-            localStorage.setItem(novoKey, "pending");
-
-            // atualiza o objeto para que scheduleReminders use amanhã
-            manutencao.lembrete = amanha.toISOString();
-
-            // agenda direto (sem mostrar agora)
-            const diff = amanha - new Date();
-            setTimeout(() => showLembreteModal(manutencao, novoKey), diff);
-        };
-
-    // Mantenha esta função auxiliar (ela é útil)
+function dataHoraLembreteBR(valor) {
+    const data = dataLembreteLocal(valor);
+    if (!data) return "—";
+    return `${String(data.getDate()).padStart(2, "0")}-${String(data.getMonth() + 1).padStart(2, "0")}-${data.getFullYear()} ${String(data.getHours()).padStart(2, "0")}:${String(data.getMinutes()).padStart(2, "0")}`;
+}
+// Mantenha esta função auxiliar (ela é útil)
     function decodeUTF8(str) {
         try {
             return decodeURIComponent(escape(str));
@@ -2321,9 +2178,14 @@ function atualizarTabela(tipo, lista) {
     const linhas = ordenada.map(manutencao => {
         const id = Number(manutencao.id);
         const prioridade = manutencaoTemPrioridade(manutencao.prioridade);
+        const lembreteProgramado = manutencao.lembrete_proximo || manutencao.lembrete;
+        const ultimaInteracao = manutencao.lembrete_ultima_interacao && manutencao.lembrete_ultima_acao
+            ? `<span class="selo-extra-manutencao lembrete-interacao"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> ${escaparHtmlManutencao(dataHoraLembreteBR(manutencao.lembrete_ultima_interacao))} - ${escaparHtmlManutencao(manutencao.lembrete_ultima_acao)}</span>`
+            : "";
         const extras = [
             manutencao.checkout ? `<span class="selo-extra-manutencao"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Checkout: ${escaparHtmlManutencao(formatarDataBR(manutencao.checkout))}</span>` : "",
-            manutencao.lembrete ? `<span class="selo-extra-manutencao"><i class="fa-solid fa-bell" aria-hidden="true"></i> ${escaparHtmlManutencao(formatarDataBR(manutencao.lembrete))} ${escaparHtmlManutencao(String(manutencao.lembrete).slice(11, 16))}</span>` : "",
+            lembreteProgramado ? `<span class="selo-extra-manutencao"><i class="fa-solid fa-bell" aria-hidden="true"></i> ${escaparHtmlManutencao(dataHoraLembreteBR(lembreteProgramado))}</span>` : "",
+            ultimaInteracao,
             Number(manutencao.replay) === 1 ? '<span class="selo-extra-manutencao"><i class="fa-solid fa-repeat" aria-hidden="true"></i> Replay</span>' : ""
         ].filter(Boolean).join(" ") || "—";
         const imagem = manutencao.imagem

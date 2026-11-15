@@ -218,6 +218,14 @@ function dataAtual() {
         ? `${saudacao} ${nomeUsuario}! Hoje é ${formattedDate} - ${formattedTime}`
         : `${saudacao}! Hoje é ${formattedDate} - ${formattedTime}`;
 
+    if (document.body?.classList.contains("pagina-home")) {
+        const saudacaoHome = document.getElementById("saudacaoHome");
+        const dataHome = document.getElementById("dataAtual");
+        if (saudacaoHome) saudacaoHome.textContent = `${saudacao}${nomeUsuario ? `, ${nomeUsuario}` : ""}! 👋`;
+        if (dataHome) dataHome.textContent = formattedDate.charAt(0).toLocaleUpperCase("pt-BR") + formattedDate.slice(1);
+        return;
+    }
+
     document.getElementById("dataAtual").textContent = saudacaoCompleta;
 }
 
@@ -230,11 +238,11 @@ function mostrarClimaComFrase() {
     const apiKey = "1bb68855253f8adb058593cada006f69";
 
     function obterFrase(temp, clima) {
-        if (clima.includes("rain")) return `Não esqueça seu guarda-chuva, porque a previsão hoje em é de ️🌡️${temp}°C. ☔`;
-        if (clima.includes("clear")) return `Não esqueça seus óculos de sol, porque a previsão hoje é de 🌡️${temp}°C. 😎`;
-        if (temp < 15) return `Não esqueça sua blusa de frio, porque a previsão hoje é de 🌡️${temp}°C. 🧥`;
-        if (temp >= 25) return `Beba muita água, porque a previsão hoje é de 🌡️${temp}°C. 🔥`;
-        return `Hoje está 🌡️${temp}°C. Tenha um ótimo dia! 🙂`;
+        if (clima.includes("rain")) return `Não esqueça o guarda-chuva. Previsão: ${temp}°C. ☔`;
+        if (clima.includes("clear")) return `Hoje está ${temp}°C. Tenha um ótimo dia! 🙂`;
+        if (temp < 15) return `Não esqueça uma blusa. Previsão: ${temp}°C. 🧥`;
+        if (temp >= 25) return `Beba água ao longo do dia. Previsão: ${temp}°C. 🔥`;
+        return `Hoje está ${temp}°C. Tenha um ótimo dia! 🙂`;
     }
 
     function buscarClimaPorCoords(lat, lon) {
@@ -250,6 +258,9 @@ function mostrarClimaComFrase() {
             const cidade = data.name;
             const clima = data.weather[0].main.toLowerCase(); // ex: "clear", "rain", "clouds"
             const frase = obterFrase(temp, clima);
+
+            const fraseHome = document.getElementById("fraseTempoHome");
+            if (fraseHome) fraseHome.textContent = frase;
 
 
             const el = document.getElementById("climaHeader");
@@ -267,6 +278,9 @@ function mostrarClimaComFrase() {
                     iconeClima = "fa-snowflake";
                 }
 
+                const iconeTempoHome = document.getElementById("iconeTempoHome");
+                if (iconeTempoHome) iconeTempoHome.className = `fa-solid ${iconeClima}`;
+
                 el.innerHTML = `
                     <i class="fa-solid ${iconeClima}"></i>
                     <span>${temp}°</span>
@@ -278,6 +292,8 @@ function mostrarClimaComFrase() {
         })
         .catch(err => {
             const el = document.getElementById("climaHeader");
+            const fraseHome = document.getElementById("fraseTempoHome");
+            if (fraseHome) fraseHome.textContent = "Não foi possível obter a previsão do tempo.";
 
             if (el) {
                 el.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>--°</span>`;
@@ -476,6 +492,15 @@ function menuNav() {
             </li>
             <li><a href="galeria.php"><i class="fas fa-image"></i> Galeria</a></li>
             <li><a href="config.php"><i class="fa-solid fa-gear"></i><span> Configurações</span></a></li>
+            <li class="menu-lembretes-item">
+                <button type="button" id="menuLembretesBotao" class="menu-lembretes-trigger" aria-label="Lembretes" aria-expanded="false" aria-controls="menuLembretesPainel">
+                    <i class="fa-solid fa-bell" aria-hidden="true"><span id="menuLembretesContagem" class="menu-lembretes-contagem" hidden>0</span></i>
+                    <span>Lembretes</span>
+                </button>
+                <div id="menuLembretesPainel" class="menu-lembretes-painel" aria-live="polite">
+                    <div class="menu-lembretes-vazio">Carregando lembretes...</div>
+                </div>
+            </li>
         </ul>
     `;
     /*if (nomeUsuario === "Wagner Cardoso") {  
@@ -581,11 +606,292 @@ function menuNav() {
 
 }
 
+// =====================================================
+// LEMBRETES NO MENU GLOBAL
+// =====================================================
+const gatmanLembretesMenu = new Map();
+const gatmanTimersMenu = new Map();
+const gatmanAudioMenu = new Audio("sons/lembrete.wav");
+gatmanAudioMenu.preload = "auto";
+gatmanAudioMenu.volume = 0.72;
+let gatmanContextoAudioMenu = null;
+let gatmanTituloOriginal = document.title;
+let gatmanTituloPisca = null;
+let gatmanTituloVisivel = false;
+let gatmanLembretesContagemAtual = 0;
+
+function gatmanDataLembrete(valor) {
+    if (!valor) return null;
+    const partes = String(valor).trim().replace("T", " ").match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?/);
+    if (!partes) return null;
+    const data = new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]), Number(partes[4] || 0), Number(partes[5] || 0), Number(partes[6] || 0));
+    return Number.isNaN(data.getTime()) ? null : data;
+}
+
+function gatmanEscaparLembrete(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    })[caractere]);
+}
+
+function gatmanDataHoraLembrete(valor) {
+    const data = gatmanDataLembrete(valor);
+    if (!data) return "Horário indisponível";
+    return `${String(data.getDate()).padStart(2, "0")}-${String(data.getMonth() + 1).padStart(2, "0")}-${data.getFullYear()} ${String(data.getHours()).padStart(2, "0")}:${String(data.getMinutes()).padStart(2, "0")}`;
+}
+
+function gatmanAtualizarContadorLembretes() {
+    const botao = document.getElementById("menuLembretesBotao");
+    const contador = document.getElementById("menuLembretesContagem");
+    const painel = document.getElementById("menuLembretesPainel");
+    const itemMenu = botao?.closest(".menu-lembretes-item");
+    if (!botao || !contador || !painel || !itemMenu) return;
+
+    const ativos = [...gatmanLembretesMenu.values()].filter(item => item.tocando);
+    const quantidade = ativos.length;
+    contador.textContent = quantidade > 99 ? "99+" : String(quantidade);
+    contador.hidden = quantidade === 0;
+    botao.classList.toggle("tem-lembrete", quantidade > 0);
+    itemMenu.classList.toggle("tem-lembretes", quantidade > 0);
+    botao.setAttribute("aria-label", quantidade ? `${quantidade} lembrete${quantidade === 1 ? "" : "s"} aguardando interação` : "Nenhum lembrete aguardando interação");
+
+    painel.innerHTML = quantidade
+        ? ativos.map(item => {
+            const manutencao = item.manutencao;
+            const isRecado = item.tipo === "recado";
+            return `<article class="menu-lembrete-card" data-menu-lembrete="${gatmanEscaparLembrete(item.chave)}">
+                <div class="menu-lembrete-topo"><span><i class="fa-solid fa-bell" aria-hidden="true"></i> ${isRecado ? "Recado" : "Lembrete de manutenção"}</span><time>${gatmanEscaparLembrete(gatmanDataHoraLembrete(manutencao.lembrete_proximo || manutencao.lembrete))}</time></div>
+                <strong class="menu-lembrete-local">${gatmanEscaparLembrete(manutencao.local)}</strong>
+                <p class="menu-lembrete-problema">${gatmanEscaparLembrete(isRecado ? manutencao.recado : manutencao.problema)}</p>
+                <div class="menu-lembrete-acoes">
+                    <button type="button" data-acao-lembrete="resolvido" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}"><i class="fa-solid fa-check" aria-hidden="true"></i> ${isRecado ? "Lido" : "Resolvido"}</button>
+                    <button type="button" data-acao-lembrete="adiar5" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}"><i class="fa-regular fa-clock" aria-hidden="true"></i> 5 min</button>
+                    <button type="button" data-acao-lembrete="amanha" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Amanhã</button>
+                </div>
+            </article>`;
+        }).join("")
+        : '<div class="menu-lembretes-vazio"><i class="fa-regular fa-bell-slash" aria-hidden="true"></i> Nenhum lembrete tocando agora.</div>';
+
+    gatmanAtualizarTituloLembretes(quantidade);
+}
+
+function gatmanAtualizarTituloLembretes(quantidade) {
+    gatmanLembretesContagemAtual = quantidade;
+    if (gatmanTituloOriginal !== document.title && !document.title.startsWith("🔔")) gatmanTituloOriginal = document.title;
+    if (quantidade > 0 && !document.hasFocus()) {
+        if (!gatmanTituloPisca) {
+            gatmanTituloVisivel = false;
+            gatmanTituloPisca = setInterval(() => {
+                gatmanTituloVisivel = !gatmanTituloVisivel;
+                const atual = gatmanLembretesContagemAtual;
+                document.title = gatmanTituloVisivel ? `🔔 ${atual} lembrete${atual === 1 ? "" : "s"} | ${gatmanTituloOriginal}` : gatmanTituloOriginal;
+            }, 900);
+        }
+        return;
+    }
+    if (gatmanTituloPisca) clearInterval(gatmanTituloPisca);
+    gatmanTituloPisca = null;
+    document.title = gatmanTituloOriginal;
+}
+
+function gatmanTocarSomLembrete() {
+    try {
+        gatmanAudioMenu.currentTime = 0;
+        const reproducao = gatmanAudioMenu.play();
+        if (reproducao?.catch) reproducao.catch(gatmanTocarSomSintetizado);
+    } catch (erro) {
+        gatmanTocarSomSintetizado();
+    }
+}
+
+function gatmanTocarSomSintetizado() {
+    const AudioContextClasse = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClasse) return;
+    try {
+        gatmanContextoAudioMenu ||= new AudioContextClasse();
+        gatmanContextoAudioMenu.resume().then(() => {
+            [0, 0.22, 0.44].forEach((atraso, indice) => {
+                const inicio = gatmanContextoAudioMenu.currentTime + atraso;
+                const oscilador = gatmanContextoAudioMenu.createOscillator();
+                const volume = gatmanContextoAudioMenu.createGain();
+                oscilador.type = "sine";
+                oscilador.frequency.value = indice === 1 ? 740 : 880;
+                volume.gain.setValueAtTime(0.0001, inicio);
+                volume.gain.exponentialRampToValueAtTime(0.14, inicio + 0.025);
+                volume.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.18);
+                oscilador.connect(volume);
+                volume.connect(gatmanContextoAudioMenu.destination);
+                oscilador.start(inicio);
+                oscilador.stop(inicio + 0.19);
+            });
+        }).catch(() => {});
+    } catch (erro) {
+        console.warn("Não foi possível reproduzir o som do lembrete.", erro);
+    }
+}
+
+function gatmanLimparTimerLembrete(id) {
+    const timers = gatmanTimersMenu.get(String(id));
+    if (timers) {
+        clearTimeout(timers.alerta);
+        clearTimeout(timers.expiracao);
+    }
+    gatmanTimersMenu.delete(String(id));
+}
+
+function gatmanMarcarLembreteTocando(id) {
+    const estado = gatmanLembretesMenu.get(String(id));
+    if (!estado || estado.tocando) return;
+    estado.tocando = true;
+    const expiraEm = estado.alvo + 24 * 60 * 60 * 1000;
+    estado.expiracao = setTimeout(() => gatmanAcionarLembrete(id, "ignorado"), Math.max(0, expiraEm - Date.now()));
+    gatmanTimersMenu.set(String(id), { expiracao: estado.expiracao });
+    gatmanAtualizarContadorLembretes();
+    gatmanTocarSomLembrete();
+}
+
+function gatmanAgendarLembreteMenu(manutencao) {
+    const tipo = manutencao.tipo_lembrete || "manutencao";
+    const id = String(manutencao.id);
+    const chave = `${tipo}:${id}`;
+    const valorAlvo = manutencao.lembrete_proximo || manutencao.lembrete;
+    const alvo = gatmanDataLembrete(valorAlvo);
+    if (!alvo) return;
+    const timestamp = alvo.getTime();
+    const existente = gatmanLembretesMenu.get(chave);
+    if (existente && existente.alvo === timestamp) {
+        existente.manutencao = manutencao;
+        return;
+    }
+
+    gatmanLimparTimerLembrete(chave);
+    const estado = { manutencao, id, tipo, chave, alvo: timestamp, tocando: false, alerta: null, expiracao: null };
+    gatmanLembretesMenu.set(chave, estado);
+    if (timestamp + 24 * 60 * 60 * 1000 <= Date.now()) {
+        gatmanAcionarLembrete(chave, "ignorado");
+        return;
+    }
+    if (timestamp <= Date.now()) {
+        gatmanMarcarLembreteTocando(chave);
+        return;
+    }
+
+    const aguardar = () => {
+        const restante = timestamp - Date.now();
+        if (restante > 0) {
+            estado.alerta = setTimeout(aguardar, Math.min(restante, 2147480000));
+            gatmanTimersMenu.set(chave, { alerta: estado.alerta });
+            return;
+        }
+        gatmanMarcarLembreteTocando(chave);
+    };
+    aguardar();
+}
+
+function atualizarLembretesMenu(lista, tipoFonte = null) {
+    const lembretes = Array.isArray(lista) ? lista : [];
+    const idsAtivos = new Set(lembretes.filter(item => item.lembrete && Number(item.lembrete_silenciado) !== 1).map(item => `${item.tipo_lembrete || "manutencao"}:${item.id}`));
+    for (const id of gatmanLembretesMenu.keys()) {
+        const existente = gatmanLembretesMenu.get(id);
+        if ((!tipoFonte || existente?.tipo === tipoFonte) && !idsAtivos.has(id)) {
+            gatmanLimparTimerLembrete(id);
+            gatmanLembretesMenu.delete(id);
+        }
+    }
+    lembretes.forEach(item => {
+        if (!item.lembrete || Number(item.lembrete_silenciado) === 1) return;
+        gatmanAgendarLembreteMenu(item);
+    });
+    gatmanAtualizarContadorLembretes();
+}
+window.atualizarLembretesMenu = atualizarLembretesMenu;
+
+async function gatmanAcionarLembrete(id, acao) {
+    const chave = String(id);
+    const estado = gatmanLembretesMenu.get(chave);
+    const cartao = estado ? document.querySelector(`[data-menu-lembrete="${CSS.escape(chave)}"]`) : null;
+    const botoes = cartao?.querySelectorAll("button") || [];
+    botoes.forEach(botao => { botao.disabled = true; });
+    try {
+        const resposta = await fetch("php/atualizar_lembrete.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({ id: String(estado?.id || ""), tipo: estado?.tipo || "manutencao", acao })
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.sucesso) throw new Error(resultado.erro || "Não foi possível atualizar o lembrete.");
+        gatmanLimparTimerLembrete(chave);
+        gatmanLembretesMenu.delete(chave);
+
+        if (acao === "adiar5" || acao === "amanha") {
+            const atualizado = { ...(estado?.manutencao || {}), ...(resultado.manutencao || {}) };
+            atualizado.tipo_lembrete = estado?.tipo || "manutencao";
+            gatmanAgendarLembreteMenu(atualizado);
+        }
+        gatmanAtualizarContadorLembretes();
+        if (typeof window.exibirManutencoes === "function") window.exibirManutencoes();
+        if (estado?.tipo === "recado" && typeof window.carregarRecadosHome === "function") window.carregarRecadosHome();
+    } catch (erro) {
+        console.error("Erro ao atualizar lembrete:", erro);
+        botoes.forEach(botao => { botao.disabled = false; });
+        if (acao === "ignorado") setTimeout(() => gatmanAcionarLembrete(chave, acao), 30000);
+        if (typeof mostrarMensagem === "function") mostrarMensagem(erro.message || "Falha ao atualizar lembrete.", "error");
+    }
+}
+
+async function gatmanBuscarLembretesMenu() {
+    try {
+        const resposta = await fetch("php/lembretes_ativos.php", { headers: { "Accept": "application/json" } });
+        const dados = await resposta.json();
+        if (!resposta.ok || !dados.sucesso) throw new Error(dados.erro || "Falha ao consultar lembretes.");
+        atualizarLembretesMenu(dados.lembretes);
+    } catch (erro) {
+        console.warn("Não foi possível atualizar os lembretes do menu.", erro);
+    }
+}
+
+function iniciarLembretesMenu() {
+    const menu = document.getElementById("menuNav");
+    const botao = document.getElementById("menuLembretesBotao");
+    if (!menu || !botao || menu.dataset.lembretesIniciados === "1") return;
+    menu.dataset.lembretesIniciados = "1";
+
+    menu.addEventListener("click", evento => {
+        const acao = evento.target.closest("[data-acao-lembrete]");
+        if (!acao) return;
+        evento.preventDefault();
+        evento.stopPropagation();
+        gatmanAcionarLembrete(acao.dataset.chaveLembrete, acao.dataset.acaoLembrete);
+    });
+    menu.addEventListener("mouseenter", () => botao.setAttribute("aria-expanded", "true"));
+    menu.addEventListener("mouseleave", () => botao.setAttribute("aria-expanded", "false"));
+    botao.addEventListener("focus", () => botao.setAttribute("aria-expanded", "true"));
+    botao.addEventListener("blur", () => setTimeout(() => {
+        if (!menu.contains(document.activeElement)) botao.setAttribute("aria-expanded", "false");
+    }, 0));
+
+    const liberarAudio = () => {
+        gatmanAudioMenu.play().then(() => {
+            gatmanAudioMenu.pause();
+            gatmanAudioMenu.currentTime = 0;
+        }).catch(() => {});
+        if (gatmanContextoAudioMenu?.state === "suspended") gatmanContextoAudioMenu.resume().catch(() => {});
+    };
+    document.addEventListener("pointerdown", liberarAudio, { once: true, passive: true });
+    document.addEventListener("keydown", liberarAudio, { once: true });
+    window.addEventListener("focus", () => gatmanAtualizarTituloLembretes([...gatmanLembretesMenu.values()].filter(item => item.tocando).length));
+    window.addEventListener("blur", () => gatmanAtualizarTituloLembretes([...gatmanLembretesMenu.values()].filter(item => item.tocando).length));
+
+    gatmanBuscarLembretesMenu();
+    setInterval(gatmanBuscarLembretesMenu, 60000);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     // O menu é estático; não precisa consultar obter_nivel.php nem ser
     // reconstruído quando a página já o montou.
     const menu = document.getElementById('menuNav');
     if (menu && !menu.children.length) menuNav();
+    iniciarLembretesMenu();
 
     const main = document.getElementById('main');
     const pathname = window.location.pathname;
@@ -2339,7 +2645,7 @@ const breadcrumbGatman = {
         }
 
         let html = `
-            <a href="${config.inicioUrl || "index.php"}" class="breadcrumb-inicio">
+            <a href="index.php" class="breadcrumb-inicio">
                 🏠
             </a>
         `;
@@ -3324,6 +3630,7 @@ const filtrosGatman = {
 
     // IDs dos campos
     ids: {
+        intervalo: "filtroIntervaloGatman",
         periodo: "filtroPeriodoGatman",
         mes: "filtroMesGatman",
         ano: "filtroAnoGatman",
@@ -3336,6 +3643,7 @@ const filtrosGatman = {
         local: "filtroLocalGatman",
         manutencao: "filtroManutencaoGatman",
         usuario: "filtroUsuarioGatman",
+        modulo: "filtroModuloGatman",
         status: "filtroStatusGatman",
         setor: "filtroSetorGatman",
         anexo: "filtroAnexoGatman"
@@ -3499,6 +3807,7 @@ const filtrosGatman = {
             local: "Local",
             manutencao: "Manutenção",
             usuario: "Usuário",
+            modulo: "Módulo",
             status: "Status",
             setor: "Setor",
             intervalo: "Período personalizado",
@@ -3728,6 +4037,7 @@ const filtrosGatman = {
             "central",
             "local",
             "usuario",
+            "modulo",
             "status",
             "manutencao",
             "setor"

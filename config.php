@@ -1,7 +1,6 @@
 
 <?php
 require_once "php/verifica_login.php"; 
-session_start();
 $nivel = $_SESSION['nivel_acesso'] ?? '';
 $nome = $_SESSION['usuario_nome'] ?? '';
 
@@ -98,7 +97,7 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
     <title>GatMan - Configurações</title>
 </head>
-<body>
+<body class="pagina-config">
     <header>
       <div id="infoLinha">
           <span id="dataAtual">Carregando data...</span>
@@ -221,20 +220,22 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
             </div>
 
           </div>
-          <!-- BLOCO DIÁRIO DE BORDO -->
-          <div class="diario-bordo">
-            <h3>📘 Diário de Bordo</h3>
-            <div class="config-coluna">
-              <a href="diario.php" class="btn-admin">
-                📖 Acessar Diário
-              </a>
-              <small>Registros, observações e anotações operacionais.</small>
-            </div>
+          <div class="config-card">
+            <div class="config-card-topo"><span class="config-card-icone"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></span><a class="config-card-link" href="relatorios.php" aria-label="Abrir relatórios" title="Abrir relatórios"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+            <h3>Relatórios de apontamentos</h3>
+            <p>Gere relatórios informativos com os registros reais do GatMan.</p>
+            <a href="relatorios.php" class="config-card-rodape"><span>Abrir relatórios</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          </div>
+          <div class="config-card">
+            <div class="config-card-topo"><span class="config-card-icone"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><a class="config-card-link" href="diario.php" aria-label="Abrir diário de bordo" title="Abrir diário de bordo"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+            <h3>Diário de bordo</h3>
+            <p>Consulte registros, observações e atividades operacionais.</p>
+            <a href="diario.php" class="config-card-rodape"><span>Abrir diário</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           </div>
 
-          <!-- BLOCO USO DO SISTEMA -->
-          <div class="info-uso">
-            <h3>💾 Uso do Sistema</h3>
+          <div class="config-card config-card-uso">
+            <div class="config-card-topo"><span class="config-card-icone"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i></span><span class="config-card-link config-card-link-estatico" aria-hidden="true"><i class="fa-solid fa-chart-simple"></i></span></div>
+            <h3>Uso do sistema</h3>
 
             <div class="uso-item">
               <p><strong>Arquivos do site:</strong>
@@ -255,23 +256,23 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
               </div>
               <small><?php echo $porcBanco; ?>%</small>
             </div>
+            <div class="config-card-rodape config-card-rodape-estatico"><span>Monitoramento do sistema</span><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
           </div>
 
-          <!-- BLOCO ADMIN -->
           <?php if ($_SESSION['nivel_acesso'] === 'admin'): ?>
-          <div class="admin-area">
-            <h3>🛠 Administração</h3>
-            <div class="config-coluna">
-              <a href="admin_novo_usuario.php" class="btn-admin">
-                ➕ Gerenciar Usuários
-              </a>
-            </div>
+          <div class="config-card">
+            <div class="config-card-topo"><span class="config-card-icone"><i class="fa-solid fa-users-gear" aria-hidden="true"></i></span><a class="config-card-link" href="admin_novo_usuario.php" aria-label="Gerenciar usuários" title="Gerenciar usuários"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+            <h3>Administração</h3>
+            <p>Gerencie as contas e os acessos ao sistema.</p>
+            <a href="admin_novo_usuario.php" class="config-card-rodape"><span>Gerenciar usuários</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           </div>
           <?php endif; ?>
 
-          <!-- LOGOFF -->
-          <div class="config-coluna">
-            <a href="php/logout.php" class="logout-link">🚪 Logoff</a>
+          <div class="config-card config-card-sair">
+            <div class="config-card-topo"><span class="config-card-icone"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></span><a class="config-card-link" href="php/logout.php" aria-label="Sair do GatMan" title="Sair do GatMan"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+            <h3>Sair do GatMan</h3>
+            <p>Encerre sua sessão neste dispositivo.</p>
+            <a href="php/logout.php" class="config-card-rodape"><span>Fazer logoff</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           </div>
 
         </div>
@@ -292,6 +293,6 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
 
 
     <div id="mensagemStatus" class="toast"></div>
-    <div id="gatman-toast-container">
+    <div id="gatman-toast-container"></div>
 </body>
 </html>

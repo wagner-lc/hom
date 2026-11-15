@@ -1,15 +1,17 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/conexao.php';
+require_once __DIR__ . '/garantir_colunas_lembrete.php';
 
 try {
+    garantirColunasLembrete($pdo);
     // Configurar charset da conexão para utf8mb4
     $pdo->exec("SET NAMES 'utf8mb4'");
     $pdo->exec("SET CHARACTER SET utf8mb4");
     
     // Consulta para obter todas as manutenções
     $stmt = $pdo->query("
-    SELECT id, data, local, problema, tipo, observacoes, status, imagem, usuario_nome, checkout, lembrete, lembrete_silenciado, prioridade, replay
+    SELECT id, data, local, problema, tipo, observacoes, status, imagem, usuario_nome, checkout, lembrete, lembrete_proximo, lembrete_silenciado, lembrete_ultima_interacao, lembrete_ultima_acao, prioridade, replay
     FROM manutencoes 
     ORDER BY 
         prioridade DESC,  -- sobe prioridade pro topo

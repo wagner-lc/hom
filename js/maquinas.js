@@ -888,7 +888,7 @@ const configBreadcrumbMaquinas = {
 
     container: ".breadcrumb-gatman",
 
-    inicioUrl: "manutencoes.php",
+    inicioUrl: "index.php",
 
     itens: [
 

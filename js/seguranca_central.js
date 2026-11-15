@@ -599,7 +599,7 @@ window.carregarHistoricoCentral = carregarHistoricoCentral;
 
 const configBreadcrumbSegurancaCentral = {
     container: ".breadcrumb-gatman",
-    inicioUrl: "manutencoes.php",
+    inicioUrl: "index.php",
     itens: [
         { nome: "Apontamentos" },
         { nome: "Segurança", url: "seguranca.php" },

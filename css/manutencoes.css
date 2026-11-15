@@ -1,11 +1,12 @@
 #infoLinha { display: none !important; }
 #manutencoes > .breadcrumb-gatman { margin-top: 3.5rem; }
-.linha-prioridade td:first-child { color: var(--gm-blue, #2585c5); font-weight: 750; }
+#manutencoes .tabela-gatman tbody tr.linha-prioridade > td { color: var(--gm-green) !important; font-weight: 700; }
 [data-carregando="1"] { visibility: hidden; }
 .thumb-img { display: block; width: auto; max-width: 90px; height: auto; max-height: 56px; margin: auto; object-fit: cover; border-radius: 6px; cursor: zoom-in; }
 .sem-anexo { color: var(--gm-text-muted, #64748b); font-size: .8rem; }
 .tabela-gatman td.editavel { cursor: text; }
 .selo-extra-manutencao { display: inline-flex; align-items: center; gap: .3rem; margin: .1rem; padding: .25rem .45rem; color: var(--gm-text); background: var(--gm-surface-raised); border-radius: 999px; font-size: .76rem; white-space: nowrap; }
+.selo-extra-manutencao.lembrete-interacao { display: flex; width: fit-content; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .historico-manutencoes-header h3 { margin: .15rem 0 .75rem; color: var(--gm-text); font-size: 1rem; }
 .opcoes-adicionais-manutencao { grid-column: 1 / -1; display: grid; gap: .75rem; }
 .btn-opcoes-manutencao { justify-self: start; padding: .55rem .8rem; color: var(--gm-text); background: var(--gm-surface-raised); border: 1px solid var(--gm-border); border-radius: 9px; cursor: pointer; }
