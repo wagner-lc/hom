@@ -1265,6 +1265,123 @@ body:has(.menuNav:focus-within) main {
     transform: translateX(0);
 }
 
+/* Lembretes globais no menu recolhido/expandido */
+.menuNav .menu-lembretes-trigger {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 10px 13px;
+    overflow: hidden;
+    color: var(--menu-texto);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--gm-radius-sm, 8px);
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.menuNav .menu-lembretes-trigger:hover,
+.menuNav .menu-lembretes-trigger:focus-visible {
+    color: var(--menu-destaque);
+    background: var(--menu-hover);
+    border-color: var(--menu-borda);
+}
+
+.menuNav .menu-lembretes-trigger > i {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 26px;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    min-width: 26px;
+    color: var(--menu-texto-secundario);
+    font-size: 19px;
+}
+
+.menu-lembretes-contagem {
+    position: absolute;
+    top: -9px;
+    right: -8px;
+    display: grid;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 3px;
+    box-sizing: border-box;
+    place-items: center;
+    color: #fff;
+    background: var(--gm-danger, #d64550);
+    border: 2px solid var(--gm-surface);
+    border-radius: 999px;
+    font: 700 10px/1 system-ui, sans-serif;
+}
+
+.menu-lembretes-contagem[hidden] { display: none !important; }
+.menuNav > ul { padding-bottom: 58px; }
+.menu-lembretes-item { position: fixed !important; left: 8px; bottom: 8px; z-index: 920; width: calc(var(--gm-menu-collapsed, 68px) - 16px) !important; padding: 0 !important; background: var(--gm-surface); }
+.menuNav:hover .menu-lembretes-item,
+.menuNav:focus-within .menu-lembretes-item { width: calc(var(--gm-menu-expanded, 240px) - 16px) !important; }
+.menu-lembretes-trigger.tem-lembrete > i { color: var(--gm-danger, #d64550); animation: sino-lembrete 1.2s ease-in-out infinite; }
+
+.menu-lembretes-painel {
+    display: none;
+    max-height: min(55vh, 540px);
+    margin: 3px 1px 0;
+    padding: 5px;
+    overflow: auto;
+    background: var(--gm-surface-raised);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius-sm, 8px);
+}
+
+.menuNav:hover .menu-lembretes-item.tem-lembretes .menu-lembretes-painel,
+.menuNav:focus-within .menu-lembretes-item.tem-lembretes .menu-lembretes-painel {
+    position: fixed;
+    left: 8px;
+    bottom: 64px;
+    display: block;
+    width: calc(var(--gm-menu-expanded, 240px) - 16px);
+    box-sizing: border-box;
+}
+
+.menu-lembrete-card {
+    padding: 10px;
+    color: var(--gm-text);
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-left: 3px solid var(--gm-green);
+    border-radius: var(--gm-radius-sm, 8px);
+    box-shadow: var(--gm-shadow);
+}
+
+.menu-lembrete-card + .menu-lembrete-card { margin-top: 7px; }
+.menu-lembrete-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--gm-green); font-size: .74rem; font-weight: 700; }
+.menu-lembrete-topo time { color: var(--gm-text-muted); font-size: .68rem; white-space: nowrap; }
+.menu-lembrete-local { display: block; margin-top: 6px; color: var(--gm-text); font-size: .88rem; }
+.menu-lembrete-problema { margin: 3px 0 9px; color: var(--gm-text-muted); font-size: .8rem; line-height: 1.4; overflow-wrap: anywhere; }
+.menu-lembrete-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.menu-lembrete-acoes button { padding: 6px 5px; color: var(--gm-text); background: var(--gm-surface-raised); border: 1px solid var(--gm-border); border-radius: 6px; font: 600 .72rem/1.2 system-ui, sans-serif; cursor: pointer; }
+.menu-lembrete-acoes button:hover { color: var(--gm-green); background: var(--gm-green-soft); border-color: var(--gm-green); }
+.menu-lembrete-acoes button:first-child { grid-column: 1 / -1; color: #fff; background: var(--gm-green); border-color: var(--gm-green); }
+.menu-lembrete-acoes button:first-child:hover { background: var(--gm-green-hover); }
+.menu-lembretes-vazio { display: flex; align-items: center; gap: 7px; padding: 9px 7px; color: var(--gm-text-muted); font-size: .78rem; line-height: 1.4; }
+
+@keyframes sino-lembrete {
+    0%, 100% { transform: rotate(0); }
+    12%, 36%, 60% { transform: rotate(12deg); }
+    24%, 48%, 72% { transform: rotate(-12deg); }
+    85% { transform: rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-lembretes-trigger.tem-lembrete > i { animation: none; }
+}
+
 /* Ao passar o mouse, o conteúdo desliza dentro da janela */
 .menuNav a:hover .menu-texto.texto-deslizante-ativo .menu-texto-movel,
 .menuNav a:focus-visible .menu-texto.texto-deslizante-ativo .menu-texto-movel {

@@ -275,7 +275,7 @@ function abrirModalProtecao(tipo) {
     montarSeletorEquipamentoManutencao();
 }
 
-const breadcrumbProtecaoEmergencia = { container: ".breadcrumb-gatman", inicioUrl: "manutencoes.php", itens: [{ nome: "Apontamentos" }, { nome: "Segurança", url: "seguranca.php" }, { nome: "Proteção e emergência" }] };
+const breadcrumbProtecaoEmergencia = { container: ".breadcrumb-gatman", inicioUrl: "index.php", itens: [{ nome: "Apontamentos" }, { nome: "Segurança", url: "seguranca.php" }, { nome: "Proteção e emergência" }] };
 
 document.addEventListener("DOMContentLoaded", () => {
     breadcrumbGatman.iniciar(breadcrumbProtecaoEmergencia);

@@ -1207,7 +1207,7 @@ function exibirTudoSeguranca(dados) {
 
 const configBreadcrumbSeguranca = {
     container: ".breadcrumb-gatman",
-    inicioUrl: "manutencoes.php",
+    inicioUrl: "index.php",
     itens: [
         { nome: "Apontamentos" },
         { nome: "Segurança" }

@@ -1,10 +1,12 @@
 <?php
 header('Content-Type: application/json');
 require 'conexao.php';
+require_once __DIR__ . '/garantir_usuario_quartos.php';
 session_start();
 require_once "log.php";
 $usuarioId = $_SESSION['usuario_id'] ?? 0;
 $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
+garantirColunaUsuarioQuartos($pdo);
 
 //ini_set('display_errors', 1);
 //error_reporting(E_ALL);
@@ -219,9 +221,9 @@ function normalizarStatusInspecaoPHP($status): ?string {
     ]);
 
     return [
-        'novo' => 'Novo',
-        'bom' => 'Bom',
-        'ruim' => 'Ruim',
+        'novo' => 'novo',
+        'bom' => 'bom',
+        'ruim' => 'ruim',
         'manutencao' => 'manutencao',
         'atencao' => 'manutencao',
         'atencao necessaria' => 'manutencao'
@@ -311,29 +313,27 @@ try {
             $row = $check->fetch(PDO::FETCH_ASSOC);
             $update = $pdo->prepare("
                 UPDATE quartos_itens
-                SET status = CASE WHEN LOWER(TRIM(status)) = 'novo' THEN 'Novo' ELSE :status_salvar END,
+                SET status = :status_salvar,
                     observacoes = CASE WHEN :observacoes <> '' THEN :observacoes ELSE observacoes END,
                     quantidade_funcionando = CASE WHEN :quantidade <> 0 THEN :quantidade ELSE quantidade_funcionando END,
                     data_registro = :data_registro_atual,
-                    data_manutencao = CASE WHEN LOWER(TRIM(:status_data)) = 'ruim' THEN :data_manutencao_atual ELSE data_manutencao END
+                    usuario_nome = :usuario_nome
                 WHERE id = :id
             ");
             $update->execute([
                 ':status_salvar' => $status,
-                ':status_data'  => $status,
                 ':observacoes'  => $obs,
                 ':quantidade'   => $qtd,
                 ':data_registro_atual' => $dataAtual,
-                ':data_manutencao_atual' => $dataAtual,
+                ':usuario_nome' => $nome,
                 ':id'           => $row['id']
             ]);
         } else {
             // Insere novo
             $insert = $pdo->prepare("
                 INSERT INTO quartos_itens
-                (quarto_id, local, item_type, subitem, status, observacoes, quantidade_funcionando, data_registro, data_manutencao)
-                VALUES (:quarto_id, :local, :item_type, :subitem, :status_salvar, :observacoes, :quantidade, :data_registro_insert,
-                    CASE WHEN LOWER(TRIM(:status_data)) = 'ruim' THEN :data_manutencao_insert ELSE NULL END)
+                (quarto_id, local, item_type, subitem, status, observacoes, quantidade_funcionando, data_registro, usuario_nome)
+                VALUES (:quarto_id, :local, :item_type, :subitem, :status_salvar, :observacoes, :quantidade, :data_registro_insert, :usuario_nome)
             ");
             $insert->execute([
                 ':quarto_id'    => $quartoId,
@@ -341,11 +341,10 @@ try {
                 ':item_type'    => $tipo,
                 ':subitem'      => $sub,
                 ':status_salvar' => $status,
-                ':status_data'  => $status,
                 ':observacoes'  => $obs,
                 ':quantidade'   => $qtd,
-                ':data_registro_insert' => $dataAtual,
-                ':data_manutencao_insert' => $dataAtual
+                ':data_registro_insert' => $dataAtual
+                , ':usuario_nome' => $nome
             ]);
 
         }

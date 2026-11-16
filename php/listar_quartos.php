@@ -53,24 +53,12 @@ try {
     function gm_map_status_by_tipo($tipo) {
         $t = gm_norm_str($tipo);
 
-        $chavesNovo = [
-            'pilhastrocadas','trocadoporoutronovo','trocado','substituido','substituida','substituidos','substituidas',
-            'novo','novos','novas','troca'
-        ];
-        foreach ($chavesNovo as $k) {
-            if (strpos($t, $k) !== false) return 'Novo';
-        }
-
-        $chavesBom = [
-            'allset','manutencaofeita','pinturafeita','limpezafeita','vedacaorefeita','movelreparado',
-            'sincroniafeita','configuracaofeita','desentupido','desentupida','reparo','reparado',
-            'ajuste','ajustada','ajustado','limpeza','pintura','conserto','arrumado'
-        ];
-        foreach ($chavesBom as $k) {
-            if (strpos($t, $k) !== false) return 'Bom';
-        }
-
-        return null;
+        if (
+            (strpos($t, 'trocado') !== false && strpos($t, 'novo') !== false) ||
+            (strpos($t, 'pilhas') !== false && strpos($t, 'trocadas') !== false) ||
+            strpos($t, 'substituidoporoutro') !== false
+        ) return 'novo';
+        return 'bom';
     }
 
     // verifica se texto "local" da manutenção refere-se ao quarto (mesma ideia do carregar_quarto)
@@ -125,7 +113,7 @@ try {
         SELECT id, data, local, problema, tipo, observacoes
         FROM manutencoes
         WHERE status = 'finalizada'
-        ORDER BY data DESC
+        ORDER BY data DESC, id DESC
     ");
     $manutFinal = $stmtManutFinal->fetchAll(PDO::FETCH_ASSOC);
 
@@ -143,7 +131,7 @@ try {
 
     foreach ($quartos as $qid => $meta) {
         $index = $meta['index'];
-        $final_applied_ts = []; // idx => timestamp
+        $final_status_applied = []; // idx => manutenção finalizada mais recente aplicada
 
         // 3.1 finalizadas (somente as que mencionam o quarto)
         foreach ($manutFinal as $m) {
@@ -196,34 +184,31 @@ try {
             $tsManut = strtotime($m['data'] ?? '');
             foreach ($candidates as $idx) {
                 $oldData = $resultados[$idx]['data_manutencao'] ?? null;
-                $tsOld = $oldData ? strtotime($oldData) : null;
-
-                if (!$tsOld || ($tsManut && $tsManut >= $tsOld)) {
-                    if ($tsManut) $resultados[$idx]['data_manutencao'] = date('Y-m-d', $tsManut);
-                    if (!empty($m['observacoes'])) $resultados[$idx]['observacoes'] = $m['observacoes'];
-                    $statusMap = gm_map_status_by_tipo($m['tipo']);
-                    if ($statusMap) $resultados[$idx]['status'] = $statusMap;
-
-                    $final_applied_ts[$idx] = $tsManut ?: null;
-
+                if (isset($final_status_applied[$idx])) {
                     $debug_merge_final[] = [
                         'quarto' => $qid,
                         'manut_id' => $m['id'],
                         'aplicado_idx' => $idx,
-                        'new_status' => $resultados[$idx]['status'] ?? null
+                        'reason' => 'finalizada_mais_recente_já_aplicada'
                     ];
-                } else {
-                    $debug_merge_final[] = [
-                        'quarto' => $qid,
-                        'manut_id' => $m['id'],
-                        'aplicado_idx' => $idx,
-                        'reason' => 'data_mais_antiga'
-                    ];
+                    continue;
                 }
+
+                $final_status_applied[$idx] = true;
+                if ($tsManut) $resultados[$idx]['data_manutencao'] = date('Y-m-d', $tsManut);
+                if (!empty($m['observacoes'])) $resultados[$idx]['observacoes'] = $m['observacoes'];
+                $resultados[$idx]['status'] = gm_map_status_by_tipo($m['tipo']);
+
+                $debug_merge_final[] = [
+                    'quarto' => $qid,
+                    'manut_id' => $m['id'],
+                    'aplicado_idx' => $idx,
+                    'new_status' => $resultados[$idx]['status']
+                ];
             }
         }
 
-        // 3.2 pendentes (marcam Ruim quando não há finalizada mais recente) — apenas as que mencionam o quarto
+        // 3.2 Enquanto houver manutenção pendente, o subitem fica Ruim.
         foreach ($manutPend as $m) {
             if (!manut_relates_to_quarto($m['local'], $qid)) continue;
 
@@ -264,19 +249,12 @@ try {
                 continue;
             }
 
-            $tsPend = strtotime($m['data'] ?? '');
             foreach ($candidates as $idx) {
-                $final_ts = $final_applied_ts[$idx] ?? null;
-                if ($final_ts && $final_ts >= $tsPend) {
-                    $debug_merge_pend[] = ['quarto' => $qid, 'manut_id' => $m['id'], 'idx' => $idx, 'reason' => 'finalizada_mais_recente_existente'];
-                    continue;
-                }
-
                 $old_status = $resultados[$idx]['status'] ?? null;
-                $resultados[$idx]['status'] = 'Ruim';
+                $resultados[$idx]['status'] = 'ruim';
                 if (!empty($m['observacoes'])) $resultados[$idx]['observacoes'] = $m['observacoes'];
 
-                $debug_merge_pend[] = ['quarto' => $qid, 'manut_id' => $m['id'], 'idx' => $idx, 'old_status' => $old_status, 'new_status' => 'Ruim'];
+                $debug_merge_pend[] = ['quarto' => $qid, 'manut_id' => $m['id'], 'idx' => $idx, 'old_status' => $old_status, 'new_status' => 'ruim'];
             }
         }
     }

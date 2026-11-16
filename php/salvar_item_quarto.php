@@ -1,9 +1,11 @@
 <?php
 require 'conexao.php';
+require_once __DIR__ . '/garantir_usuario_quartos.php';
 session_start();
 require_once "log.php";
 $usuarioId = $_SESSION['usuario_id'] ?? 0;
 $nome = $_SESSION['usuario_nome'] ?? 'Desconhecido';
+garantirColunaUsuarioQuartos($pdo);
 
 header('Content-Type: application/json');
 error_log("=== salvar_item_quarto.php iniciado ===");
@@ -160,7 +162,8 @@ if (
             $sqlUpd = "UPDATE quartos_itens
                         SET status = :status,
                             data_manutencao = :data_manutencao,
-                            data_registro = :data_registro
+                            data_registro = :data_registro,
+                            usuario_nome = :usuario_nome
                         WHERE quarto_id = :quarto_id
                           AND local = :local
                           AND item_type = :item_type
@@ -171,6 +174,7 @@ if (
                 ':status' => $status,
                 ':data_manutencao' => date('Y-m-d H:i:s'),
                 ':data_registro' => date('Y-m-d H:i:s'),
+                ':usuario_nome' => $nome,
                 ':quarto_id' => $quartoIdNum,
                 ':local' => $local,
                 ':item_type' => $item_type
@@ -188,8 +192,8 @@ if (
             );
             if ($stmtUpd->rowCount() === 0) {
                 // INSERT
-                $sqlIns = "INSERT INTO quartos_itens (quarto_id, local, item_type, subitem, status, data_manutencao, data_registro)
-                           VALUES (:quarto_id, :local, :item_type, :subitem, :status, :data_manutencao, :data_registro)";
+                $sqlIns = "INSERT INTO quartos_itens (quarto_id, local, item_type, subitem, status, data_manutencao, data_registro, usuario_nome)
+                           VALUES (:quarto_id, :local, :item_type, :subitem, :status, :data_manutencao, :data_registro, :usuario_nome)";
                 $stmtIns = $pdo->prepare($sqlIns);
                 $paramsIns = [
                     ':quarto_id' => $quartoIdNum,
@@ -199,6 +203,7 @@ if (
                     ':status' => $status,
                     ':data_manutencao' => date('Y-m-d H:i:s'),
                     ':data_registro' => date('Y-m-d H:i:s'),
+                    ':usuario_nome' => $nome,
                 ];
                 $stmtIns->execute($paramsIns);
                 $aplicados[] = ['quarto' => $quartoIdNum, 'action' => 'insert'];
@@ -240,7 +245,8 @@ $dados = [
     'medidas' => sanitize($dadosRaw['medidas'] ?? ''),
     'unidades' => isset($dadosRaw['unidades']) ? (int)$dadosRaw['unidades'] : null,
     'bloqueio' => $dadosRaw['bloqueio'] ?? null,
-    'data_registro' => date('Y-m-d H:i:s')
+    'data_registro' => date('Y-m-d H:i:s'),
+    'usuario_nome' => $nome
 ];
 
 // preparar chaves de foto para garantir existência nas queries
@@ -286,9 +292,10 @@ try {
             bloqueio = :bloqueio,
             data_manutencao = :data_manutencao,
             data_registro = :data_registro,
-            foto1 = :foto1,
-            foto2 = :foto2,
-            foto3 = :foto3
+            usuario_nome = :usuario_nome,
+            foto1 = COALESCE(:foto1, foto1),
+            foto2 = COALESCE(:foto2, foto2),
+            foto3 = COALESCE(:foto3, foto3)
         WHERE quarto_id = :quarto_id
           AND local = :local
           AND item_type = :item_type

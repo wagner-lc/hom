@@ -312,17 +312,41 @@
 
     };
 
+    function normalizarStatusQuarto(status) {
+        const chave = String(status ?? '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+        if (!chave || ['n/a', 'na', '-', '—'].includes(chave)) return 'n/a';
+        if (chave.includes('manutencao') || chave.includes('atencao')) return 'manutencao';
+        if (chave === 'novo') return 'novo';
+        if (chave === 'bom') return 'bom';
+        if (chave === 'ruim') return 'ruim';
+        return 'n/a';
+    }
+
+    function normalizarIdentificadorQuarto(valor) {
+        return String(valor ?? '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim()
+            .replace(/[\s-]+/g, '_')
+            .replace(/_+/g, '_');
+    }
+
 // Seções
     function mostrarSecao(secao) {
         // Controla qual seção principal é visível
-        ['listaStatus', 'formStatus', 'formExibicao', 'formEdicao'].forEach(id => {
+        ['listaStatus', 'formStatus', 'formExibicao'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.style.display = id === secao ? 'block' : 'none';
         });
 
         // Ativa o botão correto
         document.querySelectorAll('.top-bar button').forEach(btn => btn.classList.remove('active'));
-        const idx = ['formExibicao','listaStatus', 'formStatus',  'formEdicao'].indexOf(secao);
+        const idx = ['formExibicao', 'listaStatus', 'formStatus'].indexOf(secao);
         if (idx >= 0) document.querySelectorAll('.top-bar button')[idx].classList.add('active');
         
         // Ações específicas por seção
@@ -330,7 +354,6 @@
             document.getElementById('formExibicao').style.display = 'block';
             document.getElementById('formStatus').style.display = 'none';
             document.getElementById('listaStatus').style.display = 'none';
-            document.getElementById('formEdicao').style.display = 'none';
             document.getElementById("quartoSelect").style.display = 'block';
             document.getElementById("seletor").style.display = 'flex';
             
@@ -339,7 +362,6 @@
             document.getElementById('listaStatus').style.display = 'block';
             document.getElementById('formStatus').style.display = 'none';
             document.getElementById('formExibicao').style.display = 'none';
-            document.getElementById('formEdicao').style.display = 'none';  
             document.getElementById("quartoSelect").style.display = 'none';
             document.getElementById("seletor").style.display = 'none';
         }
@@ -348,20 +370,11 @@
             document.getElementById('formStatus').style.display = 'block';
             document.getElementById('listaStatus').style.display = 'none';
             document.getElementById('formExibicao').style.display = 'none';
-            document.getElementById('formEdicao').style.display = 'none';
             document.getElementById("quartoSelect").style.display = 'none';
             document.getElementById("seletor").style.display = 'none';
             
         }
         
-        if (secao === 'formEdicao') {
-            document.getElementById('formEdicao').style.display = 'block';
-            document.getElementById('formStatus').style.display = 'none';
-            document.getElementById('formExibicao').style.display = 'none';
-            document.getElementById('listaStatus').style.display = 'none'; 
-            document.getElementById("quartoSelect").style.display = 'block';
-            document.getElementById("seletor").style.display = 'flex';
-        }
     }        
 
 //Lista de status + gráficos
@@ -467,9 +480,8 @@
         };
 
         function normalizarStatus(v) {
-            if (!v) return "";
-            const chave = v.toString().trim().toLowerCase();
-            return mapa[chave] || v;
+            const chave = normalizarStatusQuarto(v);
+            return mapa[chave] || 'N/A';
         }
         function normalizarData(data) {
             if (!data) return null;
@@ -494,6 +506,7 @@
             // 3) Formatar subitem
             const subFmt =
                 (subitem && nomesBonitos?.[local]?.[item_type]?.[subitem]) ||
+                (subitem && nomesBonitos?.[local]?.[item_type]?.[normalizarIdentificadorQuarto(subitem)]) ||
                 subitem ||
                 "";
 
@@ -1156,9 +1169,22 @@
         infoBloqueio = `<p><b>${iconeBloqueio} Bloqueio:</b> Não</p>`;
     }
 
+    const escaparHtml = valor => String(valor ?? 'N/A').replace(/[&<>"']/g, caractere => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[caractere]);
+    const manutencaoItem = info.item_ultima_manutencao;
+    const manutencaoItemLabel = manutencaoItem
+        ? [
+            nomesFormatados.local?.[manutencaoItem.local] || manutencaoItem.local,
+            nomesBonitos[manutencaoItem.local]?.[manutencaoItem.item_type]?.[''] || nomesFormatados.item?.[manutencaoItem.item_type] || manutencaoItem.item_type,
+            nomesBonitos[manutencaoItem.local]?.[manutencaoItem.item_type]?.[manutencaoItem.subitem] || manutencaoItem.subitem
+        ].filter(Boolean).join(' - ')
+        : '';
+
     // Restante do HTML - ATENÇÃO para troca_filtro
     container.innerHTML = `
-        <p><b>🗓️ Última inspeção:</b> ${info.ultima_inspecao || 'N/A'}</p>
+        <p><b><i class="fa-solid fa-clipboard-check"></i> Última inspeção:</b> ${escaparHtml(info.ultima_inspecao)} <span class="quarto-usuario-registro"><i class="fa-solid fa-user"></i> ${escaparHtml(info.usuario_ultima_inspecao)}</span></p>
+        <p><b><i class="fa-solid fa-screwdriver-wrench"></i> Última manutenção:</b> ${escaparHtml(info.ultima_manutencao)} <span class="quarto-usuario-registro"><i class="fa-solid fa-user"></i> ${escaparHtml(info.usuario_ultima_manutencao)}</span>${manutencaoItemLabel ? `<small class="quarto-ultima-manutencao-item"><i class="fa-solid fa-location-dot"></i> ${escaparHtml(manutencaoItemLabel)}</small>` : ''}</p>
         <p><b><i class="fa-solid fa-paint-roller"></i> Reforma:</b> ${info.reforma || 'N/A'}</p>
         <p><b>🌀 Filtro HVAC:</b> ${trocaFiltroReal || 'N/Aa'}</p>
         <p><b>🔥 Sensor incêndio:</b> ${info.teste_sensor || 'N/A'}</p>
@@ -1217,21 +1243,34 @@
                 alert(`Não foi possível carregar o quarto ${quartoId}: ${error.message}`);
             });
     }
+
+    /* ==========================================================
+       QUARTOS — EDIÇÃO INLINE DOS SUBITENS
+       ========================================================== */
+    async function salvarEdicaoSubitemQuarto(id, campo, valor, quartoId) {
+        try {
+            const resposta = await fetch('php/editar_subitem_quarto.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ id, campo, valor })
+            });
+            const resultado = await resposta.json();
+            if (!resposta.ok || !resultado.sucesso) {
+                throw new Error(resultado.mensagem || 'Não foi possível salvar a alteração.');
+            }
+            mostrarMensagem('Subitem atualizado.', 'success');
+            carregarDadosQuarto(quartoId);
+        } catch (erro) {
+            console.error('Erro ao salvar edição do subitem:', erro);
+            mostrarMensagem(erro.message || 'Erro ao salvar o subitem.', 'error');
+        }
+    }
+
     //Formatar status - bom --> Bom
     function formatarStatus(status) {
-        if (!status) return 'N/A';
-
-        /*const mapa = {
-            'novo': 'Novo',
-            'bom': 'Bom',
-            'ruim': 'Ruim',
-            'manutencao': 'Atenção necessária',
-            'n/a': 'N/A'
-
-        };*/
-
-        const normalizado = status.toLowerCase().trim();
-        return mapa[normalizado] || status.charAt(0).toUpperCase() + status.slice(1);
+        const normalizado = normalizarStatusQuarto(status);
+        return mapa[normalizado] || 'N/A';
     }
     function expandirDropdownsPorLocal(localAlvo) {
         // Converte para minúsculas e normaliza
@@ -1253,6 +1292,9 @@
     }
     async function renderizarDadosQuarto(dados, quartoId, cabecalho) {
         try {
+            const escaparTextoCard = valor => String(valor ?? 'N/A').replace(/[&<>"']/g, caractere => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[caractere]);
             const container = document.getElementById('visualizacaoQuarto');
             container.innerHTML = '';
 
@@ -1305,16 +1347,7 @@
                 console.error('Erro ao buscar manutenções:', error);
             }
 
-            const datas = dados.map(item => new Date(item.data_registro));
             const reformaItem = dados.find(item => item.item_type === 'reforma');
-
-            let dataMaisRecente = 'N/A';
-            if (datas.length > 0) {
-                const maisRecente = new Date(Math.max(...datas));
-                dataMaisRecente = maisRecente.toLocaleDateString('pt-PT');
-            }
-
-            const pendencias = coletarPendencias(dados);
 
             const agrupado = {};
             dados.forEach(item => {
@@ -1354,25 +1387,29 @@
 
             const bloqueioItem = dados.find(item => item.item_type === 'bloqueio');
             const infoCabecalho = {
-                ultima_inspecao: dataMaisRecente,
+                ultima_inspecao: cabecalho?.ultima_inspecao || 'N/A',
+                usuario_ultima_inspecao: cabecalho?.usuario_ultima_inspecao || 'N/A',
+                ultima_manutencao: cabecalho?.ultima_manutencao || 'N/A',
+                usuario_ultima_manutencao: cabecalho?.usuario_ultima_manutencao || 'N/A',
+                item_ultima_manutencao: cabecalho?.item_ultima_manutencao || null,
                 reforma: reformaItem?.data_manutencao 
                     ? new Date(reformaItem.data_manutencao).toLocaleDateString('pt-BR') 
                     : 'Não',
                 condicoes_gerais: statusGeral,
                 pendencias: [
                     ...dados
-                        .filter(item => item.status?.toLowerCase().includes('manutencao'))
+                        .filter(item => normalizarStatusQuarto(item.status) === 'manutencao')
                         .map(item => {
                             const local = nomesFormatados.local[item.local] || item.local;
-                            const tipo = nomesFormatados.tipo[item.item_type] || item.item_type;
+                            const tipo = nomesFormatados.item?.[item.item_type] || item.item_type || 'Item';
                             const subitem = nomesBonitos[item.local]?.[item.item_type]?.[item.subitem] || item.subitem;
                             return `<strong>${formatarStatus('manutencao')}:</strong> ${local} > ${tipo} > ${subitem}<br>`;
                         }),
                     ...tarefasPendentes.map(t => `<strong>Tarefa pendente:</strong> ${t}<br>`),
                     ...manutencoesPendentes.map(m => ` ${m}<br>`)
                 ].join(''),
-                troca_filtro: cabecalho?.troca_filtro || 'N/A5',
-                teste_sensor: cabecalho?.teste_sensor || 'N/A2',
+                troca_filtro: cabecalho?.troca_filtro || 'N/A',
+                teste_sensor: cabecalho?.teste_sensor || 'N/A',
 
                 debug: dados.debug || null,
                 bloqueio: bloqueioItem?.bloqueio || 'Não',
@@ -1431,7 +1468,7 @@
                         statusDosTipos.push(statusCalculado);
                     }
 
-                    const statusClasse = 'status-' + (statusCalculado || 'na').toLowerCase().replace(/\s+/g, '-');
+                    const statusClasse = 'status-' + normalizarStatusQuarto(statusCalculado).replace('/', '-');
                     tipoDetails.classList.add(statusClasse);
 
                     // Cor para o card-tipo
@@ -1450,7 +1487,7 @@
                     itensDoTipo.forEach(item => {
                         const divSubitem = document.createElement('div');
                         divSubitem.classList.add('detalhes-subitem');
-                        const statusSub = (item.status || 'na').toLowerCase().replace(/\s+/g, '-');
+                        const statusSub = normalizarStatusQuarto(item.status).replace('/', '-');
                         divSubitem.classList.add('status-' + statusSub);
 
                         // Cor para subitem
@@ -1468,14 +1505,15 @@
 
                         let textoHTML = `<p><strong>${nomeBonito}</strong></p>`;
 
-                        if (item.data_manutencao) {
-                            const data = new Date(item.data_manutencao);
-                            textoHTML += `<p>Últ. manutenção: ${data.toLocaleDateString('pt-BR')}</p>`;
-                        }
+                        textoHTML += `<p><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Última inspeção: ${escaparTextoCard(item.ultima_inspecao_data)} <span class="quarto-usuario-registro"><i class="fa-solid fa-user" aria-hidden="true"></i> ${escaparTextoCard(item.ultima_inspecao_usuario)}</span></p>`;
+                        textoHTML += `<p><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> Última manutenção: ${escaparTextoCard(item.ultima_manutencao_data)} <span class="quarto-usuario-registro"><i class="fa-solid fa-user" aria-hidden="true"></i> ${escaparTextoCard(item.ultima_manutencao_usuario)}</span></p>`;
 
-                        if (item.status && item.status.toLowerCase() !== 'n/a') {
-                            textoHTML += `<p>Status: ${formatarStatus(item.status)}</p>`;
-                        }
+                        const podeEditarSubitem = window.gatmanPodeEditarQuarto === true;
+                        const statusAtual = normalizarStatusQuarto(item.status);
+                        const statusHTML = podeEditarSubitem
+                            ? `<button type="button" class="quarto-campo-inline" data-editar-status title="Clique para alterar o status"><span>Status: ${escaparTextoCard(formatarStatus(item.status))}</span><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`
+                            : `<span>Status: ${escaparTextoCard(formatarStatus(item.status))}</span>`;
+                        textoHTML += `<p class="quarto-linha-status">${statusHTML}</p>`;
 
                         if (item.pintura === 'sim') {
                             textoHTML += `<p>Pintura: Sim</p>`;
@@ -1489,16 +1527,106 @@
                             textoHTML += `<p>Medidas: ${item.medidas}</p>`;
                         }
 
-                        textoHTML += `<p>Obs: ${item.observacoes || 'Nenhuma'}</p>`;
+                        const observacoesAtual = item.observacoes || '';
+                        const observacoesHTML = podeEditarSubitem
+                            ? `<button type="button" class="quarto-campo-inline quarto-observacoes-inline" data-editar-observacoes title="Clique para editar as observações"><span>${escaparTextoCard(observacoesAtual || 'Nenhuma')}</span><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`
+                            : `<span>${escaparTextoCard(observacoesAtual || 'Nenhuma')}</span>`;
+                        textoHTML += `<p class="quarto-linha-observacoes"><strong>Observações:</strong> ${observacoesHTML}</p>`;
+                        textoHTML += `<p class="quarto-linha-atualizacao"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Última atualização: ${escaparTextoCard(item.ultima_atualizacao_data)} <span class="quarto-usuario-registro"><i class="fa-solid fa-user" aria-hidden="true"></i> ${escaparTextoCard(item.ultima_atualizacao_usuario)}</span></p>`;
 
-                        const imagens = [1, 2, 3].map(i =>
-                            item[`foto${i}`] ? `<img src="${item[`foto${i}`]}" class="thumb-img" alt="Foto ${i}">` : ''
-                        ).join('');
+                        /* ==========================================================
+                           QUARTOS — FOTOS DO SUBITEM / GALERIA GLOBAL
+                           ========================================================== */
+                        const fotosSubitem = [1, 2, 3]
+                            .map(i => ({ id: Number(item.id), campoFoto: `foto${i}`, imagem: item[`foto${i}`] || null }))
+                            .filter(foto => foto.imagem);
+                        const campoFotoVazio = [1, 2, 3].map(i => `foto${i}`).find(campo => !item[campo]);
+                        const podeGerirFotos = window.gatmanPodeEditarQuarto === true;
+                        const fotosHTML = fotosSubitem.map((foto, indice) => `
+                            <button type="button" class="quarto-foto-miniatura" data-quarto-foto="${indice}" aria-label="Abrir foto ${indice + 1} de ${nomeBonito}">
+                                <img src="${foto.imagem}" alt="Foto de ${nomeBonito}" loading="lazy">
+                            </button>
+                        `).join('');
+                        const adicionarFotoHTML = campoFotoVazio
+                            ? `<button type="button" class="btn-adicionar-foto quarto-adicionar-foto" data-quarto-adicionar-foto="${campoFotoVazio}" ${podeGerirFotos ? '' : 'disabled'} title="${podeGerirFotos ? 'Adicionar foto' : 'Sem foto'}" aria-label="${podeGerirFotos ? 'Adicionar foto' : 'Sem foto'}"><i class="fa-solid fa-camera" aria-hidden="true"></i></button>`
+                            : '';
 
                         divSubitem.innerHTML = `
                             <div class="texto-inspecao">${textoHTML}</div>
-                            <div class="imagens-quarto">${imagens}</div>
+                            <div class="imagens-quarto" aria-label="Fotos de ${nomeBonito}">${fotosHTML}${adicionarFotoHTML}</div>
                         `;
+
+                        divSubitem.querySelectorAll('[data-quarto-foto]').forEach(botaoFoto => {
+                            botaoFoto.addEventListener('click', () => {
+                                if (typeof window.abrirGaleriaGatman !== 'function' || typeof window.criarAcoesGaleriaGatman !== 'function') {
+                                    mostrarMensagem('A galeria de fotos ainda não foi carregada.', 'erro');
+                                    return;
+                                }
+                                const acoes = window.criarAcoesGaleriaGatman({
+                                    admin: podeGerirFotos,
+                                    prefixo: 'quarto',
+                                    substituir: 'php/substituir_foto_quarto.php',
+                                    excluir: 'php/excluir_foto_quarto.php',
+                                    atualizar: () => carregarDadosQuarto(quartoId)
+                                });
+                                window.abrirGaleriaGatman(fotosSubitem, Number(botaoFoto.dataset.quartoFoto), {
+                                    admin: podeGerirFotos,
+                                    ...acoes
+                                });
+                            });
+                        });
+
+                        divSubitem.querySelector('[data-quarto-adicionar-foto]')?.addEventListener('click', evento => {
+                            evento.stopPropagation();
+                            const acoes = window.criarAcoesGaleriaGatman({
+                                admin: podeGerirFotos,
+                                prefixo: 'quarto',
+                                substituir: 'php/substituir_foto_quarto.php',
+                                excluir: 'php/excluir_foto_quarto.php',
+                                atualizar: () => carregarDadosQuarto(quartoId)
+                            });
+                            acoes.onSubstituir({ id: Number(item.id), campoFoto: campoFotoVazio, imagem: null });
+                        });
+
+                        const botaoEditarStatus = divSubitem.querySelector('[data-editar-status]');
+                        botaoEditarStatus?.addEventListener('click', () => {
+                            const seletorStatus = document.createElement('select');
+                            seletorStatus.className = 'quarto-status-inline-select';
+                            [
+                                ['novo', 'Novo'],
+                                ['bom', 'Bom'],
+                                ['ruim', 'Ruim'],
+                                ['manutencao', 'Atenção necessária'],
+                                ['n/a', 'N/A']
+                            ].forEach(([valor, rotulo]) => {
+                                const opcao = new Option(rotulo, valor, false, valor === statusAtual);
+                                seletorStatus.add(opcao);
+                            });
+                            botaoEditarStatus.replaceWith(seletorStatus);
+                            seletorStatus.focus();
+                            seletorStatus.addEventListener('change', () => salvarEdicaoSubitemQuarto(item.id, 'status', seletorStatus.value, quartoId));
+                            seletorStatus.addEventListener('keydown', evento => {
+                                if (evento.key === 'Escape') carregarDadosQuarto(quartoId);
+                            });
+                        });
+
+                        const botaoEditarObservacoes = divSubitem.querySelector('[data-editar-observacoes]');
+                        botaoEditarObservacoes?.addEventListener('click', () => {
+                            const editorObs = document.createElement('div');
+                            editorObs.className = 'quarto-editor-observacoes';
+                            const textarea = document.createElement('textarea');
+                            textarea.value = observacoesAtual;
+                            textarea.rows = 3;
+                            textarea.setAttribute('aria-label', `Observações de ${nomeBonito}`);
+                            const botoes = document.createElement('div');
+                            botoes.className = 'quarto-editor-observacoes-acoes';
+                            botoes.innerHTML = '<button type="button" data-salvar-observacoes title="Salvar"><i class="fa-solid fa-check"></i></button><button type="button" data-cancelar-observacoes title="Cancelar"><i class="fa-solid fa-xmark"></i></button>';
+                            editorObs.append(textarea, botoes);
+                            botaoEditarObservacoes.replaceWith(editorObs);
+                            textarea.focus();
+                            botoes.querySelector('[data-salvar-observacoes]').addEventListener('click', () => salvarEdicaoSubitemQuarto(item.id, 'observacoes', textarea.value, quartoId));
+                            botoes.querySelector('[data-cancelar-observacoes]').addEventListener('click', () => carregarDadosQuarto(quartoId));
+                        });
 
                         tipoDetails.appendChild(divSubitem);
                     });
@@ -1518,12 +1646,11 @@
                 localWrapper.style.marginBottom = '12px';
                 localWrapper.style.padding = '8px';
 
-                localWrapper.innerHTML = `
-                    <summary>
-                        ${nomeLocal.toUpperCase()} <span class="status-tag ${statusClasseLocal}">Status: ${statusLocalFinal}</span>
-                    </summary>
-                    ${localWrapper.innerHTML}
-                `;
+                // Insere o summary como nó. Reatribuir innerHTML aqui recriava
+                // os subitens e removia os handlers da galeria e da edição inline.
+                const summaryLocal = document.createElement('summary');
+                summaryLocal.innerHTML = `${nomeLocal.toUpperCase()} <span class="status-tag ${statusClasseLocal}">Status: ${statusLocalFinal}</span>`;
+                localWrapper.prepend(summaryLocal);
 
                 container.appendChild(localWrapper);
             }
@@ -1535,31 +1662,6 @@
             container.innerHTML = '<p>Ocorreu um erro ao carregar os dados do quarto.</p>';
         }
 
-        if (!document.getElementById('lightboxOverlay')) {
-            const overlay = document.createElement('div');
-            overlay.id = 'lightboxOverlay';
-            overlay.classList.add('close-on-click');
-            overlay.innerHTML = `<img src="" alt="Imagem ampliada">`;
-            document.body.appendChild(overlay);
-
-            overlay.addEventListener('click', () => {
-                overlay.style.display = 'none';
-                overlay.querySelector('img').src = '';
-            });
-        }
-
-        function ativarLightbox() {
-            const imagens = document.querySelectorAll('.thumb-img');
-            imagens.forEach(img => {
-                img.style.cursor = 'pointer';
-                img.addEventListener('click', () => {
-                    const overlay = document.getElementById('lightboxOverlay');
-                    overlay.querySelector('img').src = img.src;
-                    overlay.style.display = 'flex';
-                });
-            });
-        }
-        ativarLightbox();
         function obterCorPorStatus(status, tipoElemento) {
             const coresBase = {
                 local: {
@@ -1586,7 +1688,7 @@
             };
 
             const corGrupo = coresBase[tipoElemento] || coresBase.subitem;
-            const statusNormalizado = (status || 'n/a').toLowerCase().replace(/\s+/g, '-');
+            const statusNormalizado = normalizarStatusQuarto(status);
             return corGrupo[statusNormalizado] || corGrupo['n/a'];
         }
 
@@ -1831,78 +1933,57 @@
     };
 
     function getComponentesRelevantes(ambiente, tipo) {
-        const normalizarNome = valor => String(valor || '')
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .toLowerCase()
-            .replace(/[_-]+/g, ' ')
-            .trim();
-
         return (mapaItens[ambiente] || [])
             .filter(item =>
-                normalizarNome(item.item_type) === normalizarNome(tipo) &&
-                !['condicoes', 'condicoes gerais'].includes(normalizarNome(item.subitem))
+                normalizarIdentificadorQuarto(item.item_type) === normalizarIdentificadorQuarto(tipo) &&
+                normalizarIdentificadorQuarto(item.subitem) !== 'condicoes'
             )
-            .map(item => normalizarNome(item.subitem));
+            .map(item => normalizarIdentificadorQuarto(item.subitem));
     }
 
     function calcularStatusCondicoesGerais(itensGrupo, ambiente, tipo) {
         try {
             if (!itensGrupo || !Array.isArray(itensGrupo)) {
                 console.error('itensGrupo não é um array válido:', itensGrupo);
-                return 'Bom';
+                return 'N/A';
             }
-
-            const normalizarStatus = valor => {
-                const status = String(valor || 'bom')
-                    .normalize('NFD')
-                    .replace(/[\u0300-\u036f]/g, '')
-                    .toLowerCase()
-                    .trim();
-
-                if (status.includes('manutencao') || status.includes('atencao')) return 'manutencao';
-                if (status === 'novo') return 'novo';
-                if (status === 'ruim') return 'ruim';
-                return 'bom';
-            };
-            const normalizarNome = valor => String(valor || '')
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .toLowerCase()
-                .replace(/[_-]+/g, ' ')
-                .trim();
-
             const componentesRelevantes = getComponentesRelevantes(ambiente, tipo);
             const statusPorComponente = new Map();
+            componentesRelevantes.forEach(nome => statusPorComponente.set(nome, 'n/a'));
             (itensGrupo || []).forEach(item => {
-                const nome = normalizarNome(item?.subitem);
+                const nome = normalizarIdentificadorQuarto(item?.subitem);
                 if (nome && componentesRelevantes.includes(nome)) {
-                    statusPorComponente.set(nome, normalizarStatus(item.status));
+                    statusPorComponente.set(nome, normalizarStatusQuarto(item.status));
                 }
             });
 
-            const statusComponentes = [...statusPorComponente.values()];
-            if (statusComponentes.length === 0) return 'Bom';
+            const statusComponentes = [...statusPorComponente.values()]
+                .filter(status => status !== 'n/a');
+            if (statusComponentes.length === 0) return 'N/A';
 
             // Atenção/manutenção prevalece sobre qualquer outro estado.
             if (statusComponentes.includes('manutencao')) return 'manutencao';
             if (statusComponentes.every(status => status === 'novo')) return 'Novo';
 
             const quantidadeRuim = statusComponentes.filter(status => status === 'ruim').length;
-            const quantidadeBom = statusComponentes.length - quantidadeRuim;
+            const quantidadeBom = statusComponentes.filter(status => status === 'bom').length;
 
             // Ruim exige maioria estrita; empate e maioria Bom resultam em Bom.
             return quantidadeRuim > quantidadeBom ? 'Ruim' : 'Bom';
         } catch (error) {
             console.error('Erro ao calcular status:', error);
-            return 'Bom'; // Valor padrão em caso de erro
+            return 'N/A';
         }
     }
 
 //Média condições Quarto/CB
     function calcularStatusDoLocal(statusDosTipos) {
         try {
-            const statusList = statusDosTipos.map(s => s.toLowerCase());
+            const statusList = statusDosTipos
+                .map(normalizarStatusQuarto)
+                .filter(status => status !== 'n/a');
+
+            if (statusList.length === 0) return 'N/A';
 
             if (statusList.includes('manutencao')) {
                 return 'manutencao';
@@ -1920,13 +2001,17 @@
             return 'Bom';
         } catch (error) {
             console.error('Erro ao calcular status do local:', error);
-            return 'Bom';
+            return 'N/A';
         }
     }
 //Média condições geral
     function calcularMediaGeral(statusList) {
         try {
-            const lista = statusList.map(s => s.toLowerCase());
+            const lista = statusList
+                .map(normalizarStatusQuarto)
+                .filter(status => status !== 'n/a');
+
+            if (lista.length === 0) return 'N/A';
 
             if (lista.includes('manutencao')) {
                 return 'manutencao';
@@ -1944,7 +2029,7 @@
             return 'Bom';
         } catch (error) {
             console.error('Erro ao calcular média geral:', error);
-            return 'Bom';
+            return 'N/A';
         }
     }
 
@@ -1953,16 +2038,17 @@
         const pendencias = [];
         
         dados.forEach(item => {
-            // Verifica se o status indica manutenção (case insensitive)
-            if (item.status && item.status.toLowerCase().includes('manutencao')) {
+            if (normalizarStatusQuarto(item.status) === 'manutencao') {
                 // Obtém os nomes formatados
-                const local = nomesFormatados.local[item.local] || item.local;
-                const tipo = nomesFormatados.tipo[item.item_type] || item.item_type;
+                const local = nomesFormatados.local?.[item.local] || item.local || 'Outro';
+                const tipo = nomesFormatados.item?.[item.item_type] || item.item_type || 'Item';
                 let subitem = item.subitem;
                 
                 // Busca nome bonito se existir
-                if (nomesBonitos[item.local]?.[item.item_type]?.[item.subitem]) {
-                    subitem = nomesBonitos[item.local][item.item_type][item.subitem];
+                const subitemCatalogo = normalizarIdentificadorQuarto(item.subitem);
+                const subitensLocal = nomesBonitos[item.local]?.[item.item_type];
+                if (subitensLocal?.[item.subitem] || subitensLocal?.[subitemCatalogo]) {
+                    subitem = subitensLocal[item.subitem] || subitensLocal[subitemCatalogo];
                 }
                 
                 pendencias.push({

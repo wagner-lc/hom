@@ -1,8 +1,10 @@
 <?php
 require 'conexao.php';
+require_once __DIR__ . '/garantir_usuario_quartos.php';
 header('Content-Type: application/json');
 
 try {
+    garantirColunaUsuarioQuartos($pdo);
     if (!isset($_GET['quarto_id'])) {
         http_response_code(400);
         echo json_encode(['success' => false, 'message' => 'ID do quarto não fornecido']);
@@ -17,7 +19,8 @@ try {
                             id, quarto_id, local, item_type, subitem, 
                             data_manutencao, status, pintura, observacoes,
                             quantidade_funcionando, medidas, unidades,
-                            foto1, foto2, foto3, data_registro, bloqueio
+                            foto1, foto2, foto3, data_registro, usuario_nome, bloqueio,
+                            DATE_FORMAT(data_registro, '%d/%m/%Y') AS ultima_atualizacao_data
                           FROM quartos_itens 
                           WHERE quarto_id = ?");
     $stmt->execute([$quarto_id]);
@@ -59,6 +62,59 @@ try {
     $stmtSensor->execute([$quarto_id, $quarto_id, $quarto_id]);
     $ultimaInspecaoSensor = $stmtSensor->fetchColumn();
 
+    // Última inspeção e usuário vêm do histórico da página Inspeções.
+    $stmtUltimaInspecao = $pdo->prepare("
+        SELECT DATE_FORMAT(data_inspecao, '%d/%m/%Y') AS data, usuario_nome
+        FROM inspecoes
+        WHERE quarto_id = ?
+        ORDER BY data_inspecao DESC, id DESC
+        LIMIT 1
+    ");
+    $stmtUltimaInspecao->execute([$quarto_id]);
+    $ultimaInspecaoQuarto = $stmtUltimaInspecao->fetch(PDO::FETCH_ASSOC) ?: [];
+
+    // Última manutenção considera somente registros finalizados.
+    $quartoLike = "%{$quarto_id}%";
+    $stmtUltimaManutencao = $pdo->prepare("
+        SELECT DATE_FORMAT(data, '%d/%m/%Y') AS data, usuario_nome, problema
+        FROM manutencoes
+        WHERE status = 'finalizada'
+          AND (local = ? OR local LIKE CONCAT(?, ' %') OR local LIKE CONCAT('% ', ?) OR local LIKE ?)
+        ORDER BY manutencoes.data DESC, manutencoes.id DESC
+        LIMIT 1
+    ");
+    $stmtUltimaManutencao->execute([$quarto_id, $quarto_id, $quarto_id, $quartoLike]);
+    $ultimaManutencaoQuarto = $stmtUltimaManutencao->fetch(PDO::FETCH_ASSOC) ?: [];
+
+    $itemUltimaManutencao = null;
+    if (!empty($ultimaManutencaoQuarto['problema'])) {
+        $separadorProblema = strpos($ultimaManutencaoQuarto['problema'], '>') !== false ? '>' : '-';
+        $partesProblema = array_map('trim', explode($separadorProblema, $ultimaManutencaoQuarto['problema']));
+        $grupoProblema = $partesProblema[0] ?? '';
+        $tipoProblema = trim(explode('-', $grupoProblema)[0] ?? '');
+        $areaProblema = stripos($grupoProblema, 'banho') !== false ? 'casa_banho' : 'quarto';
+        $subitemProblema = $separadorProblema === '>' ? ($partesProblema[1] ?? '') : ($partesProblema[1] ?? '');
+        if ($tipoProblema !== '') {
+            $tipoAscii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $tipoProblema);
+            $subitemAscii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $subitemProblema);
+            $itemUltimaManutencao = [
+                'local' => $areaProblema,
+                'item_type' => strtolower(preg_replace('/[^a-z0-9_]+/i', '', $tipoAscii !== false ? $tipoAscii : $tipoProblema)),
+                'subitem' => strtolower(preg_replace('/[^a-z0-9_]+/i', '', $subitemAscii !== false ? $subitemAscii : $subitemProblema))
+            ];
+        }
+    }
+
+    foreach ($resultados as &$itemResultado) {
+        $itemResultado['ultima_inspecao_data'] = $ultimaInspecaoQuarto['data'] ?? 'N/A';
+        $itemResultado['ultima_inspecao_usuario'] = $ultimaInspecaoQuarto['usuario_nome'] ?? 'N/A';
+        $itemResultado['ultima_atualizacao_data'] = $itemResultado['ultima_atualizacao_data'] ?: 'N/A';
+        $itemResultado['ultima_atualizacao_usuario'] = $itemResultado['usuario_nome'] ?: 'N/A';
+        $itemResultado['ultima_manutencao_data'] = 'N/A';
+        $itemResultado['ultima_manutencao_usuario'] = 'N/A';
+    }
+    unset($itemResultado);
+
     // 6. Construir dados do cabeçalho (mantendo compatibilidade)
     $ultima_inspecao = null;
     $reforma = null;
@@ -88,7 +144,11 @@ try {
     }
 
     $cabecalho = [
-        'ultima_inspecao' => $ultima_inspecao ? date('d/m/Y', strtotime($ultima_inspecao)) : 'N/A',
+        'ultima_inspecao' => $ultimaInspecaoQuarto['data'] ?? 'N/A',
+        'usuario_ultima_inspecao' => $ultimaInspecaoQuarto['usuario_nome'] ?? 'N/A',
+        'ultima_manutencao' => $ultimaManutencaoQuarto['data'] ?? 'N/A',
+        'usuario_ultima_manutencao' => $ultimaManutencaoQuarto['usuario_nome'] ?? 'N/A',
+        'item_ultima_manutencao' => $itemUltimaManutencao,
         'reforma' => $reforma ? date('d/m/Y', strtotime($reforma)) : 'Não',
         'bloqueio' => $bloqueio_status ?: 'Não',
         'data_bloqueio' => $bloqueio_data,
@@ -134,24 +194,12 @@ try {
     function gm_map_status_by_tipo($tipo) {
         $t = gm_norm_str($tipo);
 
-        $chavesNovo = [
-            'pilhastrocadas','trocadoporoutronovo','trocado','substituido','substituida','substituidos','substituidas',
-            'novo','novos','novas','troca'
-        ];
-        foreach ($chavesNovo as $k) {
-            if (strpos($t, $k) !== false) return 'Novo';
-        }
-
-        $chavesBom = [
-            'allset','manutencaofeita','pinturafeita','limpezafeita','vedacaorefeita','movelreparado',
-            'sincroniafeita','configuracaofeita','desentupido','desentupida','reparo','reparado',
-            'ajuste','ajustada','ajustado','limpeza','pintura','conserto','arrumado'
-        ];
-        foreach ($chavesBom as $k) {
-            if (strpos($t, $k) !== false) return 'Bom';
-        }
-
-        return null;
+        if (
+            (strpos($t, 'trocado') !== false && strpos($t, 'novo') !== false) ||
+            (strpos($t, 'pilhas') !== false && strpos($t, 'trocadas') !== false) ||
+            strpos($t, 'substituidoporoutro') !== false
+        ) return 'novo';
+        return 'bom';
     }
 
     // Indexa itens do quarto por chave composta: ambiente|item_type|subitem (normalizados)
@@ -167,11 +215,11 @@ try {
 
     // 1) Busca manutenções finalizadas relacionadas ao quarto (match por local/like)
     $stmtManutFinal = $pdo->prepare("
-        SELECT id, data, local, problema, tipo, observacoes
+        SELECT id, data, local, problema, tipo, observacoes, usuario_nome
         FROM manutencoes
         WHERE status = 'finalizada'
           AND (local = ? OR local LIKE CONCAT(?, ' %') OR local LIKE CONCAT('% ', ?) OR local LIKE ?)
-        ORDER BY data DESC
+        ORDER BY data DESC, id DESC
     ");
     $qLike = "%{$quarto_id}%";
     $stmtManutFinal->execute([$quarto_id, $quarto_id, $quarto_id, $qLike]);
@@ -179,7 +227,7 @@ try {
 
     // Aplica manutenções finalizadas ao array $resultados
     $debug_merge_final = [];
-    $final_applied_ts = []; // idx => timestamp da finalizada aplicada
+    $final_status_applied = []; // idx => manutenção finalizada mais recente aplicada
 
     foreach ($manutFinal as $m) {
         $parsed = gm_parse_problema($m['problema']);
@@ -276,54 +324,51 @@ try {
         $tsManut = strtotime($m['data'] ?? '');
         foreach ($candidates as $idx) {
             $oldData = $resultados[$idx]['data_manutencao'] ?? null;
-            $tsOld = $oldData ? strtotime($oldData) : null;
 
-            // só atualiza se não houver data ou se a nova for mais recente
-            if (!$tsOld || ($tsManut && $tsManut >= $tsOld)) {
-                if ($tsManut) {
-                    // sempre atualiza a data mais recente
-                    $resultados[$idx]['data_manutencao'] = date('Y-m-d', $tsManut);
-                }
-                if (!empty($m['observacoes'])) {
-                    $resultados[$idx]['observacoes'] = $m['observacoes'];
-                }
-                // sempre substitui o status pela manutenção mais recente
-                $statusMap = gm_map_status_by_tipo($m['tipo']);
-                if ($statusMap) {
-                    $resultados[$idx]['status'] = $statusMap;
-                }
-
+            // A consulta vem da mais recente para a mais antiga; aplica só a primeira finalizada por subitem.
+            if (isset($final_status_applied[$idx])) {
                 $debug_entry['aplicados'][] = [
                     'idx' => $idx,
                     'item' => $resultados[$idx]['item_type'] . '|' . $resultados[$idx]['subitem'],
-                    'old_date' => $oldData,
-                    'new_date' => $resultados[$idx]['data_manutencao'],
-                    'new_status' => $resultados[$idx]['status'] ?? null
+                    'reason' => 'finalizada_mais_recente_já_aplicada'
                 ];
-            } else {
-                $debug_entry['aplicados'][] = [
-                    'idx' => $idx,
-                    'item' => $resultados[$idx]['item_type'] . '|' . $resultados[$idx]['subitem'],
-                    'reason' => 'data_mais_antiga'
-                ];
+                continue;
             }
+
+            $final_status_applied[$idx] = true;
+            if ($tsManut) $resultados[$idx]['data_manutencao'] = date('Y-m-d', $tsManut);
+            if (!empty($m['observacoes'])) $resultados[$idx]['observacoes'] = $m['observacoes'];
+            $resultados[$idx]['status'] = gm_map_status_by_tipo($m['tipo']);
+            $resultados[$idx]['ultima_manutencao_data'] = $tsManut ? date('d/m/Y', $tsManut) : 'N/A';
+            $resultados[$idx]['ultima_manutencao_usuario'] = $m['usuario_nome'] ?: 'N/A';
+            $resultados[$idx]['ultima_atualizacao_data'] = $tsManut ? date('d/m/Y', $tsManut) : ($resultados[$idx]['ultima_atualizacao_data'] ?? 'N/A');
+            $resultados[$idx]['ultima_atualizacao_usuario'] = $m['usuario_nome'] ?: ($resultados[$idx]['ultima_atualizacao_usuario'] ?? 'N/A');
+
+            $debug_entry['aplicados'][] = [
+                'idx' => $idx,
+                'item' => $resultados[$idx]['item_type'] . '|' . $resultados[$idx]['subitem'],
+                'old_date' => $oldData,
+                'new_date' => $resultados[$idx]['data_manutencao'],
+                'new_status' => $resultados[$idx]['status']
+            ];
         }
 
         $debug_merge_final[] = $debug_entry;
     }
 
-    // 2) Agora lidar com PENDENTES: marcar como "Ruim" quando apropriado (não alteram data)
+    // 2) Manutenção pendente deixa o subitem Ruim (não altera as datas).
     $stmtManutPend = $pdo->prepare("
-        SELECT id, data, local, problema, tipo, observacoes
+        SELECT id, data, local, problema, tipo, observacoes, usuario_nome
         FROM manutencoes
         WHERE status = 'pendente'
           AND (local = ? OR local LIKE CONCAT(?, ' %') OR local LIKE CONCAT('% ', ?) OR local LIKE ?)
-        ORDER BY data DESC
+        ORDER BY data DESC, id DESC
     ");
     $stmtManutPend->execute([$quarto_id, $quarto_id, $quarto_id, $qLike]);
     $manutPend = $stmtManutPend->fetchAll(PDO::FETCH_ASSOC);
 
     $debug_merge_pend = [];
+    $pendente_atualizacao_aplicada = [];
     foreach ($manutPend as $m) {
         $parsed = gm_parse_problema($m['problema']);
         $norm_item = gm_norm_str($parsed['categoria']);
@@ -358,22 +403,16 @@ try {
             continue;
         }
 
-        $tsPend = strtotime($m['data'] ?? '');
         foreach ($candidates as $idx) {
-            // se houver finalizada aplicada com data >= pendente -> não marcar Ruim
-            $final_ts = $final_applied_ts[$idx] ?? null;
-            if ($final_ts && $final_ts >= $tsPend) {
-                $debug_entry['aplicados'][] = [
-                    'idx' => $idx,
-                    'item' => $resultados[$idx]['item_type'].'|'.$resultados[$idx]['subitem'],
-                    'reason' => 'finalizada_mais_recente_existente'
-                ];
-                continue;
-            }
-
-            // marcar como Ruim (não muda data)
+            // Ruim enquanto a manutenção estiver pendente.
             $old_status = $resultados[$idx]['status'] ?? null;
-            $resultados[$idx]['status'] = 'Ruim';
+            $resultados[$idx]['status'] = 'ruim';
+            if (!isset($pendente_atualizacao_aplicada[$idx])) {
+                $pendente_atualizacao_aplicada[$idx] = true;
+                $tsPendencia = strtotime($m['data'] ?? '');
+                $resultados[$idx]['ultima_atualizacao_data'] = $tsPendencia ? date('d/m/Y', $tsPendencia) : ($resultados[$idx]['ultima_atualizacao_data'] ?? 'N/A');
+                $resultados[$idx]['ultima_atualizacao_usuario'] = $m['usuario_nome'] ?: ($resultados[$idx]['ultima_atualizacao_usuario'] ?? 'N/A');
+            }
 
             // opcional: se observações pendentes existir, atualiza
             if (!empty($m['observacoes'])) {

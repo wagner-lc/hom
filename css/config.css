@@ -700,3 +700,91 @@ body {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* GatMan 2.0 — painel de configurações */
+.pagina-config #configuracoes { width: min(100% - 2rem, 1500px); margin: 0 auto; }
+.pagina-config #configuracoes > .cabecalho-pagina { margin-bottom: 1.25rem; }
+.pagina-config .config-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+    align-items: stretch;
+    gap: 1rem;
+    width: 100%;
+    max-width: 1500px;
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0 auto;
+    background: transparent;
+    box-shadow: none;
+}
+.pagina-config .config-box > .config-card {
+    display: flex;
+    height: 280px;
+    min-width: 0;
+    box-sizing: border-box;
+    flex-direction: column;
+    padding: 1.2rem;
+    color: var(--gm-text);
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius);
+    box-shadow: var(--gm-shadow);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.pagina-config .config-box > .config-card:hover { border-color: var(--gm-green); box-shadow: var(--gm-shadow-hover); }
+.config-card-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.config-card-icone { display: grid; flex: 0 0 48px; width: 48px; height: 48px; place-items: center; color: var(--gm-green); background: var(--gm-green-soft); border-radius: 14px; font-size: 1.25rem; }
+.config-card-link { display: grid; width: 34px; height: 34px; place-items: center; color: var(--gm-text-muted); background: var(--gm-surface-raised); border-radius: 50%; text-decoration: none; transition: color .2s ease, background .2s ease, transform .2s ease; }
+.config-card-link:hover { color: #fff; background: var(--gm-green); transform: translate(2px, -2px); }
+.config-card-link-estatico { cursor: default; }
+.config-card h3 { margin: 0 0 .45rem; color: var(--gm-text); font-size: 1.08rem; }
+.config-card > p { margin: 0; color: var(--gm-text-muted); font-size: .86rem; line-height: 1.5; }
+.config-card-rodape { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; box-sizing: border-box; padding-top: .8rem; margin-top: auto; color: var(--gm-green); border-top: 1px solid var(--gm-border); font-size: .82rem; font-weight: 700; text-decoration: none; }
+.config-card-rodape i { transition: transform .2s ease; }
+.config-card-rodape:hover i { transform: translateX(4px); }
+.config-card-rodape-estatico { color: var(--gm-text-muted); cursor: default; }
+.config-card-uso .uso-item { margin: .15rem 0 .55rem; }
+.config-card-uso .uso-item p { margin: 0 0 .25rem; color: var(--gm-text); font-size: .78rem; }
+.config-card-uso .uso-item small { color: var(--gm-text-muted); font-size: .7rem; }
+.config-card-uso .barra-container { height: 7px; overflow: hidden; background: var(--gm-surface-hover); border-radius: 999px; }
+.config-card-uso .barra { height: 100%; background: var(--gm-green); }
+.config-card-sair .config-card-icone { color: var(--gm-danger); background: color-mix(in srgb, var(--gm-danger) 12%, transparent); }
+.config-card-sair .config-card-rodape { color: var(--gm-danger); }
+.pagina-config .config-paleta,
+.pagina-config .config-relatorios,
+.pagina-config .diario-bordo,
+.pagina-config .info-uso,
+.pagina-config .admin-area {
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 1.2rem;
+    color: var(--gm-text);
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius);
+    box-shadow: var(--gm-shadow);
+}
+.pagina-config .config-paleta { grid-column: 1 / -1; }
+.pagina-config .config-box h3,
+.pagina-config .config-paleta h3,
+.pagina-config .info-uso h3 { margin: 0 0 .85rem; color: var(--gm-text); font-size: 1.05rem; opacity: 1; }
+.pagina-config .config-coluna { gap: .7rem; }
+.pagina-config .config-coluna small,
+.pagina-config .config-paleta small { color: var(--gm-text-muted); line-height: 1.5; }
+.pagina-config .info-uso p { color: var(--gm-text); }
+.pagina-config .info-uso .barra-container { background: var(--gm-surface-hover); }
+.pagina-config .info-uso .barra { background: var(--gm-green); }
+.pagina-config .config-relatorios { display: flex; align-items: flex-start; gap: 1rem; }
+.config-relatorios-icone { display: grid; flex: 0 0 46px; width: 46px; height: 46px; place-items: center; color: var(--gm-green); background: var(--gm-green-soft); border-radius: 13px; font-size: 1.2rem; }
+.config-relatorios-texto { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: .65rem; }
+.config-relatorios-texto h3 { margin: .1rem 0 0; color: var(--gm-text); font-size: 1.05rem; }
+.config-relatorios-texto p { margin: 0; color: var(--gm-text-muted); line-height: 1.5; }
+.pagina-config .btn-admin { display: inline-flex; align-items: center; gap: .5rem; padding: .65rem .85rem; color: #fff; background: var(--gm-green); border: 1px solid var(--gm-green); border-radius: var(--gm-radius-sm); font-weight: 700; text-decoration: none; }
+.pagina-config .btn-admin:hover { background: var(--gm-green-hover); border-color: var(--gm-green-hover); }
+.pagina-config .logout-link { display: inline-flex; margin: 0; color: var(--gm-danger); background: color-mix(in srgb, var(--gm-danger) 10%, var(--gm-surface)); border: 1px solid color-mix(in srgb, var(--gm-danger) 28%, var(--gm-border)); }
+.pagina-config .logout-link:hover { background: color-mix(in srgb, var(--gm-danger) 18%, var(--gm-surface)); }
+@media (max-width: 600px) {
+    .pagina-config #configuracoes { width: min(100% - 1rem, 1500px); }
+    .pagina-config .config-paleta { grid-column: auto; }
+    .pagina-config .config-box > .config-card { height: 280px; }
+}

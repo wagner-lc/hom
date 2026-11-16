@@ -1,34 +1,6 @@
 <?php
 require_once "php/verifica_login.php"; 
 //require_once "php/verifica_admin.php";
-session_start();
-$nivel = $_SESSION['nivel_acesso'] ?? '';
-$nome = $_SESSION['usuario_nome'] ?? '';
-
-
-// Conecta ao banco de dados
-require_once "php/conexao.php";
-
-// Buscar preferências do usuário
-$user_id = $_SESSION['usuario_id'] ?? null;
-
-if ($user_id) {
-    $stmt = $pdo->prepare("SELECT language, theme FROM user_preferences WHERE user_id = ?");
-    $stmt->execute([$user_id]);
-    $userPref = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    // Criar registro se não existir
-    if (!$userPref) {
-        $stmt = $pdo->prepare("INSERT INTO user_preferences (user_id, language, theme, updated_at) VALUES (?, 'pt', 'light', NOW())");
-        $stmt->execute([$user_id]);
-        $userPref = ["language" => "pt", "theme" => "light"];
-    }
-}
-?>
-<?php
-require_once "php/verifica_login.php"; 
-//require_once "php/verifica_admin.php";
-session_start();
 $nivel = $_SESSION['nivel_acesso'] ?? '';
 $nome = $_SESSION['usuario_nome'] ?? '';
 
@@ -71,7 +43,7 @@ if ($user_id) {
 
 	<title>GatMan - Quartos</title>
 </head>
-<body data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
+<body class="pagina-quartos-page" data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
       data-theme="<?php echo $userPref['theme'] ?? 'light'; ?>">
     <header>
         <div id="infoLinha">
@@ -99,9 +71,6 @@ if ($user_id) {
                 <button title= "Status de todos os quartos" onclick="mostrarSecao('listaStatus')"> <i class="fa-solid fa-list-check"></i> Lista</button>
                 <?php if ($nivel === 'admin'): ?>
                 <button title= "Edição de status" onclick="mostrarSecao('formStatus')">✏️ Edição</button>
-                <?php endif; ?> 
-                <?php if ($nome === "Wagner Cardoso"): ?> 
-                <button onclick="mostrarSecao('formEdicao')">🔐 Edição</button>
                 <?php endif; ?> 
             </div>
             <div class="seletor" id="seletor">
@@ -2255,7 +2224,7 @@ if ($user_id) {
                                             <label for="obsRaloChuveiroCasaBanho">Observações:</label>
                                             <textarea id="obsRaloChuveiroCasaBanho" name="observacoes"></textarea>
 
-                                            <button type="button" onclick="salvarItem('formRaloChuveiroCasaBanho', 'casa_banho', 'piso', 'ralo-chuveiro')">Salvar</button>
+                                            <button type="button" onclick="salvarItem('formRaloChuveiroCasaBanho', 'casa_banho', 'piso', 'ralo_chuveiro')">Salvar</button>
                                         </fieldset>
                                     </form>
                                 	<form id="formTampaOdorCasaBanho" enctype="multipart/form-data">
@@ -2396,44 +2365,15 @@ if ($user_id) {
     
     <script>
         const nivelAcesso = "<?php echo $_SESSION['nivel_acesso'] ?? ''; ?>";
+        window.gatmanNivelAcesso = nivelAcesso;
+        window.gatmanPodeEditarQuarto = nivelAcesso === 'admin' || <?php echo json_encode($nome === 'Wagner Cardoso'); ?>;
         const nomeUsuario = "<?php echo htmlspecialchars($_SESSION['usuario_nome'] ?? '', ENT_QUOTES); ?>";
     </script>
-	
-	<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <script src="js/common.js"></script>	
     <script src="js/config.js"></script>
     <script src="js/quartos.js"></script>
-    <script src="js/common.js"></script>
     <div id="mensagemStatus" class="toast"></div>
 	<div id="gatman-toast-container"><!-- Popup de Novidades GatMan -->
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            ativarLightbox();
-        });
-    </script>
-    
-    <div id="lightboxOverlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.9); justify-content:center; align-items:center; z-index:9999; flex-direction:column;">
-        
-        <button id="lightboxClose" style="position:absolute; top:15px; right:20px; font-size:2rem; background:none; color:white; border:none; cursor:pointer;">
-            &times;
-        </button>
-
-        <button id="lightboxPrev" style="position:absolute; left:20px; font-size:2rem; background:none; color:white; border:none; cursor:pointer;">
-            <i class="fas fa-chevron-left"></i>
-        </button>
-
-        <img id="lightboxImage" src="" style="max-width:90%; max-height:80%; margin-bottom:10px;">
-
-        <button id="lightboxNext" style="position:absolute; right:20px; font-size:2rem; background:none; color:white; border:none; cursor:pointer;">
-            <i class="fas fa-chevron-right"></i>
-        </button>
-
-        <!-- Contador -->
-        <div id="lightboxCounter" style="color:white; margin-bottom:8px; font-size:1rem;"></div>
-
-        <!-- Miniaturas -->
-        <div id="lightboxThumbs" style="display:flex; gap:10px; overflow-x:auto; max-width:90%; padding:10px; justify-content:center;"></div>
-    </div>
-
-
 </body>
 </html>

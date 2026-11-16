@@ -86,7 +86,7 @@ document.getElementById('salvarInspecaoBtn').addEventListener('click', async fun
         return;
     }
 
-    // 3) Monta diffs (ignora itens cujo atual é "Novo")
+    // 3) Monta diffs para todos os subitens cujo status realmente mudou.
 const alteracoes = [];
 itens.forEach(novo => {
     const existente = atuais.find(it =>
@@ -98,7 +98,7 @@ itens.forEach(novo => {
     // Só cria entrada se realmente houve mudança de status
     const statusAtual = normalizarStatusInspecao(existente?.status);
     const statusNovo = normalizarStatusInspecao(novo.status);
-    if (existente && statusAtual !== 'novo' && statusAtual !== statusNovo) {
+    if (existente && statusAtual !== statusNovo) {
         alteracoes.push({
             key: `${novo.local}-${novo.item_type}${novo.subitem ? '-' + novo.subitem : ''}`,
             label: rotuloAmigavelItemInspecao(novo),
