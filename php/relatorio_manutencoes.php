@@ -62,20 +62,20 @@ try {
             'registros' => $registros,
             'rotulo_total' => 'registros de manutenção',
             'prefixo_categorias' => 'Quanto ao status, constam ',
-            'encerramento' => 'O conjunto documenta os status e as informações associados às manutenções registradas no período.',
+            'encerramento' => 'A tabela abaixo apresenta os status e os demais detalhes registrados para cada manutenção.',
             'categorias' => [
                 ['quantidade' => $pendentes, 'texto' => 'manutenções pendentes'],
                 ['quantidade' => $finalizadas, 'texto' => 'manutenções finalizadas'],
             ],
             'campos' => [
                 'local' => 'local',
-                'rotulo_local' => 'local',
                 'assunto' => 'problema',
-                'rotulo_assunto' => 'problema',
+                'rotulo_assunto_plural' => 'problemas',
                 'observacao' => 'observacoes',
                 'anexo' => 'imagem',
+                'prioridade' => 'prioridade',
                 'responsaveis' => [
-                    ['campo' => 'usuario_nome', 'rotulo' => 'Usuário com mais registros'],
+                    ['campo' => 'usuario_nome', 'rotulo' => 'Usuários'],
                 ],
             ],
         ]);

@@ -9,6 +9,20 @@ function dataBRRelatorio(valor) {
     return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : '—';
 }
 
+function rotuloLegivelRelatorio(valor) {
+    const texto = String(valor ?? '').trim();
+    if (!texto) return '—';
+    if (!texto.includes('_')) return texto;
+    return texto.replace(/_/g, ' ').replace(/\s+/g, ' ').trim()
+        .replace(/\b\p{L}/gu, letra => letra.toLocaleUpperCase('pt-BR'));
+}
+
+function rotuloMaquinaLegivelRelatorio(valor) {
+    const texto = String(valor ?? '').replace(/_/g, ' ').replace(/([a-záéíóú])([0-9])/giu, '$1 $2').replace(/\s+/g, ' ').trim();
+    const titulo = texto.replace(/\b\p{L}/gu, letra => letra.toLocaleUpperCase('pt-BR'));
+    return titulo.replace(/\bFrigorifico\b/g, 'Frigorífico').replace(/\bMaquina\b/g, 'Máquina').replace(/\bVestiario\b/g, 'Vestiário');
+}
+
 function tipoLegivelRelatorio(valor) {
     const texto = String(valor ?? '').trim();
     if (!texto) return '—';
@@ -20,7 +34,12 @@ function tipoLegivelRelatorio(valor) {
 function formatarValorColunaRelatorio(registo, coluna, formato) {
     const valorOriginal = registo[coluna.campo];
     if (valorOriginal === null || valorOriginal === undefined || valorOriginal === '') return '—';
-    if (coluna.formato === 'data') return dataBRRelatorio(valorOriginal);
+    if (coluna.formato === 'data') {
+        const partes = String(valorOriginal).slice(0, 10).split('-');
+        return partes.length === 3
+            ? `<span class="relatorio-data-quebravel">${escaparRelatorio(partes[2] + '/' + partes[1] + '/')}<wbr>${escaparRelatorio(partes[0])}</span>`
+            : '—';
+    }
     if (coluna.formato === 'imagem') {
         const caminho = escaparRelatorio(valorOriginal);
         return formato === 'detalhado'
@@ -29,8 +48,19 @@ function formatarValorColunaRelatorio(registo, coluna, formato) {
     }
     const valor = String(valorOriginal);
     const normalizado = valor.trim().toLocaleLowerCase('pt-BR');
-    const equivalencias = { gat1: 'Gat 1', gat2: 'Gat 2', fogo: 'Fogo', avaria: 'Avaria', dnd: 'DND', novo: 'Novo', bom: 'Bom', ruim: 'Ruim', atencao: 'Atenção', inspecao: 'Inspeção', manutencao: 'Manutenção' };
-    return escaparRelatorio(equivalencias[normalizado] || valor);
+    const equivalencias = { gat1: 'Gat 1', gat2: 'Gat 2', fogo: 'Fogo', avaria: 'Avaria', dnd: 'DND', novo: 'Novo', bom: 'Bom', ruim: 'Ruim', atencao: 'Atenção', inspecao: 'Inspeção', manutencao: 'Manutenção', vestiario_feminino: 'Vestiário Feminino', vestiario_masculino: 'Vestiário Masculino', frigorifico: 'Frigorífico', frigorifico2: 'Frigorífico 2', maquina_de_lavar: 'Máquina de Lavar' };
+    const valorLegivel = equivalencias[normalizado]
+        || (coluna.campo === 'maquina' ? rotuloMaquinaLegivelRelatorio(valor) : rotuloLegivelRelatorio(valor));
+    return escaparRelatorio(valorLegivel);
+}
+
+function classeColunaRelatorio(coluna) {
+    const campo = typeof coluna === 'string' ? coluna : coluna.campo;
+    const rotulo = typeof coluna === 'string' ? coluna : coluna.rotulo;
+    const classes = [];
+    if (campo === 'data' || String(rotulo).toLocaleLowerCase('pt-BR') === 'data') classes.push('relatorio-coluna-data');
+    if (['usuario', 'usuario_nome', 'feito_por'].includes(campo) || String(rotulo).toLocaleLowerCase('pt-BR').includes('usuário') || String(rotulo).toLocaleLowerCase('pt-BR') === 'feito por') classes.push('relatorio-coluna-usuario');
+    return classes.join(' ');
 }
 
 function renderizarRelatorio(relatorio) {
@@ -67,11 +97,11 @@ function renderizarRelatorio(relatorio) {
         colunas = relatorio.colunas;
         linhas = relatorio.dados.map(item => `<tr>${colunas.map(coluna => {
             const valor = formatarValorColunaRelatorio(item, coluna, relatorio.formato);
-            return `<td${coluna.formato === 'imagem' ? ' class="relatorio-celula-foto"' : ''}>${valor}</td>`;
+            return `<td class="${[coluna.formato === 'imagem' ? 'relatorio-celula-foto' : '', classeColunaRelatorio(coluna)].filter(Boolean).join(' ')}">${valor}</td>`;
         }).join('')}</tr>`).join('');
     } else if (manutencoes) {
         colunas = relatorio.colunas;
-        const montarLinha = registo => `<tr>${colunas.map(coluna => `<td${coluna.formato === 'imagem' ? ' class="relatorio-celula-foto"' : ''}>${formatarValorColunaRelatorio(registo, coluna, relatorio.formato)}</td>`).join('')}</tr>`;
+        const montarLinha = registo => `<tr>${colunas.map(coluna => `<td class="${[coluna.formato === 'imagem' ? 'relatorio-celula-foto' : '', classeColunaRelatorio(coluna)].filter(Boolean).join(' ')}">${formatarValorColunaRelatorio(registo, coluna, relatorio.formato)}</td>`).join('')}</tr>`;
         const pendentes = relatorio.dados.filter(item => String(item.status || '').trim().toLocaleLowerCase('pt-BR') === 'pendente');
         const finalizadas = relatorio.dados.filter(item => String(item.status || '').trim().toLocaleLowerCase('pt-BR') === 'finalizada');
         const outros = relatorio.dados.filter(item => !['pendente', 'finalizada'].includes(String(item.status || '').trim().toLocaleLowerCase('pt-BR')));
@@ -83,9 +113,9 @@ function renderizarRelatorio(relatorio) {
         ].join('');
     } else {
         colunas = relatorio.colunas;
-        linhas = relatorio.dados.map(registo => `<tr>${colunas.map(coluna => `<td${coluna.formato === 'imagem' ? ' class="relatorio-celula-foto"' : ''}>${formatarValorColunaRelatorio(registo, coluna, relatorio.formato)}</td>`).join('')}</tr>`).join('');
+        linhas = relatorio.dados.map(registo => `<tr>${colunas.map(coluna => `<td class="${[coluna.formato === 'imagem' ? 'relatorio-celula-foto' : '', classeColunaRelatorio(coluna)].filter(Boolean).join(' ')}">${formatarValorColunaRelatorio(registo, coluna, relatorio.formato)}</td>`).join('')}</tr>`).join('');
     }
-    document.getElementById('cabecalhoTabelaRelatorio').innerHTML = `<tr>${colunas.map(coluna => `<th>${escaparRelatorio(typeof coluna === 'string' ? coluna : coluna.rotulo)}</th>`).join('')}</tr>`;
+    document.getElementById('cabecalhoTabelaRelatorio').innerHTML = `<tr>${colunas.map(coluna => `<th class="${classeColunaRelatorio(coluna)}">${escaparRelatorio(typeof coluna === 'string' ? coluna : coluna.rotulo)}</th>`).join('')}</tr>`;
     document.getElementById('linhasRelatorio').innerHTML = linhas;
     document.getElementById('narrativaRelatorio').hidden = relatorio.formato !== 'detalhado' || semRegistos;
     document.getElementById('relatorioTabelaWrap').hidden = semRegistos;
@@ -174,8 +204,29 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('imprimirRelatorio').addEventListener('click', () => window.print());
     document.getElementById('exportarRelatorio').addEventListener('click', exportarRelatorioExcel);
     const seletorModulo = document.getElementById('moduloRelatorio');
+    const seletorGrupo = document.getElementById('grupoRelatorio');
     const opcaoTarefas = document.getElementById('opcaoIgnorarTarefas');
+    const filtroMaquina = document.getElementById('filtroMaquinaRelatorio');
     const atualizarOpcaoTarefas = () => { opcaoTarefas.hidden = seletorModulo.value !== 'manutencoes'; };
+    const atualizarFiltroMaquina = () => { filtroMaquina.hidden = seletorModulo.value !== 'maquinas'; };
+    const atualizarModulosDoGrupo = () => {
+        const grupo = seletorGrupo.value;
+        const opcoes = [...seletorModulo.options];
+        let opcaoValida = null;
+        opcoes.forEach(opcao => {
+            const disponivel = opcao.dataset.grupo === grupo;
+            opcao.hidden = !disponivel;
+            opcao.disabled = !disponivel;
+            if (disponivel && !opcaoValida) opcaoValida = opcao;
+        });
+        if (!opcoes.some(opcao => opcao.value === seletorModulo.value && !opcao.disabled) && opcaoValida) {
+            seletorModulo.value = opcaoValida.value;
+        }
+        atualizarOpcaoTarefas();
+        atualizarFiltroMaquina();
+    };
+    seletorGrupo.addEventListener('change', atualizarModulosDoGrupo);
     seletorModulo.addEventListener('change', atualizarOpcaoTarefas);
-    atualizarOpcaoTarefas();
+    seletorModulo.addEventListener('change', atualizarFiltroMaquina);
+    atualizarModulosDoGrupo();
 });

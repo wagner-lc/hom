@@ -1,9 +1,28 @@
 <?php
 require_once 'php/verifica_login.php';
+require_once 'php/conexao.php';
 $nivel = $_SESSION['nivel_acesso'] ?? '';
 $nome = $_SESSION['usuario_nome'] ?? '';
 $hoje = date('Y-m-d');
 $inicioMes = date('Y-m-01');
+$maquinasDisponiveis = [];
+try {
+    $consultaMaquinas = $pdo->query("SELECT DISTINCT maquina FROM maquinas WHERE TRIM(COALESCE(maquina, '')) <> '' ORDER BY maquina");
+    $maquinasDisponiveis = $consultaMaquinas->fetchAll(PDO::FETCH_COLUMN);
+} catch (Throwable $erro) {
+    error_log('GatMan: não foi possível carregar as máquinas para os relatórios: ' . $erro->getMessage());
+}
+
+function rotuloMaquinaRelatorio(string $valor): string
+{
+    $mapa = ['vestiario_feminino' => 'Vestiário Feminino', 'vestiario_masculino' => 'Vestiário Masculino', 'frigorifico' => 'Frigorífico', 'maquina_de_lavar' => 'Máquina de Lavar'];
+    $chave = strtolower(trim($valor));
+    if (isset($mapa[$chave])) return $mapa[$chave];
+    $valor = str_replace('_', ' ', trim($valor));
+    $valor = preg_replace('/\s+/u', ' ', $valor) ?? $valor;
+    $rotulo = function_exists('mb_convert_case') ? mb_convert_case($valor, MB_CASE_TITLE, 'UTF-8') : ucwords(strtolower($valor));
+    return str_replace(['Frigorifico', 'Maquina', 'Vestiario'], ['Frigorífico', 'Máquina', 'Vestiário'], $rotulo);
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -37,20 +56,18 @@ $inicioMes = date('Y-m-01');
                 <form id="formRelatorio" class="relatorio-filtros">
                     <div class="relatorio-filtros-titulo"><span class="relatorio-icone"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></span><div><strong>Relatório de apontamentos</strong><small>Escolha o módulo, o período e o formato.</small></div></div>
                     <div class="relatorio-campos">
-                        <label>Módulo<select name="modulo" id="moduloRelatorio" required>
-                            <optgroup label="Registros gerais">
-                                <option value="legionella">Prevenção a Legionella</option><option value="gas">Leitura de gás</option>
-                                <option value="filtros_inspecao">Inspeção de filtros HVAC</option><option value="filtros_manutencao">Manutenções HVAC</option>
-                                <option value="elevadores" selected>Elevadores</option><option value="pragas">Controle de pragas</option><option value="maquinas">Inspeção de máquinas</option><option value="manutencoes">Manutenções</option>
-                            </optgroup>
-                            <optgroup label="Segurança">
-                                <option value="seguranca_legacy">Inventário de segurança</option><option value="seguranca_sensores">Inspeção de sensores</option><option value="seguranca_alarmes">Central de incêndio</option><option value="seguranca_manutencoes">Manutenções da Central</option>
-                                <option value="extintores_inspecao">Inspeção de extintores</option><option value="extintores_manutencao">Manutenções de extintores</option><option value="protecao_inspecao">Inspeções de proteção e emergência</option><option value="protecao_manutencao">Manutenções de proteção e emergência</option>
-                            </optgroup>
+                        <label>Área<select id="grupoRelatorio" required><option value="geral">Registros gerais</option><option value="seguranca">Segurança</option></select></label>
+                        <label>Tipo de relatório<select name="modulo" id="moduloRelatorio" required>
+                            <option value="legionella" data-grupo="geral">Prevenção a Legionella</option><option value="gas" data-grupo="geral">Leitura de gás</option>
+                            <option value="filtros_inspecao" data-grupo="geral">Inspeção de filtros HVAC</option><option value="filtros_manutencao" data-grupo="geral">Manutenções HVAC</option>
+                            <option value="elevadores" data-grupo="geral" selected>Elevadores</option><option value="pragas" data-grupo="geral">Controle de pragas</option><option value="maquinas" data-grupo="geral">Inspeção de máquinas</option><option value="manutencoes" data-grupo="geral">Manutenções</option>
+                            <option value="seguranca_legacy" data-grupo="seguranca">Inventário de segurança</option><option value="seguranca_sensores" data-grupo="seguranca">Inspeção de sensores</option><option value="seguranca_alarmes" data-grupo="seguranca">Central de incêndio</option><option value="seguranca_manutencoes" data-grupo="seguranca">Manutenções da Central</option>
+                            <option value="extintores_inspecao" data-grupo="seguranca">Inspeção de extintores</option><option value="extintores_manutencao" data-grupo="seguranca">Manutenções de extintores</option><option value="protecao_inspecao" data-grupo="seguranca">Inspeções de proteção e emergência</option><option value="protecao_manutencao" data-grupo="seguranca">Manutenções de proteção e emergência</option>
                         </select></label>
                         <label>Data inicial<input type="date" name="data_inicio" value="<?= htmlspecialchars($inicioMes, ENT_QUOTES, 'UTF-8') ?>" required></label>
                         <label>Data final<input type="date" name="data_fim" value="<?= htmlspecialchars($hoje, ENT_QUOTES, 'UTF-8') ?>" required></label>
                         <label>Formato<select name="formato" required><option value="simples">Simples</option><option value="detalhado">Detalhado</option></select></label>
+                        <label id="filtroMaquinaRelatorio" hidden>Máquina<select name="maquina"><option value="">Todas as máquinas</option><?php foreach ($maquinasDisponiveis as $maquina): ?><option value="<?= htmlspecialchars((string) $maquina, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(rotuloMaquinaRelatorio((string) $maquina), ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></label>
                     </div>
                     <label id="opcaoIgnorarTarefas" class="relatorio-opcao" hidden><input type="checkbox" name="ignorar_tarefas" value="1" checked> Ignorar Tarefas de manutenção</label>
                     <div class="relatorio-form-acoes"><button type="submit" id="gerarRelatorio" class="btn-novo"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i> Gerar relatório</button><span id="estadoGeracaoRelatorio" role="status"></span></div>

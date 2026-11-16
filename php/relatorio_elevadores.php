@@ -50,21 +50,20 @@ try {
             'registros' => $registros,
             'rotulo_total' => 'registros de manutenção nos elevadores',
             'prefixo_categorias' => 'Quanto ao tipo, constam ',
-            'encerramento' => 'O conjunto apresenta os tipos, locais e informações associados aos registros do período.',
+            'encerramento' => 'A tabela abaixo apresenta os detalhes registrados para cada intervenção.',
             'categorias' => [
                 ['quantidade' => $preventivas, 'texto' => 'intervenções preventivas'],
                 ['quantidade' => $corretivas, 'texto' => 'intervenções corretivas'],
             ],
             'campos' => [
                 'local' => 'local',
-                'rotulo_local' => 'local',
                 'assunto' => 'motivo',
-                'rotulo_assunto' => 'motivo',
+                'rotulo_assunto_plural' => 'motivos',
                 'observacao' => 'obs',
                 'anexo' => 'imagem',
                 'responsaveis' => [
-                    ['campo' => 'tecnico', 'rotulo' => 'Técnico com mais registros'],
-                    ['campo' => 'usuario', 'rotulo' => 'Usuário com mais registros'],
+                    ['campo' => 'tecnico', 'rotulo' => 'Técnicos/empresas'],
+                    ['campo' => 'usuario', 'rotulo' => 'Usuários'],
                 ],
             ],
         ]);

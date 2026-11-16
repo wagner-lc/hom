@@ -1,116 +1,120 @@
 <?php
 
-/**
- * Gera uma narrativa factual a partir dos registros já consultados pelo módulo.
- * Não consulta o banco e retorna texto estruturado para renderização segura no cliente.
- */
+/** Monta uma síntese narrativa com os registros já consultados pelo módulo. */
 function gerarNarrativaRelatorio(array $configuracao): array
 {
     $registros = is_array($configuracao['registros'] ?? null) ? $configuracao['registros'] : [];
     if (!$registros) return [];
 
-    $modulo = trim((string) ($configuracao['modulo'] ?? ''));
     $periodo = textoPeriodoNarrativa((string) ($configuracao['inicio'] ?? ''), (string) ($configuracao['fim'] ?? ''));
     $total = count($registros);
-    $rotuloTotal = trim((string) ($configuracao['rotulo_total'] ?? ('registros de ' . $modulo)));
-    $paragrafos = [];
-
-    $paragrafos[] = $periodo . ', constam ' . $total . ' ' . $rotuloTotal . '.';
+    $rotuloTotal = trim((string) ($configuracao['rotulo_total'] ?? 'registros'));
+    $paragrafos = [$periodo . ', constam ' . formatarNumeroNarrativa($total) . ' ' . $rotuloTotal . '.'];
+    $campos = is_array($configuracao['campos'] ?? null) ? $configuracao['campos'] : [];
 
     $categorias = $configuracao['categorias'] ?? [];
-    if (is_array($categorias) && $categorias) {
-        $partes = [];
-        $totalClassificado = 0;
-        foreach ($categorias as $categoria) {
-            $quantidade = max(0, (int) ($categoria['quantidade'] ?? 0));
-            if ($quantidade === 0) continue;
-            $partes[] = $quantidade . ' ' . (string) ($categoria['texto'] ?? '');
-            $totalClassificado += $quantidade;
-        }
-        if ($partes) {
-            $prefixo = isset($configuracao['prefixo_categorias'])
-                ? (string) $configuracao['prefixo_categorias']
-                : ($totalClassificado === $total
-                    ? 'A classificação ficou distribuída entre '
-                    : 'Entre os registros classificados, constam ');
-            $paragrafos[] = $prefixo . unirNarrativa($partes) . '.';
+    $partesCategoria = [];
+    $totalCategorias = 0;
+    foreach (is_array($categorias) ? $categorias : [] as $categoria) {
+        $quantidade = max(0, (int) ($categoria['quantidade'] ?? 0));
+        if ($quantidade > 0) {
+            $partesCategoria[] = formatarNumeroNarrativa($quantidade) . ' ' . (string) ($categoria['texto'] ?? '');
+            $totalCategorias += $quantidade;
         }
     }
-
-    $campos = is_array($configuracao['campos'] ?? null) ? $configuracao['campos'] : [];
-    $local = frequenciasNarrativa($registros, (string) ($campos['local'] ?? ''));
-    if ($local) {
-        $paragrafos[] = fraseFrequenciasNarrativa(
-            $local,
-            (string) ($campos['rotulo_local'] ?? 'local'),
-            (string) ($campos['rotulo_local_plural'] ?? 'locais'),
-            'Os registros foram distribuídos pelos locais informados',
-            'O local com mais registros foi'
-        );
-    }
-
-    $assuntoCampo = (string) ($campos['assunto'] ?? '');
-    $assuntos = frequenciasNarrativa($registros, $assuntoCampo);
-    if ($assuntos) {
-        $rotuloAssunto = (string) ($campos['rotulo_assunto'] ?? 'assunto');
-        $principais = array_slice($assuntos, 0, 3);
-        if (count($principais) === 1) {
-            $paragrafos[] = ucfirst($rotuloAssunto) . ' informado: “' . $principais[0]['valor'] . '”.';
-        } elseif ($principais[0]['quantidade'] === 1) {
-            $itens = array_map(static fn(array $item): string => '“' . $item['valor'] . '”', $principais);
-            $paragrafos[] = ucfirst($rotuloAssunto) . 's informados: ' . unirNarrativa($itens) . '.';
-        } else {
+    if ($partesCategoria) {
+        $prefixo = (string) ($configuracao['prefixo_categorias'] ?? '');
+        if ($prefixo === '') $prefixo = 'Quanto à classificação, constam ';
+        $paragrafos[] = $prefixo . unirNarrativa($partesCategoria) . '.';
+    } elseif (!empty($campos['categoria'])) {
+        $distribuicao = frequenciasNarrativa($registros, (string) $campos['categoria']);
+        if ($distribuicao) {
             $itens = array_map(static function (array $item): string {
-                return '“' . $item['valor'] . '” (' . $item['quantidade'] . ')';
-            }, $principais);
-            $paragrafos[] = ucfirst($rotuloAssunto) . 's mais recorrentes: ' . unirNarrativa($itens) . '.';
+                return $item['valor'] . ' (' . formatarNumeroNarrativa($item['quantidade']) . ')';
+            }, array_slice($distribuicao, 0, 5));
+            $prefixo = (string) ($campos['prefixo_categoria'] ?? 'Os registros foram classificados como ');
+            $paragrafos[] = $prefixo . unirNarrativa($itens) . '.';
         }
     }
 
-    $complementares = [];
+    foreach (($configuracao['informacoes_adicionais'] ?? []) as $informacao) {
+        $informacao = trim((string) $informacao);
+        if ($informacao !== '') $paragrafos[] = $informacao;
+    }
+    $campoPrioridade = (string) ($campos['prioridade'] ?? '');
+    if ($campoPrioridade !== '') {
+        $prioridades = contarRegistrosComCampoNarrativa($registros, $campoPrioridade, true);
+        if ($prioridades > 0) {
+            $frase = count($partesCategoria) > 0 && $totalCategorias === $total
+                ? 'Dessas, ' . formatarNumeroNarrativa($prioridades) . ' ' . ($prioridades === 1 ? 'está' : 'estão') . ' marcada' . ($prioridades === 1 ? '' : 's') . ' como prioridade.'
+                : 'Há ' . formatarNumeroNarrativa($prioridades) . ' ' . ($prioridades === 1 ? 'manutenção marcada' : 'manutenções marcadas') . ' como prioridade.';
+        } else {
+            $frase = count($partesCategoria) > 0 ? 'Nenhuma está marcada como prioridade.' : 'Nenhuma manutenção está marcada como prioridade.';
+        }
+        if (count($paragrafos) > 1) {
+            $paragrafos[1] = rtrim($paragrafos[1], '.') . ', ' . lcfirst($frase);
+        } else {
+            $paragrafos[] = $frase;
+        }
+    }
+
+    $locais = frequenciasNarrativa($registros, (string) ($campos['local'] ?? ''));
+    if ($locais) {
+        $paragrafos[] = fraseLocaisNarrativa($locais);
+    }
+
+    $campoAssunto = (string) ($campos['assunto'] ?? '');
+    $assuntos = frequenciasNarrativa($registros, $campoAssunto);
+    if ($assuntos) {
+        $rotuloAssunto = (string) ($campos['rotulo_assunto'] ?? 'itens');
+        $rotuloPlural = (string) ($campos['rotulo_assunto_plural'] ?? ($rotuloAssunto . 's'));
+        $itens = array_map(static function (array $item): string {
+            return '“' . $item['valor'] . '” (' . formatarNumeroNarrativa($item['quantidade']) . ')';
+        }, array_slice($assuntos, 0, 3));
+        $paragrafos[] = 'Os ' . $rotuloPlural . ' mais recorrentes foram ' . unirNarrativa($itens) . '.';
+    }
+
+    $contribuicoes = [];
     foreach (($campos['responsaveis'] ?? []) as $responsavel) {
         if (!is_array($responsavel)) continue;
-        $campo = (string) ($responsavel['campo'] ?? '');
-        $frequencias = frequenciasNarrativa($registros, $campo);
+        $frequencias = frequenciasNarrativa($registros, (string) ($responsavel['campo'] ?? ''));
         if (!$frequencias) continue;
-        $maisFrequente = $frequencias[0];
-        if ($maisFrequente['quantidade'] < 2 && $total > 1) continue;
-        $rotuloResponsavel = trim((string) ($responsavel['rotulo'] ?? 'Responsável'));
-        $complementares[] = $rotuloResponsavel . ': ' . $maisFrequente['valor'] . ' (' . $maisFrequente['quantidade'] . ')';
-    }
-
-    $anexoCampo = (string) ($campos['anexo'] ?? '');
-    $textoAnexos = '';
-    if ($anexoCampo !== '') {
-        $comAnexo = count(array_filter($registros, static fn(array $registro): bool => trim((string) ($registro[$anexoCampo] ?? '')) !== ''));
-        if ($comAnexo > 0) {
-            $textoAnexos = $comAnexo === 1 ? 'Há anexo em 1 registro.' : 'Há anexos em ' . $comAnexo . ' registros.';
+        $itens = array_map(static function (array $item): string {
+            return $item['valor'] . ' (' . formatarNumeroNarrativa($item['quantidade']) . ')';
+        }, $frequencias);
+        $rotulo = strtolower(trim((string) ($responsavel['rotulo'] ?? '')));
+        if ($rotulo === 'usuários') {
+            $contribuicoes[] = 'Entre os usuários, ' . unirNarrativa($itens) . '.';
+        } elseif ($rotulo === 'técnicos/empresas') {
+            $contribuicoes[] = 'Técnicos e empresas informados: ' . unirNarrativa($itens) . '.';
+        } else {
+            $contribuicoes[] = (string) ($responsavel['rotulo'] ?? 'Registros') . ': ' . unirNarrativa($itens) . '.';
         }
     }
-
-    if ($complementares) {
-        $paragrafoComplementar = unirNarrativa($complementares) . '.';
-        if ($textoAnexos !== '') $paragrafoComplementar .= ' ' . $textoAnexos;
-        $paragrafos[] = $paragrafoComplementar;
-    } elseif ($textoAnexos !== '') {
-        $paragrafos[] = $textoAnexos;
+    if ($contribuicoes) {
+        $paragrafos[] = implode(' ', $contribuicoes);
     }
 
+    $anexos = 0;
+    $campoAnexo = (string) ($campos['anexo'] ?? '');
+    if ($campoAnexo !== '') {
+        $anexos = contarRegistrosComCampoNarrativa($registros, $campoAnexo);
+    }
+    $observacoes = 0;
     $campoObservacao = (string) ($campos['observacao'] ?? '');
-    $observacoes = frequenciasNarrativa($registros, $campoObservacao);
-    if ($observacoes) {
-        $observacoes = array_slice($observacoes, 0, 2);
-        $textos = array_map(static function (array $item): string {
-            $repeticao = $item['quantidade'] > 1 ? ' (em ' . $item['quantidade'] . ' registros)' : '';
-            return '“' . $item['valor'] . '”' . $repeticao;
-        }, $observacoes);
-        $paragrafos[] = 'Nas observações, os registros mencionam ' . unirNarrativa($textos) . '.';
+    if ($campoObservacao !== '') {
+        $observacoes = contarRegistrosComCampoNarrativa($registros, $campoObservacao);
+    }
+    if ($anexos > 0 && $observacoes > 0) {
+        $paragrafos[] = 'Há anexos em ' . formatarNumeroNarrativa($anexos) . ' registros e observações em ' . formatarNumeroNarrativa($observacoes) . ' registros.';
+    } elseif ($anexos > 0) {
+        $paragrafos[] = 'Há anexos em ' . formatarNumeroNarrativa($anexos) . ' registros.';
+    } elseif ($observacoes > 0) {
+        $paragrafos[] = 'Há observações em ' . formatarNumeroNarrativa($observacoes) . ' registros.';
     }
 
     $encerramento = trim((string) ($configuracao['encerramento'] ?? ''));
-    if ($encerramento !== '' && count($paragrafos) > 1) {
-        $paragrafos[] = $encerramento;
-    }
+    if ($encerramento !== '' && count($paragrafos) > 1) $paragrafos[] = $encerramento;
 
     return [['titulo' => 'Resumo do período', 'linhas' => $paragrafos]];
 }
@@ -137,7 +141,7 @@ function frequenciasNarrativa(array $registros, string $campo): array
         $valor = trim((string) ($registro[$campo] ?? ''));
         if ($valor === '') continue;
         $chave = chaveTextoRelatorio($valor);
-        if (!isset($frequencias[$chave])) $frequencias[$chave] = ['valor' => $valor, 'quantidade' => 0];
+        if (!isset($frequencias[$chave])) $frequencias[$chave] = ['valor' => textoLegivelNarrativa($valor), 'quantidade' => 0];
         $frequencias[$chave]['quantidade']++;
     }
     $resultado = array_values($frequencias);
@@ -145,23 +149,52 @@ function frequenciasNarrativa(array $registros, string $campo): array
     return $resultado;
 }
 
-function fraseFrequenciasNarrativa(array $frequencias, string $rotulo, string $rotuloPlural, string $frasePlural, string $frasePrincipal): string
+function fraseLocaisNarrativa(array $frequencias): string
 {
-    if (count($frequencias) === 1) {
-        $item = $frequencias[0];
-        return 'Todos os registros com ' . $rotulo . ' informado referem-se a ' . $item['valor'] . '.';
-    }
+    $itens = array_map(static function (array $item): string {
+        return $item['valor'] . ' (' . formatarNumeroNarrativa($item['quantidade']) . ')';
+    }, array_slice($frequencias, 0, 3));
+    if (count($itens) === 1) return 'Todos os registros com local identificado estão em ' . $itens[0] . '.';
     $maior = $frequencias[0]['quantidade'];
-    $empatados = array_values(array_filter($frequencias, static fn(array $item): bool => $item['quantidade'] === $maior));
-    if (count($empatados) > 1) {
-        $itens = array_map(static fn(array $item): string => $item['valor'] . ' (' . $item['quantidade'] . ')', array_slice($empatados, 0, 3));
-        return ucfirst($rotuloPlural) . ' com maior número de registros: ' . unirNarrativa($itens) . '.';
-    }
-    if ($frequencias[0]['quantidade'] > 1 || count($frequencias) > 2) {
-        return $frasePrincipal . ' ' . $frequencias[0]['valor'] . ' (' . $frequencias[0]['quantidade'] . '). Também há registros em outros locais informados.';
-    }
-    $itens = array_map(static fn(array $item): string => $item['valor'] . ' (' . $item['quantidade'] . ')', array_slice($frequencias, 0, 3));
-    return $frasePlural . ': ' . unirNarrativa($itens) . '.';
+    $empatados = count(array_filter($frequencias, static fn(array $item): bool => $item['quantidade'] === $maior));
+    if ($empatados > 1) return 'Os locais com mais registros foram ' . unirNarrativa($itens) . '.';
+    $seguintes = array_slice($itens, 1);
+    return 'O local com mais registros foi ' . $itens[0] . ', seguido de ' . unirNarrativa($seguintes) . '.';
+}
+
+function textoLegivelNarrativa(string $valor): string
+{
+    $mapa = [
+        'vestiario' => 'Vestiário', 'frigorifico' => 'Frigorífico', 'frigorifico2' => 'Frigorífico 2',
+        'maquina' => 'Máquina', 'inspecao' => 'Inspeção', 'manutencao' => 'Manutenção',
+        'atencao' => 'Atenção', 'novo' => 'Novo', 'bom' => 'Bom', 'ruim' => 'Ruim',
+        'fogo' => 'Fogo', 'avaria' => 'Avaria', 'dnd' => 'DND', 'gat1' => 'Gat 1', 'gat2' => 'Gat 2',
+    ];
+    $chaveCompleta = strtolower(trim($valor));
+    if (isset($mapa[$chaveCompleta])) return $mapa[$chaveCompleta];
+    if (!str_contains($valor, '_')) return $valor;
+    $palavras = preg_split('/_+/u', trim($valor), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $palavras = array_map(static function (string $palavra) use ($mapa): string {
+        $chave = strtolower($palavra);
+        if (isset($mapa[$chave])) return $mapa[$chave];
+        return function_exists('mb_convert_case') ? mb_convert_case($palavra, MB_CASE_TITLE, 'UTF-8') : ucfirst(strtolower($palavra));
+    }, $palavras);
+    return implode(' ', $palavras);
+}
+
+function contarRegistrosComCampoNarrativa(array $registros, string $campo, bool $booleano = false): int
+{
+    if ($campo === '') return 0;
+    return count(array_filter($registros, static function (array $registro) use ($campo, $booleano): bool {
+        $valor = trim((string) ($registro[$campo] ?? ''));
+        if ($valor === '') return false;
+        return !$booleano || !in_array(strtolower($valor), ['0', 'false', 'nao', 'não', 'null'], true);
+    }));
+}
+
+function formatarNumeroNarrativa(int $quantidade): string
+{
+    return number_format($quantidade, 0, ',', '.');
 }
 
 function unirNarrativa(array $itens): string

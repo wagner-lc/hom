@@ -2,6 +2,7 @@
 require_once __DIR__ . '/verifica_login.php';
 require_once __DIR__ . '/conexao.php';
 require_once __DIR__ . '/relatorios_helpers.php';
+require_once __DIR__ . '/includes/gerador_narrativa.php';
 
 header('Content-Type: application/json; charset=utf-8');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') responderJsonRelatorio(405, ['success' => false, 'erro' => 'Método não permitido.']);
@@ -10,6 +11,7 @@ $inicio = trim((string) ($_POST['data_inicio'] ?? ''));
 $fim = trim((string) ($_POST['data_fim'] ?? ''));
 $formato = trim((string) ($_POST['formato'] ?? ''));
 $modulo = trim((string) ($_POST['modulo'] ?? ''));
+$maquinaSelecionada = trim((string) ($_POST['maquina'] ?? ''));
 validarPeriodoRelatorio($inicio, $fim);
 if (!in_array($formato, ['simples', 'detalhado'], true)) responderJsonRelatorio(422, ['success' => false, 'erro' => 'Selecione um formato válido.']);
 
@@ -33,7 +35,7 @@ $fontes = [
         ['data', 'Data', 'data'], ['tipo', 'Tipo'], ['local', 'Local'], ['motivo', 'Motivo'], ['empresa', 'Empresa'], ['tecnico', 'Técnico'], ['usuario', 'Usuário'], ['obs', 'Observações'], ['imagem', 'Anexos', 'imagem']
     ])],
     'maquinas' => ['titulo' => 'Inspeção de máquinas', 'tabela' => 'maquinas', 'campos' => $colunas([
-        ['data', 'Data', 'data'], ['temperatura', 'Temperatura'], ['status', 'Status'], ['manutencao', 'Manutenção'], ['usuario', 'Usuário'], ['observacoes', 'Observações'], ['imagem', 'Anexos', 'imagem']
+        ['data', 'Data', 'data'], ['maquina', 'Máquina'], ['temperatura', 'Temperatura'], ['status', 'Status'], ['manutencao', 'Manutenção'], ['usuario', 'Usuário'], ['observacoes', 'Observações'], ['imagem', 'Anexos', 'imagem']
     ])],
     'seguranca_sensores' => ['titulo' => 'Inspeção de sensores', 'tabela' => 'inspecao_sensores', 'campos' => $colunas([
         ['data', 'Data', 'data'], ['local', 'Local'], ['status', 'Status'], ['obs', 'Observações'], ['usuario_nome', 'Usuário']
@@ -74,6 +76,10 @@ try {
         $sql .= ' AND tipo_registro = :tipo_registro';
         $parametros[':tipo_registro'] = $fonte['filtro'];
     }
+    if ($modulo === 'maquinas' && $maquinaSelecionada !== '') {
+        $sql .= ' AND maquina = :maquina';
+        $parametros[':maquina'] = $maquinaSelecionada;
+    }
     $sql .= !empty($fonte['datas']) ? ' ORDER BY COALESCE(data_inspecao, data_manutencao) ASC, id ASC' : ' ORDER BY `data` ASC, `id` ASC';
     $consulta = $pdo->prepare($sql);
     $consulta->execute($parametros);
@@ -103,84 +109,103 @@ try {
             foreach (['edificio', 'andar', 'setor', 'item'] as $campoLocal) if (!empty($origem[$campoLocal])) $partesLocal[] = trim((string) $origem[$campoLocal]);
             $local = implode(' · ', array_unique($partesLocal));
         }
+        if ($modulo === 'seguranca_legacy') {
+            $partesLocal = [];
+            foreach (['andar', 'setor', 'item'] as $campoLocal) if (!empty($origem[$campoLocal])) $partesLocal[] = trim((string) $origem[$campoLocal]);
+            if ($partesLocal) $local = implode(' · ', array_unique($partesLocal));
+        }
+        if ($modulo === 'seguranca_alarmes' && !empty($origem['central']) && !empty($origem['local'])) {
+            $local = trim((string) $origem['central']) . ' · ' . trim((string) $origem['local']);
+        }
         $categoria = trim((string) ($origem['tipo'] ?? $origem['status'] ?? $origem['manutencao'] ?? $origem['tipo_registro'] ?? ''));
-        $problema = trim((string) ($origem['problema'] ?? $origem['motivo'] ?? ''));
+        $problema = trim((string) ($origem['problema'] ?? $origem['motivo'] ?? $origem['medida'] ?? ''));
+        if ($problema === '' && in_array($modulo, ['maquinas', 'filtros_manutencao', 'seguranca_manutencoes', 'extintores_manutencao', 'protecao_manutencao'], true)) {
+            $problema = trim((string) ($origem['manutencao'] ?? ''));
+        }
         $obs = trim((string) ($origem['obs'] ?? $origem['observacoes'] ?? $origem['observacao'] ?? ''));
         $usuario = trim((string) ($origem['usuario_nome'] ?? $origem['usuario'] ?? $origem['feito_por'] ?? ''));
         $tecnico = trim((string) ($origem['tecnico'] ?? ''));
-        $paraNarrativa[] = ['local' => $local, 'tipo' => $categoria, 'problema' => $problema, 'observacoes' => $obs, 'usuario' => $usuario, 'tecnico' => $tecnico];
+        $paraNarrativa[] = ['local' => $local, 'tipo' => $categoria, 'problema' => $problema, 'observacoes' => $obs, 'usuario' => $usuario, 'tecnico' => $tecnico, 'anexo' => !empty($registo['imagem']) ? '1' : ''];
+    }
+
+    $tituloRelatorio = $fonte['titulo'];
+    if ($modulo === 'maquinas' && $maquinaSelecionada !== '') {
+        $mapaMaquinas = ['vestiario_feminino' => 'Vestiário Feminino', 'vestiario_masculino' => 'Vestiário Masculino', 'frigorifico' => 'Frigorífico', 'maquina_de_lavar' => 'Máquina de Lavar'];
+        $chaveMaquina = strtolower($maquinaSelecionada);
+        $nomeMaquina = $mapaMaquinas[$chaveMaquina] ?? str_replace('_', ' ', $maquinaSelecionada);
+        if (!isset($mapaMaquinas[$chaveMaquina])) {
+            $nomeMaquina = function_exists('mb_convert_case') ? mb_convert_case($nomeMaquina, MB_CASE_TITLE, 'UTF-8') : ucwords(strtolower($nomeMaquina));
+            $nomeMaquina = str_replace(['Frigorifico', 'Maquina', 'Vestiario'], ['Frigorífico', 'Máquina', 'Vestiário'], $nomeMaquina);
+        }
+        $tituloRelatorio .= ' · ' . $nomeMaquina;
     }
 
     $narrativa = [];
     if ($formato === 'detalhado' && $registos) {
-        $contagemLocal = [];
-        $contagemTipo = [];
-        $contagemProblema = [];
-        $contagemUsuario = [];
-        $contagemTecnico = [];
-        $observacoes = [];
-        foreach ($paraNarrativa as $linha) {
-            if ($linha['local'] !== '') $contagemLocal[$linha['local']] = ($contagemLocal[$linha['local']] ?? 0) + 1;
-            if ($linha['tipo'] !== '') $contagemTipo[$linha['tipo']] = ($contagemTipo[$linha['tipo']] ?? 0) + 1;
-            if ($linha['problema'] !== '') $contagemProblema[$linha['problema']] = ($contagemProblema[$linha['problema']] ?? 0) + 1;
-            if ($linha['usuario'] !== '') $contagemUsuario[$linha['usuario']] = ($contagemUsuario[$linha['usuario']] ?? 0) + 1;
-            if ($linha['tecnico'] !== '') $contagemTecnico[$linha['tecnico']] = ($contagemTecnico[$linha['tecnico']] ?? 0) + 1;
-            if ($linha['observacoes'] !== '') $observacoes[$linha['observacoes']] = ($observacoes[$linha['observacoes']] ?? 0) + 1;
+        $camposNarrativa = [
+            'local' => 'local',
+            'categoria' => 'tipo',
+            'prefixo_categoria' => 'Os registros foram classificados como ',
+            'assunto' => 'problema',
+            'rotulo_assunto_plural' => match ($modulo) {
+                'pragas' => 'motivos',
+                'maquinas' => 'serviços registrados',
+                'seguranca_alarmes' => 'medidas tomadas',
+                'filtros_manutencao', 'seguranca_manutencoes', 'extintores_manutencao', 'protecao_manutencao' => 'serviços registrados',
+                default => 'itens registrados',
+            },
+            'observacao' => 'observacoes',
+            'anexo' => 'anexo',
+            'responsaveis' => [['campo' => 'usuario', 'rotulo' => 'Usuários']],
+        ];
+        $temTecnicos = in_array($modulo, ['filtros_manutencao', 'pragas', 'seguranca_manutencoes', 'extintores_manutencao', 'protecao_manutencao'], true);
+        if ($temTecnicos) $camposNarrativa['responsaveis'][] = ['campo' => 'tecnico', 'rotulo' => 'Técnicos/empresas'];
+        if (in_array($modulo, ['legionella', 'gas', 'extintores_inspecao'], true)) {
+            unset($camposNarrativa['categoria']);
         }
-        arsort($contagemLocal);
-        arsort($contagemTipo);
-        arsort($contagemProblema);
-        arsort($contagemUsuario);
-        arsort($contagemTecnico);
-        arsort($observacoes);
-        $linhasAtividade = ['No período selecionado foram registrados ' . count($registos) . (count($registos) === 1 ? ' registro' : ' registros') . ' em ' . $fonte['titulo'] . '.'];
+        if (in_array($modulo, ['legionella', 'gas', 'extintores_inspecao'], true)) {
+            unset($camposNarrativa['assunto']);
+        }
         if ($modulo === 'gas') {
+            unset($camposNarrativa['local']);
+        }
+
+        $informacoesAdicionais = [];
+        if ($modulo === 'gas') {
+            $leituras = [];
+            $ultimaLeitura = end($originais);
             foreach (['gas_gat1' => 'GAT 1', 'gas_gat2' => 'GAT 2'] as $campo => $rotulo) {
                 $quantidade = count(array_filter($originais, static fn(array $item): bool => isset($item[$campo]) && trim((string) $item[$campo]) !== ''));
-                $linhasAtividade[] = $rotulo . ': ' . $quantidade . ($quantidade === 1 ? ' leitura registrada no período.' : ' leituras registradas no período.');
-            }
-        }
-        $linhasPrincipais = [];
-        foreach (array_slice($contagemLocal, 0, 4, true) as $local => $quantidade) {
-            $linhasPrincipais[] = $local . ': ' . $quantidade . ($quantidade === 1 ? ' registro.' : ' registros.');
-        }
-        foreach (array_slice($contagemTipo, 0, 3, true) as $tipo => $quantidade) {
-            $linhasPrincipais[] = $tipo . ': ' . $quantidade . ($quantidade === 1 ? ' ocorrência.' : ' ocorrências.');
-        }
-        if ($contagemUsuario) {
-            $usuarioMaisAtivo = array_key_first($contagemUsuario);
-            $linhasPrincipais[] = 'Usuário com mais registros: ' . $usuarioMaisAtivo . ' (' . $contagemUsuario[$usuarioMaisAtivo] . ').';
-        }
-        if ($contagemProblema) {
-            $problemaMaisComum = array_key_first($contagemProblema);
-            $linhasPrincipais[] = 'Motivo mais recorrente: ' . $problemaMaisComum . ' (' . $contagemProblema[$problemaMaisComum] . ' registros).';
-        }
-        if ($contagemTecnico) {
-            $tecnicoMaisAtivo = array_key_first($contagemTecnico);
-            $linhasPrincipais[] = 'Técnico com mais registros: ' . $tecnicoMaisAtivo . ' (' . $contagemTecnico[$tecnicoMaisAtivo] . ').';
-        }
-        $temAnexo = count(array_filter($fonte['campos'], static fn(array $coluna): bool => $coluna['formato'] === 'imagem')) > 0;
-        if ($temAnexo) {
-            $anexos = count(array_filter($registos, static fn(array $item): bool => !empty($item['imagem'])));
-            $linhasPrincipais[] = $anexos . ($anexos === 1 ? ' registro com anexo.' : ' registros com anexo.');
-        }
-        if ($modulo === 'gas') {
-            $ultimaLeitura = end($originais);
-            if ($ultimaLeitura) {
-                foreach (['gas_gat1' => 'GAT 1', 'gas_gat2' => 'GAT 2'] as $campo => $rotulo) {
-                    if (isset($ultimaLeitura[$campo]) && trim((string) $ultimaLeitura[$campo]) !== '') $linhasPrincipais[] = $rotulo . ': última leitura registrada de ' . $ultimaLeitura[$campo] . '.';
+                if ($quantidade > 0) $leituras[] = number_format($quantidade, 0, ',', '.') . ' leituras em ' . $rotulo;
+                if ($ultimaLeitura && isset($ultimaLeitura[$campo]) && trim((string) $ultimaLeitura[$campo]) !== '') {
+                    $informacoesAdicionais[] = 'Última leitura registrada em ' . $rotulo . ': ' . trim((string) $ultimaLeitura[$campo]) . '.';
                 }
             }
+            if ($leituras) $informacoesAdicionais[] = 'No período, foram registradas ' . implode(' e ', $leituras) . '.';
         }
-        $linhasPontos = [];
-        foreach (array_slice($observacoes, 0, 3, true) as $texto => $quantidade) {
-            $linhasPontos[] = '“' . $texto . '”' . ($quantidade > 1 ? ' (' . $quantidade . ' registros).' : '.');
+        if ($modulo === 'legionella') {
+            $leiturasPreenchidas = [];
+            foreach (['temp_quente' => 'temperatura da água quente', 'temp_fria' => 'temperatura da água fria', 'cloro' => 'cloro', 'ph' => 'pH'] as $campo => $rotulo) {
+                $quantidade = count(array_filter($originais, static fn(array $item): bool => isset($item[$campo]) && trim((string) $item[$campo]) !== ''));
+                if ($quantidade > 0) $leiturasPreenchidas[] = number_format($quantidade, 0, ',', '.') . ' registros com ' . $rotulo;
+            }
+            if ($leiturasPreenchidas) $informacoesAdicionais[] = 'Os dados incluem ' . implode(', ', $leiturasPreenchidas) . '.';
         }
-        $narrativa = [
-            ['titulo' => 'Atividade no período', 'linhas' => $linhasAtividade],
-            ['titulo' => 'Principais destaques', 'linhas' => $linhasPrincipais ?: ['Os registros não contêm locais ou categorias para agrupar.']],
-            ['titulo' => 'Observações registradas', 'linhas' => $linhasPontos ?: ['Não foram registradas observações neste período.']]
-        ];
+        if ($modulo === 'maquinas') {
+            $temperaturas = count(array_filter($originais, static fn(array $item): bool => isset($item['temperatura']) && trim((string) $item['temperatura']) !== ''));
+            if ($temperaturas > 0) $informacoesAdicionais[] = 'Há temperaturas registradas em ' . number_format($temperaturas, 0, ',', '.') . ' inspeções.';
+        }
+
+        $narrativa = gerarNarrativaRelatorio([
+            'modulo' => $fonte['titulo'],
+            'inicio' => $inicio,
+            'fim' => $fim,
+            'registros' => $paraNarrativa,
+            'rotulo_total' => count($registos) === 1 ? 'registro em ' . $fonte['titulo'] : 'registros em ' . $fonte['titulo'],
+            'informacoes_adicionais' => $informacoesAdicionais,
+            'encerramento' => 'A tabela abaixo apresenta os dados registrados para cada item do período.',
+            'campos' => $camposNarrativa,
+        ]);
     }
 
     $comLocal = count(array_filter($paraNarrativa, static fn(array $item): bool => $item['local'] !== ''));
@@ -188,7 +213,7 @@ try {
     $leiturasGat1 = $modulo === 'gas' ? count(array_filter($originais, static fn(array $item): bool => isset($item['gas_gat1']) && trim((string) $item['gas_gat1']) !== '')) : 0;
     $leiturasGat2 = $modulo === 'gas' ? count(array_filter($originais, static fn(array $item): bool => isset($item['gas_gat2']) && trim((string) $item['gas_gat2']) !== '')) : 0;
     responderJsonRelatorio(200, [
-        'success' => true, 'generico' => true, 'modulo' => $modulo, 'titulo' => $fonte['titulo'], 'formato' => $formato,
+        'success' => true, 'generico' => true, 'modulo' => $modulo, 'titulo' => $tituloRelatorio, 'formato' => $formato,
         'periodo' => ['inicio' => $inicio, 'fim' => $fim], 'colunas' => $fonte['campos'],
         'indicadores' => ['total' => count($registos), 'com_local' => $comLocal, 'com_observacoes' => $comObservacoes, 'gat1' => $leiturasGat1, 'gat2' => $leiturasGat2],
         'narrativa' => $narrativa, 'dados' => $registos
