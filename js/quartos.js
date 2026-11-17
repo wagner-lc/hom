@@ -1655,6 +1655,135 @@
                 container.appendChild(localWrapper);
             }
 
+            // Navegação dos ambientes e grupos: preserva os nós já montados,
+            // incluindo os handlers de edição e da galeria dos subitens.
+            const ambientesRenderizados = Array.from(container.querySelectorAll('.quadro-local[data-local]'));
+            const rotulosStatus = status => formatarStatus(status || 'n/a');
+            const selecionarAmbientes = document.createElement('section');
+            selecionarAmbientes.className = 'quartos-selecao-ambientes';
+            const workspace = document.createElement('section');
+            workspace.className = 'quartos-workspace';
+            workspace.hidden = true;
+
+            const ambienteByKey = new Map(ambientesRenderizados.map(no => [no.dataset.local, no]));
+            const gruposPorAmbiente = new Map(ambientesRenderizados.map(no => [
+                no.dataset.local,
+                Array.from(no.querySelectorAll(':scope > .card-tipo'))
+            ]));
+            const rotuloLocal = local => nomesFormatados.local[local] || local;
+            const statusLocal = no => {
+                const tag = no.querySelector(':scope > summary .status-tag');
+                return tag?.textContent.replace(/^Status:\s*/i, '').trim() || 'N/A';
+            };
+            const nomeGrupo = grupo => {
+                const resumo = grupo.querySelector(':scope > summary');
+                const texto = resumo?.firstChild?.textContent || '';
+                return texto.trim() || 'Grupo';
+            };
+
+            ambientesRenderizados.forEach(no => {
+                const local = no.dataset.local;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'quartos-card-ambiente';
+                card.innerHTML = `<span class="quartos-card-ambiente-icone"><i class="fa-solid ${local === 'casa_banho' ? 'fa-bath' : 'fa-bed'}" aria-hidden="true"></i></span><span class="quartos-card-ambiente-conteudo"><strong>${rotuloLocal(local)}</strong><span class="quartos-status-resumo">${rotulosStatus(statusLocal(no))}</span><small>${no.querySelectorAll(':scope > .card-tipo').length} grupos</small></span><i class="fa-solid fa-arrow-right quartos-card-seta" aria-hidden="true"></i>`;
+                card.addEventListener('click', () => abrirAmbiente(local));
+                selecionarAmbientes.appendChild(card);
+            });
+
+            const abrirAmbiente = local => {
+                const noAmbiente = ambienteByKey.get(local);
+                if (!noAmbiente) return;
+                selecionarAmbientes.hidden = true;
+                workspace.hidden = false;
+                renderizarWorkspace(local, null);
+            };
+
+            const renderizarWorkspace = (local, tipoAtivo) => {
+                const noAmbiente = ambienteByKey.get(local);
+                const grupos = gruposPorAmbiente.get(local) || [];
+                const ativo = grupos.find(grupo => grupo.dataset.tipoGrupo === tipoAtivo) || null;
+                workspace.replaceChildren();
+
+                const topo = document.createElement('div');
+                topo.className = 'quartos-workspace-topo';
+                const voltar = document.createElement('button');
+                voltar.type = 'button';
+                voltar.className = 'quartos-voltar-ambientes';
+                voltar.innerHTML = '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Ambientes';
+                voltar.addEventListener('click', () => {
+                    workspace.hidden = true;
+                    selecionarAmbientes.hidden = false;
+                });
+                const titulo = document.createElement('strong');
+                titulo.textContent = rotuloLocal(local);
+                const alternar = document.createElement('select');
+                alternar.className = 'quartos-alternar-ambiente';
+                ambientesRenderizados.forEach(amb => alternar.add(new Option(rotuloLocal(amb.dataset.local), amb.dataset.local, false, amb.dataset.local === local)));
+                alternar.setAttribute('aria-label', 'Selecionar ambiente');
+                alternar.addEventListener('change', () => renderizarWorkspace(alternar.value, null));
+                topo.append(voltar, titulo, alternar);
+
+                const area = document.createElement('div');
+                area.className = 'quartos-area-grupos';
+                const centro = document.createElement('main');
+                centro.className = 'quartos-painel-grupo';
+                const navSlots = ['topo', 'esquerda', 'direita', 'baixo'].map(posicao => {
+                    const nav = document.createElement('nav');
+                    nav.className = `quartos-nav-grupos quartos-nav-${posicao}`;
+                    nav.setAttribute('aria-label', `Grupos ${posicao}`);
+                    return nav;
+                });
+                area.append(navSlots[0], navSlots[1], centro, navSlots[2], navSlots[3]);
+
+                if (ativo) {
+                    ativo.open = true;
+                    ativo.classList.add('quartos-grupo-ativo');
+                    centro.appendChild(ativo);
+                    const resumo = ativo.querySelector(':scope > summary');
+                    if (resumo) resumo.hidden = true;
+                    centro.insertAdjacentHTML('afterbegin', `<div class="quartos-painel-grupo-titulo"><strong>${nomeGrupo(ativo)}</strong><span>${resumo?.querySelector('.status-tag')?.textContent.trim() || 'N/A'}</span></div>`);
+                } else {
+                    const tituloCentro = document.createElement('div');
+                    tituloCentro.className = 'quartos-painel-grupo-titulo';
+                    tituloCentro.innerHTML = `<strong>${rotuloLocal(local)}</strong><span>Selecione um grupo</span>`;
+                    centro.appendChild(tituloCentro);
+                    const grade = document.createElement('div');
+                    grade.className = 'quartos-grade-grupos';
+                    grupos.forEach(grupo => grade.appendChild(criarBotaoGrupo(grupo, () => renderizarWorkspace(local, grupo.dataset.tipoGrupo))));
+                    centro.appendChild(grade);
+                }
+
+                const outros = grupos.filter(grupo => grupo !== ativo);
+                outros.forEach((grupo, index) => {
+                    grupo.open = false;
+                    grupo.classList.remove('quartos-grupo-ativo');
+                    const resumo = grupo.querySelector(':scope > summary');
+                    if (resumo) resumo.hidden = false;
+                    navSlots[index % navSlots.length].appendChild(criarBotaoGrupo(grupo, () => renderizarWorkspace(local, grupo.dataset.tipoGrupo)));
+                });
+                workspace.append(topo, area);
+            };
+
+            const criarBotaoGrupo = (grupo, aoClicar) => {
+                const resumo = grupo.querySelector(':scope > summary');
+                const nome = nomeGrupo(grupo);
+                const status = resumo?.querySelector('.status-tag')?.textContent.trim() || 'N/A';
+                const botao = document.createElement('button');
+                botao.type = 'button';
+                botao.className = 'quartos-atalho-grupo';
+                botao.innerHTML = `<i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>${nome}</span><small>${status}</small>`;
+                botao.addEventListener('click', aoClicar);
+                return botao;
+            };
+
+            ambientesRenderizados.forEach(no => Array.from(no.querySelectorAll(':scope > .card-tipo')).forEach((grupo, index) => {
+                const resumo = grupo.querySelector(':scope > summary');
+                const nome = resumo?.childNodes[0]?.textContent.trim() || `grupo-${index}`;
+                grupo.dataset.tipoGrupo = nome;
+            }));
+            container.replaceChildren(selecionarAmbientes, workspace);
+
 
         } catch (error) {
             console.error('Erro fatal em renderizarDadosQuarto:', error);
