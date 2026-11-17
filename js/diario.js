@@ -98,16 +98,16 @@ function preencherFiltrosDiario() {
     preencher('filtroModuloDiario', registrosDiario.map(item => item.modulo));
 }
 
-function exportarDiarioExcel() {
-    if (!window.XLSX) { mostrarMensagem('A exportação para Excel não está disponível.', 'error'); return; }
+async function exportarDiarioExcel() {
     const dados = registrosDiarioFiltrados().map(item => {
         const horario = dataHoraDiario(item.data_hora);
         return { Data: horario.data, Hora: horario.hora, 'Feito por': item.usuario_nome || '', Ação: item.acao || '', Módulo: item.modulo || '', Descrição: item.descricao || '' };
     });
-    const planilha = XLSX.utils.json_to_sheet(dados);
-    const livro = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(livro, planilha, 'Diário de bordo');
-    XLSX.writeFile(livro, 'diario-de-bordo.xlsx');
+    try {
+        await exportarDadosGatmanExcel({ arquivo: 'diario-de-bordo.xlsx', folhas: [{ nome: 'Diário de bordo', titulo: 'Diário de bordo', dados }] });
+    } catch (erro) {
+        mostrarMensagem(erro.message || 'A exportação para Excel não está disponível.', 'error');
+    }
 }
 
 async function carregarDiario() {

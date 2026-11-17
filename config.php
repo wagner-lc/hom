@@ -220,6 +220,17 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
             </div>
 
           </div>
+          <div class="config-card config-card-sons">
+            <div class="config-card-topo"><span class="config-card-icone"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></span><span class="config-card-link config-card-link-estatico" aria-hidden="true"><i class="fa-solid fa-bell"></i></span></div>
+            <h3>Sons dos lembretes</h3>
+            <p>Ative ou silencie o toque dos lembretes e recados em qualquer página.</p>
+            <label class="config-som-controle" for="somLembretesAtivo">
+              <input id="somLembretesAtivo" type="checkbox" role="switch" disabled>
+              <span class="config-som-switch" aria-hidden="true"><span></span></span>
+              <span id="somLembretesTexto" class="config-som-texto">Carregando preferência…</span>
+            </label>
+            <div class="config-card-rodape config-card-rodape-estatico"><span>Preferência salva na sua conta</span><i class="fa-solid fa-user-check" aria-hidden="true"></i></div>
+          </div>
           <div class="config-card">
             <div class="config-card-topo"><span class="config-card-icone"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></span><a class="config-card-link" href="relatorios.php" aria-label="Abrir relatórios" title="Abrir relatórios"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
             <h3>Relatórios de apontamentos</h3>

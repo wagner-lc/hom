@@ -626,7 +626,7 @@ async function carregarHistoricoPragas() {
                                 </svg>
                             </span>
                             `,
-                    title: "Inspeção de pragas",
+                    title: tituloExcelGatman("Inspeção de pragas"),
                     attr: {
                         title: "Registros em Excel"
                     },
@@ -635,7 +635,8 @@ async function carregarHistoricoPragas() {
                         modifier: {
                             search: "applied"
                         }
-                    }
+                    },
+                    customize: personalizarPlanilhaGatman
                 }
 
             ]

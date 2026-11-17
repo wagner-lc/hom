@@ -2892,6 +2892,28 @@ body:has(.menuNav:focus-within) main {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--gm-green) 16%, transparent);
 }
 
+#formModalGatman select optgroup.modal-select-tom-a {
+    color: var(--gm-green-hover);
+    background: color-mix(in srgb, var(--gm-green) 17%, var(--gm-surface));
+    font-weight: 750;
+}
+
+#formModalGatman select optgroup.modal-select-tom-a option {
+    color: var(--gm-text);
+    background: color-mix(in srgb, var(--gm-green) 5%, var(--gm-surface));
+}
+
+#formModalGatman select optgroup.modal-select-tom-b {
+    color: var(--gm-text);
+    background: color-mix(in srgb, var(--gm-text-muted) 17%, var(--gm-surface));
+    font-weight: 750;
+}
+
+#formModalGatman select optgroup.modal-select-tom-b option {
+    color: var(--gm-text);
+    background: color-mix(in srgb, var(--gm-text-muted) 6%, var(--gm-surface));
+}
+
 /* ÁREA DE TEXTO */
 #formModalGatman textarea {
     min-height: 100px;
@@ -5153,3 +5175,11 @@ body.gm-editor-aberto {
     50% { transform: rotate(15deg); }
     75% { transform: rotate(-10deg); }
 }
+
+.gas-consumo-celula { min-width: 125px; white-space: nowrap; }
+.gas-consumo-valor { display: block; color: var(--gm-text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gas-consumo-tendencia { display: inline-flex; align-items: center; gap: .3rem; margin-top: .2rem; font-size: .72rem; font-weight: 700; }
+.gas-consumo-alta { color: var(--gm-danger, #d64550); }
+.gas-consumo-baixa { color: var(--gm-success, #178557); }
+.gas-consumo-estavel, .gas-consumo-sem-dado { color: var(--gm-text-muted); font-size: .7rem; }
+.gas-consumo-sem-dado { display: block; white-space: normal; }

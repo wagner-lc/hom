@@ -612,8 +612,20 @@ function menuNav() {
 const gatmanLembretesMenu = new Map();
 const gatmanTimersMenu = new Map();
 const gatmanAudioMenu = new Audio("sons/lembrete.wav");
-gatmanAudioMenu.preload = "auto";
+gatmanAudioMenu.preload = "none";
 gatmanAudioMenu.volume = 0.72;
+let gatmanSonsLembreteHabilitados = true;
+let gatmanPreferenciaSomCarregada = false;
+const gatmanPreferenciaSomPromise = fetch("php/carregar_config.php", { headers: { Accept: "application/json" } })
+    .then(resposta => resposta.json())
+    .then(dados => {
+        if (dados?.status === "ok") {
+            gatmanDefinirSomLembrete(dados.sounds_enabled !== false && dados.sounds_enabled !== 0 && dados.sounds_enabled !== "0");
+        }
+        return gatmanSonsLembreteHabilitados;
+    })
+    .catch(() => gatmanSonsLembreteHabilitados)
+    .finally(() => { gatmanPreferenciaSomCarregada = true; });
 let gatmanContextoAudioMenu = null;
 let gatmanTituloOriginal = document.title;
 let gatmanTituloPisca = null;
@@ -695,16 +707,36 @@ function gatmanAtualizarTituloLembretes(quantidade) {
 }
 
 function gatmanTocarSomLembrete() {
-    try {
+    const reproduzir = () => {
+        if (!gatmanSonsLembreteHabilitados) return;
+        try {
+            gatmanAudioMenu.currentTime = 0;
+            const reproducao = gatmanAudioMenu.play();
+            if (reproducao?.catch) reproducao.catch(gatmanTocarSomSintetizado);
+        } catch (erro) {
+            gatmanTocarSomSintetizado();
+        }
+    };
+
+    if (!gatmanPreferenciaSomCarregada) {
+        gatmanPreferenciaSomPromise.then(reproduzir);
+        return;
+    }
+    reproduzir();
+}
+
+function gatmanDefinirSomLembrete(habilitado) {
+    gatmanSonsLembreteHabilitados = Boolean(habilitado);
+    if (!gatmanSonsLembreteHabilitados) {
+        gatmanAudioMenu.pause();
         gatmanAudioMenu.currentTime = 0;
-        const reproducao = gatmanAudioMenu.play();
-        if (reproducao?.catch) reproducao.catch(gatmanTocarSomSintetizado);
-    } catch (erro) {
-        gatmanTocarSomSintetizado();
     }
 }
 
+window.gatmanDefinirSomLembrete = gatmanDefinirSomLembrete;
+
 function gatmanTocarSomSintetizado() {
+    if (!gatmanSonsLembreteHabilitados) return;
     const AudioContextClasse = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClasse) return;
     try {
@@ -2224,6 +2256,158 @@ const dataGrid = {
 // DATA TABLE - MOTOR DE TABELAS
 // =====================================================
 
+function personalizarPlanilhaGatman(xlsx) {
+    const ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    const folha = xlsx?.xl?.worksheets?.["sheet1.xml"];
+    const estilos = xlsx?.xl?.["styles.xml"];
+    if (!folha || !estilos?.getElementsByTagNameNS) return;
+    const celulas = [...folha.getElementsByTagNameNS(ns, "c")];
+    if (!celulas.length) return;
+    const linhaInicial = folha.getElementsByTagNameNS(ns, "sheetData")[0];
+    const linhas = [...linhaInicial.getElementsByTagNameNS(ns, "row")];
+    const colunas = celulas.map(celula => celula.getAttribute("r").match(/^[A-Z]+/)?.[0] || "A");
+    const ordemColuna = valor => [...valor].reduce((total, letra) => total * 26 + letra.charCodeAt(0) - 64, 0);
+    const ultimaColuna = colunas.sort((a, b) => ordemColuna(a) - ordemColuna(b)).at(-1) || "A";
+    const ultimoNumero = (elemento, nome) => Number(elemento.getAttribute("count") || elemento.getElementsByTagNameNS(ns, nome).length);
+    const atualizarContagem = elemento => elemento.setAttribute("count", String(elemento.getElementsByTagNameNS(ns, elemento.firstElementChild?.localName || "").length));
+    const adicionar = (pai, nome, atributos = {}) => {
+        const elemento = estilos.createElementNS(ns, nome);
+        Object.entries(atributos).forEach(([chave, valor]) => elemento.setAttribute(chave, String(valor)));
+        pai.appendChild(elemento);
+        return elemento;
+    };
+    const borders = estilos.getElementsByTagNameNS(ns, "borders")[0];
+    const fonts = estilos.getElementsByTagNameNS(ns, "fonts")[0];
+    const fills = estilos.getElementsByTagNameNS(ns, "fills")[0];
+    const xfs = estilos.getElementsByTagNameNS(ns, "cellXfs")[0];
+    if (!borders || !fonts || !fills || !xfs) return;
+    const borderId = ultimoNumero(borders, "border");
+    const border = adicionar(borders, "border");
+    ["left", "right", "top", "bottom"].forEach(lado => {
+        const celulaBorda = adicionar(border, lado, { style: "thin" });
+        adicionar(celulaBorda, "color", { rgb: "FFCAD5D0" });
+    });
+    adicionar(border, "diagonal");
+    borders.setAttribute("count", String(borders.getElementsByTagNameNS(ns, "border").length));
+    const fontId = ultimoNumero(fonts, "font");
+    const fontTitulo = adicionar(fonts, "font");
+    adicionar(fontTitulo, "b");
+    adicionar(fontTitulo, "color", { rgb: "FFFFFFFF" });
+    adicionar(fontTitulo, "sz", { val: "14" });
+    fonts.setAttribute("count", String(fonts.getElementsByTagNameNS(ns, "font").length));
+    const fontCabecalho = adicionar(fonts, "font");
+    adicionar(fontCabecalho, "b");
+    adicionar(fontCabecalho, "color", { rgb: "FFFFFFFF" });
+    fonts.setAttribute("count", String(fonts.getElementsByTagNameNS(ns, "font").length));
+    const fillId = ultimoNumero(fills, "fill");
+    const fillTitulo = adicionar(fills, "fill");
+    adicionar(adicionar(fillTitulo, "patternFill", { patternType: "solid" }), "fgColor", { rgb: "FF173F35" });
+    const fillCabecalho = adicionar(fills, "fill");
+    adicionar(adicionar(fillCabecalho, "patternFill", { patternType: "solid" }), "fgColor", { rgb: "FF315C4E" });
+    fills.setAttribute("count", String(fills.getElementsByTagNameNS(ns, "fill").length));
+    const ids = [
+        [fontId, fillId, borderId],
+        [fontId + 1, fillId + 1, borderId],
+        [0, 0, borderId]
+    ].map(([fonte, preenchimento, borda]) => {
+        const id = ultimoNumero(xfs, "xf");
+        const xf = adicionar(xfs, "xf", { numFmtId: 0, fontId: fonte, fillId: preenchimento, borderId: borda, xfId: 0, applyFont: 1, applyFill: 1, applyBorder: 1, applyAlignment: 1 });
+        adicionar(xf, "alignment", { vertical: "center", wrapText: 1 });
+        xfs.setAttribute("count", String(xfs.getElementsByTagNameNS(ns, "xf").length));
+        return id;
+    });
+    linhas.forEach((linha, indice) => {
+        const estilo = indice === 0 ? ids[0] : indice === 1 ? ids[1] : ids[2];
+        [...linha.getElementsByTagNameNS(ns, "c")].forEach(celula => celula.setAttribute("s", String(estilo)));
+    });
+    const mesclagensAtuais = folha.getElementsByTagNameNS(ns, "mergeCells")[0];
+    let mesclagens = mesclagensAtuais;
+    if (!mesclagens) {
+        mesclagens = folha.createElementNS(ns, "mergeCells");
+        const proximoElemento = [...folha.documentElement.children].find(elemento => ["phoneticPr", "conditionalFormatting", "dataValidations", "hyperlinks", "printOptions", "pageMargins", "pageSetup", "headerFooter", "drawing", "legacyDrawing", "extLst"].includes(elemento.localName));
+        folha.documentElement.insertBefore(mesclagens, proximoElemento || null);
+    }
+    if (ultimaColuna !== "A" && ![...mesclagens.getElementsByTagNameNS(ns, "mergeCell")].some(item => item.getAttribute("ref") === `A1:${ultimaColuna}1`)) {
+        adicionar(mesclagens, "mergeCell", { ref: `A1:${ultimaColuna}1` });
+    }
+    mesclagens.setAttribute("count", String(mesclagens.getElementsByTagNameNS(ns, "mergeCell").length));
+    const dimensao = folha.getElementsByTagNameNS(ns, "dimension")[0];
+    if (dimensao && ultimaColuna !== "A") dimensao.setAttribute("ref", `A1:${ultimaColuna}${linhas.length}`);
+}
+
+function tituloExcelGatman(titulo) {
+    return `GatMan · ${titulo || "Histórico GatMan"} · GAT Rossio · Manutenção · ${new Date().toLocaleString("pt-BR")}`;
+}
+
+async function exportarDadosGatmanExcel({ arquivo, folhas }) {
+    if (!window.ExcelJS) {
+        if (!window._gatmanCarregandoExcelJS) {
+            window._gatmanCarregandoExcelJS = new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";
+                script.onload = resolve;
+                script.onerror = () => reject(new Error("Não foi possível carregar o exportador Excel."));
+                document.head.appendChild(script);
+            });
+        }
+        await window._gatmanCarregandoExcelJS;
+    }
+    const livro = new ExcelJS.Workbook();
+    livro.creator = "GatMan";
+    livro.created = new Date();
+    const borda = { style: "thin", color: { argb: "FFCAD5D0" } };
+    for (const definicao of folhas) {
+        const planilha = livro.addWorksheet(String(definicao.nome || "Registros").slice(0, 31));
+        const dados = Array.isArray(definicao.dados) ? definicao.dados : [];
+        const colunas = dados.length ? Object.keys(dados[0]) : (definicao.colunas || []);
+        const totalColunas = Math.max(1, colunas.length);
+        const adicionarFaixa = (texto, fundo, fonte, altura) => {
+            const linha = planilha.addRow([texto]);
+            if (totalColunas > 1) planilha.mergeCells(linha.number, 1, linha.number, totalColunas);
+            const celula = linha.getCell(1);
+            celula.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fundo } };
+            celula.font = fonte;
+            celula.alignment = { vertical: "middle", wrapText: true };
+            linha.height = altura;
+            for (let i = 1; i <= totalColunas; i++) linha.getCell(i).border = { top: borda, right: borda, bottom: borda, left: borda };
+        };
+        adicionarFaixa("GatMan", "FF173F35", { name: "Aptos", size: 16, bold: true, color: { argb: "FFFFFFFF" } }, 30);
+        adicionarFaixa(String(definicao.titulo || definicao.nome || "Registros"), "FFE5F0EB", { name: "Aptos", size: 13, bold: true, color: { argb: "FF173F35" } }, 26);
+        adicionarFaixa(`GAT Rossio · Manutenção · Gerado em ${new Date().toLocaleString("pt-BR")} · Documento interno`, "FFFFFFFF", { name: "Aptos", size: 9, color: { argb: "FF52645D" } }, 22);
+        planilha.addRow([]);
+        if (colunas.length) {
+            const cabecalho = planilha.addRow(colunas);
+            cabecalho.eachCell({ includeEmpty: true }, celula => {
+                celula.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF315C4E" } };
+                celula.font = { name: "Aptos", bold: true, color: { argb: "FFFFFFFF" } };
+                celula.alignment = { vertical: "middle", wrapText: true };
+                celula.border = { top: borda, right: borda, bottom: borda, left: borda };
+            });
+            for (const item of dados) {
+                const linha = planilha.addRow(colunas.map(coluna => item[coluna] ?? "—"));
+                linha.eachCell({ includeEmpty: true }, celula => {
+                    celula.font = { name: "Aptos", size: 10, color: { argb: "FF25352E" } };
+                    celula.alignment = { vertical: "top", wrapText: true };
+                    celula.border = { top: borda, right: borda, bottom: borda, left: borda };
+                });
+            }
+            planilha.autoFilter = { from: { row: 5, column: 1 }, to: { row: 5, column: totalColunas } };
+            planilha.views = [{ state: "frozen", ySplit: 5 }];
+            planilha.columns = colunas.map((coluna, indice) => {
+                const tamanho = dados.reduce((maximo, item) => Math.max(maximo, String(item[coluna] ?? "").length), String(coluna).length);
+                return { key: String(indice), width: Math.min(44, Math.max(14, tamanho + 2)) };
+            });
+        }
+    }
+    const conteudo = await livro.xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([conteudo], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = arquivo;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 const tabelaGatman = {
 
     iniciar(config) {
@@ -2509,7 +2693,7 @@ const tabelaGatman = {
                         </span>
                     `,
 
-                    title: config.titulo || "Histórico GatMan",
+                    title: tituloExcelGatman(config.titulo),
 
                     attr: {
                         title: "Registros em Excel"
@@ -2520,7 +2704,8 @@ const tabelaGatman = {
                         modifier: {
                             search: "applied"
                         }
-                    }
+                    },
+                    customize: personalizarPlanilhaGatman
                 }
 
             ]
@@ -3086,28 +3271,32 @@ criarCampos(campos) {
         // =================================================
 
         if (campo.tipo === "select") {
+            const opcoesSoltas = [];
+            const gruposOpcoes = new Map();
 
-            const opcoes = (campo.opcoes || []).map(opcao => {
+            (campo.opcoes || []).forEach(opcao => {
+                const valorOpcao = typeof opcao === "object" ? opcao.value : opcao;
+                const textoOpcao = typeof opcao === "object" ? opcao.label : opcao;
+                const selecionado = String(valorOpcao) === String(campo.value) ? "selected" : "";
+                const htmlOpcao = `<option value="${escaparHTML(valorOpcao)}" ${selecionado}>${escaparHTML(textoOpcao)}</option>`;
+                const grupo = typeof opcao === "object" ? String(opcao.group || "").trim() : "";
 
-                const valorOpcao = typeof opcao === "object"
-                    ? opcao.value
-                    : opcao;
+                if (!grupo) {
+                    opcoesSoltas.push(htmlOpcao);
+                    return;
+                }
 
-                const textoOpcao = typeof opcao === "object"
-                    ? opcao.label
-                    : opcao;
+                if (!gruposOpcoes.has(grupo)) gruposOpcoes.set(grupo, []);
+                gruposOpcoes.get(grupo).push(htmlOpcao);
+            });
 
-                const selecionado = String(valorOpcao) === String(campo.value)
-                    ? "selected"
-                    : "";
-
-                return `
-                    <option value="${escaparHTML(valorOpcao)}" ${selecionado}>
-                        ${escaparHTML(textoOpcao)}
-                    </option>
-                `;
-
-            }).join("");
+            const opcoes = [
+                ...opcoesSoltas,
+                ...[...gruposOpcoes.entries()].map(([grupo, itens], indice) => {
+                    const tom = indice % 2 === 0 ? "modal-select-tom-a" : "modal-select-tom-b";
+                    return `<optgroup class="${tom}" label="${escaparHTML(grupo)}">${itens.join("")}</optgroup>`;
+                })
+            ].join("");
 
 
             return `

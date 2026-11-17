@@ -3,6 +3,7 @@
 session_start();
 
 require "conexao.php";
+require_once __DIR__ . "/garantir_preferencia_sons.php";
 
 header("Content-Type: application/json; charset=utf-8");
 
@@ -22,8 +23,9 @@ if (!$userId) {
 }
 
 try {
+    garantirPreferenciaSons($pdo);
     $stmt = $pdo->prepare("
-        SELECT theme, color_palette
+        SELECT theme, color_palette, sounds_enabled
         FROM user_preferences
         WHERE user_id = ?
         LIMIT 1
@@ -36,6 +38,7 @@ try {
     // Valores padrão caso o usuário ainda não tenha preferências
     $tema = $preferencias["theme"] ?? "light";
     $paleta = $preferencias["color_palette"] ?? "verde";
+    $sonsHabilitados = (int) ($preferencias["sounds_enabled"] ?? 1) === 1;
 
     // Validar o tema
     if (!in_array($tema, ["light", "dark"], true)) {
@@ -60,7 +63,8 @@ try {
     echo json_encode([
         "status" => "ok",
         "theme" => $tema,
-        "color_palette" => $paleta
+        "color_palette" => $paleta,
+        "sounds_enabled" => $sonsHabilitados
     ]);
 
 } catch (PDOException $e) {

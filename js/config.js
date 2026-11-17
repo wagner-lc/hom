@@ -11,6 +11,48 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const temaEscuro = dados.theme === "dark";
 
+        const controleSons = document.getElementById("somLembretesAtivo");
+        const textoSons = document.getElementById("somLembretesTexto");
+        const sonsAtivos = dados.sounds_enabled !== false && dados.sounds_enabled !== 0 && dados.sounds_enabled !== "0";
+        if (typeof window.gatmanDefinirSomLembrete === "function") {
+            window.gatmanDefinirSomLembrete(sonsAtivos);
+        }
+        if (controleSons) {
+            controleSons.checked = sonsAtivos;
+            controleSons.disabled = false;
+            if (textoSons) textoSons.textContent = sonsAtivos ? "Som ativado" : "Som desativado";
+            controleSons.addEventListener("change", async () => {
+                const valorAnterior = !controleSons.checked;
+                const novoValor = controleSons.checked;
+                controleSons.disabled = true;
+                if (textoSons) textoSons.textContent = "Salvando preferência…";
+                if (typeof window.gatmanDefinirSomLembrete === "function") {
+                    window.gatmanDefinirSomLembrete(novoValor);
+                }
+                try {
+                    const resposta = await fetch("php/salvar_config.php", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                        body: new URLSearchParams({ sounds_enabled: novoValor ? "1" : "0" })
+                    });
+                    const resultado = await resposta.json();
+                    if (!resposta.ok || resultado.status !== "ok") {
+                        throw new Error(resultado.mensagem || "Não foi possível salvar a preferência.");
+                    }
+                    if (textoSons) textoSons.textContent = novoValor ? "Som ativado" : "Som desativado";
+                } catch (erro) {
+                    controleSons.checked = valorAnterior;
+                    if (typeof window.gatmanDefinirSomLembrete === "function") {
+                        window.gatmanDefinirSomLembrete(valorAnterior);
+                    }
+                    if (textoSons) textoSons.textContent = "Não foi possível salvar. Tente novamente.";
+                    console.error("Erro ao salvar preferência de som:", erro);
+                } finally {
+                    controleSons.disabled = false;
+                }
+            });
+        }
+
         document.body.classList.toggle("dark-mode", temaEscuro);
         document.body.dataset.theme = temaEscuro ? "dark" : "light";
 

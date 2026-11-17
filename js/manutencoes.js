@@ -1727,7 +1727,7 @@ const catalogoTiposManutencao = [
   },
   {
     "value": "manutencaoFeita",
-    "label": "Manutenção feita",
+    "label": "Solução",
     "group": "",
     "subitem": ""
   },
@@ -1843,16 +1843,25 @@ let tipoManutencaoAtivo = "pendentes";
 
 function abrirCadastroManutencao() {
     estadoCadastroManutencao = "pendente";
-    const mapearOpcoes = (opcoes, incluirGrupo = false) => opcoes.map(opcao => {
+    const mapearOpcoes = (opcoes, incluirGrupo = false, preservarValorManutencao = false) => opcoes.map(opcao => {
         const categoria = (opcao.group || "").replace(/^[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+/, "").trim();
-        const label = incluirGrupo && opcao.group && opcao.value !== "outro"
-            ? [categoria, opcao.subitem, opcao.label].filter(Boolean).join(" > ")
+        const valorLegado = preservarValorManutencao && opcao.value === "manutencaoFeita"
+            ? "Manutenção feita"
             : opcao.label;
-        return { value: opcao.value === "outro" ? "outro" : label, label };
+        if (!incluirGrupo || !opcao.group || opcao.value === "outro") {
+            return { value: opcao.value === "outro" ? "outro" : valorLegado, label: opcao.label };
+        }
+
+        const partesGrupo = categoria.match(/^(.*?)\s+-\s+(Quarto|Casa de banho)$/i);
+        const grupo = partesGrupo
+            ? `${partesGrupo[2]} › ${partesGrupo[1]}`
+            : categoria;
+        const caminhoLegado = [categoria, opcao.subitem, opcao.label].filter(Boolean).join(" > ");
+        return { value: caminhoLegado, label: opcao.label, group: grupo };
     });
     configModalManutencao.campos.find(campo => campo.id === "localManutencao").opcoes = mapearOpcoes(catalogoLocaisManutencao);
     configModalManutencao.campos.find(campo => campo.id === "problema").opcoes = mapearOpcoes(catalogoProblemasManutencao, true);
-    configModalManutencao.campos.find(campo => campo.id === "tipoManutencao").opcoes = mapearOpcoes(catalogoTiposManutencao);
+    configModalManutencao.campos.find(campo => campo.id === "tipoManutencao").opcoes = mapearOpcoes(catalogoTiposManutencao, false, true);
     modalGatman.abrir(configModalManutencao);
     modalGatman.elemento?.querySelectorAll("[data-campo-outro] label").forEach(label => label.remove());
     prepararOpcoesModalManutencao();
@@ -1864,7 +1873,7 @@ const configModalManutencao = {
         { id: "dataManutencao", nome: "dataManutencao", tipo: "date", required: true },
         { id: "localManutencao", nome: "localManutencao", tipo: "select", placeholder: "Local", required: true, opcoes: [] },
         { id: "problema", nome: "problema", tipo: "select", placeholder: "Problema", required: true, opcoes: [], outro: { valor: "outro", placeholder: "Descreva o problema" } },
-        { id: "tipoManutencao", nome: "tipoManutencao", tipo: "select", placeholder: "Manutenção feita", opcoes: [], outro: { valor: "outro", placeholder: "Descreva a manutenção" } },
+        { id: "tipoManutencao", nome: "tipoManutencao", tipo: "select", placeholder: "Solução", opcoes: [], outro: { valor: "outro", placeholder: "Descreva a solução" } },
         { id: "obsManutencao", nome: "obsManutencao", tipo: "textarea", placeholder: "Observações" },
         { id: "fotoManutencao", nome: "fotoManutencao", tipo: "file", accept: "image/*" }
     ],

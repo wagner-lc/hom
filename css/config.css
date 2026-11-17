@@ -750,6 +750,15 @@ body {
 .config-card-uso .barra { height: 100%; background: var(--gm-green); }
 .config-card-sair .config-card-icone { color: var(--gm-danger); background: color-mix(in srgb, var(--gm-danger) 12%, transparent); }
 .config-card-sair .config-card-rodape { color: var(--gm-danger); }
+.config-som-controle { display: flex; align-items: center; gap: .65rem; margin: .85rem 0 auto; color: var(--gm-text); font-size: .86rem; font-weight: 700; cursor: pointer; }
+.config-som-controle input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.config-som-switch { display: inline-flex; width: 44px; height: 25px; align-items: center; padding: 3px; background: var(--gm-border); border-radius: 999px; transition: background .2s ease; }
+.config-som-switch span { width: 19px; height: 19px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px #0003; transition: transform .2s ease; }
+.config-som-controle input:checked + .config-som-switch { background: var(--gm-green); }
+.config-som-controle input:checked + .config-som-switch span { transform: translateX(19px); }
+.config-som-controle input:focus-visible + .config-som-switch { outline: 3px solid var(--gm-green-soft); outline-offset: 2px; }
+.config-som-controle input:disabled + .config-som-switch { opacity: .6; }
+.config-som-texto { min-width: 0; }
 .pagina-config .config-paleta,
 .pagina-config .config-relatorios,
 .pagina-config .diario-bordo,

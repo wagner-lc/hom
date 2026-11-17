@@ -48,7 +48,7 @@ function formatarValorColunaRelatorio(registo, coluna, formato) {
     }
     const valor = String(valorOriginal);
     const normalizado = valor.trim().toLocaleLowerCase('pt-BR');
-    const equivalencias = { gat1: 'Gat 1', gat2: 'Gat 2', fogo: 'Fogo', avaria: 'Avaria', dnd: 'DND', novo: 'Novo', bom: 'Bom', ruim: 'Ruim', atencao: 'Atenção', inspecao: 'Inspeção', manutencao: 'Manutenção', vestiario_feminino: 'Vestiário Feminino', vestiario_masculino: 'Vestiário Masculino', frigorifico: 'Frigorífico', frigorifico2: 'Frigorífico 2', maquina_de_lavar: 'Máquina de Lavar' };
+    const equivalencias = { gat1: 'Gat 1', gat2: 'Gat 2', fogo: 'Fogo', avaria: 'Avaria', dnd: 'DND', novo: 'Novo', bom: 'Bom', ruim: 'Ruim', atencao: 'Atenção', inspecao: 'Inspeção', manutencao: 'Manutenção', vestiario_feminino: 'Vestiário Feminino', vestiario_masculino: 'Vestiário Masculino', frigorifico: 'Frigorífico', frigorifico2: 'Frigorífico da copa limpa', frigorifico1: 'Frigorífico da copa suja', maquina_de_lavar: 'Máquina de Lavar', louca: 'Máquina de lavar louça', fiambre: 'Máquina de cortar fiambre', sumo: 'Máquina de sumo', gelo: 'Máquina de gelo', cafe: 'Máquina de café', pista: 'Pista de gelo', rechaud: 'Rechaud', lavar: 'Máquina de lavar roupa', secar: 'Máquina de secar roupa' };
     const valorLegivel = equivalencias[normalizado]
         || (coluna.campo === 'maquina' ? rotuloMaquinaLegivelRelatorio(valor) : rotuloLegivelRelatorio(valor));
     return escaparRelatorio(valorLegivel);
@@ -157,45 +157,157 @@ async function gerarRelatorio(evento) {
     }
 }
 
-function exportarRelatorioExcel() {
-    if (!relatorioAtual || !window.XLSX) return;
+async function exportarRelatorioExcel() {
+    if (!relatorioAtual || !window.ExcelJS) {
+        const estado = document.getElementById('estadoGeracaoRelatorio');
+        estado.textContent = 'Não foi possível carregar a exportação Excel. Atualize a página e tente novamente.';
+        estado.classList.add('relatorio-erro');
+        return;
+    }
     const relatorio = relatorioAtual;
     const manutencoes = relatorio.modulo === 'manutencoes';
     const generico = relatorio.generico === true;
     const tituloModulo = relatorio.titulo || (manutencoes ? 'Manutenções' : 'Elevadores');
-    const gas = generico && relatorio.modulo === 'gas';
-    const secundario1 = generico ? (gas ? 'Leituras GAT 1' : 'Com local identificado') : (manutencoes ? 'Pendentes' : 'Preventivas');
-    const secundario2 = generico ? (gas ? 'Leituras GAT 2' : 'Com observações') : (manutencoes ? 'Finalizadas' : 'Corretivas');
-    const valor1 = generico ? (gas ? relatorio.indicadores.gat1 : relatorio.indicadores.com_local) : (manutencoes ? relatorio.indicadores.pendentes : relatorio.indicadores.preventivas);
-    const valor2 = generico ? (gas ? relatorio.indicadores.gat2 : relatorio.indicadores.com_observacoes) : (manutencoes ? relatorio.indicadores.finalizadas : relatorio.indicadores.corretivas);
-    const resumo = [
-        [generico ? 'RELATÓRIO DE APONTAMENTOS' : 'RELATÓRIO DE MANUTENÇÃO', tituloModulo],
-        ['Período', `${dataBRRelatorio(relatorio.periodo.inicio)} a ${dataBRRelatorio(relatorio.periodo.fim)}`],
-        [generico ? 'Total de registros' : 'Total', relatorio.indicadores.total], [secundario1, valor1], [secundario2, valor2]
-    ];
-    relatorio.narrativa.forEach(secao => resumo.push([], [secao.titulo], ...secao.linhas.map(linha => [linha])));
+    const tituloDocumento = `${generico ? 'RELATÓRIO DE APONTAMENTOS' : 'RELATÓRIO DE MANUTENÇÃO'} · ${tituloModulo}`;
+    const periodo = `${dataBRRelatorio(relatorio.periodo.inicio)} a ${dataBRRelatorio(relatorio.periodo.fim)}`;
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = 'GatMan';
+    workbook.created = new Date();
+    const corVerde = 'FF173F35';
+    const corVerdeClaro = 'FFE5F0EB';
+    const corBorda = 'FFCAD5D0';
+    const aplicarBordas = (linha, totalColunas) => {
+        for (let indice = 1; indice <= totalColunas; indice++) {
+            linha.getCell(indice).border = {
+                top: { style: 'thin', color: { argb: corBorda } },
+                left: { style: 'thin', color: { argb: corBorda } },
+                bottom: { style: 'thin', color: { argb: corBorda } },
+                right: { style: 'thin', color: { argb: corBorda } }
+            };
+        }
+    };
+    const mesclarLinha = (folha, numeroLinha, totalColunas) => {
+        if (totalColunas > 1) folha.mergeCells(numeroLinha, 1, numeroLinha, totalColunas);
+    };
+    const adicionarCabecalho = (folha, totalColunas) => {
+        const linhaMarca = folha.addRow(['GatMan']);
+        mesclarLinha(folha, linhaMarca.number, totalColunas);
+        const marca = linhaMarca.getCell(1);
+        marca.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: corVerde } };
+        marca.font = { name: 'Aptos', size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
+        marca.alignment = { vertical: 'middle' };
+        linhaMarca.height = 30;
+        aplicarBordas(linhaMarca, totalColunas);
+        const linhaTitulo = folha.addRow([tituloDocumento]);
+        mesclarLinha(folha, linhaTitulo.number, totalColunas);
+        const titulo = linhaTitulo.getCell(1);
+        titulo.font = { name: 'Aptos', size: 13, bold: true, color: { argb: corVerde } };
+        titulo.alignment = { vertical: 'middle', wrapText: true };
+        linhaTitulo.height = 27;
+        aplicarBordas(linhaTitulo, totalColunas);
+        const linhaUnidade = folha.addRow(['GAT Rossio · Manutenção']);
+        mesclarLinha(folha, linhaUnidade.number, totalColunas);
+        linhaUnidade.getCell(1).font = { name: 'Aptos', size: 10, color: { argb: 'FF52645D' } };
+        aplicarBordas(linhaUnidade, totalColunas);
+        const linhaPeriodo = folha.addRow([`Período: ${periodo}`]);
+        mesclarLinha(folha, linhaPeriodo.number, totalColunas);
+        linhaPeriodo.getCell(1).font = { name: 'Aptos', size: 10, bold: true, color: { argb: 'FF263A33' } };
+        aplicarBordas(linhaPeriodo, totalColunas);
+        const linhaGeracao = folha.addRow([`Gerado em: ${new Date().toLocaleString('pt-BR')} · Documento interno`]);
+        mesclarLinha(folha, linhaGeracao.number, totalColunas);
+        linhaGeracao.getCell(1).font = { name: 'Aptos', size: 9, italic: true, color: { argb: 'FF64736D' } };
+        aplicarBordas(linhaGeracao, totalColunas);
+        folha.addRow([]);
+    };
+    const estilizarLinha = (linha, totalColunas, { cabecalho = false, destaque = false } = {}) => {
+        aplicarBordas(linha, totalColunas);
+        linha.eachCell({ includeEmpty: true }, celula => {
+            celula.font = cabecalho
+                ? { name: 'Aptos', bold: true, color: { argb: 'FFFFFFFF' } }
+                : { name: 'Aptos', size: 10, color: { argb: 'FF25352E' } };
+            celula.alignment = { vertical: 'top', wrapText: true };
+            if (cabecalho) celula.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: corVerde } };
+            else if (destaque) celula.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: corVerdeClaro } };
+        });
+    };
+    const adicionarFolhaRegistros = (nome, dados) => {
+        const colunas = relatorio.colunas;
+        const totalColunas = Math.max(1, colunas.length);
+        const folha = workbook.addWorksheet(nome);
+        adicionarCabecalho(folha, totalColunas);
+        const cabecalho = folha.addRow(colunas.map(coluna => coluna.rotulo || coluna.campo));
+        estilizarLinha(cabecalho, totalColunas, { cabecalho: true });
+        dados.forEach(registro => {
+            const linha = folha.addRow(colunas.map(coluna => {
+                const valor = registro[coluna.campo];
+                if (valor === null || valor === undefined || valor === '') return '—';
+                if (coluna.formato === 'data') return dataBRRelatorio(valor);
+                return coluna.formato === 'imagem' ? String(valor) : rotuloLegivelRelatorio(valor);
+            }));
+            estilizarLinha(linha, totalColunas);
+            linha.height = 30;
+        });
+        folha.autoFilter = { from: { row: cabecalho.number, column: 1 }, to: { row: cabecalho.number, column: totalColunas } };
+        folha.views = [{ state: 'frozen', ySplit: cabecalho.number }];
+        folha.columns = colunas.map((coluna, indice) => {
+            const maxConteudo = dados.reduce((maximo, registro) => Math.max(maximo, String(registro[coluna.campo] ?? '').length), String(coluna.rotulo || coluna.campo).length);
+            return { key: String(indice), width: Math.min(42, Math.max(14, maxConteudo + 2)) };
+        });
+        folha.pageSetup = { orientation: colunas.length > 6 ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+        return folha;
+    };
 
-    const livro = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(livro, XLSX.utils.aoa_to_sheet(resumo), 'Resumo');
-    if (generico) {
-        const registos = relatorio.dados.map(item => Object.fromEntries(relatorio.colunas.map(coluna => [coluna.rotulo, coluna.formato === 'data' && item[coluna.campo] ? dataBRRelatorio(item[coluna.campo]) : (item[coluna.campo] ?? '—')])));
-        XLSX.utils.book_append_sheet(livro, XLSX.utils.json_to_sheet(registos), 'Registros');
-    } else if (manutencoes) {
+    const resumo = workbook.addWorksheet('Resumo');
+    adicionarCabecalho(resumo, 4);
+    const linhaIndicadores = resumo.addRow(['Indicadores', 'Quantidade', 'Indicadores', 'Quantidade']);
+    estilizarLinha(linhaIndicadores, 4, { cabecalho: true });
+    const indicadores = relatorio.indicadores || {};
+    const indicador1 = generico ? (relatorio.modulo === 'gas' ? 'Leituras GAT 1' : 'Com local identificado') : manutencoes ? 'Pendentes' : 'Preventivas';
+    const indicador2 = generico ? (relatorio.modulo === 'gas' ? 'Leituras GAT 2' : 'Com observações') : manutencoes ? 'Finalizadas' : 'Corretivas';
+    const valor1 = generico ? (relatorio.modulo === 'gas' ? indicadores.gat1 : indicadores.com_local) : manutencoes ? indicadores.pendentes : indicadores.preventivas;
+    const valor2 = generico ? (relatorio.modulo === 'gas' ? indicadores.gat2 : indicadores.com_observacoes) : manutencoes ? indicadores.finalizadas : indicadores.corretivas;
+    [
+        [generico ? 'Total de registros' : 'Total de manutenções', indicadores.total, indicador1, valor1],
+        [indicador2, valor2, '', '']
+    ].forEach(valores => estilizarLinha(resumo.addRow(valores), 4, { destaque: true }));
+    if (relatorio.narrativa?.length) {
+        resumo.addRow([]);
+        for (const secao of relatorio.narrativa) {
+            const linhaSecao = resumo.addRow([secao.titulo]);
+            mesclarLinha(resumo, linhaSecao.number, 4);
+            estilizarLinha(linhaSecao, 4, { cabecalho: true });
+            for (const texto of secao.linhas) {
+                const linhaTexto = resumo.addRow([texto]);
+                mesclarLinha(resumo, linhaTexto.number, 4);
+                estilizarLinha(linhaTexto, 4);
+                linhaTexto.height = 34;
+            }
+        }
+    }
+    resumo.columns = [{ width: 34 }, { width: 18 }, { width: 34 }, { width: 18 }];
+    resumo.views = [{ state: 'frozen', ySplit: 6 }];
+
+    if (manutencoes) {
         const grupos = [
             ['Pendentes', item => String(item.status || '').trim().toLocaleLowerCase('pt-BR') === 'pendente'],
             ['Finalizadas', item => String(item.status || '').trim().toLocaleLowerCase('pt-BR') === 'finalizada'],
             ['Sem estado', item => !['pendente', 'finalizada'].includes(String(item.status || '').trim().toLocaleLowerCase('pt-BR'))]
         ];
         for (const [nome, filtro] of grupos) {
-            const registos = relatorio.dados.filter(filtro).map(item => Object.fromEntries(relatorio.colunas.map(coluna => [coluna.rotulo, coluna.formato === 'data' && item[coluna.campo] ? dataBRRelatorio(item[coluna.campo]) : (item[coluna.campo] ?? '—')])));
-            if (registos.length) XLSX.utils.book_append_sheet(livro, XLSX.utils.json_to_sheet(registos), nome);
+            const registros = relatorio.dados.filter(filtro);
+            if (registros.length) adicionarFolhaRegistros(nome, registros);
         }
     } else {
-        const registos = relatorio.dados.map(item => Object.fromEntries(relatorio.colunas.map(coluna => [coluna.rotulo, coluna.formato === 'data' && item[coluna.campo] ? dataBRRelatorio(item[coluna.campo]) : (item[coluna.campo] ?? '—')])));
-        XLSX.utils.book_append_sheet(livro, XLSX.utils.json_to_sheet(registos), 'Registros');
+        adicionarFolhaRegistros('Registros', relatorio.dados);
     }
     const nomeArquivo = manutencoes ? 'manutencoes' : (generico ? String(relatorio.modulo).replace(/[^a-z0-9_-]/gi, '-') : 'elevadores');
-    XLSX.writeFile(livro, `relatorio-${nomeArquivo}.xlsx`);
+    const arquivo = await workbook.xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([arquivo], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `relatorio-${nomeArquivo}.xlsx`;
+    link.click();
+    URL.revokeObjectURL(url);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -203,30 +315,44 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('formRelatorio').addEventListener('submit', gerarRelatorio);
     document.getElementById('imprimirRelatorio').addEventListener('click', () => window.print());
     document.getElementById('exportarRelatorio').addEventListener('click', exportarRelatorioExcel);
+    const seletorCategoria = document.getElementById('categoriaRelatorio');
     const seletorModulo = document.getElementById('moduloRelatorio');
-    const seletorGrupo = document.getElementById('grupoRelatorio');
+    const opcoesInspec = document.getElementById('opcoesInspecRelatorio');
+    const seletorInspec = document.getElementById('opcaoInspecRelatorio');
+    const opcoesSeguranca = document.getElementById('opcoesSegurancaRelatorio');
+    const seletorSeguranca = document.getElementById('opcaoSegurancaRelatorio');
     const opcaoTarefas = document.getElementById('opcaoIgnorarTarefas');
     const filtroMaquina = document.getElementById('filtroMaquinaRelatorio');
+    const seletorMaquina = filtroMaquina.querySelector('select');
     const atualizarOpcaoTarefas = () => { opcaoTarefas.hidden = seletorModulo.value !== 'manutencoes'; };
-    const atualizarFiltroMaquina = () => { filtroMaquina.hidden = seletorModulo.value !== 'maquinas'; };
-    const atualizarModulosDoGrupo = () => {
-        const grupo = seletorGrupo.value;
-        const opcoes = [...seletorModulo.options];
-        let opcaoValida = null;
-        opcoes.forEach(opcao => {
-            const disponivel = opcao.dataset.grupo === grupo;
-            opcao.hidden = !disponivel;
-            opcao.disabled = !disponivel;
-            if (disponivel && !opcaoValida) opcaoValida = opcao;
-        });
-        if (!opcoes.some(opcao => opcao.value === seletorModulo.value && !opcao.disabled) && opcaoValida) {
-            seletorModulo.value = opcaoValida.value;
-        }
+    const atualizarSeletoresRelatorio = () => {
+        const categoria = seletorCategoria.value;
+        const mostraInspec = categoria === 'inspec';
+        const mostraSeguranca = categoria === 'seguranca';
+        const mostraMaquinas = categoria === 'maquinas';
+
+        opcoesInspec.hidden = !mostraInspec;
+        seletorInspec.disabled = !mostraInspec;
+        opcoesSeguranca.hidden = !mostraSeguranca;
+        seletorSeguranca.disabled = !mostraSeguranca;
+        filtroMaquina.hidden = !mostraMaquinas;
+        seletorMaquina.disabled = !mostraMaquinas;
+
+        const modulosDiretos = {
+            manutencoes: 'manutencoes',
+            legio: 'legionella',
+            gas: 'gas',
+            filtros: 'filtros_manutencao',
+            pragas: 'pragas',
+            maquinas: 'maquinas',
+        };
+        seletorModulo.value = modulosDiretos[categoria]
+            || (mostraInspec ? seletorInspec.value : '')
+            || (mostraSeguranca ? seletorSeguranca.value : '');
         atualizarOpcaoTarefas();
-        atualizarFiltroMaquina();
     };
-    seletorGrupo.addEventListener('change', atualizarModulosDoGrupo);
-    seletorModulo.addEventListener('change', atualizarOpcaoTarefas);
-    seletorModulo.addEventListener('change', atualizarFiltroMaquina);
-    atualizarModulosDoGrupo();
+    seletorCategoria.addEventListener('change', atualizarSeletoresRelatorio);
+    seletorInspec.addEventListener('change', atualizarSeletoresRelatorio);
+    seletorSeguranca.addEventListener('change', atualizarSeletoresRelatorio);
+    atualizarSeletoresRelatorio();
 });

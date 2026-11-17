@@ -156,12 +156,12 @@ async function carregarHistoricoGas() {
 
         const dados = json.dados.map(item => ({
             ...item,
-            gas_gat1: item.gas_gat1 !== null ? parseInt(item.gas_gat1) : null,
-            gas_gat2: item.gas_gat2 !== null ? parseInt(item.gas_gat2) : null,
+            gas_gat1: item.gas_gat1 !== null && item.gas_gat1 !== '' ? Number(item.gas_gat1) : null,
+            gas_gat2: item.gas_gat2 !== null && item.gas_gat2 !== '' ? Number(item.gas_gat2) : null,
             data: item.data // já vem no formato yyyy-mm-dd
-        }));
+        })).sort((a, b) => String(b.data).localeCompare(String(a.data)));
 
-        // calcular consumo comparando com o próximo (mais antigo)
+        // Consumo em cada intervalo: leitura atual menos a leitura mais antiga.
         dados.forEach((item, idx, arr) => {
             const anterior = arr[idx + 1];
             item.consumo_gat1 = (anterior && item.gas_gat1 !== null && anterior.gas_gat1 !== null)
@@ -170,8 +170,26 @@ async function carregarHistoricoGas() {
                 ? item.gas_gat2 - anterior.gas_gat2 : null;
         });
 
-        const linhas = dados.map(item => {
-                        return `
+        const formatarConsumo = (consumo, consumoAnterior) => {
+            if (consumo === null) return '<span class="gas-consumo-sem-dado">Sem leitura anterior</span>';
+            const valor = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(consumo);
+            if (consumoAnterior === null) {
+                return `<span class="gas-consumo-valor">${valor}</span><span class="gas-consumo-sem-dado">Sem comparação anterior</span>`;
+            }
+            if (consumo > consumoAnterior) {
+                const diferenca = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(consumo - consumoAnterior);
+                return `<span class="gas-consumo-valor">${valor}</span><span class="gas-consumo-tendencia gas-consumo-alta" title="Gasto ${diferenca} maior que no intervalo anterior"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Maior gasto</span>`;
+            }
+            if (consumo < consumoAnterior) {
+                const diferenca = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(consumoAnterior - consumo);
+                return `<span class="gas-consumo-valor">${valor}</span><span class="gas-consumo-tendencia gas-consumo-baixa" title="Gasto ${diferenca} menor que no intervalo anterior"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Menor gasto</span>`;
+            }
+            return `<span class="gas-consumo-valor">${valor}</span><span class="gas-consumo-tendencia gas-consumo-estavel" title="Mesmo gasto do intervalo anterior"><i class="fa-solid fa-equals" aria-hidden="true"></i> Igual</span>`;
+        };
+
+        const linhas = dados.map((item, indice) => {
+            const anterior = dados[indice + 1];
+            return `
                     <tr data-id="${item.id}">
 
                         <td class="editavel" data-coluna="data">
@@ -182,8 +200,16 @@ async function carregarHistoricoGas() {
                             ${item.gas_gat1 !== null ? item.gas_gat1 : '-'}
                         </td>
 
+                        <td class="gas-consumo-celula">
+                            ${formatarConsumo(item.consumo_gat1, anterior?.consumo_gat1 ?? null)}
+                        </td>
+
                         <td class="editavel" data-coluna="gas_gat2">
                             ${item.gas_gat2 !== null ? item.gas_gat2 : '-'}
+                        </td>
+
+                        <td class="gas-consumo-celula">
+                            ${formatarConsumo(item.consumo_gat2, anterior?.consumo_gat2 ?? null)}
                         </td>
 
                         <td class="editavel" data-coluna="obs">
@@ -225,7 +251,9 @@ async function carregarHistoricoGas() {
                             <tr>
                                 <th>Data</th>
                                 <th>GAT 1</th>
+                                <th>Consumo GAT 1</th>
                                 <th>GAT 2</th>
+                                <th>Consumo GAT 2</th>
                                 <th>Observações</th>
                                 <th>Usuário</th>
                             </tr>
@@ -258,7 +286,7 @@ async function carregarHistoricoGas() {
                     intervalo: 0,
                     mes: 0,
                     ano: 0,
-                    usuario: 4
+                    usuario: 6
                 }
             }
 

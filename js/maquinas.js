@@ -743,7 +743,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
                     </span>
                 `,
 
-                title: tituloTabela,
+                title: tituloExcelGatman(tituloTabela),
 
                 attr: {
                     title: "Registros em Excel"
@@ -754,7 +754,8 @@ function inicializarTabelaMaquinas(tituloTabela) {
                     modifier: {
                         search: "applied"
                     }
-                }
+                },
+                customize: personalizarPlanilhaGatman
 
             }
 

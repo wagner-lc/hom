@@ -15,7 +15,23 @@ try {
 
 function rotuloMaquinaRelatorio(string $valor): string
 {
-    $mapa = ['vestiario_feminino' => 'Vestiário Feminino', 'vestiario_masculino' => 'Vestiário Masculino', 'frigorifico' => 'Frigorífico', 'maquina_de_lavar' => 'Máquina de Lavar'];
+    $mapa = [
+        'louca' => 'Máquina de lavar louça',
+        'frigorifico1' => 'Frigorífico da copa suja',
+        'frigorifico2' => 'Frigorífico da copa limpa',
+        'fiambre' => 'Máquina de cortar fiambre',
+        'sumo' => 'Máquina de sumo',
+        'gelo' => 'Máquina de gelo',
+        'cafe' => 'Máquina de café',
+        'pista' => 'Pista de gelo',
+        'rechaud' => 'Rechaud',
+        'lavar' => 'Máquina de lavar roupa',
+        'secar' => 'Máquina de secar roupa',
+        'vestiario_feminino' => 'Vestiário Feminino',
+        'vestiario_masculino' => 'Vestiário Masculino',
+        'frigorifico' => 'Frigorífico',
+        'maquina_de_lavar' => 'Máquina de Lavar',
+    ];
     $chave = strtolower(trim($valor));
     if (isset($mapa[$chave])) return $mapa[$chave];
     $valor = str_replace('_', ' ', trim($valor));
@@ -56,18 +72,36 @@ function rotuloMaquinaRelatorio(string $valor): string
                 <form id="formRelatorio" class="relatorio-filtros">
                     <div class="relatorio-filtros-titulo"><span class="relatorio-icone"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></span><div><strong>Relatório de apontamentos</strong><small>Escolha o módulo, o período e o formato.</small></div></div>
                     <div class="relatorio-campos">
-                        <label>Área<select id="grupoRelatorio" required><option value="geral">Registros gerais</option><option value="seguranca">Segurança</option></select></label>
-                        <label>Tipo de relatório<select name="modulo" id="moduloRelatorio" required>
-                            <option value="legionella" data-grupo="geral">Prevenção a Legionella</option><option value="gas" data-grupo="geral">Leitura de gás</option>
-                            <option value="filtros_inspecao" data-grupo="geral">Inspeção de filtros HVAC</option><option value="filtros_manutencao" data-grupo="geral">Manutenções HVAC</option>
-                            <option value="elevadores" data-grupo="geral" selected>Elevadores</option><option value="pragas" data-grupo="geral">Controle de pragas</option><option value="maquinas" data-grupo="geral">Inspeção de máquinas</option><option value="manutencoes" data-grupo="geral">Manutenções</option>
-                            <option value="seguranca_legacy" data-grupo="seguranca">Inventário de segurança</option><option value="seguranca_sensores" data-grupo="seguranca">Inspeção de sensores</option><option value="seguranca_alarmes" data-grupo="seguranca">Central de incêndio</option><option value="seguranca_manutencoes" data-grupo="seguranca">Manutenções da Central</option>
-                            <option value="extintores_inspecao" data-grupo="seguranca">Inspeção de extintores</option><option value="extintores_manutencao" data-grupo="seguranca">Manutenções de extintores</option><option value="protecao_inspecao" data-grupo="seguranca">Inspeções de proteção e emergência</option><option value="protecao_manutencao" data-grupo="seguranca">Manutenções de proteção e emergência</option>
+                        <label>Relatório<select id="categoriaRelatorio" required>
+                            <option value="">Selecione uma opção</option>
+                            <option value="manutencoes">Manutenções</option>
+                            <option value="inspec">Inspeções realizadas</option>
+                            <option value="legio">Medidas de controle de Legionella</option>
+                            <option value="gas">Leitura de gás</option>
+                            <option value="filtros">Inspeção de filtros HVAC</option>
+                            <option value="pragas">Controle de pragas</option>
+                            <option value="maquinas">Inspeção de máquinas</option>
+                            <option value="seguranca">Segurança</option>
+                        </select></label>
+                        <input type="hidden" name="modulo" id="moduloRelatorio">
+                        <label id="opcoesInspecRelatorio" hidden>Inspeção<select id="opcaoInspecRelatorio" disabled>
+                            <option value="filtros_inspecao">Inspeção de filtros HVAC</option>
+                            <option value="elevadores">Manutenção de elevadores</option>
+                        </select></label>
+                        <label id="opcoesSegurancaRelatorio" hidden>Segurança<select id="opcaoSegurancaRelatorio" disabled>
+                            <option value="seguranca_legacy">Inventário de segurança</option>
+                            <option value="seguranca_sensores">Inspeção de sensores</option>
+                            <option value="seguranca_alarmes">Central de incêndio</option>
+                            <option value="seguranca_manutencoes">Manutenções da Central</option>
+                            <option value="extintores_inspecao">Inspeção de extintores</option>
+                            <option value="extintores_manutencao">Manutenções de extintores</option>
+                            <option value="protecao_inspecao">Inspeções de proteção e emergência</option>
+                            <option value="protecao_manutencao">Manutenções de proteção e emergência</option>
                         </select></label>
                         <label>Data inicial<input type="date" name="data_inicio" value="<?= htmlspecialchars($inicioMes, ENT_QUOTES, 'UTF-8') ?>" required></label>
                         <label>Data final<input type="date" name="data_fim" value="<?= htmlspecialchars($hoje, ENT_QUOTES, 'UTF-8') ?>" required></label>
                         <label>Formato<select name="formato" required><option value="simples">Simples</option><option value="detalhado">Detalhado</option></select></label>
-                        <label id="filtroMaquinaRelatorio" hidden>Máquina<select name="maquina"><option value="">Todas as máquinas</option><?php foreach ($maquinasDisponiveis as $maquina): ?><option value="<?= htmlspecialchars((string) $maquina, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(rotuloMaquinaRelatorio((string) $maquina), ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></label>
+                        <label id="filtroMaquinaRelatorio" hidden>Máquina<select name="maquina" disabled><option value="">Todas as máquinas</option><?php foreach ($maquinasDisponiveis as $maquina): ?><option value="<?= htmlspecialchars((string) $maquina, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(rotuloMaquinaRelatorio((string) $maquina), ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></label>
                     </div>
                     <label id="opcaoIgnorarTarefas" class="relatorio-opcao" hidden><input type="checkbox" name="ignorar_tarefas" value="1" checked> Ignorar Tarefas de manutenção</label>
                     <div class="relatorio-form-acoes"><button type="submit" id="gerarRelatorio" class="btn-novo"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i> Gerar relatório</button><span id="estadoGeracaoRelatorio" role="status"></span></div>
@@ -106,7 +140,7 @@ function rotuloMaquinaRelatorio(string $valor): string
     <div id="mensagemStatus" class="toast"></div><div id="gatman-toast-container"></div>
     <script>const nivelAcesso = <?= json_encode($nivel, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>; const nomeUsuario = <?= json_encode($nome, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;</script>
     <script src="js/common.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
     <script src="js/relatorios.js"></script>
     <script src="js/config.js" defer></script>
 </body>

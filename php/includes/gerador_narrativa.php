@@ -165,10 +165,14 @@ function fraseLocaisNarrativa(array $frequencias): string
 function textoLegivelNarrativa(string $valor): string
 {
     $mapa = [
-        'vestiario' => 'Vestiário', 'frigorifico' => 'Frigorífico', 'frigorifico2' => 'Frigorífico 2',
+        'vestiario' => 'Vestiário', 'frigorifico' => 'Frigorífico', 'frigorifico2' => 'Frigorífico da copa limpa',
         'maquina' => 'Máquina', 'inspecao' => 'Inspeção', 'manutencao' => 'Manutenção',
         'atencao' => 'Atenção', 'novo' => 'Novo', 'bom' => 'Bom', 'ruim' => 'Ruim',
         'fogo' => 'Fogo', 'avaria' => 'Avaria', 'dnd' => 'DND', 'gat1' => 'Gat 1', 'gat2' => 'Gat 2',
+        'louca' => 'Máquina de lavar louça', 'frigorifico1' => 'Frigorífico da copa suja',
+        'fiambre' => 'Máquina de cortar fiambre', 'sumo' => 'Máquina de sumo', 'gelo' => 'Máquina de gelo',
+        'cafe' => 'Máquina de café', 'pista' => 'Pista de gelo', 'rechaud' => 'Rechaud',
+        'lavar' => 'Máquina de lavar roupa', 'secar' => 'Máquina de secar roupa',
     ];
     $chaveCompleta = strtolower(trim($valor));
     if (isset($mapa[$chaveCompleta])) return $mapa[$chaveCompleta];

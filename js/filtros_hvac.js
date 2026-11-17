@@ -1017,7 +1017,7 @@ async function inicializarTabelaTiposFiltrosHVAC() {
             },
             {
                 extend: "excel",
-                title: "Tipos de filtro HVAC",
+                title: tituloExcelGatman("Tipos de filtro HVAC"),
                 text: `
                     <span class="icone-botao">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1033,7 +1033,8 @@ async function inicializarTabelaTiposFiltrosHVAC() {
                     </span>
                 `,
                 attr: { title: "Exportar para Excel" },
-                exportOptions: { columns: ":visible" }
+                exportOptions: { columns: ":visible" },
+                customize: personalizarPlanilhaGatman
             }
         ]
     });
@@ -1396,7 +1397,7 @@ function inicializarTabelaFiltros(tituloTabela = "Troca de filtros HVAC") {
                     </span>
                 `,
 
-                title: tituloTabela,
+                title: tituloExcelGatman(tituloTabela),
 
                 attr: {
                     title: "Registros em Excel"
@@ -1407,7 +1408,8 @@ function inicializarTabelaFiltros(tituloTabela = "Troca de filtros HVAC") {
                     modifier: {
                         search: "applied"
                     }
-                }
+                },
+                customize: personalizarPlanilhaGatman
 
             }
 

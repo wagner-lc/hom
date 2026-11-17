@@ -1,5 +1,5 @@
 document.getElementById("btnExportarTudo").addEventListener("click", async () => {
-    const wb = XLSX.utils.book_new();
+    const folhas = [];
 
     const tabelas = [
         { nome: "Manutenções Pendentes", url: "php/exibir_manutencoes.php", campo: "pendentes"},
@@ -33,8 +33,7 @@ document.getElementById("btnExportarTudo").addEventListener("click", async () =>
             }
 
             if (dados.length > 0) {
-                const ws = XLSX.utils.json_to_sheet(dados);
-                XLSX.utils.book_append_sheet(wb, ws, item.nome);
+                folhas.push({ nome: item.nome, titulo: item.nome, dados });
             } else {
                 console.warn(`⚠️ Sem dados para ${item.nome}`);
             }
@@ -44,5 +43,5 @@ document.getElementById("btnExportarTudo").addEventListener("click", async () =>
         }
     }
 
-    XLSX.writeFile(wb, "GatMan_Exportacao_Completa.xlsx");
+    await exportarDadosGatmanExcel({ arquivo: "GatMan_Exportacao_Completa.xlsx", folhas });
 });

@@ -3,6 +3,7 @@
 session_start();
 
 require "conexao.php";
+require_once __DIR__ . "/garantir_preferencia_sons.php";
 
 header("Content-Type: application/json; charset=utf-8");
 
@@ -20,6 +21,7 @@ if (!$userId) {
 }
 
 try {
+    garantirPreferenciaSons($pdo);
     // Identificar a preferência enviada
     $preferenciasPermitidas = [
         "theme" => ["light", "dark"],
@@ -32,7 +34,8 @@ try {
             "laranja",
             "cinza",
             "amarelo"
-        ]
+        ],
+        "sounds_enabled" => ["0", "1"]
     ];
 
     $campo = null;
@@ -111,18 +114,20 @@ try {
         } elseif ($campo === "color_palette") {
             $paleta = $valor;
         }
+        $sonsHabilitados = $campo === "sounds_enabled" ? (int) $valor : 1;
 
         $stmt = $pdo->prepare("
             INSERT INTO user_preferences
-                (user_id, language, theme, color_palette, updated_at)
-            VALUES (?, ?, ?, ?, NOW())
+                (user_id, language, theme, color_palette, sounds_enabled, updated_at)
+            VALUES (?, ?, ?, ?, ?, NOW())
         ");
 
         $stmt->execute([
             $userId,
             $idioma,
             $tema,
-            $paleta
+            $paleta,
+            $sonsHabilitados
         ]);
     }
 

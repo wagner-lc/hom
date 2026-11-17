@@ -304,10 +304,11 @@ async function carregarHistoricoSensores() {
                 },
                 {
                     extend: "excel",
-                    title: "Inspeções de sensores",
+                    title: tituloExcelGatman("Inspeções de sensores"),
                     text: `<span class="icone-botao"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18M3 15h18M9 3v18" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>`,
                     attr: { title: "Exportar registros para Excel" },
-                    exportOptions: { columns: ":visible", modifier: { search: "applied" } }
+                    exportOptions: { columns: ":visible", modifier: { search: "applied" } },
+                    customize: personalizarPlanilhaGatman
                 }
             ]
         });

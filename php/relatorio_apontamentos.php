@@ -130,7 +130,23 @@ try {
 
     $tituloRelatorio = $fonte['titulo'];
     if ($modulo === 'maquinas' && $maquinaSelecionada !== '') {
-        $mapaMaquinas = ['vestiario_feminino' => 'Vestiário Feminino', 'vestiario_masculino' => 'Vestiário Masculino', 'frigorifico' => 'Frigorífico', 'maquina_de_lavar' => 'Máquina de Lavar'];
+        $mapaMaquinas = [
+            'louca' => 'Máquina de lavar louça',
+            'frigorifico1' => 'Frigorífico da copa suja',
+            'frigorifico2' => 'Frigorífico da copa limpa',
+            'fiambre' => 'Máquina de cortar fiambre',
+            'sumo' => 'Máquina de sumo',
+            'gelo' => 'Máquina de gelo',
+            'cafe' => 'Máquina de café',
+            'pista' => 'Pista de gelo',
+            'rechaud' => 'Rechaud',
+            'lavar' => 'Máquina de lavar roupa',
+            'secar' => 'Máquina de secar roupa',
+            'vestiario_feminino' => 'Vestiário Feminino',
+            'vestiario_masculino' => 'Vestiário Masculino',
+            'frigorifico' => 'Frigorífico',
+            'maquina_de_lavar' => 'Máquina de Lavar',
+        ];
         $chaveMaquina = strtolower($maquinaSelecionada);
         $nomeMaquina = $mapaMaquinas[$chaveMaquina] ?? str_replace('_', ' ', $maquinaSelecionada);
         if (!isset($mapaMaquinas[$chaveMaquina])) {
