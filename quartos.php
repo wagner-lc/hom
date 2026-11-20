@@ -3,6 +3,7 @@ require_once "php/verifica_login.php";
 //require_once "php/verifica_admin.php";
 $nivel = $_SESSION['nivel_acesso'] ?? '';
 $nome = $_SESSION['usuario_nome'] ?? '';
+$quartoSelecionado = max(0, (int)($_GET['quarto'] ?? $_GET['quarto_id'] ?? 0));
 
 
 // Conecta ao banco de dados
@@ -36,12 +37,14 @@ if ($user_id) {
     <link rel="stylesheet" href="css/config.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/quartos.css">  
+    <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
     <link rel="icon" type="image/gif" href="favicon.gif">  
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
 
 
-	<title>GatMan - Quartos</title>
+	<title>GatMan - <?php echo $quartoSelecionado ? 'Locais' : 'Status'; ?></title>
 </head>
 <body class="pagina-quartos-page" data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
       data-theme="<?php echo $userPref['theme'] ?? 'light'; ?>">
@@ -61,24 +64,27 @@ if ($user_id) {
                 <div class="titulo-pagina">
                     <i class="fa-solid fa-bed icone-slide" aria-hidden="true"></i>
                     <div class="titulo-pagina-texto">
-                        <h2>Quartos</h2>
-                        <p>Consulte e acompanhe as condições dos quartos e casas de banho.</p>
+                        <h2><?php echo $quartoSelecionado ? 'Locais' : 'Status'; ?></h2>
+                        <p><?php echo $quartoSelecionado ? 'Consulte e atualize as condições do local selecionado.' : 'Consulte e acompanhe as condições dos quartos e casas de banho.'; ?></p>
                     </div>
                 </div>
-            </div>
-            <div class="top-bar">
-                <button class="active" title= "Status individual de quarto" onclick="mostrarSecao('formExibicao')" >👁️ Exibição</button>
-                <button title= "Status de todos os quartos" onclick="mostrarSecao('listaStatus')"> <i class="fa-solid fa-list-check"></i> Lista</button>
+                <div class="barra-acoes quartos-acoes-cabecalho">
+                    <?php if (!$quartoSelecionado): ?>
+                    <a class="btn-novo" id="btnAbrirLocais" href="quartos.php?quarto=101" title="Abrir o quarto 101"><span class="quartos-locais-icone-desktop" aria-hidden="true">＋</span><i class="fa-solid fa-door-open quartos-locais-icone-mobile" aria-hidden="true"></i> Locais</a>
+                    <?php endif; ?>
                 <?php if ($nivel === 'admin'): ?>
-                <button title= "Edição de status" onclick="mostrarSecao('formStatus')">✏️ Edição</button>
-                <?php endif; ?> 
+                    <?php if ($quartoSelecionado): ?>
+                    <button type="button" class="btn-novo" id="btnAbrirEdicaoGrupo" title="Alterar o status de vários quartos"><span aria-hidden="true">＋</span> Edição grupo</button>
+                    <?php endif; ?>
+                <?php endif; ?>
+                </div>
             </div>
-            <div class="seletor" id="seletor">
-                <h4>Quarto:</h4>
+            <div class="seletor quartos-seletor-local" id="seletor" style="display: <?php echo $quartoSelecionado ? 'flex' : 'none'; ?>">
+                <label for="quartoSelect">Local:</label>
 	            <select id="quartoSelect">
                 <option value="">Selecione o quarto</option>
                 <!-- 1º Andar -->
-                <option value="101">101</option>
+                <option value="101" <?php echo $quartoSelecionado === 101 ? 'selected' : ''; ?>>101</option>
                 <option value="102">102</option>
                 <option value="103">103</option>
                 <option value="104">104</option>
@@ -160,42 +166,34 @@ if ($user_id) {
                 <option value="607">607</option>
                 <option value="608">608</option>
             </select>
-                <h4>Expandir Tudo:</h4>
-                    <button onclick="expandirDropdownsPorLocal('quarto')">🔽Quarto</button>
-                    <button onclick="expandirDropdownsPorLocal('casa_banho')">🔽C/B</button>
-                    <button onclick="fecharTodosDropdowns()">🔼Fechar</button>
             </div>
             <?php if ($nivel === 'admin'): ?>
-
-        
+            <div id="modalEdicaoGrupo" class="modal-gatman quartos-modal-edicao-grupo" hidden aria-hidden="true">
+                <section class="modal-gatman-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalEdicaoGrupo">
+                    <header class="modal-gatman-header"><div><h3 id="tituloModalEdicaoGrupo">Edição grupo</h3><p>Selecione o status, o item e os quartos que deseja atualizar.</p></div><button type="button" class="modal-gatman-fechar" data-fechar-edicao-grupo aria-label="Fechar">×</button></header>
+                    <div class="modal-gatman-body">
+                        <div id="formStatus" class="secao-manutencao">
+                            <div class="mini-form">
+                                <button type="button" class="btn-status" data-status="novo" style="background:#3498db; color:#fff;">Novo</button>
+                                <button type="button" class="btn-status" data-status="bom" style="background:#2ecc71; color:#fff;">Bom</button>
+                                <button type="button" class="btn-status" data-status="ruim" style="background:#f1c40f; color:#000;">Ruim</button>
+                                <select id="selectSubitem"><option value="">-- Escolher subitem --</option></select>
+                                <button type="button" id="salvarStatus" class="btn-novo"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Salvar alterações</button>
+                            </div>
+                            <div id="edicaoStatus" class="quartos-edicao-grade"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
             <?php endif; ?>
         <!-- Modo exibição -->
-            <div id="formExibicao" class="secao-manutencao" style="display: block;" >
+            <div id="formExibicao" class="secao-manutencao" style="display: <?php echo $quartoSelecionado ? 'block' : 'none'; ?>;" >
                 <div id="cabecalhoQuarto" class="cabecalho-quarto"></div>
 
                 <div id="visualizacaoQuarto"></div>
             </div>
         <!-- Modo lista de status -->
-            <div id="listaStatus" class="secao-manutencao" style="display: none;">
-                
-                <tbody id="tabelaStatus"></tbody>
-            </div>
-
-        <!-- Modo edição status -->
-            <div id="formStatus" class="secao-manutencao" style="display: none;">
-                <!-- Barra de seleção de status -->
-                <div class="mini-form">
-                    <button class="btn-status" data-status="novo" style="background:#3498db; color:#fff;">Novo</button>
-                    <button class="btn-status" data-status="bom" style="background:#2ecc71; color:#fff;">Bom</button>
-                    <button class="btn-status" data-status="ruim" style="background:#f1c40f; color:#000;">Ruim</button>
-                    <select id="selectSubitem">
-                        <option value="">-- Escolher subitem --</option>
-                    </select>
-                    <button id="salvarStatus" style="background:#27ae60; color:#fff;">Salvar</button>
-                </div>
-
-                <!-- Aqui os botões dos quartos -->
-                <div id="edicaoStatus"></div>
+            <div id="listaStatus" class="secao-manutencao" style="display: <?php echo $quartoSelecionado ? 'none' : 'block'; ?>;">
             </div>
         <!-- Modo edição -->
             <div id="formEdicao" class="secao-manutencao" style="display:none;">
@@ -2365,12 +2363,18 @@ if ($user_id) {
     
     <script>
         const nivelAcesso = "<?php echo $_SESSION['nivel_acesso'] ?? ''; ?>";
+        const quartoInicialPagina = <?php echo json_encode($quartoSelecionado ?: null); ?>;
         window.gatmanNivelAcesso = nivelAcesso;
         window.gatmanPodeEditarQuarto = nivelAcesso === 'admin' || <?php echo json_encode($nome === 'Wagner Cardoso'); ?>;
         const nomeUsuario = "<?php echo htmlspecialchars($_SESSION['usuario_nome'] ?? '', ENT_QUOTES); ?>";
     </script>
 
     <script src="js/common.js"></script>	
+    <script src="https://cdn.datatables.net/3.1.3/js/dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/4.1.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.print.min.js"></script>
     <script src="js/config.js"></script>
     <script src="js/quartos.js"></script>
     <div id="mensagemStatus" class="toast"></div>

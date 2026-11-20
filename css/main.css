@@ -3606,9 +3606,12 @@ body:has(.menuNav:focus-within) main {
         bottom: 14rem;
         z-index: 30;
 
-        width: 44px;
-        height: 44px;
+        width: 44px !important;
+        min-width: 44px;
+        height: 44px !important;
+        min-height: 44px;
         padding: 0;
+        box-sizing: border-box;
 
         display: flex;
         align-items: center;
@@ -3706,6 +3709,9 @@ body:has(.menuNav:focus-within) main {
 
         width: 44px;
         height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        box-sizing: border-box;
         padding: 0;
 
         display: flex;

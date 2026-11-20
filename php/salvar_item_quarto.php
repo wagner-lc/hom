@@ -142,46 +142,71 @@ if (
         exit;
     }
 
-    // Iterar e aplicar mudanças no banco
+    // Iterar e aplicar mudanças no banco. Os status são persistidos em minúsculas;
+    // a busca tolera diferenças de caixa e subitem NULL/vazio em registros antigos.
     $aplicados = [];
     try {
+        $pdo->beginTransaction();
         foreach ($alteracoes as $quartoId => $dadosAlter) {
             // Espera: { local, item_type, subitem, status }
             $quartoIdNum = (int)$quartoId;
             $local = isset($dadosAlter['local']) ? $dadosAlter['local'] : null;
             $item_type = isset($dadosAlter['item_type']) ? $dadosAlter['item_type'] : null;
             $subitem = isset($dadosAlter['subitem']) && $dadosAlter['subitem'] !== '' ? $dadosAlter['subitem'] : null;
-            $status = $dadosAlter['status'] ?? null;
+            $statusOriginal = trim((string)($dadosAlter['status'] ?? ''));
+            $statusSemAcento = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $statusOriginal);
+            $status = strtolower($statusSemAcento !== false ? $statusSemAcento : $statusOriginal);
+            $status = preg_replace('/\s+/', ' ', $status);
+            $status = [
+                'atenção necessária' => 'manutencao',
+                'atencao necessaria' => 'manutencao',
+                'manutenção' => 'manutencao'
+            ][$status] ?? $status;
 
-            if (!$local || !$item_type || !$status) {
+            if (!$quartoIdNum || !$local || !$item_type || !in_array($status, ['novo', 'bom', 'ruim', 'manutencao', 'n/a'], true)) {
                 // pula entradas inválidas
                 continue;
             }
 
-            // Primeiro tenta UPDATE
-            $sqlUpd = "UPDATE quartos_itens
-                        SET status = :status,
-                            data_manutencao = :data_manutencao,
-                            data_registro = :data_registro,
-                            usuario_nome = :usuario_nome
-                        WHERE quarto_id = :quarto_id
-                          AND local = :local
-                          AND item_type = :item_type
-                          " . ($subitem === null ? "AND subitem IS NULL" : "AND subitem = :subitem");
-
-            $stmtUpd = $pdo->prepare($sqlUpd);
+            $subitemNormalizado = trim((string)$subitem);
             $params = [
                 ':status' => $status,
-                ':data_manutencao' => date('Y-m-d H:i:s'),
                 ':data_registro' => date('Y-m-d H:i:s'),
                 ':usuario_nome' => $nome,
                 ':quarto_id' => $quartoIdNum,
-                ':local' => $local,
-                ':item_type' => $item_type
+                ':local' => trim((string)$local),
+                ':item_type' => trim((string)$item_type),
+                ':subitem' => $subitemNormalizado
             ];
-            if ($subitem !== null) $params[':subitem'] = $subitem;
+            $whereParams = [
+                ':quarto_id' => $quartoIdNum,
+                ':local' => trim((string)$local),
+                ':item_type' => trim((string)$item_type),
+                ':subitem' => $subitemNormalizado
+            ];
+            $where = "quarto_id = :quarto_id
+                      AND LOWER(TRIM(local)) = LOWER(:local)
+                      AND LOWER(TRIM(item_type)) = LOWER(:item_type)
+                      AND LOWER(TRIM(COALESCE(subitem, ''))) = LOWER(:subitem)";
 
-            $stmtUpd->execute($params);
+            // Verifica existência separadamente: rowCount() pode ser zero quando
+            // o valor já era igual, e isso não deve criar uma linha duplicada.
+            $stmtExiste = $pdo->prepare("SELECT id FROM quartos_itens WHERE {$where} LIMIT 1");
+            $stmtExiste->execute($whereParams);
+            $idsExistentes = $stmtExiste->fetchAll(PDO::FETCH_COLUMN);
+
+            if ($idsExistentes) {
+                $stmtUpd = $pdo->prepare("UPDATE quartos_itens
+                    SET status = :status, data_registro = :data_registro,
+                        usuario_nome = :usuario_nome
+                    WHERE {$where}");
+                $stmtUpd->execute($params);
+            } else {
+                $sqlIns = "INSERT INTO quartos_itens (quarto_id, local, item_type, subitem, status, data_registro, usuario_nome)
+                           VALUES (:quarto_id, :local, :item_type, :subitem, :status, :data_registro, :usuario_nome)";
+                $stmtIns = $pdo->prepare($sqlIns);
+                $stmtIns->execute($params);
+            }
             registrarLog(
                 $pdo,
                 $usuarioId,
@@ -190,31 +215,14 @@ if (
                 "Status dos quartos",
                 "editou status de $item_type do quarto $quartoIdNum para $status."
             );
-            if ($stmtUpd->rowCount() === 0) {
-                // INSERT
-                $sqlIns = "INSERT INTO quartos_itens (quarto_id, local, item_type, subitem, status, data_manutencao, data_registro, usuario_nome)
-                           VALUES (:quarto_id, :local, :item_type, :subitem, :status, :data_manutencao, :data_registro, :usuario_nome)";
-                $stmtIns = $pdo->prepare($sqlIns);
-                $paramsIns = [
-                    ':quarto_id' => $quartoIdNum,
-                    ':local' => $local,
-                    ':item_type' => $item_type,
-                    ':subitem' => $subitem,
-                    ':status' => $status,
-                    ':data_manutencao' => date('Y-m-d H:i:s'),
-                    ':data_registro' => date('Y-m-d H:i:s'),
-                    ':usuario_nome' => $nome,
-                ];
-                $stmtIns->execute($paramsIns);
-                $aplicados[] = ['quarto' => $quartoIdNum, 'action' => 'insert'];
-            } else {
-                $aplicados[] = ['quarto' => $quartoIdNum, 'action' => 'update'];
-            }
+            $aplicados[] = ['quarto' => $quartoIdNum, 'action' => $idsExistentes ? 'update' : 'insert'];
         }
 
+        $pdo->commit();
         echo json_encode(['success' => true, 'message' => 'Status em massa aplicados', 'aplicados' => $aplicados], JSON_UNESCAPED_UNICODE);
         exit;
     } catch (PDOException $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
         error_log("ERRO editar_status em massa: " . $e->getMessage());
         http_response_code(500);
         echo json_encode(['success' => false, 'message' => 'Erro no banco', 'error' => $e->getMessage()]);

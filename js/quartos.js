@@ -110,14 +110,13 @@
         local : {
         quarto: 'Quarto',
         casa_banho: 'Casa de Banho',
-        null: 'Outros',
-        outro: 'Outros'
+        null: ''
         },
 
         item : {
         reforma: "Reforma e Pintura",
         porta:"Porta",
-        parede:"Parede",
+        parede:"Paredes",
         janela:"Janela",
         piso:"Piso",
         teto: "Teto",
@@ -143,7 +142,7 @@
                 pilhas: "Pilhas (AA)"
             },
             parede: {
-                "": "Parede",
+                "": "Paredes",
                 condicoes: "Condições Gerais",
                 interruptores: "Interruptores",
                 cabides: "Cabides",
@@ -336,46 +335,14 @@
             .replace(/_+/g, '_');
     }
 
-// Seções
+// Status é a home; a visualização de quarto é aberta por quartos.php?quarto=ID.
     function mostrarSecao(secao) {
-        // Controla qual seção principal é visível
-        ['listaStatus', 'formStatus', 'formExibicao'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.style.display = id === secao ? 'block' : 'none';
-        });
-
-        // Ativa o botão correto
-        document.querySelectorAll('.top-bar button').forEach(btn => btn.classList.remove('active'));
-        const idx = ['formExibicao', 'listaStatus', 'formStatus'].indexOf(secao);
-        if (idx >= 0) document.querySelectorAll('.top-bar button')[idx].classList.add('active');
-        
-        // Ações específicas por seção
-        if (secao === 'formExibicao') {
-            document.getElementById('formExibicao').style.display = 'block';
-            document.getElementById('formStatus').style.display = 'none';
-            document.getElementById('listaStatus').style.display = 'none';
-            document.getElementById("quartoSelect").style.display = 'block';
-            document.getElementById("seletor").style.display = 'flex';
-            
-        }
-        if (secao === 'listaStatus') {
-            document.getElementById('listaStatus').style.display = 'block';
-            document.getElementById('formStatus').style.display = 'none';
-            document.getElementById('formExibicao').style.display = 'none';
-            document.getElementById("quartoSelect").style.display = 'none';
-            document.getElementById("seletor").style.display = 'none';
-        }
-
-        if (secao === 'formStatus') {
-            document.getElementById('formStatus').style.display = 'block';
-            document.getElementById('listaStatus').style.display = 'none';
-            document.getElementById('formExibicao').style.display = 'none';
-            document.getElementById("quartoSelect").style.display = 'none';
-            document.getElementById("seletor").style.display = 'none';
-            
-        }
-        
-    }        
+        const mostrarQuarto = secao === 'formExibicao';
+        const telaStatus = document.getElementById('listaStatus');
+        const telaQuarto = document.getElementById('formExibicao');
+        if (telaStatus) telaStatus.style.display = mostrarQuarto ? 'none' : 'block';
+        if (telaQuarto) telaQuarto.style.display = mostrarQuarto ? 'block' : 'none';
+    }
 
 //Lista de status + gráficos
     (() => {
@@ -387,287 +354,119 @@
             root.id = "listaStatus";
             document.body.appendChild(root);
         }
-        root.style.display = "none";
+        root.style.display = getQuartoIdFromURL() ? "none" : "block";
         root.classList.add("secao-consulta");
-		
         root.innerHTML = `
-            <div class="consulta-wrap">
-
-            <div class="filtros" style="display:grid; gap:8px; grid-template-columns: 1fr 2fr 1fr 2fr; align-items: end; margin: 10px 0;">
-                <div>
-                <label for="lsFiltroQuarto" style="display:block; font-size:12px; opacity:.8;">Quarto</label>
-                <select id="lsFiltroQuarto"><option value="">Todos</option></select>
+            <div class="consulta-wrap quartos-status-home">
+                <div class="quartos-status-graficos">
+                    <div class="quartos-status-grafico"><h3><i class="fa-solid fa-chart-pie"></i> Distribuição</h3><canvas id="graficoPizza"></canvas></div>
+                    <div class="quartos-status-grafico"><h3><i class="fa-solid fa-chart-column"></i> Quantidade por status</h3><canvas id="graficoBarra"></canvas></div>
                 </div>
-                <div>
-                <label for="lsFiltroItem" style="display:block; font-size:12px; opacity:.8;">Item</label>
-                <select id="lsFiltroItem"><option value="">Todos</option></select>
-                </div>
-                <div>
-                <label style="display:block; font-size:12px; opacity:.8;">Período</label>
-                  	<div style="display:flex; gap:6px;">
-                    <input type="date" id="lsDataInicio" style="padding:6px;">
-                    <input type="date" id="lsDataFim" style="padding:6px;">
-                	</div>
-                </div>
-                <div>
-                <label for="lsFiltroStatus" style="display:block; font-size:12px; opacity:.8;">Status</label>
-                <select id="lsFiltroStatus">
-                    <option value="">Todos</option>
-                    <option value="Novo">Novo</option>
-                    <option value="Bom">Bom</option>
-                    <option value="Ruim">Ruim</option>
-                    <option value="Atenção necessária">Atenção necessária</option>
-                    <option value="N/A">N/A</option>
-                </select>
-                </div>
-            </div>
-
-            <!-- Resumo numérico -->
-            <div id="lsResumo" style="display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;"></div>
-
-            <!-- Gráficos -->
-            <div style="display:flex; gap:20px; flex-wrap:wrap; margin:20px 0;">
-                <canvas id="graficoPizza" ></canvas>
-                <canvas id="graficoBarra" ></canvas>
-            </div>
-
-            <div style="overflow:auto; max-height: 65vh; border:1px solid #e5e7eb; border-radius:8px;">
-                <table id="lsTabela" style="width:100%; border-collapse:collapse;">
-                <thead>
-                    <tr style="position: sticky; top:0; background:#f9fafb;">
-                    <th style="text-align:left; padding:8px; border-bottom:1px solid #e5e7eb;">Quarto</th>
-                    <th style="text-align:left; padding:8px; border-bottom:1px solid #e5e7eb;">Item</th>
-                    <th style="text-align:left; padding:8px; border-bottom:1px solid #e5e7eb;">Data da última manutenção</th>
-                    <th style="text-align:left; padding:8px; border-bottom:1px solid #e5e7eb;">Status</th>
-                    </tr>
-                </thead>
-                <tbody id="lsTbody"></tbody>
-                </table>
-            </div>
-            </div>
-        `;
-		function formatarData(dt) {
-            if (!dt) return "-";
-
-            // aceita "YYYY-MM-DD" ou "YYYY-MM-DD HH:MM:SS"
-            const d = new Date(dt.replace(" ", "T"));
-            if (isNaN(d)) return "-";
-
-            return d.toLocaleDateString("pt-BR");
-        }
+                <div id="lsResumo" class="quartos-status-legenda" aria-label="Quantidade de quartos por status"></div>
+                <section class="card-conteudo quartos-status-tabela">
+                    <div class="barra-tabela">
+                        <div class="busca-tabela"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="buscaStatusQuartos" placeholder="Pesquisar quartos..." aria-label="Pesquisar status dos quartos"></div>
+                        <div class="acoes-tabela" id="acoesStatusQuartos"></div>
+                    </div>
+                    <div id="filtrosStatusQuartos" class="filtros-gatman"></div>
+                    <div class="tabela-container">
+                        <table id="lsTabela" class="tabela-gatman" data-titulo="Status dos quartos">
+                            <thead><tr><th>Quarto</th><th>Item</th><th>Data da última manutenção</th><th>Status</th></tr></thead>
+                            <tbody id="lsTbody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>`;
 
         const els = {
-            selQuarto: document.getElementById("lsFiltroQuarto"),
-            selItem: document.getElementById("lsFiltroItem"),
-            selStatus: document.getElementById("lsFiltroStatus"),
-            dataInicio: document.getElementById("lsDataInicio"),
-            dataFim: document.getElementById("lsDataFim"),
             tbody: document.getElementById("lsTbody"),
             resumo: document.getElementById("lsResumo"),
             graficoPizza: document.getElementById("graficoPizza"),
-            graficoBarra: document.getElementById("graficoBarra"),
+            graficoBarra: document.getElementById("graficoBarra")
         };
-
-
-        const mapa = {
-            'novo': 'Novo',
-            'bom': 'Bom',
-            'ruim': 'Ruim',
-            'manutencao': 'Atenção necessária',
-            'atenção necessária': 'Atenção necessária',
-            'atencao necessaria': 'Atenção necessária',
-            'n/a': 'N/A'
+        const mapaStatus = { novo: 'Novo', bom: 'Bom', ruim: 'Ruim', manutencao: 'Atenção necessária', 'n/a': 'N/A' };
+        const normalizarStatus = valor => mapaStatus[normalizarStatusQuarto(valor)] || 'N/A';
+        const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        const dataBR = valor => {
+            if (!valor) return '—';
+            const partes = String(valor).slice(0, 10).split(/[-/]/);
+            if (partes.length !== 3) return escapar(valor);
+            return partes[0].length === 4 ? `${partes[2]}/${partes[1]}/${partes[0]}` : `${partes[0]}/${partes[1]}/${partes[2]}`;
         };
-
-        function normalizarStatus(v) {
-            const chave = normalizarStatusQuarto(v);
-            return mapa[chave] || 'N/A';
-        }
-        function normalizarData(data) {
-            if (!data) return null;
-            const d = new Date(data);
-            d.setHours(0,0,0,0);
-            return d.getTime();
-        }
-
-        function labelItem(local, item_type, subitem) {
-            // 1) Formatar local
-            const locFmt =
-                nomesFormatados?.local?.[local] ||
-                local ||
-                "";
-
-            // 2) Formatar item_type
-            const itemFmt =
-                nomesBonitos?.[local]?.[item_type]?.[""] ||    // nome bonito do item
-                nomesFormatados?.item?.[item_type] ||          // fallback dicionário geral
-                item_type || "";
-
-            // 3) Formatar subitem
-            const subFmt =
-                (subitem && nomesBonitos?.[local]?.[item_type]?.[subitem]) ||
-                (subitem && nomesBonitos?.[local]?.[item_type]?.[normalizarIdentificadorQuarto(subitem)]) ||
-                subitem ||
-                "";
-
-            return [locFmt, itemFmt, subFmt].filter(Boolean).join(" - ");
-        }
-
-
-        function pill(status) {
-            const s = (status || "").toLowerCase();
-            let bg = "#e5e7eb", color = "#111827";
-            if (s.includes("novo"))   { bg = "#dbeafe"; color = "#1e3a8a"; }
-            if (s.includes("bom"))    { bg = "#dcfce7"; color = "#065f46"; }
-            if (s.includes("ruim"))   { bg = "#fef9c3"; color = "#854d0e"; }
-            if (s.includes("atenção") || s.includes("atencao") || s.includes("manut")) { 
-                bg = "#e61515"; color = "#ede4e4"; 
+        const labelItem = d => {
+            const local = nomesFormatados?.local?.[d.local] || d.local || '';
+            const tipo = nomesBonitos?.[d.local]?.[d.item_type]?.[''] || nomesFormatados?.item?.[d.item_type] || d.item_type || '';
+            const subitem = nomesBonitos?.[d.local]?.[d.item_type]?.[d.subitem] || nomesBonitos?.[d.local]?.[d.item_type]?.[normalizarIdentificadorQuarto(d.subitem)] || d.subitem || '';
+            return [local, tipo, subitem].filter(Boolean).join(' - ');
+        };
+        const cores = { 'Novo': '#3498db', 'Bom': '#2ecc71', 'Ruim': '#f1c40f', 'Atenção necessária': '#dc3545', 'N/A': '#9e9e9e' };
+        const pill = status => `<span class="quartos-status-pill" style="--status-cor:${cores[status] || cores['N/A']}">${escapar(status)}</span>`;
+        const contar = linhas => {
+            const contagem = Object.fromEntries(Object.keys(cores).map(status => [status, 0]));
+            linhas.forEach(linha => {
+                const texto = linha.querySelector('td:nth-child(4)')?.textContent.trim() || 'N/A';
+                if (contagem[texto] !== undefined) contagem[texto]++;
+            });
+            els.resumo.innerHTML = Object.keys(cores).map(status => `
+                <div class="quartos-status-legenda-item"><span class="quartos-status-legenda-cor" style="--status-cor:${cores[status]}"></span><strong>${status}</strong><b>${contagem[status]}</b></div>`).join('');
+            const labels = Object.keys(contagem), valores = Object.values(contagem), fundos = labels.map(status => cores[status]);
+            if (window.Chart && els.graficoPizza) {
+                window._quartosGraficoPizza?.destroy();
+                window._quartosGraficoPizza = new Chart(els.graficoPizza, { type: 'doughnut', data: { labels, datasets: [{ data: valores, backgroundColor: fundos, borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, datalabels: { color: '#222', font: { weight: 'bold' }, formatter: value => value || '' } } }, plugins: window.ChartDataLabels ? [ChartDataLabels] : [] });
+                window._quartosGraficoBarra?.destroy();
+                window._quartosGraficoBarra = new Chart(els.graficoBarra, { type: 'bar', data: { labels, datasets: [{ label: 'Quantidade', data: valores, backgroundColor: fundos, borderRadius: 5 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
             }
-            return `<span style="padding:4px 8px; border-radius:9999px; font-size:12px; background:${bg}; color:${color};">${normalizarStatus(status) || "-"}</span>`;
+        };
+
+        function inicializarTabelaStatus(dados) {
+            els.tbody.innerHTML = dados.map(d => `<tr><td>${escapar(d.quarto_id)}</td><td>${escapar(labelItem(d))}</td><td data-filtro-data="${escapar(d.data_manutencao || '')}">${dataBR(d.data_manutencao)}</td><td>${pill(d.status)}</td></tr>`).join('');
+            const tabela = tabelaGatman.iniciar({
+                tabela: '#lsTabela', barraBotoes: '#acoesStatusQuartos', busca: '#buscaStatusQuartos',
+                titulo: 'Status dos quartos', orientacao: 'landscape',
+                filtros: { container: '#filtrosStatusQuartos', colunas: { local: 0, intervalo: 2, status: 3 } }
+            });
+            const selectLocal = document.getElementById('filtroLocalGatman');
+            const labelLocal = selectLocal?.previousElementSibling;
+            if (labelLocal) labelLocal.textContent = 'Quarto';
+            const campos = document.querySelector('#filtrosStatusQuartos .filtros-gatman-campos');
+            if (campos) {
+                const campoItem = document.createElement('div');
+                campoItem.className = 'filtro-gatman';
+                campoItem.innerHTML = '<label for="filtroItemStatusQuartos">Item</label><select id="filtroItemStatusQuartos"><option value="">Todos</option></select>';
+                const opcoes = new Map();
+                dados.forEach(d => opcoes.set(labelItem(d), labelItem(d)));
+                [...opcoes.keys()].sort((a, b) => a.localeCompare(b, 'pt-BR')).forEach(item => campoItem.querySelector('select').add(new Option(item, item)));
+                campos.insertBefore(campoItem, campos.children[1] || null);
+                campoItem.querySelector('select').addEventListener('change', () => {
+                    const valor = campoItem.querySelector('select').value;
+                    const regex = valor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    tabela.column(1).search(valor ? `^${regex}$` : '', true, false).draw();
+                });
+                document.getElementById('limparFiltrosGatman')?.addEventListener('click', () => {
+                    campoItem.querySelector('select').value = '';
+                    tabela.column(1).search('');
+                    tabela.draw();
+                });
+            }
+            document.querySelectorAll('#filtrosStatusQuartos .filtro-intervalo-gatman input[type="date"]').forEach(input => {
+                input.lang = 'pt-BR';
+                input.classList.add('quartos-filtro-data');
+            });
+            tabela.on('draw', () => contar(tabela.rows({ search: 'applied' }).nodes().toArray()));
+            contar(tabela.rows({ search: 'applied' }).nodes().toArray());
         }
 
-        let DATA = [];
-        let chartPizza, chartBarra;
-
-        function popularFiltros() {
-            const quartos = [...new Set(DATA.map(d => d.quarto_id))].sort((a,b)=>a-b);
-            els.selQuarto.innerHTML = `<option value="">Todos</option>` + 
-            quartos.map(q => `<option value="${q}">${q}</option>`).join("");
-
-            const itensSet = new Map();
-            DATA.forEach(d => {
-                const key = `${d.local}|${d.item_type}|${d.subitem ?? ""}`;
-                if (!itensSet.has(key)) {
-                    itensSet.set(key, labelItem(d.local, d.item_type, d.subitem));
-                }
-            });
-            const itensOrdenados = [...itensSet.entries()]
-                .sort((a,b) => a[1].localeCompare(b[1], 'pt-BR'));
-
-            els.selItem.innerHTML = `<option value="">Todos</option>` + 
-                itensOrdenados.map(([key, label]) => `<option value="${key}">${label}</option>`).join("");
-        }
-
-        function atualizarResumo(rows) {
-            const cont = { "Novo":0, "Bom":0, "Ruim":0, "Atenção necessária":0, "N/A":0 };
-
-            rows.forEach(d => {
-                const s = normalizarStatus(d.status);
-                if (cont[s] !== undefined) cont[s]++;
-            });
-
-            els.resumo.innerHTML = Object.entries(cont).map(([status, qtd]) => `
-                <div style="display:flex; align-items:center; gap:6px; font-size:14px;">
-                    ${pill(status)} <span style="opacity:.8;">${qtd}</span>
-                </div>
-            `).join("");
-
-            atualizarGraficos(cont);
-        }
-
-        function atualizarGraficos(cont) {
-            const labels = Object.keys(cont);
-            const valores = Object.values(cont);
-            const cores = ["#3b82f6","#22c55e","#facc15","#ef4444","#9ca3af"];
-
-            // Pizza
-            if (chartPizza) chartPizza.destroy();
-            chartPizza = new Chart(els.graficoPizza, {
-                type: "pie",
-                data: { labels, datasets: [{ data: valores, backgroundColor: cores }] },
-                options: { 
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    plugins: { 
-                        legend: { position: "bottom" },
-                        datalabels: {
-                            formatter: (value, context) => {
-                                const total = context.chart._metasets[0].total;
-                                const pct = ((value / total) * 100).toFixed(1) + "%";
-                                return pct;
-                            },
-                            color: "#050000",
-                            font: { weight: "bold" }
-                        }
-                        } 
-                    },
-                    plugins: [ChartDataLabels]
-            });
-
-            // Barra
-            if (chartBarra) chartBarra.destroy();
-            chartBarra = new Chart(els.graficoBarra, {
-                type: "bar",
-                data: { labels, datasets: [{ label:"Quantidade", data: valores, backgroundColor: cores }] },
-                options: { responsive: true, plugins: { legend: { display:false } } }
-            });
-        }
-
-        function render() {
-            const fQuarto = els.selQuarto.value;
-            const fItem = els.selItem.value;
-            const dataInicio = normalizarData(els.dataInicio.value);
-            const dataFim = normalizarData(els.dataFim.value);
-            const fStatus = els.selStatus.value;
-
-            const rows = DATA.filter(d => {
-                if (fQuarto && String(d.quarto_id) !== fQuarto) return false;
-                if (fStatus && normalizarStatus(d.status) !== normalizarStatus(fStatus)) return false;
-                if (dataInicio || dataFim) {
-                    const dataItem = normalizarData(d.data_manutencao);
-                    if (!dataItem) return false;
-
-                    if (dataInicio && dataItem < dataInicio) return false;
-                    if (dataFim && dataItem > dataFim) return false;
-                }
-                if (fItem) {
-                    const key = `${d.local}|${d.item_type}|${d.subitem ?? ""}`;
-                    if (key !== fItem) return false;
-                }
-                return true;
-            });
-
-            els.tbody.innerHTML = rows.map(d => `
-                <tr>
-                    <td style="padding:8px; border-bottom:1px solid #f3f4f6;">${d.quarto_id}</td>
-                    <td style="padding:8px; border-bottom:1px solid #f3f4f6;">${labelItem(d.local, d.item_type, d.subitem)}</td>
-                    <td style="padding:8px; border-bottom:1px solid #e5e7eb; white-space:nowrap;">${formatarData(d.data_manutencao)}</td>
-                    <td style="padding:8px; border-bottom:1px solid #f3f4f6;">${pill(d.status)}</td>
-                </tr>
-            `).join("") || `<tr><td colspan="4" style="padding:12px; opacity:.7;">Sem resultados</td></tr>`;
-
-            atualizarResumo(rows);
-        }
-
-        function carregar() {
-            fetch(API_URL)
-            .then(r => r.json())
+        fetch(API_URL)
+            .then(resposta => resposta.json())
             .then(json => {
-                if (!json.success) throw new Error(json.message || "Falha ao carregar");
-                DATA = (json.dados || []).map(d => ({
-                    quarto_id: d.quarto_id,
-                    local: d.local,
-                    item_type: d.item_type,
-                    subitem: d.subitem ?? "",
-                    data_manutencao: d.data_manutencao,
-                    status: normalizarStatus(d.status)
-                }));
-                popularFiltros();
-                render();
+                if (!json.success) throw new Error(json.message || 'Falha ao carregar');
+                const dados = (json.dados || []).map(d => ({ ...d, status: normalizarStatus(d.status) }));
+                inicializarTabelaStatus(dados);
             })
-            .catch(err => {
-                console.error("Erro ao carregar lista:", err);
-                els.tbody.innerHTML = `<tr><td colspan="4" style="padding:12px; color:#b91c1c;">Erro ao carregar</td></tr>`;
+            .catch(erro => {
+                console.error('Erro ao carregar lista de status:', erro);
+                els.tbody.innerHTML = `<tr><td colspan="4">Não foi possível carregar os status dos quartos.</td></tr>`;
             });
-        }
-
-        els.selQuarto.addEventListener("change", render);
-        els.selItem.addEventListener("change", render);
-        els.dataInicio.addEventListener("change", render);
-        els.dataFim.addEventListener("change", render);
-        els.selStatus.addEventListener("change", render);
-
-        carregar();
     })();
 
 //Edição de status
@@ -728,177 +527,128 @@
     // Inicialização
     // ----------------------
     document.addEventListener("DOMContentLoaded", () => {
+    const abrirModal = modal => { if (modal) { modal.hidden = false; modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('modal-gatman-aberto'); } };
+    const fecharModal = modal => { if (modal) { modal.hidden = true; modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('modal-gatman-aberto'); } };
+
+    const modalEdicaoGrupo = document.getElementById('modalEdicaoGrupo');
+    document.getElementById('btnAbrirEdicaoGrupo')?.addEventListener('click', () => abrirModal(modalEdicaoGrupo));
+    modalEdicaoGrupo?.querySelector('[data-fechar-edicao-grupo]')?.addEventListener('click', () => fecharModal(modalEdicaoGrupo));
+    modalEdicaoGrupo?.addEventListener('click', evento => { if (evento.target === modalEdicaoGrupo) fecharModal(modalEdicaoGrupo); });
+    document.addEventListener('keydown', evento => {
+        if (evento.key === 'Escape') fecharModal(modalEdicaoGrupo);
+    });
+
     const selectSubitem = document.getElementById("selectSubitem");
+    if (!selectSubitem) return;
     popularSubitens(selectSubitem);
 
         const container = document.getElementById("edicaoStatus");
 
-        // Renderizar os andares e botões
-    for (const andar in locais) {
-        
-        const secao = document.createElement("div");
-        secao.innerHTML = `<h3>${andar}</h3>`;
-        locais[andar].forEach(([id, nome]) => {
-            const btn = document.createElement("button");
-            btn.textContent = nome;
-            btn.className = "quarto";
-            btn.dataset.id = id;
-            console.log(id, nome)
-            btn.style.margin = "4px";
-            btn.style.padding = "6px 10px";
-            btn.style.border = "1px solid #ccc";
-            btn.style.borderRadius = "6px";
-            secao.appendChild(btn);
-        });
-        container.appendChild(secao);
-    }
+        for (const [andar, quartosAndar] of Object.entries(locais)) {
+            const secao = document.createElement('section');
+            secao.className = 'quartos-edicao-andar';
+            secao.innerHTML = `<h3>${andar}</h3>`;
+            quartosAndar.forEach(([id, nome]) => {
+                const botao = document.createElement('button');
+                botao.type = 'button';
+                botao.textContent = nome;
+                botao.className = 'quarto';
+                botao.dataset.id = id;
+                secao.appendChild(botao);
+            });
+            container.appendChild(secao);
+        }
 
-    // Seleção do status
-        document.querySelectorAll(".btn-status").forEach(btn => {
-            btn.addEventListener("click", () => {
-                statusSelecionado = btn.dataset.status;
-                document.querySelectorAll(".btn-status").forEach(b => b.style.outline = "");
-                btn.style.outline = "3px solid black";
-                //mostrarMensagem(`Status selecionado: ${statusSelecionado}`, "info");
+        const coresStatusGrupo = { novo: '#3498db', bom: '#2ecc71', ruim: '#f1c40f' };
+        const atualizarBotaoQuarto = botao => {
+            const alteracao = alteracoes[botao.dataset.id];
+            botao.classList.toggle('selecionado', Boolean(alteracao));
+            botao.style.setProperty('--quarto-status-selecionado', coresStatusGrupo[alteracao?.status] || 'transparent');
+            botao.setAttribute('aria-pressed', alteracao ? 'true' : 'false');
+        };
+        const dadosItemAtual = () => {
+            const valor = selectSubitem.value;
+            if (!valor) return null;
+            const [local, item_type, subitem] = valor.split('|');
+            return { local, item_type, subitem };
+        };
+        const atualizarSelecoesPendentes = () => {
+            document.querySelectorAll('.quarto').forEach(atualizarBotaoQuarto);
+        };
+        document.querySelectorAll('.btn-status').forEach(botao => {
+            botao.addEventListener('click', () => {
+                statusSelecionado = botao.dataset.status;
+                document.querySelectorAll('.btn-status').forEach(item => item.classList.toggle('selecionado', item === botao));
+                Object.values(alteracoes).forEach(alteracao => { alteracao.status = statusSelecionado; });
+                atualizarSelecoesPendentes();
+            });
+        });
+        selectSubitem.addEventListener('change', () => {
+            const itemAtual = dadosItemAtual();
+            if (itemAtual) Object.values(alteracoes).forEach(alteracao => Object.assign(alteracao, itemAtual));
+            atualizarSelecoesPendentes();
+        });
+
+        document.querySelectorAll('.quarto').forEach(botao => {
+            botao.addEventListener('click', () => {
+                if (!statusSelecionado) return mostrarMensagem('Selecione um status primeiro.', 'error');
+                const itemAtual = dadosItemAtual();
+                if (!itemAtual) return mostrarMensagem('Escolha o item que deseja atualizar.', 'error');
+                const idQuarto = botao.dataset.id;
+                const anterior = alteracoes[idQuarto];
+                const mesmaAlteracao = anterior && anterior.local === itemAtual.local && anterior.item_type === itemAtual.item_type && anterior.subitem === itemAtual.subitem && anterior.status === statusSelecionado;
+                if (mesmaAlteracao) delete alteracoes[idQuarto];
+                else alteracoes[idQuarto] = { ...itemAtual, status: statusSelecionado };
+                atualizarBotaoQuarto(botao);
             });
         });
 
-        // Quando clicar no quarto
-        document.querySelectorAll(".quarto").forEach(btn => {
-            btn.addEventListener("click", () => {
-                if (!statusSelecionado) {
-                    mostrarMensagem("Selecione um status primeiro!", "error");
-                    return;
-                }
-                const subitem = selectSubitem.value;
-                if (!subitem) {
-                    mostrarMensagem("Selecione um subitem!", "erro");
-                    return;
-                }
-
-                const [local, item_type, subitemNome] = subitem.split("|");
-                const quarto = btn.textContent.trim();
-
-                // Se já estava selecionado, desmarca
-                if (alteracoes[quarto] && alteracoes[quarto].status === statusSelecionado) {
-                    delete alteracoes[quarto];
-                    btn.style.background = ""; // volta ao normal
-                    mostrarMensagem(`Quarto ${quarto} desmarcado.`, "info");
-                } else {
-                    // Marca
-                    alteracoes[quarto] = { 
-                        local: local,
-                        item_type: item_type,
-                        subitem: subitemNome,
-                        status: statusSelecionado
-                    };
-
-                    if (statusSelecionado === "novo") btn.style.background = "#2196f3";
-                    if (statusSelecionado === "bom") btn.style.background = "#4caf50";
-                    if (statusSelecionado === "ruim") btn.style.background = "#ffeb3b";
-
-                    mostrarMensagem(`Quarto ${quarto} marcado como ${statusSelecionado}`, "success");
-                }
+        const btnSelectAll = document.createElement('button');
+        btnSelectAll.type = 'button';
+        btnSelectAll.className = 'quartos-selecionar-todos';
+        btnSelectAll.innerHTML = '<i class="fa-solid fa-check-double" aria-hidden="true"></i> Selecionar todos';
+        container.prepend(btnSelectAll);
+        btnSelectAll.addEventListener('click', () => {
+            if (!statusSelecionado) return mostrarMensagem('Selecione um status primeiro.', 'error');
+            const itemAtual = dadosItemAtual();
+            if (!itemAtual) return mostrarMensagem('Escolha o item que deseja atualizar.', 'error');
+            const botoes = [...container.querySelectorAll('.quarto')];
+            const todosMarcados = botoes.every(botao => {
+                const item = alteracoes[botao.dataset.id];
+                return item && item.local === itemAtual.local && item.item_type === itemAtual.item_type && item.subitem === itemAtual.subitem && item.status === statusSelecionado;
             });
-        });
-        // 🔹 Criar botão "Selecionar todos"
-        const btnSelectAll = document.createElement("button");
-        btnSelectAll.textContent = "Selecionar todos";
-        btnSelectAll.style.margin = "10px 0";
-        btnSelectAll.style.padding = "6px 12px";
-        btnSelectAll.style.border = "1px solid #ccc";
-        btnSelectAll.style.borderRadius = "6px";
-        btnSelectAll.style.background = "#f3f4f6";
-        btnSelectAll.style.cursor = "pointer";
-
-        container.prepend(btnSelectAll); // adiciona no topo
-
-        let todosSelecionados = false; // controle do estado
-
-        btnSelectAll.addEventListener("click", () => {
-            if (!statusSelecionado) {
-                mostrarMensagem("Selecione um status primeiro!", "error");
-                return;
-            }
-            const subitem = selectSubitem.value;
-            if (!subitem) {
-                mostrarMensagem("Selecione um subitem!", "error");
-                return;
-            }
-            const [local, item_type, subitemNome] = subitem.split("|");
-
-            const botoes = document.querySelectorAll(".quarto");
-
-            if (!todosSelecionados) {
-                // Seleciona todos
-                botoes.forEach(btn => {
-                    const quartoId = parseInt(btn.dataset.id, 10);
-                    console.log("Marcando quarto:", quartoId, btn.textContent);
-
-                    console.log("Alterações antes de salvar:", alteracoes);
-
-                    alteracoes[quartoId] = { 
-                        local,
-                        item_type,
-                        subitem: subitemNome,
-                        status: statusSelecionado
-                        
-                    };
-
-
-                    /*const quarto = btn.textContent.trim();
-                    alteracoes[quarto] = {
-                        local,
-                        item_type,
-                        subitem: subitemNome,
-                        status: statusSelecionado
-                    };*/
-                    // aplica cor
-                    if (statusSelecionado === "novo") btn.style.background = "#2196f3";
-                    if (statusSelecionado === "bom") btn.style.background = "#4caf50";
-                    if (statusSelecionado === "ruim") btn.style.background = "#ffeb3b";
-                });
-                todosSelecionados = true;
-                btnSelectAll.textContent = "Desmarcar todos";
-                //mostrarMensagem("Todos os quartos foram marcados.", "success");
-            } else {
-                // Desmarca todos
-                botoes.forEach(btn => {
-                    const quarto = btn.textContent.trim();
-                    delete alteracoes[quarto];
-                    btn.style.background = "";
-                });
-                todosSelecionados = false;
-                btnSelectAll.textContent = "Selecionar todos";
-                //mostrarMensagem("Todos os quartos foram desmarcados.", "info");
-            }
+            botoes.forEach(botao => {
+                const id = botao.dataset.id;
+                if (todosMarcados) delete alteracoes[id];
+                else alteracoes[id] = { ...itemAtual, status: statusSelecionado };
+                atualizarBotaoQuarto(botao);
+            });
+            btnSelectAll.innerHTML = todosMarcados
+                ? '<i class="fa-solid fa-check-double" aria-hidden="true"></i> Selecionar todos'
+                : '<i class="fa-solid fa-xmark" aria-hidden="true"></i> Desmarcar todos';
         });
 
-        // Salvar
-        document.getElementById("salvarStatus").addEventListener("click", () => {
-            if (Object.keys(alteracoes).length === 0) {
-                mostrarMensagem("Nenhum quarto alterado!", "error");
-                return;
-            }
-
-            const formData = new FormData();
-            formData.append("acao", "editar_status");
-            formData.append("alteracoes", JSON.stringify(alteracoes));
-
-            fetch("php/salvar_item_quarto.php", {
-                method: "POST",
-                body: formData
-            })
-            .then(res => res.json())
-            .then(data => {
-                console.log("Resposta do PHP:", data);
-                mostrarMensagem("Status atualizado com sucesso!", "success");
+        document.getElementById('salvarStatus')?.addEventListener('click', async () => {
+            if (Object.keys(alteracoes).length === 0) return mostrarMensagem('Selecione pelo menos um quarto para atualizar.', 'error');
+            const salvar = document.getElementById('salvarStatus');
+            salvar.disabled = true;
+            try {
+                const formData = new FormData();
+                formData.append('acao', 'editar_status');
+                formData.append('alteracoes', JSON.stringify(alteracoes));
+                const resposta = await fetch('php/salvar_item_quarto.php', { method: 'POST', body: formData, credentials: 'same-origin' });
+                const resultado = await resposta.json();
+                if (!resposta.ok || !resultado.success) throw new Error(resultado.message || 'Não foi possível salvar as alterações.');
+                mostrarMensagem(`Status atualizado em ${resultado.aplicados?.length || Object.keys(alteracoes).length} quartos.`, 'success');
+                fecharModal(modalEdicaoGrupo);
                 alteracoes = {};
-            })
-            .catch(err => {
-                console.error("Erro ao salvar:", err);
-                mostrarMensagem("Erro ao salvar os status!", "erro");
-            });
+                setTimeout(() => window.location.reload(), 500);
+            } catch (erro) {
+                console.error('Erro ao salvar status em grupo:', erro);
+                mostrarMensagem(erro.message || 'Erro ao salvar os status.', 'error');
+            } finally {
+                salvar.disabled = false;
+            }
         });
 
     });
@@ -1131,6 +881,7 @@
         // Carrega da URL ao iniciar
         const inicial = getQuartoIdFromURL();
         if (inicial) {
+            mostrarSecao('formExibicao');
             trocarQuarto(inicial, false); // false = não empurra novamente no history
         }
     });
@@ -1151,75 +902,66 @@
 //Modo exibição------------------------------------------------------------------------------------------------
 //Cabeçalho
     function preencherCabecalho(info) {
-    //console.log('Dados recebidos pelo cabeçalho:', info); // Debug
-    
     const container = document.getElementById('cabecalhoQuarto');
-    container.classList.remove('status-bom', 'status-ruim');
-
     const estaBloqueado = info.bloqueio === 'Sim';
-    const iconeBloqueio = estaBloqueado ? '🔒' : '🔓';
     const trocaFiltroReal = info.troca_filtro === 'N/A' && info.debug?.ultima_troca_filtro_raw 
     ? info.debug.ultima_troca_filtro_raw 
     : info.troca_filtro;
-    let infoBloqueio;
-    if (estaBloqueado && info.data_bloqueio) {
-        const dataFormatada = new Date(info.data_bloqueio).toLocaleDateString('pt-BR');
-        infoBloqueio = `<p><b>${iconeBloqueio} Bloqueado até:</b> ${dataFormatada} - <b>Motivo:</b> ${info.motivo_bloqueio || 'Não especificado'}</p>`;
-    } else {
-        infoBloqueio = `<p><b>${iconeBloqueio} Bloqueio:</b> Não</p>`;
-    }
-
     const escaparHtml = valor => String(valor ?? 'N/A').replace(/[&<>"']/g, caractere => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[caractere]);
-    const manutencaoItem = info.item_ultima_manutencao;
-    const manutencaoItemLabel = manutencaoItem
-        ? [
-            nomesFormatados.local?.[manutencaoItem.local] || manutencaoItem.local,
-            nomesBonitos[manutencaoItem.local]?.[manutencaoItem.item_type]?.[''] || nomesFormatados.item?.[manutencaoItem.item_type] || manutencaoItem.item_type,
-            nomesBonitos[manutencaoItem.local]?.[manutencaoItem.item_type]?.[manutencaoItem.subitem] || manutencaoItem.subitem
-        ].filter(Boolean).join(' - ')
-        : '';
-
-    // Restante do HTML - ATENÇÃO para troca_filtro
+    const corPorStatus = { novo: '#3498db', bom: '#2ecc71', ruim: '#f1c40f', manutencao: '#dc3545' };
+    const status = normalizarStatusQuarto(info.condicoes_gerais);
+    const corStatus = estaBloqueado ? '#4b4747' : (corPorStatus[status] || '#9e9e9e');
+    const seletor = document.getElementById('quartoSelect');
+    const localLabel = seletor?.selectedOptions?.[0]?.textContent?.trim() || seletor?.value || '—';
+    const linhas = [
+        ['Última manutenção', 'fa-screwdriver-wrench', info.ultima_manutencao, info.usuario_ultima_manutencao],
+        ['Última inspeção', 'fa-clipboard-check', info.ultima_inspecao, info.usuario_ultima_inspecao],
+        ['Filtros HVAC', 'fa-wind', trocaFiltroReal, ''],
+        ['Sensor incêndio', 'fa-fire', info.teste_sensor, ''],
+        ['Reforma', 'fa-paint-roller', info.reforma, info.usuario_reforma]
+    ];
+    const linhasHtml = linhas.map(([rotulo, icone, data, usuario]) => `
+        <div class="quartos-cabecalho-linha">
+            <strong class="quartos-cabecalho-descricao"><i class="fa-solid ${icone}" aria-hidden="true"></i>${rotulo}:</strong>
+            <strong class="quartos-cabecalho-data">${escaparHtml(data || 'N/A')}</strong>
+            <strong class="quartos-cabecalho-usuario">${usuario ? `<i class="fa-solid fa-user" aria-hidden="true"></i>${escaparHtml(usuario)}` : ''}</strong>
+        </div>`).join('');
+    const atualizado = info.itens_atualizacao?.slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))[0] || {};
+    const capa = info.foto_capa_registro;
+    const fotosCapa = capa?.fotos || [];
+    const capaHtml = fotosCapa.length
+        ? `<button type="button" class="quartos-cabecalho-foto-abrir" data-abrir-foto-capa title="Abrir fotos do quarto"><img class="quartos-cabecalho-foto" src="${escaparHtml(fotosCapa[0].imagem)}" alt="Foto do quarto ${escaparHtml(localLabel)}"><span><i class="fa-solid fa-images" aria-hidden="true"></i> Fotos</span></button>`
+        : `<button type="button" class="quartos-cabecalho-foto-vazia" data-adicionar-foto-capa ${capa?.campoVazio && window.gatmanPodeEditarQuarto === true ? '' : 'disabled'} title="${capa?.campoVazio ? 'Adicionar foto do quarto' : 'Adicionar foto indisponível'}"><i class="fa-solid fa-camera" aria-hidden="true"></i><span>Adicionar foto</span></button>`;
     container.innerHTML = `
-        <p><b><i class="fa-solid fa-clipboard-check"></i> Última inspeção:</b> ${escaparHtml(info.ultima_inspecao)} <span class="quarto-usuario-registro"><i class="fa-solid fa-user"></i> ${escaparHtml(info.usuario_ultima_inspecao)}</span></p>
-        <p><b><i class="fa-solid fa-screwdriver-wrench"></i> Última manutenção:</b> ${escaparHtml(info.ultima_manutencao)} <span class="quarto-usuario-registro"><i class="fa-solid fa-user"></i> ${escaparHtml(info.usuario_ultima_manutencao)}</span>${manutencaoItemLabel ? `<small class="quarto-ultima-manutencao-item"><i class="fa-solid fa-location-dot"></i> ${escaparHtml(manutencaoItemLabel)}</small>` : ''}</p>
-        <p><b><i class="fa-solid fa-paint-roller"></i> Reforma:</b> ${info.reforma || 'N/A'}</p>
-        <p><b>🌀 Filtro HVAC:</b> ${trocaFiltroReal || 'N/Aa'}</p>
-        <p><b>🔥 Sensor incêndio:</b> ${info.teste_sensor || 'N/A'}</p>
-        <p><b>📋 Condições gerais:</b> ${formatarStatus(info.condicoes_gerais) || 'N/A'}</p>
-        ${infoBloqueio}
-        <p><b>⚠️ Pendências:</b> ${info.pendencias || 'Nenhuma'}</p>
-        
-    `;
+        <div class="quartos-cabecalho-foto-area">${capaHtml}</div>
+        <section class="quartos-cabecalho-info">
+            <div class="quartos-cabecalho-dados">${linhasHtml}</div>
+            <div class="quartos-cabecalho-pendencias"><strong><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Pendências:</strong> ${info.pendencias || 'Nenhuma'}</div>
+        </section>
+        <footer class="quartos-cabecalho-rodape">
+            <strong><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${escaparHtml(localLabel)}</strong>
+            <span><i class="fa-solid fa-clock" aria-hidden="true"></i> Atualizado em: ${escaparHtml(atualizado.data || 'N/A')}${atualizado.usuario ? ` · ${escaparHtml(atualizado.usuario)}` : ''}</span>
+        </footer>`;
+    container.style.setProperty('--quartos-cor-prioridade', corStatus);
+    container.classList.toggle('quartos-status-bloqueado', estaBloqueado);
 
-        // Cor de fundo com base na condição
-            let corStatus = '#cccccc';
-            const cond = (info.condicoes_gerais || '').toLowerCase();
-
-            if (estaBloqueado) {
-                corStatus = '#4b4747f5'; // preto
-                container.style.color = 'red';
-            } else if (cond.includes('manutencao')) {
-                corStatus = '#f44336'; // vermelho
-                container.style.color = 'black';
-            } else if (cond.includes('ruim')) {
-                corStatus = '#fffb05'; // amarelo
-                container.style.color = 'black';
-            } else if (cond.includes('bom')) {
-                corStatus = '#4caf50'; // verde
-                container.style.color = 'black';
-            } else {
-                container.style.color = 'black';
-            }
-
-            // Estilo visual (degradé painel)
-            container.style.backgroundImage = `linear-gradient(to bottom, ${corStatus} 0%, #ffffff 90%)`;
-            container.style.border = `3px solid ${corStatus}`;
-            container.style.borderRadius = '8px';
-            container.style.padding = '12px';
-            container.style.marginBottom = '15px';
+    const montarAcoesFotoCapa = () => window.criarAcoesGaleriaGatman({
+        admin: window.gatmanPodeEditarQuarto === true,
+        prefixo: 'quarto',
+        substituir: 'php/substituir_foto_quarto.php',
+        excluir: 'php/excluir_foto_quarto.php',
+        atualizar: () => carregarDadosQuarto(document.getElementById('quartoSelect')?.value)
+    });
+    container.querySelector('[data-abrir-foto-capa]')?.addEventListener('click', () => {
+        if (typeof window.abrirGaleriaGatman !== 'function' || typeof window.criarAcoesGaleriaGatman !== 'function') return;
+        window.abrirGaleriaGatman(fotosCapa, 0, { admin: window.gatmanPodeEditarQuarto === true, ...montarAcoesFotoCapa() });
+    });
+    container.querySelector('[data-adicionar-foto-capa]')?.addEventListener('click', () => {
+        if (!capa?.campoVazio || typeof window.criarAcoesGaleriaGatman !== 'function') return;
+        montarAcoesFotoCapa().onSubstituir({ id: capa.id, campoFoto: capa.campoVazio, imagem: null });
+    });
     }
 
 
@@ -1272,29 +1014,33 @@
         const normalizado = normalizarStatusQuarto(status);
         return mapa[normalizado] || 'N/A';
     }
-    function expandirDropdownsPorLocal(localAlvo) {
-        // Converte para minúsculas e normaliza
-        const localNormalizado = localAlvo.toLowerCase().trim();
-
-        // Seleciona todos os details principais
-        document.querySelectorAll('#visualizacaoQuarto details[data-local]').forEach(details => {
-            const localDoElemento = details.getAttribute('data-local').toLowerCase().trim();
-            if (localDoElemento === localNormalizado) {
-                details.open = true; // Abre o <details>
-                
-                // Também abre todos os filhos internos
-                details.querySelectorAll('details').forEach(sub => sub.open = true);
-            }
-        });
-    }
-    function fecharTodosDropdowns() {
-        document.querySelectorAll('#visualizacaoQuarto details').forEach(d => d.open = false);
-    }
     async function renderizarDadosQuarto(dados, quartoId, cabecalho) {
         try {
             const escaparTextoCard = valor => String(valor ?? 'N/A').replace(/[&<>"']/g, caractere => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             })[caractere]);
+            const iconeSubitem = nome => {
+                const chave = String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+                if (/fechadura|chave|fecho/.test(chave)) return 'fa-key';
+                if (/macaneta|porta|guarnicao/.test(chave)) return 'fa-door-open';
+                if (/dobradica|fixacao|parafuso|ferragem/.test(chave)) return 'fa-screwdriver-wrench';
+                if (/pintura|tinta/.test(chave)) return 'fa-paint-roller';
+                if (/vidro|espelho|estore|persiana|janela|varanda/.test(chave)) return 'fa-window-maximize';
+                if (/lampada|iluminacao|luz/.test(chave)) return 'fa-lightbulb';
+                if (/interruptor/.test(chave)) return 'fa-toggle-on';
+                if (/tomada|eletric|quadro de luz/.test(chave)) return 'fa-plug';
+                if (/humidade|infiltracao|agua|descarga|ralo|sifao|torneira|escoamento/.test(chave)) return 'fa-droplet';
+                if (/sanita|louca|autoclismo/.test(chave)) return 'fa-toilet';
+                if (/piso|revestimento|rodape/.test(chave)) return 'fa-grip';
+                if (/cama|colchao|movel|mesa|roupeiro/.test(chave)) return 'fa-couch';
+                if (/pilha|bateria/.test(chave)) return 'fa-battery-full';
+                if (/cortina|varao/.test(chave)) return 'fa-grip-lines';
+                if (/condicoes gerais/.test(chave)) return 'fa-clipboard-check';
+                if (/cabide/.test(chave)) return 'fa-shirt';
+                if (/tv|televisao/.test(chave)) return 'fa-tv';
+                if (/telefone/.test(chave)) return 'fa-phone';
+                return 'fa-circle-dot';
+            };
             const container = document.getElementById('visualizacaoQuarto');
             container.innerHTML = '';
 
@@ -1351,9 +1097,20 @@
 
             const agrupado = {};
             dados.forEach(item => {
-                const local = item.local || 'outro';
-                const tipo = item.item_type || 'outro';
+                const local = String(item.local || '').trim().toLowerCase();
+                const tipo = String(item.item_type || '').trim().toLowerCase();
                 const subitem = item.subitem || 'Geral';
+
+                // Só existem dois ambientes nesta tela. Registros antigos sem
+                // ambiente válido não devem criar um cartão "Outros".
+                if (!['quarto', 'casa_banho'].includes(local) || !tipo) return;
+
+                // A versão antiga gravou `casa_banho/parede/condicoes` ao lado
+                // do registro canônico `casa_banho/paredes/condicoes`. Oculta
+                // apenas esse registro legado quando o canônico existe.
+                const paredeBanhoLegadaDuplicada = local === 'casa_banho' && tipo === 'parede' && subitem === 'condicoes' &&
+                    dados.some(registro => registro.local === 'casa_banho' && registro.item_type === 'paredes' && registro.subitem === 'condicoes');
+                if (paredeBanhoLegadaDuplicada) return;
 
                 if (!agrupado[local]) agrupado[local] = {};
                 if (!agrupado[local][tipo]) agrupado[local][tipo] = [];
@@ -1395,6 +1152,7 @@
                 reforma: reformaItem?.data_manutencao 
                     ? new Date(reformaItem.data_manutencao).toLocaleDateString('pt-BR') 
                     : 'Não',
+                usuario_reforma: reformaItem?.usuario_nome || '',
                 condicoes_gerais: statusGeral,
                 pendencias: [
                     ...dados
@@ -1417,6 +1175,18 @@
                 motivo_bloqueio: bloqueioItem?.observacoes || null,
                 
                 foto_capa: cabecalho?.foto1 || 'imagens/default_quarto.jpg',
+                foto_capa_registro: (() => {
+                    const registro = dados.find(item => item.foto1 || item.foto2 || item.foto3) ||
+                        dados.find(item => item.item_type !== 'bloqueio' && item.item_type !== 'reforma');
+                    if (!registro) return null;
+                    const fotos = [1, 2, 3].map(i => ({ id: Number(registro.id), campoFoto: `foto${i}`, imagem: registro[`foto${i}`] || null })).filter(foto => foto.imagem);
+                    return { id: Number(registro.id), campoVazio: [1, 2, 3].map(i => `foto${i}`).find(campo => !registro[campo]), fotos };
+                })(),
+                itens_atualizacao: dados.filter(item => item.data_registro).map(item => ({
+                    data: item.ultima_atualizacao_data,
+                    usuario: item.ultima_atualizacao_usuario || item.usuario_nome,
+                    timestamp: new Date(String(item.data_registro).replace(' ', 'T')).getTime()
+                })),
                 
             };
             /*  console.log('Dados completos recebidos:', dados);
@@ -1452,8 +1222,12 @@
                         item?.subitem !== 'bloqueio' &&
                         item?.subitem !== 'reforma'
                     ) || [];
+                    const itensParaCalculo = itensDoTipo;
+                    const subitensVisiveis = itensDoTipo.filter(item =>
+                        normalizarIdentificadorQuarto(item?.subitem) !== 'condicoes'
+                    );
 
-                    if (itensDoTipo.length === 0) return;
+                    if (itensParaCalculo.length === 0) return;
 
 					const nomeTipo = nomesFormatados.item[tipo] || tipo;
                     const tipoDetails = document.createElement('details');
@@ -1465,7 +1239,7 @@
                     const tipoItem = tipo.toLowerCase();
 
                     if (mapaItens[ambiente]?.some(item => item.item_type === tipoItem)) {
-                        statusCalculado = calcularStatusCondicoesGerais(itensDoTipo, ambiente, tipoItem);
+                        statusCalculado = calcularStatusCondicoesGerais(itensParaCalculo, ambiente, tipoItem);
                         statusDosTipos.push(statusCalculado);
                     }
 
@@ -1485,7 +1259,7 @@
                         </summary>
                     `;
 
-                    itensDoTipo.forEach(item => {
+                    subitensVisiveis.forEach(item => {
                         const divSubitem = document.createElement('div');
                         divSubitem.classList.add('detalhes-subitem');
                         const statusSub = normalizarStatusQuarto(item.status).replace('/', '-');
@@ -1493,6 +1267,8 @@
 
                         // Cor para subitem
                         const corSubitem = obterCorPorStatus(item.status, 'subitem');
+                        divSubitem.style.setProperty('--quartos-cor-prioridade', corSubitem);
+                        divSubitem.dataset.status = normalizarStatusQuarto(item.status);
                         divSubitem.style.backgroundImage = `linear-gradient(to right, ${corSubitem} 0%, #ffffff 60%)`;
                         divSubitem.style.border = `1px solid ${corSubitem}`;
                         divSubitem.style.borderRadius = '6px';
@@ -1504,36 +1280,36 @@
                             nomeBonito = nomesBonitos[local][tipo][item.subitem];
                         }
 
-                        let textoHTML = `<p><strong>${nomeBonito}</strong></p>`;
+                        let textoHTML = `<p class="quarto-subitem-titulo"><i class="fa-solid ${iconeSubitem(nomeBonito)} quarto-subitem-titulo-icone" aria-hidden="true"></i><strong>${nomeBonito}</strong></p>`;
 
-                        textoHTML += `<p><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Última inspeção: ${escaparTextoCard(item.ultima_inspecao_data)} <span class="quarto-usuario-registro"><i class="fa-solid fa-user" aria-hidden="true"></i> ${escaparTextoCard(item.ultima_inspecao_usuario)}</span></p>`;
-                        textoHTML += `<p><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> Última manutenção: ${escaparTextoCard(item.ultima_manutencao_data)} <span class="quarto-usuario-registro"><i class="fa-solid fa-user" aria-hidden="true"></i> ${escaparTextoCard(item.ultima_manutencao_usuario)}</span></p>`;
+                        textoHTML += `<div class="quarto-subitem-metadado"><span><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> <strong>Última inspeção:</strong> ${escaparTextoCard(item.ultima_inspecao_data)}</span><strong class="quarto-subitem-usuario"><i class="fa-solid fa-user" aria-hidden="true"></i> ${escaparTextoCard(item.ultima_inspecao_usuario)}</strong></div>`;
+                        textoHTML += `<div class="quarto-subitem-metadado"><span><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> <strong>Última manutenção:</strong> ${escaparTextoCard(item.ultima_manutencao_data)}</span><strong class="quarto-subitem-usuario"><i class="fa-solid fa-user" aria-hidden="true"></i> ${escaparTextoCard(item.ultima_manutencao_usuario)}</strong></div>`;
 
                         const podeEditarSubitem = window.gatmanPodeEditarQuarto === true;
                         const statusAtual = normalizarStatusQuarto(item.status);
                         const statusHTML = podeEditarSubitem
-                            ? `<button type="button" class="quarto-campo-inline" data-editar-status title="Clique para alterar o status"><span>Status: ${escaparTextoCard(formatarStatus(item.status))}</span><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`
-                            : `<span>Status: ${escaparTextoCard(formatarStatus(item.status))}</span>`;
-                        textoHTML += `<p class="quarto-linha-status">${statusHTML}</p>`;
+                            ? `<button type="button" class="quarto-campo-inline" data-editar-status title="Clique para alterar o status"><span><strong>Status:</strong> ${escaparTextoCard(formatarStatus(item.status))}</span><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`
+                            : `<span><strong>Status:</strong> ${escaparTextoCard(formatarStatus(item.status))}</span>`;
+                        textoHTML += `<p class="quarto-linha-status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${statusHTML}</p>`;
 
                         if (item.pintura === 'sim') {
-                            textoHTML += `<p>Pintura: Sim</p>`;
+                            textoHTML += `<p><i class="fa-solid fa-paintbrush" aria-hidden="true"></i> <strong>Pintura:</strong> Sim</p>`;
                         }
 
                         if (item.item_type === 'luzes' && item.quantidade_funcionando !== '0') {
-                            textoHTML += `<p>Funcionando: ${item.quantidade_funcionando}</p>`;
+                            textoHTML += `<p><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> <strong>Funcionando:</strong> ${escaparTextoCard(item.quantidade_funcionando)}</p>`;
                         }
 
                         if (item.medidas && item.medidas.toLowerCase() !== 'n/a') {
-                            textoHTML += `<p>Medidas: ${item.medidas}</p>`;
+                            textoHTML += `<p><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i> <strong>Medidas:</strong> ${escaparTextoCard(item.medidas)}</p>`;
                         }
 
                         const observacoesAtual = item.observacoes || '';
                         const observacoesHTML = podeEditarSubitem
                             ? `<button type="button" class="quarto-campo-inline quarto-observacoes-inline" data-editar-observacoes title="Clique para editar as observações"><span>${escaparTextoCard(observacoesAtual || 'Nenhuma')}</span><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`
                             : `<span>${escaparTextoCard(observacoesAtual || 'Nenhuma')}</span>`;
-                        textoHTML += `<p class="quarto-linha-observacoes"><strong>Observações:</strong> ${observacoesHTML}</p>`;
-                        textoHTML += `<p class="quarto-linha-atualizacao"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Última atualização: ${escaparTextoCard(item.ultima_atualizacao_data)} <span class="quarto-usuario-registro"><i class="fa-solid fa-user" aria-hidden="true"></i> ${escaparTextoCard(item.ultima_atualizacao_usuario)}</span></p>`;
+                        textoHTML += `<p class="quarto-linha-observacoes"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i> <strong>Observações:</strong> ${observacoesHTML}</p>`;
+                        const atualizacaoHTML = `<i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>Atualizado em: ${escaparTextoCard(item.ultima_atualizacao_data)} · ${escaparTextoCard(item.ultima_atualizacao_usuario)}</span>`;
 
                         /* ==========================================================
                            QUARTOS — FOTOS DO SUBITEM / GALERIA GLOBAL
@@ -1553,8 +1329,8 @@
                             : '';
 
                         divSubitem.innerHTML = `
-                            <div class="texto-inspecao">${textoHTML}</div>
                             <div class="imagens-quarto" aria-label="Fotos de ${nomeBonito}">${fotosHTML}${adicionarFotoHTML}</div>
+                            <div class="quarto-subitem-conteudo"><div class="texto-inspecao">${textoHTML}</div><footer class="quarto-subitem-rodape">${atualizacaoHTML}</footer></div>
                         `;
 
                         divSubitem.querySelectorAll('[data-quarto-foto]').forEach(botaoFoto => {
@@ -1641,6 +1417,8 @@
 
                 // Cor para quadro-local
                 const corLocal = obterCorPorStatus(statusLocalFinal, 'local');
+                localWrapper.dataset.statusPrioridade = normalizarStatusQuarto(statusLocalFinal);
+                localWrapper.dataset.corPrioridade = corLocal;
                 localWrapper.style.backgroundImage = `linear-gradient(to right, ${corLocal} 0%, #ffffff 70%, #ffffff 100%)`;
                 localWrapper.style.border = `2px solid ${corLocal}`;
                 localWrapper.style.borderRadius = '10px';
@@ -1668,51 +1446,97 @@
             const rotuloLocal = local => nomesFormatados.local[local] || local;
             const ambientesUI = document.createElement('div');
             ambientesUI.className = 'quartos-ambientes-expansiveis';
-            const renderizarGradeAmbiente = (grade, grupos, ativo = null) => {
+            const renderizarGradeAmbiente = (grade, grupos, ativo = null, subitemAtivo = null, atualizarCabecalho = () => {}) => {
+                grupos.forEach(grupo => {
+                    const areaSubitens = grupo.querySelector(':scope > .quartos-card-subitens');
+                    grupo._quartosSubitens?.forEach(subitem => areaSubitens?.appendChild(subitem));
+                    grupo.classList.remove('aberto', 'modo-subitem');
+                });
                 grade.replaceChildren();
                 grade.classList.toggle('expandida', Boolean(ativo));
-                if (ativo) {
-                    const faixa = document.createElement('div');
-                    faixa.className = 'quartos-faixa-grupos';
-                    const painel = document.createElement('section');
-                    painel.className = 'quartos-grupo-expandido';
-                    grupos.forEach(grupo => {
-                        const selecionado = grupo === ativo;
-                        grupo.classList.toggle('aberto', selecionado);
-                        (selecionado ? painel : faixa).appendChild(grupo);
-                    });
-                    grade.append(faixa, painel);
+                grade.classList.toggle('modo-subitem', Boolean(subitemAtivo));
+
+                if (!ativo) {
+                    grupos.forEach(grupo => grade.appendChild(grupo));
+                    while (grade.children.length % 9 !== 0) {
+                        const vazio = document.createElement('div');
+                        vazio.className = 'quartos-item vazio';
+                        vazio.setAttribute('aria-hidden', 'true');
+                        grade.appendChild(vazio);
+                    }
+                    atualizarCabecalho(null, null);
                     return;
                 }
 
-                grupos.forEach(grupo => {
-                    grupo.classList.remove('aberto');
-                    grade.appendChild(grupo);
+                grupos.forEach(grupo => grade.appendChild(grupo));
+                ativo.classList.add('aberto');
+                if (subitemAtivo) ativo.classList.add('modo-subitem');
+                const subitens = ativo._quartosSubitens || [];
+                const faixa = document.createElement('div');
+                faixa.className = 'quartos-subitens-faixa';
+                subitens.forEach((subitem, indice) => {
+                    if (subitem === subitemAtivo) return;
+                    const miniatura = document.createElement('button');
+                    miniatura.type = 'button';
+                    miniatura.className = 'quartos-subitem-minimizado';
+                    miniatura.style.setProperty('--quartos-cor-prioridade', subitem.style.getPropertyValue('--quartos-cor-prioridade') || '#9e9e9e');
+                    const icone = document.createElement('i');
+                    icone.className = `fa-solid ${iconeSubitem(subitem.dataset.nomeSubitem)}`;
+                    icone.setAttribute('aria-hidden', 'true');
+                    const rotulo = document.createElement('span');
+                    rotulo.textContent = subitem.dataset.nomeSubitem || `Subitem ${indice + 1}`;
+                    miniatura.append(icone, rotulo);
+                    miniatura.addEventListener('click', () => renderizarGradeAmbiente(grade, grupos, ativo, subitem, atualizarCabecalho));
+                    faixa.appendChild(miniatura);
                 });
-                while (grade.children.length % 9 !== 0) {
-                    const vazio = document.createElement('div');
-                    vazio.className = 'quartos-item vazio';
-                    vazio.setAttribute('aria-hidden', 'true');
-                    grade.appendChild(vazio);
+                grade.appendChild(faixa);
+
+                if (subitemAtivo) {
+                    const destaque = document.createElement('section');
+                    destaque.className = 'quartos-subitem-destaque';
+                    destaque.style.setProperty('--quartos-cor-prioridade', subitemAtivo.style.getPropertyValue('--quartos-cor-prioridade') || '#3ab826');
+                    destaque.appendChild(subitemAtivo);
+                    grade.appendChild(destaque);
                 }
+                atualizarCabecalho(ativo, subitemAtivo);
             };
 
             ambientesRenderizados.forEach((noAmbiente, indiceAmbiente) => {
                 const local = noAmbiente.dataset.local;
                 const ambiente = document.createElement('section');
-                ambiente.className = `quartos-ambiente ${indiceAmbiente === 0 ? 'ativo' : 'recolhido'}`;
+                ambiente.className = 'quartos-ambiente inicial';
                 ambiente.dataset.local = local;
+                ambiente.style.setProperty('--quartos-cor-prioridade', noAmbiente.dataset.corPrioridade || '#9e9e9e');
+                ambiente.style.setProperty('--quartos-cor-contexto', local === 'casa_banho' ? '#0e9f8a' : '#3977d5');
 
                 const header = document.createElement('button');
                 header.type = 'button';
                 header.className = 'quartos-ambiente-header';
-                header.innerHTML = `<span>${rotuloLocal(local)}</span><i class="fa-solid ${local === 'casa_banho' ? 'fa-bath' : 'fa-bed'}" aria-hidden="true"></i>`;
+                const iconeAmbiente = document.createElement('i');
+                iconeAmbiente.className = `fa-solid ${local === 'casa_banho' ? 'fa-bath' : 'fa-bed'}`;
+                iconeAmbiente.setAttribute('aria-hidden', 'true');
+                const headerTitulo = document.createElement('span');
+                headerTitulo.className = 'quartos-ambiente-titulo';
+                headerTitulo.textContent = rotuloLocal(local);
+                const headerResumo = document.createElement('small');
+                headerResumo.className = 'quartos-ambiente-resumo';
+                header.append(iconeAmbiente, headerTitulo, headerResumo);
                 header.addEventListener('click', () => {
+                    const jaEstavaAtivo = ambiente.classList.contains('ativo');
                     ambientesUI.querySelectorAll('.quartos-ambiente').forEach(card => {
-                        const ativo = card === ambiente;
-                        card.classList.toggle('ativo', ativo);
-                        card.classList.toggle('recolhido', !ativo);
+                        const voltarVisaoInicial = jaEstavaAtivo;
+                        card.classList.toggle('inicial', voltarVisaoInicial);
+                        card.classList.toggle('ativo', !voltarVisaoInicial && card === ambiente);
+                        card.classList.toggle('recolhido', !voltarVisaoInicial && card !== ambiente);
+                        if (card._quartosHeaderInicial) {
+                            card._quartosHeaderInicial.titulo.textContent = card._quartosHeaderInicial.nome;
+                            card._quartosHeaderInicial.resumo.textContent = voltarVisaoInicial
+                                ? card._quartosHeaderInicial.grupos
+                                : '';
+                        }
                     });
+                    ambientesUI.classList.toggle('com-destaque', Boolean(ambiente.querySelector('.quartos-grade-itens.modo-subitem')));
+                    if (jaEstavaAtivo) ambientesUI.classList.remove('com-destaque');
                 });
 
                 const conteudo = document.createElement('div');
@@ -1721,6 +1545,7 @@
                 grade.className = 'quartos-grade-itens';
                 const grupos = Array.from(noAmbiente.querySelectorAll(':scope > .card-tipo'));
                 const cardsGrupo = [];
+                let atualizarResumoAmbiente = () => {};
 
                 grupos.forEach((grupo, indiceGrupo) => {
                     const resumo = grupo.querySelector(':scope > summary');
@@ -1737,6 +1562,8 @@
                     const item = document.createElement('article');
                     item.className = 'quartos-item';
                     item.dataset.tipoGrupo = nome;
+                    item.dataset.nomeGrupo = nome;
+                    item.dataset.status = normalizarStatusQuarto(status);
                     item.style.setProperty('--quartos-cor-status', cor);
                     const itemHeader = document.createElement('button');
                     itemHeader.type = 'button';
@@ -1745,7 +1572,8 @@
                     itemHeader.addEventListener('click', evento => {
                         evento.stopPropagation();
                         const estavaAberto = item.classList.contains('aberto');
-                        renderizarGradeAmbiente(grade, cardsGrupo, estavaAberto ? null : item);
+                        const estaEmDestaqueSubitem = grade.classList.contains('modo-subitem');
+                        renderizarGradeAmbiente(grade, cardsGrupo, estavaAberto && !estaEmDestaqueSubitem ? null : item, null, atualizarResumoAmbiente);
                     });
                     item.appendChild(itemHeader);
 
@@ -1756,13 +1584,35 @@
                     areaSubitens.className = 'quartos-card-subitens';
                     Array.from(item.querySelectorAll(':scope > .detalhes-subitem')).forEach(subitem => {
                         subitem.classList.add('quartos-subitem-conteudo');
+                        subitem.dataset.nomeSubitem = subitem.querySelector('.texto-inspecao p:first-child strong')?.textContent.trim() || 'Subitem';
                         areaSubitens.appendChild(subitem);
                     });
                     item.appendChild(areaSubitens);
+                    item._quartosSubitens = Array.from(areaSubitens.children);
                     grupo.replaceWith(item);
                     cardsGrupo.push(item);
                 });
-                renderizarGradeAmbiente(grade, cardsGrupo);
+                atualizarResumoAmbiente = (grupoAtivo, subitemAtivo) => {
+                    headerTitulo.textContent = rotuloLocal(local);
+                    headerResumo.textContent = ambiente.classList.contains('ativo') ? '' : cardsGrupo.map(grupo => grupo.dataset.nomeGrupo).join(' · ');
+                    ambientesUI.classList.toggle('com-destaque', Boolean(subitemAtivo) && ambiente.classList.contains('ativo'));
+                };
+                ambiente._quartosHeaderInicial = {
+                    titulo: headerTitulo,
+                    resumo: headerResumo,
+                    nome: rotuloLocal(local),
+                    grupos: cardsGrupo.map(grupo => grupo.dataset.nomeGrupo).join(' · ')
+                };
+                renderizarGradeAmbiente(grade, cardsGrupo, null, null, atualizarResumoAmbiente);
+
+                grade.addEventListener('click', evento => {
+                    const subitem = evento.target.closest('.quartos-card-subitens > .detalhes-subitem');
+                    if (!subitem || evento.target.closest('button, input, select, textarea, a, label')) return;
+                    const itemPai = subitem.closest('.quartos-item');
+                    if (!itemPai?.classList.contains('aberto')) return;
+                    evento.preventDefault();
+                    renderizarGradeAmbiente(grade, cardsGrupo, itemPai, subitem, atualizarResumoAmbiente);
+                });
 
                 conteudo.appendChild(grade);
                 ambiente.append(header, conteudo);
@@ -2184,7 +2034,9 @@ document.addEventListener('DOMContentLoaded', () => {
         breadcrumbGatman.iniciar({
             container: '.breadcrumb-gatman',
             inicioUrl: 'index.php',
-            itens: [{ nome: 'Quartos' }]
+            itens: quartoInicialPagina
+                ? [{ nome: 'Status', url: 'quartos.php' }, { nome: `Quarto ${quartoInicialPagina}` }]
+                : [{ nome: 'Status' }]
         });
     }
 });

@@ -77,7 +77,7 @@ try {
 
     // ---------- 1) carrega todos os itens de todos os quartos ----------
     $stmt = $pdo->query("
-        SELECT id, quarto_id, local, item_type, subitem, status, data_manutencao, observacoes
+        SELECT id, quarto_id, local, item_type, subitem, status, data_manutencao, data_registro, observacoes
         FROM quartos_itens
         ORDER BY quarto_id, local, item_type, subitem
     ");
@@ -195,6 +195,19 @@ try {
                 }
 
                 $final_status_applied[$idx] = true;
+                $tsUltimaEdicao = max(
+                    strtotime($resultados[$idx]['data_manutencao'] ?? '') ?: 0,
+                    strtotime($resultados[$idx]['data_registro'] ?? '') ?: 0
+                );
+                if ($tsManut && $tsUltimaEdicao && $tsManut <= $tsUltimaEdicao) {
+                    $debug_merge_final[] = [
+                        'quarto' => $qid,
+                        'manut_id' => $m['id'],
+                        'aplicado_idx' => $idx,
+                        'reason' => 'edição_do_item_mais_recente_que_a_manutenção'
+                    ];
+                    continue;
+                }
                 if ($tsManut) $resultados[$idx]['data_manutencao'] = date('Y-m-d', $tsManut);
                 if (!empty($m['observacoes'])) $resultados[$idx]['observacoes'] = $m['observacoes'];
                 $resultados[$idx]['status'] = gm_map_status_by_tipo($m['tipo']);

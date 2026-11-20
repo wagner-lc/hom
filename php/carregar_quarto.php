@@ -325,7 +325,8 @@ try {
         foreach ($candidates as $idx) {
             $oldData = $resultados[$idx]['data_manutencao'] ?? null;
 
-            // A consulta vem da mais recente para a mais antiga; aplica só a primeira finalizada por subitem.
+            // A consulta vem da mais recente para a mais antiga. Uma manutenção antiga
+            // não deve desfazer uma edição de status feita depois dela no próprio card.
             if (isset($final_status_applied[$idx])) {
                 $debug_entry['aplicados'][] = [
                     'idx' => $idx,
@@ -336,6 +337,18 @@ try {
             }
 
             $final_status_applied[$idx] = true;
+            $tsUltimaEdicao = max(
+                strtotime($resultados[$idx]['data_manutencao'] ?? '') ?: 0,
+                strtotime($resultados[$idx]['data_registro'] ?? '') ?: 0
+            );
+            if ($tsManut && $tsUltimaEdicao && $tsManut <= $tsUltimaEdicao) {
+                $debug_entry['aplicados'][] = [
+                    'idx' => $idx,
+                    'item' => $resultados[$idx]['item_type'] . '|' . $resultados[$idx]['subitem'],
+                    'reason' => 'edição_do_item_mais_recente_que_a_manutenção'
+                ];
+                continue;
+            }
             if ($tsManut) $resultados[$idx]['data_manutencao'] = date('Y-m-d', $tsManut);
             if (!empty($m['observacoes'])) $resultados[$idx]['observacoes'] = $m['observacoes'];
             $resultados[$idx]['status'] = gm_map_status_by_tipo($m['tipo']);

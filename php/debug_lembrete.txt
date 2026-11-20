@@ -7686,3 +7686,11 @@ Array
 (
     [dados] => {"dataManutencao":"2026-11-16","localManutencao":"101","problema":"Porta - Quarto > fechadura > Fechadura danificada/deteriorada","tipoManutencao":"Trocado(a) por outro(a) (Novo)","obsManutencao":"","statusManutencao":"finalizada","checkout":null,"lembrete":null,"prioridade":0,"replay":0}
 )
+Array
+(
+    [dados] => {"dataManutencao":"2026-11-20","localManutencao":"408","problema":"Bloqueio e Pinturas > reforma > Reforma e pintura","tipoManutencao":"All set","obsManutencao":"","statusManutencao":"finalizada","checkout":null,"lembrete":null,"prioridade":0,"replay":0}
+)
+Array
+(
+    [dados] => {"dataManutencao":"2026-11-20","localManutencao":"Gat 2 - Geral","problema":"Tarefas de manutencão > Medidas de controle de legionella","tipoManutencao":"Manutenção feita","obsManutencao":"","statusManutencao":"pendente","checkout":null,"lembrete":"2026-11-20 17:35:00","prioridade":0,"replay":0}
+)
