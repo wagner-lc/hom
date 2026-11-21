@@ -296,7 +296,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const botao = document.getElementById("btnNovo");
             if (!botao) return;
             botao.hidden = nivelAcesso !== "admin";
-            botao.innerHTML = id === "manutencoes" ? "<span>＋</span> Nova manutenção" : "<span>＋</span> Nova inspeção";
+            const acao = id === "manutencoes" ? "Nova manutenção" : "Nova inspeção";
+            botao.innerHTML = `<span aria-hidden="true">＋</span> ${acao}`;
+            botao.setAttribute("aria-label", acao);
+            botao.title = acao;
             botao.onclick = id === "manutencoes" ? () => abrirModalProtecao("manutencao") : id === "inspecoes" ? () => abrirModalProtecao("inspecao") : null;
         }
     });

@@ -154,6 +154,8 @@ carregarPaletaGatman();
 document.addEventListener("DOMContentLoaded", () => {
     const toggleBtn = document.getElementById("toggleFull");
 
+    if (!toggleBtn) return;
+
     toggleBtn.addEventListener("click", () => {
         const icone = toggleBtn.querySelector("i");
         icone.classList.toggle("fa-compress");

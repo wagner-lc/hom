@@ -75,28 +75,29 @@ function rotuloMaquinaRelatorio(string $valor): string
                         <label>Relatório<select id="categoriaRelatorio" required>
                             <option value="">Selecione uma opção</option>
                             <option value="manutencoes">Manutenções</option>
-                            <option value="inspec">Inspeções realizadas</option>
-                            <option value="legio">Medidas de controle de Legionella</option>
+                            <option value="inspec_quartos">Inspeções (de quartos)</option>
+                            <option value="legio">Medidas de prevenção a Legionella</option>
                             <option value="gas">Leitura de gás</option>
-                            <option value="filtros">Inspeção de filtros HVAC</option>
+                            <option value="filtros">Manutenção de filtros HVAC</option>
+                            <option value="elevadores">Manutenção de elevadores</option>
                             <option value="pragas">Controle de pragas</option>
                             <option value="maquinas">Inspeção de máquinas</option>
                             <option value="seguranca">Segurança</option>
                         </select></label>
                         <input type="hidden" name="modulo" id="moduloRelatorio">
-                        <label id="opcoesInspecRelatorio" hidden>Inspeção<select id="opcaoInspecRelatorio" disabled>
-                            <option value="filtros_inspecao">Inspeção de filtros HVAC</option>
-                            <option value="elevadores">Manutenção de elevadores</option>
+                        <label id="opcoesFiltrosRelatorio" hidden>Tipo de registo<select id="opcaoFiltrosRelatorio" disabled>
+                            <option value="filtros_inspecao">Trocas de filtros</option>
+                            <option value="filtros_manutencao">Manutenção de filtros HVAC</option>
                         </select></label>
                         <label id="opcoesSegurancaRelatorio" hidden>Segurança<select id="opcaoSegurancaRelatorio" disabled>
-                            <option value="seguranca_legacy">Inventário de segurança</option>
-                            <option value="seguranca_sensores">Inspeção de sensores</option>
-                            <option value="seguranca_alarmes">Central de incêndio</option>
-                            <option value="seguranca_manutencoes">Manutenções da Central</option>
+                            <option value="seguranca_sensores">Sensores de incêndio</option>
+                            <option value="seguranca_botoeiras" disabled>Botoeiras (sem registos no sistema)</option>
+                            <option value="seguranca_manutencoes">Manutenção de central e sensores de incêndio</option>
+                            <option value="seguranca_alarmes">Registros da central</option>
                             <option value="extintores_inspecao">Inspeção de extintores</option>
                             <option value="extintores_manutencao">Manutenções de extintores</option>
-                            <option value="protecao_inspecao">Inspeções de proteção e emergência</option>
-                            <option value="protecao_manutencao">Manutenções de proteção e emergência</option>
+                            <option value="protecao_inspecao">Inspeções de itens de segurança</option>
+                            <option value="protecao_manutencao">Manutenções de itens de segurança</option>
                         </select></label>
                         <label>Data inicial<input type="date" name="data_inicio" value="<?= htmlspecialchars($inicioMes, ENT_QUOTES, 'UTF-8') ?>" required></label>
                         <label>Data final<input type="date" name="data_fim" value="<?= htmlspecialchars($hoje, ENT_QUOTES, 'UTF-8') ?>" required></label>
@@ -115,7 +116,7 @@ function rotuloMaquinaRelatorio(string $valor): string
                     <article id="documentoRelatorio" class="relatorio-documento">
                         <header class="relatorio-documento-cabecalho">
                             <img src="favicon.gif" alt="GatMan">
-                            <div class="relatorio-identificacao"><h1>GatMan</h1><h2><span id="tituloDocumentoRelatorio">RELATÓRIO DE MANUTENÇÃO</span> · <span id="subtituloRelatorio">Elevadores</span></h2><p>GAT Rossio · Manutenção</p></div>
+                            <div class="relatorio-identificacao"><h1>GatMan</h1><h2><span id="tituloDocumentoRelatorio">RELATÓRIO DE MANUTENÇÃO</span><span id="separadorSubtituloRelatorio"> · </span><span id="subtituloRelatorio">Elevadores</span></h2><p>GAT Rossio · Manutenção</p></div>
                         </header>
                         <div class="relatorio-cabecalho-info"><span id="dataGeracaoRelatorio"></span><span id="periodoRelatorio"></span><span>Documento interno</span></div>
                         <div class="relatorio-indicadores">

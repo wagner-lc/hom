@@ -633,7 +633,7 @@ header {
     .header-clima {
         padding: 8px 6px;
         gap: 5px;
-        color: white;
+        color: var(--gm-text);
     }
 
     .header-tradutor-slot {

@@ -9,12 +9,32 @@ function dataBRRelatorio(valor) {
     return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : '—';
 }
 
-function rotuloLegivelRelatorio(valor) {
+function rotuloLegivelRelatorio(valor, campo = '') {
     const texto = String(valor ?? '').trim();
     if (!texto) return '—';
+    const chave = texto.toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ').trim();
+    const dicionario = rotuloLegivelRelatorio.dicionario || (rotuloLegivelRelatorio.dicionario = {
+        feito: 'Feito', dnd: 'DND', sim: 'Sim', nao: 'Não', preventiva: 'Preventiva', corretiva: 'Corretiva', pendente: 'Pendente', finalizada: 'Finalizada',
+        recepcao: 'Recepção', back: 'Back Office', oficio_0: 'Ofício Housekeeping', oficio_1: 'Ofício Housekeeping', oficio_3: 'Ofício Housekeeping', oficio_4: 'Ofício Housekeeping', oficio_6: 'Ofício Housekeeping',
+        oficio_manutencao: 'Ofício Manutenção', oficio_chefia: 'Ofício Housekeeping chefia', servidores: 'Servidores', waiting_room: 'Waiting Room', bastidor_malagata: 'Bastidor da Malagata', malagata: 'Malagata',
+        pequeno_almoco: 'Área de Pequeno-almoço', room_room: 'Room Room', area_tecnica: 'Área Técnica', area_tecnica_gat2: 'Área Técnica - Gat 2', refeitorio: 'Refeitório - Gat 2', armazem: 'Armazém', lavanderia: 'Lavanderia',
+        casas_banho: 'Casas de banho de clientes', escritorio: 'Escritório gerência', corredores: 'Corredores', escada: 'Escada principal', escada_emergencia: 'Escada de emergência', escada_emergencia_gat2: 'Escada de emergência - Gat 2',
+        corredor_gat2: 'Corredor - Gat 2', terracogat1: 'Terraço', terracogat2: 'Terraço - Gat 2', garagem: 'Garagem - Malagata/Gat 2', elevador: 'Elevador', elevador_gat2: 'Elevador - Gat 2',
+        '1andar': '1.º Andar', '2andar': '2.º Andar', '3andar': '3.º Andar', '4andar': '4.º Andar', '5andar': '5.º Andar', '6andar': '6.º Andar',
+        gat1: 'Gat 1', gat2: 'Gat 2', gat1elevador: 'GAT 1', gat2elevador: 'GAT 2', fogo: 'Fogo', avaria: 'Avaria', novo: 'Novo', bom: 'Bom', ruim: 'Ruim', atencao: 'Atenção',
+        inspecao: 'Inspeção', manutencao: 'Manutenção', vestiario_feminino: 'Vestiário Feminino', vestiario_masculino: 'Vestiário Masculino', frigorifico: 'Frigorífico', frigorifico2: 'Frigorífico da copa limpa', frigorifico1: 'Frigorífico da copa suja',
+        maquina_de_lavar: 'Máquina de Lavar', louca: 'Máquina de lavar louça', fiambre: 'Máquina de cortar fiambre', sumo: 'Máquina de sumo', gelo: 'Máquina de gelo', cafe: 'Máquina de café', pista: 'Pista de gelo', rechaud: 'Rechaud', lavar: 'Máquina de lavar roupa', secar: 'Máquina de secar roupa'
+    });
+    if (campo === 'local' && chave === 'gat1') return 'Gat 1 - Geral';
+    if (campo === 'local' && chave === 'gat2') return 'Gat 2 - Geral';
+    if (dicionario[chave]) return dicionario[chave];
     if (!texto.includes('_')) return texto;
     return texto.replace(/_/g, ' ').replace(/\s+/g, ' ').trim()
-        .replace(/\b\p{L}/gu, letra => letra.toLocaleUpperCase('pt-BR'));
+        .replace(/\b\p{L}/gu, letra => letra.toLocaleUpperCase('pt-BR'))
+        .replace(/\bRecepcao\b/giu, 'Recepção').replace(/\bPequeno Almoco\b/giu, 'Pequeno-almoço')
+        .replace(/\bEscritorio\b/giu, 'Escritório').replace(/\bArmazem\b/giu, 'Armazém').replace(/\bRefeitorio\b/giu, 'Refeitório')
+        .replace(/\bArea Tecnica\b/giu, 'Área Técnica').replace(/\bEscada Emergencia\b/giu, 'Escada de emergência').replace(/\bVestiario\b/giu, 'Vestiário')
+        .replace(/\bFrigorifico\b/giu, 'Frigorífico').replace(/\bMaquina\b/giu, 'Máquina').replace(/\bOficio\b/giu, 'Ofício');
 }
 
 function rotuloMaquinaLegivelRelatorio(valor) {
@@ -49,8 +69,10 @@ function formatarValorColunaRelatorio(registo, coluna, formato) {
     const valor = String(valorOriginal);
     const normalizado = valor.trim().toLocaleLowerCase('pt-BR');
     const equivalencias = { gat1: 'Gat 1', gat2: 'Gat 2', fogo: 'Fogo', avaria: 'Avaria', dnd: 'DND', novo: 'Novo', bom: 'Bom', ruim: 'Ruim', atencao: 'Atenção', inspecao: 'Inspeção', manutencao: 'Manutenção', vestiario_feminino: 'Vestiário Feminino', vestiario_masculino: 'Vestiário Masculino', frigorifico: 'Frigorífico', frigorifico2: 'Frigorífico da copa limpa', frigorifico1: 'Frigorífico da copa suja', maquina_de_lavar: 'Máquina de Lavar', louca: 'Máquina de lavar louça', fiambre: 'Máquina de cortar fiambre', sumo: 'Máquina de sumo', gelo: 'Máquina de gelo', cafe: 'Máquina de café', pista: 'Pista de gelo', rechaud: 'Rechaud', lavar: 'Máquina de lavar roupa', secar: 'Máquina de secar roupa' };
-    const valorLegivel = equivalencias[normalizado]
-        || (coluna.campo === 'maquina' ? rotuloMaquinaLegivelRelatorio(valor) : rotuloLegivelRelatorio(valor));
+    const valorLegivel = (coluna.campo === 'local' && normalizado === 'gat1' ? 'Gat 1 - Geral' : null)
+        || (coluna.campo === 'local' && normalizado === 'gat2' ? 'Gat 2 - Geral' : null)
+        || equivalencias[normalizado]
+        || (coluna.campo === 'maquina' ? rotuloMaquinaLegivelRelatorio(valor) : rotuloLegivelRelatorio(valor, coluna.campo));
     return escaparRelatorio(valorLegivel);
 }
 
@@ -63,6 +85,21 @@ function classeColunaRelatorio(coluna) {
     return classes.join(' ');
 }
 
+function tituloDocumentoRelatorio(relatorio, generico) {
+    if (relatorio.modulo === 'elevadores') return 'RELATÓRIO DE MANUTENÇÃO DE ELEVADORES';
+    if (relatorio.modulo === 'pragas') return 'RELATÓRIO DE CONTROLE DE PRAGAS';
+    if (relatorio.modulo === 'maquinas') return 'RELATÓRIO DE MONITORAMENTO DE MÁQUINAS';
+    if (relatorio.modulo === 'extintores_inspecao') return 'RELATÓRIO DE INSPEÇÃO DE EXTINTORES';
+    if (relatorio.modulo === 'extintores_manutencao') return 'RELATÓRIO DE MANUTENÇÃO DE EXTINTORES';
+    if (relatorio.modulo === 'protecao_inspecao') return 'RELATÓRIO DE INSPEÇÃO DE EQUIPAMENTOS DE SEGURANÇA';
+    if (relatorio.modulo === 'protecao_manutencao') return 'RELATÓRIO DE MANUTENÇÃO DE EQUIPAMENTOS DE SEGURANÇA';
+    if (relatorio.modulo === 'seguranca_alarmes') return 'RELATÓRIO DE OCORRÊNCIAS DAS CENTRAIS';
+    if (!generico) return 'RELATÓRIO DE MANUTENÇÃO';
+    if (relatorio.modulo === 'gas') return 'RELATÓRIO DE LEITURAS DE GÁS';
+    if (relatorio.modulo === 'inspecoes_quartos') return 'RELATÓRIO DE INSPEÇÕES';
+    return 'RELATÓRIO DE APONTAMENTOS';
+}
+
 function renderizarRelatorio(relatorio) {
     relatorioAtual = relatorio;
     const manutencoes = relatorio.modulo === 'manutencoes';
@@ -71,8 +108,11 @@ function renderizarRelatorio(relatorio) {
     const tituloModulo = relatorio.titulo || (manutencoes ? 'Manutenções' : 'Elevadores');
     document.getElementById('resultadoRelatorio').hidden = false;
     document.getElementById('documentoRelatorio').classList.toggle('relatorio-documento-amplo', relatorio.modulo === 'legionella');
-    document.getElementById('tituloDocumentoRelatorio').textContent = generico ? 'RELATÓRIO DE APONTAMENTOS' : 'RELATÓRIO DE MANUTENÇÃO';
+    document.getElementById('tituloDocumentoRelatorio').textContent = tituloDocumentoRelatorio(relatorio, generico);
     document.getElementById('subtituloRelatorio').textContent = tituloModulo;
+    const tituloJaIncluiModulo = tituloDocumentoRelatorio(relatorio, generico).toLocaleLowerCase('pt-BR').includes(String(tituloModulo).toLocaleLowerCase('pt-BR'));
+    document.getElementById('separadorSubtituloRelatorio').hidden = tituloJaIncluiModulo;
+    document.getElementById('subtituloRelatorio').hidden = tituloJaIncluiModulo;
     document.getElementById('periodoRelatorio').textContent = `${dataBRRelatorio(relatorio.periodo.inicio)} a ${dataBRRelatorio(relatorio.periodo.fim)}`;
     document.getElementById('totalRelatorio').textContent = relatorio.indicadores.total;
     document.getElementById('rotuloTotalRelatorio').textContent = generico ? 'Total de registros' : 'Total de manutenções';
@@ -144,7 +184,13 @@ async function gerarRelatorio(evento) {
     const endpoint = modulo === 'manutencoes' ? 'php/relatorio_manutencoes.php' : modulo === 'elevadores' ? 'php/relatorio_elevadores.php' : 'php/relatorio_apontamentos.php';
     try {
         const resposta = await fetch(endpoint, { method: 'POST', body: dados, headers: { Accept: 'application/json' } });
-        const resultado = await resposta.json();
+        const corpo = await resposta.text();
+        let resultado;
+        try {
+            resultado = JSON.parse(corpo);
+        } catch {
+            throw new Error('O servidor devolveu uma resposta inválida ao gerar o relatório. Verifique o registo de erros do PHP.');
+        }
         if (!resposta.ok || !resultado.success) throw new Error(resultado.erro || 'Não foi possível gerar o relatório.');
         renderizarRelatorio(resultado);
         estado.textContent = '';
@@ -168,7 +214,10 @@ async function exportarRelatorioExcel() {
     const manutencoes = relatorio.modulo === 'manutencoes';
     const generico = relatorio.generico === true;
     const tituloModulo = relatorio.titulo || (manutencoes ? 'Manutenções' : 'Elevadores');
-    const tituloDocumento = `${generico ? 'RELATÓRIO DE APONTAMENTOS' : 'RELATÓRIO DE MANUTENÇÃO'} · ${tituloModulo}`;
+    const tituloBase = tituloDocumentoRelatorio(relatorio, generico);
+    const tituloDocumento = tituloBase.toLocaleLowerCase('pt-BR').includes(String(tituloModulo).toLocaleLowerCase('pt-BR'))
+        ? tituloBase
+        : `${tituloBase} · ${tituloModulo}`;
     const periodo = `${dataBRRelatorio(relatorio.periodo.inicio)} a ${dataBRRelatorio(relatorio.periodo.fim)}`;
     const workbook = new ExcelJS.Workbook();
     workbook.creator = 'GatMan';
@@ -242,7 +291,7 @@ async function exportarRelatorioExcel() {
                 const valor = registro[coluna.campo];
                 if (valor === null || valor === undefined || valor === '') return '—';
                 if (coluna.formato === 'data') return dataBRRelatorio(valor);
-                return coluna.formato === 'imagem' ? String(valor) : rotuloLegivelRelatorio(valor);
+                return coluna.formato === 'imagem' ? String(valor) : rotuloLegivelRelatorio(valor, coluna.campo);
             }));
             estilizarLinha(linha, totalColunas);
             linha.height = 30;
@@ -317,8 +366,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('exportarRelatorio').addEventListener('click', exportarRelatorioExcel);
     const seletorCategoria = document.getElementById('categoriaRelatorio');
     const seletorModulo = document.getElementById('moduloRelatorio');
-    const opcoesInspec = document.getElementById('opcoesInspecRelatorio');
-    const seletorInspec = document.getElementById('opcaoInspecRelatorio');
+    const opcoesFiltros = document.getElementById('opcoesFiltrosRelatorio');
+    const seletorFiltros = document.getElementById('opcaoFiltrosRelatorio');
     const opcoesSeguranca = document.getElementById('opcoesSegurancaRelatorio');
     const seletorSeguranca = document.getElementById('opcaoSegurancaRelatorio');
     const opcaoTarefas = document.getElementById('opcaoIgnorarTarefas');
@@ -327,12 +376,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const atualizarOpcaoTarefas = () => { opcaoTarefas.hidden = seletorModulo.value !== 'manutencoes'; };
     const atualizarSeletoresRelatorio = () => {
         const categoria = seletorCategoria.value;
-        const mostraInspec = categoria === 'inspec';
+        const mostraFiltros = categoria === 'filtros';
         const mostraSeguranca = categoria === 'seguranca';
         const mostraMaquinas = categoria === 'maquinas';
 
-        opcoesInspec.hidden = !mostraInspec;
-        seletorInspec.disabled = !mostraInspec;
+        opcoesFiltros.hidden = !mostraFiltros;
+        seletorFiltros.disabled = !mostraFiltros;
         opcoesSeguranca.hidden = !mostraSeguranca;
         seletorSeguranca.disabled = !mostraSeguranca;
         filtroMaquina.hidden = !mostraMaquinas;
@@ -340,19 +389,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const modulosDiretos = {
             manutencoes: 'manutencoes',
+            inspec_quartos: 'inspecoes_quartos',
             legio: 'legionella',
             gas: 'gas',
-            filtros: 'filtros_manutencao',
+            elevadores: 'elevadores',
             pragas: 'pragas',
             maquinas: 'maquinas',
         };
         seletorModulo.value = modulosDiretos[categoria]
-            || (mostraInspec ? seletorInspec.value : '')
+            || (mostraFiltros ? seletorFiltros.value : '')
             || (mostraSeguranca ? seletorSeguranca.value : '');
         atualizarOpcaoTarefas();
     };
     seletorCategoria.addEventListener('change', atualizarSeletoresRelatorio);
-    seletorInspec.addEventListener('change', atualizarSeletoresRelatorio);
+    seletorFiltros.addEventListener('change', atualizarSeletoresRelatorio);
     seletorSeguranca.addEventListener('change', atualizarSeletoresRelatorio);
     atualizarSeletoresRelatorio();
 });
