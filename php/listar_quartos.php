@@ -27,7 +27,7 @@ try {
         $s = trim((string)$s);
         // remove símbolos iniciais (emoji etc.)
         $s = preg_replace('/^[\p{So}\p{Sk}\p{Sm}\p{P}\s]+/u', '', $s);
-        $s = mb_strtolower($s, 'UTF-8');
+        $s = function_exists('mb_strtolower') ? mb_strtolower($s, 'UTF-8') : strtolower($s);
         $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
         if ($t !== false) $s = $t;
         return preg_replace('/[^a-z0-9]+/', '', $s);

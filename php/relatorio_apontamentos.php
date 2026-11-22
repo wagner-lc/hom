@@ -3,6 +3,7 @@ require_once __DIR__ . '/verifica_login.php';
 require_once __DIR__ . '/conexao.php';
 require_once __DIR__ . '/relatorios_helpers.php';
 require_once __DIR__ . '/includes/gerador_narrativa.php';
+require_once __DIR__ . '/includes/botoeiras_helpers.php';
 
 header('Content-Type: application/json; charset=utf-8');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') responderJsonRelatorio(405, ['success' => false, 'erro' => 'Método não permitido.']);
@@ -43,6 +44,9 @@ $fontes = [
     'seguranca_sensores' => ['titulo' => 'Sensores de incêndio', 'tabela' => 'inspecao_sensores', 'campos' => $colunas([
         ['data', 'Data', 'data'], ['local', 'Local'], ['status', 'Status'], ['obs', 'Observações'], ['usuario_nome', 'Usuário']
     ])],
+    'seguranca_botoeiras' => ['titulo' => 'Botoeiras', 'tabela' => 'inspecoes_botoeiras', 'campos' => $colunas([
+        ['data', 'Data', 'data'], ['edificio', 'Edifício'], ['andar', 'Andar'], ['local', 'Local'], ['status', 'Status'], ['obs', 'Observações'], ['usuario_nome', 'Usuário']
+    ])],
     'seguranca_legacy' => ['titulo' => 'Inventário de segurança', 'tabela' => 'seguranca', 'datas' => true, 'campos' => $colunas([
         ['andar', 'Andar'], ['setor', 'Setor'], ['item', 'Item'], ['status', 'Status'], ['modelo', 'Modelo'], ['observacoes', 'Observações'],
         ['data_manutencao', 'Data manutenção', 'data'], ['data_inspecao', 'Data inspeção', 'data'], ['usuario', 'Usuário']
@@ -70,6 +74,7 @@ if (!isset($fontes[$modulo])) responderJsonRelatorio(422, ['success' => false, '
 
 try {
     $fonte = $fontes[$modulo];
+    if ($modulo === 'seguranca_botoeiras') garantirTabelaBotoeirasGatman($pdo);
     $colunaData = (string) ($fonte['coluna_data'] ?? 'data');
     $sql = !empty($fonte['datas'])
         ? 'SELECT *, COALESCE(data_inspecao, data_manutencao) AS data FROM `seguranca` WHERE ((data_inspecao >= :inicio_inspecao AND data_inspecao < DATE_ADD(:fim_inspecao, INTERVAL 1 DAY)) OR (data_manutencao >= :inicio_manutencao AND data_manutencao < DATE_ADD(:fim_manutencao, INTERVAL 1 DAY)))'
@@ -131,6 +136,13 @@ try {
         $tecnico = trim((string) ($origem['tecnico'] ?? ''));
         $empresa = trim((string) ($origem['empresa'] ?? ''));
         $localNarrativa = textoLegivelNarrativa($local);
+        if ($modulo === 'seguranca_botoeiras') {
+            $localNarrativa = implode(' · ', array_filter([
+                textoLegivelNarrativa((string) ($origem['edificio'] ?? '')),
+                trim((string) ($origem['andar'] ?? '')),
+                trim((string) ($origem['local'] ?? '')),
+            ]));
+        }
         if ($modulo === 'pragas') {
             $localNarrativa = ['gat1' => 'Gat 1 - Geral', 'gat2' => 'Gat 2 - Geral'][strtolower($local)] ?? $localNarrativa;
         }
@@ -255,7 +267,7 @@ try {
             }
             return implode('; ', $partes);
         };
-        $modulosInspecao = ['filtros_inspecao', 'seguranca_sensores', 'seguranca_legacy', 'extintores_inspecao', 'protecao_inspecao'];
+        $modulosInspecao = ['filtros_inspecao', 'seguranca_sensores', 'seguranca_botoeiras', 'seguranca_legacy', 'extintores_inspecao', 'protecao_inspecao'];
         if ($modulo === 'maquinas') {
             $totalMaquinas = count($registos);
             $temperaturas = [];
@@ -556,6 +568,33 @@ try {
                 ['titulo' => '4. Registos DND', 'linhas' => ['Foram identificadas ' . number_format($dndSensores, 0, ',', '.') . ' ocorrências com indicação DND. Esta condição assinala que a inspeção do sensor não pôde ser realizada naquele registo.', $locaisDndSensores ? 'Locais com indicação DND: ' . $textoFrequenciasInspecao($locaisDndSensores) . '.' : 'Não há locais com indicação DND no período.']],
                 ['titulo' => '5. Observações e responsáveis', 'linhas' => ['Foram registadas observações em ' . number_format($comObservacoesSensores, 0, ',', '.') . ' ocorrências.', $observacoesSensores !== '' ? 'Observações mais recorrentes: ' . $observacoesSensores . '.' : 'Não foram registadas observações no período.', $utilizadoresSensores ? 'Distribuição dos lançamentos por utilizador: ' . $textoFrequenciasInspecao($utilizadoresSensores) . '.' : 'Não há utilizadores identificados nos registos.']],
                 ['titulo' => '6. Síntese do período', 'linhas' => ['Entre ' . date('d/m/Y', strtotime($inicio)) . ' e ' . date('d/m/Y', strtotime($fim)) . ', foram registadas ' . number_format($totalInspecoesSensores, 0, ',', '.') . ' ocorrências de inspeção de sensores em ' . number_format(count($locaisSensores), 0, ',', '.') . ' locais distintos. A distribuição mensal dos registos com estado Feito foi ' . ($mesesFeitosSensores ? $textoDistribuicaoMensal($mesesFeitosSensores) : 'inexistente neste período') . '.']],
+            ];
+        } elseif ($modulo === 'seguranca_botoeiras') {
+            $totalBotoeiras = count($registos);
+            $feitasBotoeiras = count(array_filter($originais, static fn(array $r): bool => strtolower(trim((string) ($r['status'] ?? ''))) === 'feito'));
+            $dndBotoeiras = count(array_filter($originais, static fn(array $r): bool => strtolower(trim((string) ($r['status'] ?? ''))) === 'dnd'));
+            $locaisBotoeiras = $frequenciasInspecao($paraNarrativa, 'local');
+            $edificiosBotoeiras = $frequenciasInspecao(array_map(static fn(array $r): array => ['edificio' => $r['edificio'] ?? ''], $originais), 'edificio');
+            $usuariosBotoeiras = $frequenciasInspecao($paraNarrativa, 'usuario');
+            $observacoesBotoeiras = $textoFrequenciasInspecao($frequenciasInspecao($paraNarrativa, 'observacoes'));
+            $totalObservacoesBotoeiras = count(array_filter($paraNarrativa, static fn(array $r): bool => $r['observacoes'] !== ''));
+            $diasBotoeiras = [];
+            $mesesBotoeiras = [];
+            foreach ($originais as $r) {
+                $dataBotoeira = (string) ($r['data'] ?? '');
+                if ($dataBotoeira === '') continue;
+                $diasBotoeiras[substr($dataBotoeira, 0, 10)] = true;
+                $mesBotoeira = substr($dataBotoeira, 0, 7);
+                $mesesBotoeiras[$mesBotoeira] = ($mesesBotoeiras[$mesBotoeira] ?? 0) + 1;
+            }
+            $narrativa = [
+                ['titulo' => '1. Objetivo e âmbito', 'linhas' => ['Este relatório reúne as inspeções de botoeiras dos edifícios GAT 1 e GAT 2 registadas no GatMan entre ' . date('d/m/Y', strtotime($inicio)) . ' e ' . date('d/m/Y', strtotime($fim)) . ', incluindo a distribuição por edifício e local, os estados e as observações.']],
+                ['titulo' => '2. Resumo das inspeções', 'linhas' => ['Foram registados ' . number_format($totalBotoeiras, 0, ',', '.') . ' registos de inspeção em ' . number_format(count($locaisBotoeiras), 0, ',', '.') . ' locais distintos: ' . number_format($feitasBotoeiras, 0, ',', '.') . ' com estado Feito e ' . number_format($dndBotoeiras, 0, ',', '.') . ' com indicação DND.', 'As verificações abrangeram ' . number_format(count($edificiosBotoeiras), 0, ',', '.') . ' edifícios e foram registadas em ' . number_format(count($diasBotoeiras), 0, ',', '.') . ' dias diferentes.', $mesesBotoeiras ? 'Distribuição mensal: ' . $textoDistribuicaoMensal($mesesBotoeiras) . '.' : 'Não foi possível apurar a distribuição mensal.']],
+                ['titulo' => '3. Edifícios e locais abrangidos', 'linhas' => [$edificiosBotoeiras ? 'Distribuição por edifício: ' . $textoFrequenciasInspecao($edificiosBotoeiras) . '.' : 'Não há edifícios identificados nos registos.', $locaisBotoeiras ? 'Locais com mais registos: ' . $textoFrequenciasInspecao($locaisBotoeiras) . '.' : 'Não há locais identificados nos registos.']],
+                ['titulo' => '4. Estados das botoeiras', 'linhas' => ['Foram assinalados ' . number_format($feitasBotoeiras, 0, ',', '.') . ' registos como Feito e ' . number_format($dndBotoeiras, 0, ',', '.') . ' como DND.', $dndBotoeiras ? 'A indicação DND identifica os locais em que a inspeção não pôde ser realizada naquele momento.' : 'Não foram registadas indicações DND no período.']],
+                ['titulo' => '5. Observações e responsáveis', 'linhas' => ['Foram incluídas observações em ' . number_format($totalObservacoesBotoeiras, 0, ',', '.') . ' registos.', $observacoesBotoeiras !== '' ? 'Observações mais recorrentes: ' . $observacoesBotoeiras . '.' : 'Não foram registadas observações no período.', $usuariosBotoeiras ? 'Utilizadores responsáveis pelos lançamentos: ' . $textoFrequenciasInspecao($usuariosBotoeiras) . '.' : 'Não há utilizadores identificados nos registos.']],
+                ['titulo' => '6. Síntese do período', 'linhas' => ['Entre ' . date('d/m/Y', strtotime($inicio)) . ' e ' . date('d/m/Y', strtotime($fim)) . ', foram documentadas ' . number_format($totalBotoeiras, 0, ',', '.') . ' inspeções de botoeiras nos edifícios GAT 1 e GAT 2. O histórico permite acompanhar os locais verificados e distinguir os registos Feito das situações DND.']],
+                ['titulo' => 'Registos detalhados', 'linhas' => ['A tabela seguinte apresenta as datas, os edifícios, os andares, os locais, os estados, as observações e os utilizadores responsáveis pelos lançamentos.']],
             ];
         } elseif ($modulo === 'protecao_inspecao') {
             $totalInspecoesProtecao = count($registos);

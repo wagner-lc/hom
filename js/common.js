@@ -1,3 +1,6 @@
+// ========================================
+// GATMAN 2.0 — CABEÇALHO GLOBAL
+// ========================================
 // chama ao carregar o DOM
 document.addEventListener('DOMContentLoaded', () => {
     headerGat();
@@ -43,6 +46,8 @@ function headerGat() {
             </button>
 
             <div class="header-tradutor-slot" aria-hidden="true"></div>
+
+            <div class="header-notificacoes-slot" id="headerNotificacoesSlot" aria-label="Notificações"></div>
         </div>
     `;
 }
@@ -152,24 +157,7 @@ async function carregarPaletaGatman() {
 carregarPaletaGatman();
 
 document.addEventListener("DOMContentLoaded", () => {
-    const toggleBtn = document.getElementById("toggleFull");
-
-    if (!toggleBtn) return;
-
-    toggleBtn.addEventListener("click", () => {
-        const icone = toggleBtn.querySelector("i");
-        icone.classList.toggle("fa-compress");
-        icone.classList.toggle("fa-expand");
-
-        document.querySelectorAll(".mobile-nav, .top-bar, .mini-form, .seletor, .main-form")
-            .forEach(el => el.classList.toggle("oculto"));
-    });
-
-});
-
-// 🔄 Atualização: corrigido ajuste dinâmico de margin-bottom quando menu é oculto
-document.addEventListener("DOMContentLoaded", () => {
-  const toggleBtn = document.getElementById("btnToggleMenus") || document.getElementById("toggleFull");
+  const toggleBtn = document.getElementById("btnToggleMenus");
   const elements = [".mobile-nav", ".top-bar", ".mini-form", ".seletor", ".main-form"];
 
   if (toggleBtn) {
@@ -330,15 +318,18 @@ function mostrarClimaComFrase() {
     let mostrandoData = true;
 
 //Menu nav com permissões
+// ========================================
+// GATMAN 2.0 — MENU LATERAL E AVISOS
+// ========================================
 function menuNav() {
     const container = document.getElementById('menuNav');
-            
+
     /*Retirados -  <li><a href="painel.php">Home</a></li> <li><a href="index.php">Tarefas</a></li>
     */
     let html = `
         <ul>
             <li><a href="index.php"><i class="fa-solid fa-house"></i> Início</a></li>
-            <li><a href="manutencoes.php"><i class="fa-solid fa-screwdriver-wrench"></i> Manutenções</a></li>                
+            <li><a href="manutencoes.php"><i class="fa-solid fa-screwdriver-wrench"></i> Manutenções</a></li>
             <li><a href="inspecao.php"><i class="fa-solid fa-clipboard-check"></i> Inspeções</a></li>
             <li><a href="#"><i class="fa-solid fa-bed"></i> Status</a>
                 <ul>
@@ -495,21 +486,22 @@ function menuNav() {
             <li><a href="galeria.php"><i class="fas fa-image"></i> Galeria</a></li>
             <li><a href="config.php"><i class="fa-solid fa-gear"></i><span> Configurações</span></a></li>
             <li class="menu-lembretes-item">
-                <button type="button" id="menuLembretesBotao" class="menu-lembretes-trigger" aria-label="Lembretes" aria-expanded="false" aria-controls="menuLembretesPainel">
+                <button type="button" id="menuLembretesBotao" data-notificacao="lembretes" class="menu-lembretes-trigger" aria-label="Lembretes" aria-expanded="false" aria-controls="menuNotificacoesPainel">
                     <i class="fa-solid fa-bell" aria-hidden="true"><span id="menuLembretesContagem" class="menu-lembretes-contagem" hidden>0</span></i>
                     <span>Lembretes</span>
-                </button>
-                <div id="menuLembretesPainel" class="menu-lembretes-painel" aria-live="polite">
-                    <div class="menu-lembretes-vazio">Carregando lembretes...</div>
-                </div>
-            </li>
+                </button></li>
+            <li class="menu-lembretes-item menu-recados-item" id="menuRecadosItem" hidden><button type="button" id="menuRecadosBotao" data-notificacao="recados" class="menu-lembretes-trigger" aria-label="Recados" aria-expanded="false" aria-controls="menuNotificacoesPainel"><i class="fa-solid fa-message"><span id="menuRecadosContagem" class="menu-lembretes-contagem" hidden>0</span></i><span>Recados</span></button></li>
+            <li class="menu-lembretes-item menu-novidades-item" id="menuNovidadesItem" hidden><button type="button" id="menuNovidadesBotao" data-notificacao="novidades" class="menu-lembretes-trigger" aria-label="Novidades" aria-expanded="false" aria-controls="menuNotificacoesPainel"><i class="fa-solid fa-sparkles"><span id="menuNovidadesContagem" class="menu-lembretes-contagem" hidden>0</span></i><span>Novidades</span></button></li>
         </ul>
+        <section id="menuNotificacoesPainel" class="menu-notificacoes-painel" hidden aria-live="polite"><header><strong id="menuNotificacoesTitulo">Avisos</strong><button type="button" id="fecharMenuNotificacoes" aria-label="Fechar avisos">×</button></header><div id="menuNotificacoesConteudo"></div></section>
     `;
-    /*if (nomeUsuario === "Wagner Cardoso") {  
+    /*if (nomeUsuario === "Wagner Cardoso") {
     html += `<li><a href="teste.php">🔑 Teste</a></li>`;
     }*/
-    container.innerHTML = html; 
-            
+    container.innerHTML = html;
+    document.body.appendChild(document.getElementById("menuNotificacoesPainel"));
+    gatmanAtualizarNovidadesMenu();
+
     /* ========================================
     TEXTO DESLIZANTE — PREPARAÇÃO E MEDIÇÃO
     ======================================== */
@@ -609,6 +601,9 @@ function menuNav() {
 }
 
 // =====================================================
+// ========================================
+// GATMAN 2.0 — LEMBRETES E RECADOS
+// ========================================
 // LEMBRETES NO MENU GLOBAL
 // =====================================================
 const gatmanLembretesMenu = new Map();
@@ -616,7 +611,7 @@ const gatmanTimersMenu = new Map();
 const gatmanAudioMenu = new Audio("sons/lembrete.wav");
 gatmanAudioMenu.preload = "none";
 gatmanAudioMenu.volume = 0.72;
-let gatmanSonsLembreteHabilitados = true;
+let gatmanSonsLembreteHabilitados = false;
 let gatmanPreferenciaSomCarregada = false;
 const gatmanPreferenciaSomPromise = fetch("php/carregar_config.php", { headers: { Accept: "application/json" } })
     .then(resposta => resposta.json())
@@ -626,7 +621,7 @@ const gatmanPreferenciaSomPromise = fetch("php/carregar_config.php", { headers: 
         }
         return gatmanSonsLembreteHabilitados;
     })
-    .catch(() => gatmanSonsLembreteHabilitados)
+    .catch(() => false)
     .finally(() => { gatmanPreferenciaSomCarregada = true; });
 let gatmanContextoAudioMenu = null;
 let gatmanTituloOriginal = document.title;
@@ -654,41 +649,45 @@ function gatmanDataHoraLembrete(valor) {
     return `${String(data.getDate()).padStart(2, "0")}-${String(data.getMonth() + 1).padStart(2, "0")}-${data.getFullYear()} ${String(data.getHours()).padStart(2, "0")}:${String(data.getMinutes()).padStart(2, "0")}`;
 }
 
-function gatmanAtualizarContadorLembretes() {
-    const botao = document.getElementById("menuLembretesBotao");
-    const contador = document.getElementById("menuLembretesContagem");
-    const painel = document.getElementById("menuLembretesPainel");
-    const itemMenu = botao?.closest(".menu-lembretes-item");
-    if (!botao || !contador || !painel || !itemMenu) return;
-
-    const ativos = [...gatmanLembretesMenu.values()].filter(item => item.tocando);
-    const quantidade = ativos.length;
-    contador.textContent = quantidade > 99 ? "99+" : String(quantidade);
-    contador.hidden = quantidade === 0;
-    botao.classList.toggle("tem-lembrete", quantidade > 0);
-    itemMenu.classList.toggle("tem-lembretes", quantidade > 0);
-    botao.setAttribute("aria-label", quantidade ? `${quantidade} lembrete${quantidade === 1 ? "" : "s"} aguardando interação` : "Nenhum lembrete aguardando interação");
-
-    painel.innerHTML = quantidade
-        ? ativos.map(item => {
-            const manutencao = item.manutencao;
-            const isRecado = item.tipo === "recado";
-            return `<article class="menu-lembrete-card" data-menu-lembrete="${gatmanEscaparLembrete(item.chave)}">
-                <div class="menu-lembrete-topo"><span><i class="fa-solid fa-bell" aria-hidden="true"></i> ${isRecado ? "Recado" : "Lembrete de manutenção"}</span><time>${gatmanEscaparLembrete(gatmanDataHoraLembrete(manutencao.lembrete_proximo || manutencao.lembrete))}</time></div>
-                <strong class="menu-lembrete-local">${gatmanEscaparLembrete(manutencao.local)}</strong>
-                <p class="menu-lembrete-problema">${gatmanEscaparLembrete(isRecado ? manutencao.recado : manutencao.problema)}</p>
-                <div class="menu-lembrete-acoes">
-                    <button type="button" data-acao-lembrete="resolvido" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}"><i class="fa-solid fa-check" aria-hidden="true"></i> ${isRecado ? "Lido" : "Resolvido"}</button>
-                    <button type="button" data-acao-lembrete="adiar5" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}"><i class="fa-regular fa-clock" aria-hidden="true"></i> 5 min</button>
-                    <button type="button" data-acao-lembrete="amanha" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Amanhã</button>
-                </div>
-            </article>`;
-        }).join("")
-        : '<div class="menu-lembretes-vazio"><i class="fa-regular fa-bell-slash" aria-hidden="true"></i> Nenhum lembrete tocando agora.</div>';
-
-    gatmanAtualizarTituloLembretes(quantidade);
+function gatmanRenderizarNotificacao(tipo) {
+    const painel=document.getElementById("menuNotificacoesPainel"), conteudo=document.getElementById("menuNotificacoesConteudo"), titulo=document.getElementById("menuNotificacoesTitulo");
+    if(!painel||!conteudo||!titulo)return;
+    const nomes={lembretes:"Lembretes",recados:"Recados",novidades:"Novidades"}; titulo.textContent=nomes[tipo]||"Avisos";
+    const itens=tipo==="novidades" ? GATMAN_NOVIDADES.filter(n=>!localStorage.getItem(`gatman-novidade-${n.id}`)) : [...gatmanLembretesMenu.values()].filter(i=>i.tocando&&(tipo==="recados"?i.tipo==="recado":i.tipo!=="recado"));
+    if(tipo==="novidades") conteudo.innerHTML=itens.length?itens.map(n=>`<article class="menu-lembrete-card"><div class="menu-lembrete-topo"><span><i class="fa-solid fa-sparkles"></i> Novidade</span><button type="button" data-marcar-novidade="${gatmanEscaparLembrete(n.id)}" aria-label="Marcar como lida">×</button></div><strong class="menu-lembrete-local">${gatmanEscaparLembrete(n.titulo)}</strong><p class="menu-lembrete-problema">${gatmanEscaparLembrete(n.mensagem)}</p>${n.link?`<a class="menu-novidade-link" href="${gatmanEscaparLembrete(n.link)}">${gatmanEscaparLembrete(n.textoLink||"Abrir")} <i class="fa-solid fa-arrow-right"></i></a>`:""}</article>`).join(""):'<div class="menu-lembretes-vazio">Não há novidades por ler.</div>';
+    else conteudo.innerHTML=itens.length?itens.map(item=>{const r=item.manutencao, recado=tipo==="recados";return `<article class="menu-lembrete-card" data-menu-lembrete="${gatmanEscaparLembrete(item.chave)}"><div class="menu-lembrete-topo"><span><i class="fa-solid ${recado?"fa-message":"fa-bell"}"></i> ${recado?"Recado":"Lembrete de manutenção"}</span><time>${gatmanEscaparLembrete(gatmanDataHoraLembrete(r.lembrete_proximo||r.lembrete))}</time></div><strong class="menu-lembrete-local">${gatmanEscaparLembrete(r.local||"")}</strong><p class="menu-lembrete-problema">${gatmanEscaparLembrete(recado?r.recado:r.problema)}</p><div class="menu-lembrete-acoes"><button type="button" data-acao-lembrete="resolvido" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}"><i class="fa-solid fa-check"></i> ${recado?"Lido":"Resolvido"}</button><button type="button" data-acao-lembrete="adiar5" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}">5 min</button><button type="button" data-acao-lembrete="amanha" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}">Amanhã</button></div></article>`}).join(""):`<div class="menu-lembretes-vazio">Não há ${tipo==="recados"?"recados":"lembretes"} a apresentar.</div>`;
+    if(window.innerWidth<=768){conteudo.insertAdjacentHTML("afterbegin",`<nav class="notificacoes-abas">${["lembretes","recados","novidades"].map(t=>`<button type="button" class="${t===tipo?"ativo":""}" data-notificacao="${t}">${nomes[t]}</button>`).join("")}</nav>`)}
+    painel.hidden=false; painel.classList.add("aberto");
+    document.querySelectorAll("[data-notificacao]").forEach(b=>b.setAttribute("aria-expanded",String(b.dataset.notificacao===tipo)));
+    document.getElementById("mobileNotificacoesBotao")?.setAttribute("aria-expanded","true");
+    window.gatmanCategoriaNotificacaoAberta=tipo;
 }
 
+function gatmanAtualizarContadorLembretes() {
+    const botao=document.getElementById("menuLembretesBotao"), contador=document.getElementById("menuLembretesContagem"), itemMenu=botao?.closest(".menu-lembretes-item");
+    if(!botao||!contador||!itemMenu)return;
+    const quantidade=[...gatmanLembretesMenu.values()].filter(i=>i.tocando&&i.tipo!=="recado").length;
+    contador.textContent=quantidade>99?"99+":String(quantidade); contador.hidden=!quantidade; itemMenu.hidden=!quantidade; itemMenu.classList.toggle("tem-lembretes",!!quantidade); botao.classList.toggle("tem-lembrete",!!quantidade);
+    gatmanAtualizarContadorRecados(); gatmanAtualizarTituloLembretes(quantidade+[...gatmanLembretesMenu.values()].filter(i=>i.tocando&&i.tipo==="recado").length); gatmanAtualizarBotaoMobileNotificacoes();
+    if(window.gatmanCategoriaNotificacaoAberta==="lembretes")gatmanRenderizarNotificacao("lembretes");
+}
+
+function gatmanAtualizarContadorRecados() {
+    const item=document.getElementById("menuRecadosItem"), botao=document.getElementById("menuRecadosBotao"), contador=document.getElementById("menuRecadosContagem"); if(!item||!botao||!contador)return;
+    const quantidade=[...gatmanLembretesMenu.values()].filter(i=>i.tipo==="recado"&&i.tocando).length;
+    item.hidden=!quantidade; contador.textContent=quantidade>99?"99+":String(quantidade); contador.hidden=!quantidade; item.classList.toggle("tem-lembretes",!!quantidade); botao.classList.toggle("tem-lembrete",!!quantidade);
+    if(window.gatmanCategoriaNotificacaoAberta==="recados")gatmanRenderizarNotificacao("recados");
+}
+
+function gatmanAtualizarBotaoMobileNotificacoes() {
+    const botao=document.getElementById("mobileNotificacoesBotao"); if(!botao)return;
+    const total=[...gatmanLembretesMenu.values()].filter(i=>i.tocando).length+GATMAN_NOVIDADES.filter(n=>!localStorage.getItem(`gatman-novidade-${n.id}`)).length;
+    botao.hidden=!total; botao.classList.toggle("tem-avisos",!!total);
+    document.getElementById("headerNotificacoesSlot")?.classList.toggle("tem-avisos",!!total);
+}
+function gatmanFecharPainelNotificacoes() {
+    const painel=document.getElementById("menuNotificacoesPainel"); if(painel){painel.hidden=true; painel.classList.remove("aberto");} window.gatmanCategoriaNotificacaoAberta=null; document.querySelectorAll("[data-notificacao]").forEach(b=>b.setAttribute("aria-expanded","false"));
+}
 function gatmanAtualizarTituloLembretes(quantidade) {
     gatmanLembretesContagemAtual = quantidade;
     if (gatmanTituloOriginal !== document.title && !document.title.startsWith("🔔")) gatmanTituloOriginal = document.title;
@@ -710,7 +709,7 @@ function gatmanAtualizarTituloLembretes(quantidade) {
 
 function gatmanTocarSomLembrete() {
     const reproduzir = () => {
-        if (!gatmanSonsLembreteHabilitados) return;
+        if (!gatmanPreferenciaSomCarregada || !gatmanSonsLembreteHabilitados) return;
         try {
             gatmanAudioMenu.currentTime = 0;
             const reproducao = gatmanAudioMenu.play();
@@ -890,25 +889,25 @@ function iniciarLembretesMenu() {
     if (!menu || !botao || menu.dataset.lembretesIniciados === "1") return;
     menu.dataset.lembretesIniciados = "1";
 
-    menu.addEventListener("click", evento => {
-        const acao = evento.target.closest("[data-acao-lembrete]");
-        if (!acao) return;
-        evento.preventDefault();
-        evento.stopPropagation();
-        gatmanAcionarLembrete(acao.dataset.chaveLembrete, acao.dataset.acaoLembrete);
+    document.addEventListener("click", evento => {
+        const acao=evento.target.closest("[data-acao-lembrete]");
+        if(acao){evento.preventDefault();evento.stopPropagation();gatmanAcionarLembrete(acao.dataset.chaveLembrete,acao.dataset.acaoLembrete);return;}
+        const novidade=evento.target.closest("[data-marcar-novidade]");
+        if(novidade){localStorage.setItem(`gatman-novidade-${novidade.dataset.marcarNovidade}`,"visto");gatmanAtualizarNovidadesMenu();return;}
+        const aba=evento.target.closest("[data-notificacao]");
+        if(aba){evento.preventDefault();const tipo=aba.dataset.notificacao;if(aba.id==="mobileNotificacoesBotao"){if(window.gatmanCategoriaNotificacaoAberta)gatmanFecharPainelNotificacoes();else gatmanRenderizarNotificacao("lembretes");}else if(window.gatmanCategoriaNotificacaoAberta===tipo&&!evento.target.closest(".notificacoes-abas"))gatmanFecharPainelNotificacoes();else gatmanRenderizarNotificacao(tipo);return;}
+        if(evento.target.closest("#fecharMenuNotificacoes")){gatmanFecharPainelNotificacoes();return;}
+        if(!evento.target.closest("#menuNotificacoesPainel")&&!evento.target.closest(".menu-lembretes-item")&&!evento.target.closest("#mobileNotificacoesBotao"))gatmanFecharPainelNotificacoes();
     });
-    menu.addEventListener("mouseenter", () => botao.setAttribute("aria-expanded", "true"));
-    menu.addEventListener("mouseleave", () => botao.setAttribute("aria-expanded", "false"));
-    botao.addEventListener("focus", () => botao.setAttribute("aria-expanded", "true"));
-    botao.addEventListener("blur", () => setTimeout(() => {
-        if (!menu.contains(document.activeElement)) botao.setAttribute("aria-expanded", "false");
-    }, 0));
 
     const liberarAudio = () => {
+        if (!gatmanPreferenciaSomCarregada || !gatmanSonsLembreteHabilitados) return;
+        gatmanAudioMenu.muted = true;
         gatmanAudioMenu.play().then(() => {
             gatmanAudioMenu.pause();
             gatmanAudioMenu.currentTime = 0;
-        }).catch(() => {});
+            gatmanAudioMenu.muted = false;
+        }).catch(() => { gatmanAudioMenu.muted = false; });
         if (gatmanContextoAudioMenu?.state === "suspended") gatmanContextoAudioMenu.resume().catch(() => {});
     };
     document.addEventListener("pointerdown", liberarAudio, { once: true, passive: true });
@@ -960,6 +959,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // quartos.php já inclui seu próprio js/quartos.js; não injetar novamente.
 });
 
+// ========================================
+// GATMAN 2.0 — NAVEGAÇÃO MOBILE
+// ========================================
 // --- MENU INFERIOR (apenas no mobile) ---
 function mobileNav() {
     if (window.innerWidth > 768) return; // só mostra em telas pequenas
@@ -968,15 +970,15 @@ function mobileNav() {
     const nav = document.createElement("nav");
     nav.className = "mobile-nav";
 
-    const pathname = window.location.pathname;
+    const paginaAtual = window.location.pathname.split("/").pop().split("?")[0].toLowerCase();
 
     function isActive(page) {
-        return pathname.includes(page) ? "active" : "";
+        return paginaAtual === page.toLowerCase() ? "active" : "";
     }
 
     // Detecta se a página atual é uma das de apontamentos
-    const apontPages = ["apontamentos.php", "legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php", "seguranca_protecao.php"];
-    const isApontamentoActive = apontPages.some(p => pathname.includes(p));
+    const apontPages = ["apontamentos.php", "legionella.php", "gas.php", "filtros_hvac.php", "elevadores.php", "pragas.php", "maquinas.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php", "seguranca_protecao.php"];
+    const isApontamentoActive = apontPages.some(p => paginaAtual === p);
 
     nav.innerHTML = `
         <a href="index.php" class="${isActive("index.php")}">
@@ -992,12 +994,12 @@ function mobileNav() {
         <i class="fa-solid fa-bed"></i><span>Status</span>
         </a>
         <div class="apontamentos-menu ${isApontamentoActive ? "pagina-ativa" : ""}">
-        <button id="apontBtn" type="button">
+        <button id="apontBtn" type="button" aria-controls="painelApontamentosMobile" aria-expanded="false">
             <i class="fa-solid fa-clipboard-list"></i>
             <span>Apontamentos</span>
         </button>
 
-        <div class="apontamentos-dropdown">
+        <div class="apontamentos-dropdown" id="painelApontamentosMobile">
             <a href="apontamentos.php" class="${isActive("apontamentos.php")}">Visão geral</a>
             <a href="legionella.php" class="${isActive("legionella.php")}">Medidas de prevenção a Legionella</a>
             <a href="gas.php" class="${isActive("gas.php")}">Leitura de gás</a>
@@ -1016,6 +1018,85 @@ function mobileNav() {
     `;
 
     document.body.appendChild(nav);
+
+    const avisosMobile=document.createElement("button");
+    avisosMobile.type="button"; avisosMobile.id="mobileNotificacoesBotao"; avisosMobile.className="mobile-notificacoes-botao header-avisos-botao"; avisosMobile.dataset.notificacao="lembretes"; avisosMobile.setAttribute("aria-label","Abrir avisos"); avisosMobile.setAttribute("aria-controls","menuNotificacoesPainel");
+    avisosMobile.innerHTML='<i class="fa-solid fa-bell" aria-hidden="true"></i>'; avisosMobile.hidden=true; (document.getElementById("headerNotificacoesSlot") || document.body).appendChild(avisosMobile); gatmanAtualizarBotaoMobileNotificacoes();
+
+    const toggleFull = document.createElement("button");
+    toggleFull.type = "button";
+    toggleFull.id = "toggleFull";
+    toggleFull.className = "toggle-full-mobile";
+    toggleFull.setAttribute("aria-label", "Expandir tabela para tela cheia");
+    toggleFull.setAttribute("aria-pressed", "false");
+    toggleFull.title = "Expandir tabela para tela cheia";
+    toggleFull.innerHTML = '<i class="fa-solid fa-expand" aria-hidden="true"></i>';
+    document.body.appendChild(toggleFull);
+
+    const agendarAjusteTabelas = () => requestAnimationFrame(() => { ajustarTabelasMobile(); ajustarToggleFullAlinhado(); });
+    toggleFull.addEventListener("click", () => {
+        const ativo = document.body.classList.toggle("mobile-table-fullscreen");
+        if (ativo) { toggleFull.style.removeProperty("top"); toggleFull.style.removeProperty("bottom"); }
+        toggleFull.setAttribute("aria-pressed", String(ativo));
+        toggleFull.setAttribute("aria-label", ativo ? "Sair da tela cheia da tabela" : "Expandir tabela para tela cheia");
+        toggleFull.title = ativo ? "Sair da tela cheia" : "Expandir tabela para tela cheia";
+        toggleFull.innerHTML = `<i class="fa-solid ${ativo ? "fa-compress" : "fa-expand"}" aria-hidden="true"></i>`;
+        agendarAjusteTabelas();
+        setTimeout(() => {
+            if (window.DataTable) {
+                window.DataTable.tables({ visible: true, api: true }).columns.adjust().draw(false);
+            }
+        }, 240);
+    });
+
+    window.addEventListener("resize", agendarAjusteTabelas, { passive: true });
+    window.addEventListener("scroll", agendarAjusteTabelas, { passive: true });
+    const observadorTabelas = new MutationObserver(agendarAjusteTabelas);
+    observadorTabelas.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["hidden"]
+    });
+    agendarAjusteTabelas();
+}
+
+function ajustarToggleFullAlinhado() {
+    const toggle=document.getElementById("toggleFull"); if(!toggle||window.innerWidth>768)return;
+    if (document.body.classList.contains("mobile-table-fullscreen")) { toggle.style.removeProperty("top"); toggle.style.removeProperty("bottom"); return; }
+    const botoes=[...document.querySelectorAll("#btnNovoManutencao, #btnNovoInspecao, #btnNovo, .barra-acoes .btn-novo")];
+    const novo=botoes.find(botao=>botao.getClientRects().length&&getComputedStyle(botao).visibility!=="hidden");
+    if(!novo){toggle.style.removeProperty("top");toggle.style.removeProperty("bottom");return;}
+    const caixa=novo.getBoundingClientRect();
+    toggle.style.top = `${Math.round(caixa.top + (caixa.height - 44) / 2)}px`; toggle.style.bottom = "auto";
+}
+
+function ajustarTabelasMobile() {
+    if (document.body.classList.contains("mobile-table-fullscreen")) return;
+    const containers = document.querySelectorAll(".tabela-container, .table-container, .historico-container, .relatorio-tabela-wrap");
+    if (window.innerWidth > 768) {
+        containers.forEach(container => {
+            container.style.removeProperty("height");
+            container.style.removeProperty("max-height");
+            container.style.removeProperty("min-height");
+        });
+        return;
+    }
+    const menu = document.querySelector(".mobile-nav");
+    const limiteInferior = (menu ? menu.getBoundingClientRect().top : window.innerHeight - 82);
+    containers.forEach(container => {
+        if (container.getClientRects().length === 0) return;
+        const altura = Math.floor(limiteInferior - container.getBoundingClientRect().top);
+        if (altura > 0) {
+            container.style.height = `${altura}px`;
+            container.style.maxHeight = `${altura}px`;
+            container.style.minHeight = "0px";
+        } else {
+            container.style.removeProperty("height");
+            container.style.removeProperty("max-height");
+            container.style.removeProperty("min-height");
+        }
+    });
 }
 
 
@@ -1027,18 +1108,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const apontMenu = apontBtn.parentElement;
 
         apontBtn.addEventListener("click", () => {
-        apontMenu.classList.toggle("show");
-        apontBtn.classList.toggle("active"); // liga/desliga o círculo
+        const aberto = apontMenu.classList.toggle("show");
+        apontBtn.classList.toggle("active", aberto);
+        apontBtn.setAttribute("aria-expanded", String(aberto));
         });
 
         // Fecha dropdown se clicar fora
         document.addEventListener("click", (e) => {
         if (!apontMenu.contains(e.target)) {
             apontMenu.classList.remove("show");
+            apontBtn.setAttribute("aria-expanded", "false");
             // se não for página de apontamento, remove ativo também
-            const pathname = window.location.pathname;
-            const apontPages = ["apontamentos.php", "legionella.php", "gas.php", "filtros_hvac.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php", "seguranca_protecao.php"];
-            const isApontamentoActive = apontPages.some(p => pathname.includes(p));
+            const paginaAtual = window.location.pathname.split("/").pop().split("?")[0].toLowerCase();
+            const apontPages = ["apontamentos.php", "legionella.php", "gas.php", "filtros_hvac.php", "elevadores.php", "pragas.php", "maquinas.php", "sensor_incendio.php", "seguranca.php", "seguranca_central.php", "seguranca_extintores.php", "seguranca_protecao.php"];
+            const isApontamentoActive = apontPages.some(p => paginaAtual === p);
             if (!isApontamentoActive) {
             apontBtn.classList.remove("active");
             }
@@ -1143,7 +1226,7 @@ function irParaPagina(direcao) {
     window.location.href = links[idx - 1].href;
   }
 }
-// Mapas 
+// Mapas
 const mapaTipos = {
     corretiva: "Corretiva",
     preventiva: "Preventiva"
@@ -1285,6 +1368,19 @@ function mostrarMensagem(texto, tipo = "success") {
     const toast = document.getElementById("mensagemStatus");
     if (!toast) return;
 
+    if (!toast._posicaoOriginal) toast._posicaoOriginal = { parent: toast.parentNode, next: toast.nextSibling };
+    const slotMobile = window.matchMedia("(max-width: 768px)").matches ? document.getElementById("headerNotificacoesSlot") : null;
+    if (slotMobile) {
+        const botaoAvisos = document.getElementById("mobileNotificacoesBotao");
+        slotMobile.appendChild(toast);
+        slotMobile.classList.add("tem-toast");
+        toast.classList.add("header-toast-mobile");
+    } else if (toast._posicaoOriginal?.parent && toast.parentNode !== toast._posicaoOriginal.parent) {
+        const original = toast._posicaoOriginal;
+        original.parent.insertBefore(toast, original.next?.parentNode === original.parent ? original.next : null);
+        document.getElementById("headerNotificacoesSlot")?.classList.remove("tem-toast");
+        toast.classList.remove("header-toast-mobile");
+    }
     // Evita que timers anteriores interfiram em uma nova mensagem.
     if (toast._toastTimers) {
         toast._toastTimers.forEach(clearTimeout);
@@ -1302,6 +1398,7 @@ function mostrarMensagem(texto, tipo = "success") {
 
     // Reinicia o toast.
     toast.className = `toast ${tipo}`;
+    if (slotMobile) toast.classList.add("header-toast-mobile");
     toast.replaceChildren();
 
     // Ícone e anel de progresso.
@@ -1357,6 +1454,12 @@ function mostrarMensagem(texto, tipo = "success") {
 
         agendar(() => {
             toast.style.display = "none";
+            if (toast.classList.contains("header-toast-mobile")) {
+                const original = toast._posicaoOriginal;
+                if (original?.parent) original.parent.insertBefore(toast, original.next?.parentNode === original.parent ? original.next : null);
+                toast.classList.remove("header-toast-mobile");
+                document.getElementById("headerNotificacoesSlot")?.classList.remove("tem-toast");
+            }
         }, 300);
     }, 4500);
 }
@@ -1376,7 +1479,7 @@ function mostrarMensagem(texto, tipo = "success") {
     }
 
     const btnTopo = document.getElementById('btnTopo');
-    
+
     // Controle de visibilidade
     function toggleBtn() {
         const shouldShow = window.pageYOffset > 300;
@@ -1397,10 +1500,10 @@ function mostrarMensagem(texto, tipo = "success") {
     window.addEventListener('scroll', toggleBtn, {passive: true});
     window.addEventListener('resize', toggleBtn);
     window.addEventListener('orientationchange', toggleBtn);
-    
+
     // Inicialização
     toggleBtn();
-    
+
     });
 
 //Compressão de imagens
@@ -1493,53 +1596,20 @@ function mostrarMensagem(texto, tipo = "success") {
     }
     })();
 
-// Toast novidade
-
-const TOASTS = [
-    {
-    id: "v8-extintores",
-    mensagem: `
-      <p>Página <strong>Inspeção de extintores de incêndio🧯🧯🧯</strong> adicionada!</p><br>
-      <p>Acesse em: <strong>Apontamentos &gt; 100 Fogo - Inspeção de extintores</strong></p>
-      <div class="gatman-toast-footer">
-            <a href="extintores.php" class="gatman-toast-ok" style= "margin-right: 1rem">Mostre-me</a>
-	  </div>
-    `
-  }
-];
-
-function criarToast(id, mensagem) {
-  const div = document.createElement("div");
-  div.className = "gatman-toast";
-  div.innerHTML = `
-    <div class="gatman-toast-header">
-        <span class="gatman-toast-title" style="margin-left: 1rem;">✨ Novidade! ✨</span>
-        <button class="gatman-toast-close" onclick="fecharToast('${id}', this)">✕</button>
-    </div>
-    <div class="gatman-toast-body">${mensagem}</div>
-
-  `;
-  return div;
+// ========================================
+// GATMAN 2.0 — NOVIDADES EDITÁVEIS
+// ========================================
+// Altere este array para publicar, corrigir ou retirar avisos.
+const GATMAN_NOVIDADES = [{ id: "gatman-2-2.0", titulo: "GatMan 2.0", mensagem: "O site foi totalmente repaginado.", link: "relatorios.php", textoLink: "Abrir relatórios" }];
+function gatmanAtualizarNovidadesMenu() {
+    const item=document.getElementById("menuNovidadesItem"), contador=document.getElementById("menuNovidadesContagem");
+    if(!item||!contador)return;
+    const novas=GATMAN_NOVIDADES.filter(n=>!localStorage.getItem(`gatman-novidade-${n.id}`));
+    item.hidden=!novas.length; contador.textContent=String(novas.length); contador.hidden=!novas.length; item.classList.toggle("tem-lembretes",!!novas.length);
+    gatmanAtualizarBotaoMobileNotificacoes();
+    if(window.gatmanCategoriaNotificacaoAberta==="novidades")gatmanRenderizarNotificacao("novidades");
 }
-
-function fecharToast(id, el) {
-  const toast = el.closest(".gatman-toast");
-  toast.remove();
-  localStorage.setItem(`gatman-toast-${id}`, "visto");
-}
-
-function mostrarToasts() {
-  const container = document.getElementById("gatman-toast-container");
-  TOASTS.forEach(t => {
-    if (!localStorage.getItem(`gatman-toast-${t.id}`)) {
-      container.appendChild(criarToast(t.id, t.mensagem));
-    }
-  });
-}
-
-// mostra todos os toasts ainda não vistos
-window.addEventListener("load", () => setTimeout(mostrarToasts, 1500));
-
+document.addEventListener("DOMContentLoaded",gatmanAtualizarNovidadesMenu);
 
 // =====================================================
 // ---------------------2.0-----------------------------
@@ -1961,7 +2031,7 @@ const dataGrid = {
 
         });
 
-        
+
 
     },
 
@@ -3552,6 +3622,7 @@ const selecaoTabela = {
         );
 
         this.linhasSelecionadas = [];
+        this.aoAtualizarBarra = config.aoAtualizarBarra || null;
 
         if (!this.tabela) {
             console.warn("Seleção: tabela não encontrada.");
@@ -3687,6 +3758,8 @@ const selecaoTabela = {
                     : `${quantidade} selecionadas`;
 
         }
+
+        if (typeof this.aoAtualizarBarra === "function") this.aoAtualizarBarra(this.linhasSelecionadas);
 
         if (!this.barraContextual) {
             return;
@@ -3856,7 +3929,7 @@ const filtrosGatman = {
         this.renderizar();
         this.preencherOpcoes();
 
-        
+
 
     },
 
@@ -3948,7 +4021,7 @@ const filtrosGatman = {
 
         const campo = document.createElement("div");
         campo.className = "filtro-gatman";
-     
+
         // Intervalo de datas personalizado
         if (tipo === "intervalo") {
 
@@ -4491,7 +4564,7 @@ const filtrosGatman = {
     aplicar() {
 
         if (!this.tabela) return;
-        
+
         if (this.modo === "colunas") {
             this.aplicarColunas();
             return;
@@ -5179,7 +5252,7 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
                             estadoGaleriaGatman.admin === true
                         );
                     }
-                });                
+                });
             });
 
             lightboxGatman.init();
@@ -5831,3 +5904,8 @@ const seletorGatman = {
     }
 
 };
+
+
+
+
+

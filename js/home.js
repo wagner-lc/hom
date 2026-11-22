@@ -188,10 +188,10 @@ async function carregarPreviewDiarioHome() {
     const preview = document.getElementById("previewDiarioHome");
     if (!preview) return;
     try {
-        const resposta = await fetch("php/exibir_diario.php?limite=3", { headers: { Accept: "application/json" } });
+        const resposta = await fetch("php/exibir_diario.php?limite=8", { headers: { Accept: "application/json" } });
         const resultado = await resposta.json();
         if (!resposta.ok || !resultado.sucesso) throw new Error(resultado.erro || "Não foi possível carregar o diário.");
-        const recentes = (Array.isArray(resultado.dados) ? resultado.dados : []).slice(0, 3);
+        const recentes = (Array.isArray(resultado.dados) ? resultado.dados : []).slice(0, 8);
         preview.innerHTML = recentes.length ? recentes.map(item => {
             const resumo = `${item.usuario_nome || ""} ${item.descricao || item.acao || ""}`.trim();
             return `<span class="home-diario-item"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i><span>${escaparHTML(resumo)}</span></span>`;
@@ -229,3 +229,55 @@ async function carregarManutencoesHome() {
         console.warn("Não foi possível carregar as manutenções pendentes na Home.", erro);
     }
 }
+
+async function carregarGraficoStatusQuartosHome() {
+    const canvas = document.getElementById("graficoStatusQuartosHome");
+    const legenda = document.getElementById("legendaStatusQuartosHome");
+    if (!canvas || !legenda) return;
+    const cores = { "Novo": "#3498db", "Bom": "#2ecc71", "Ruim": "#f1c40f", "Atenção necessária": "#dc3545", "N/A": "#9e9e9e" };
+    const nomeStatus = valor => {
+        const chave = String(valor || "n/a").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+        if (chave.includes("manutencao") || chave.includes("atencao")) return "Atenção necessária";
+        if (chave === "novo") return "Novo";
+        if (chave === "bom") return "Bom";
+        if (chave === "ruim") return "Ruim";
+        return "N/A";
+    };
+    let valores = null;
+    const desenhar = linhas => {
+        const contagem = Object.fromEntries(Object.keys(cores).map(k => [k, 0]));
+        linhas.forEach(item => { contagem[nomeStatus(item.status)] += Number(item.quantidade ?? 1); });
+        valores = contagem;
+        legenda.innerHTML = Object.entries(contagem).map(([status, quantidade]) => `<span class="home-status-legenda-item"><i style="--status-cor:${cores[status]}"></i><span>${status}</span><b>${quantidade}</b></span>`).join("");
+        const renderizarPizza = () => {
+            const largura = canvas.clientWidth || 220, altura = canvas.clientHeight || 150, escala = window.devicePixelRatio || 1;
+            canvas.width = Math.round(largura * escala); canvas.height = Math.round(altura * escala);
+            const contexto = canvas.getContext("2d"); if (!contexto) return;
+            contexto.setTransform(escala, 0, 0, escala, 0, 0); contexto.clearRect(0, 0, largura, altura);
+            const total = Object.values(valores).reduce((soma, n) => soma + n, 0);
+            if (!total) { contexto.fillStyle = cores["N/A"]; contexto.beginPath(); contexto.arc(largura/2, altura/2, Math.min(largura, altura)*.38, 0, Math.PI*2); contexto.fill(); return; }
+            let inicio = -Math.PI/2; const raio = Math.min(largura, altura)*.42;
+            Object.entries(valores).forEach(([status, quantidade]) => { if (!quantidade) return; const fim=inicio+Math.PI*2*(quantidade/total); contexto.beginPath(); contexto.moveTo(largura/2,altura/2); contexto.arc(largura/2,altura/2,raio,inicio,fim); contexto.closePath(); contexto.fillStyle=cores[status]; contexto.fill(); inicio=fim; });
+        };
+        renderizarPizza();
+        if (!canvas.dataset.redimensionamento) { new ResizeObserver(renderizarPizza).observe(canvas); canvas.dataset.redimensionamento="1"; }
+    };
+    try {
+        const resposta = await fetch("php/listar_quartos.php", { headers: { Accept: "application/json" } });
+        const dados = await resposta.json();
+        if (!resposta.ok || !dados.success) throw new Error(dados.message || "Falha na lista detalhada de status.");
+        desenhar(dados.dados || []);
+    } catch (erroDetalhado) {
+        console.warn("A lista completa de status dos quartos falhou; a Home usará o resumo direto.", erroDetalhado);
+        try {
+            const resposta = await fetch("php/status_quartos_resumo.php", { headers: { Accept: "application/json" } });
+            const dados = await resposta.json();
+            if (!resposta.ok || !dados.success) throw new Error(dados.message || "Falha no resumo de status.");
+            desenhar(dados.dados || []);
+        } catch (erro) {
+            canvas.parentElement.innerHTML = '<span class="home-diario-carregando">Status dos quartos indisponíveis.</span>';
+            console.warn("Não foi possível carregar o gráfico de status dos quartos.", erro);
+        }
+    }
+}
+document.addEventListener("DOMContentLoaded", carregarGraficoStatusQuartosHome);

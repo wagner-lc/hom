@@ -56,6 +56,11 @@ $nome = $_SESSION['usuario_nome'] ?? '';
                     </span>
                 </a>
 
+                <a href="quartos.php" class="home-card home-card-recados home-card-status-quartos">
+                    <span class="home-card-topo"><span class="home-card-icone" aria-hidden="true"><i class="fa-solid fa-chart-pie"></i></span><span class="home-card-link" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span></span>
+                    <span class="home-card-conteudo"><span class="home-card-etiqueta">ALOJAMENTO</span><span class="home-card-titulo">Status dos quartos</span><span class="home-card-descricao">Distribuição dos itens registados por status.</span><span class="home-status-quartos-grafico"><canvas id="graficoStatusQuartosHome" aria-label="Gráfico de status dos quartos"></canvas><span id="legendaStatusQuartosHome" class="home-status-quartos-legenda"></span></span><span class="home-card-abrir">Ver quartos <i class="fa-solid fa-arrow-right"></i></span></span>
+                </a>
+
                 <a href="diario.php" class="home-card home-card-recados home-card-diario">
                     <span class="home-card-topo"><span class="home-card-icone" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span><span class="home-card-link" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span></span>
                     <span class="home-card-conteudo">
@@ -106,7 +111,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
     <script src="https://cdn.datatables.net/buttons/4.1.2/js/dataTables.buttons.min.js"></script>
     <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.html5.min.js"></script>
     <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.print.min.js"></script>
-    <script src="js/home.js"></script>
+        <script src="js/home.js"></script>
     <script src="js/config.js" defer></script>
 </body>
 </html>

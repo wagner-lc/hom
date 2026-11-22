@@ -1,36 +1,42 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>GatMan - Login</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Acesso ao sistema GatMan de gestão e manutenção hoteleira.">
+  <title>Entrar | GatMan</title>
   <link rel="stylesheet" href="css/login.css">
   <link rel="icon" type="image/gif" href="favicon.gif">
 </head>
 <body>
-        <form id="login" action="php/login.php" method="POST">
-        <div class="login-container">
-            <figure id="loginGat">
-                <div class="siteName">
-                    <span class="gat">Gat</span><span class="man">Man</span>
-                </div><br><br>
-                <img src="gat.jpeg" alt="Página em construção">
-            </figure>
-            <div class="divider"></div>
-            <div class="loginSenha">
-                <h2>Login</h2>
-                <label>Usuário:</label>
-                <input type="text" name="usuario" required>
-                <br>
-                <label>Senha:</label>
-                <input type="password" name="senha" required>
-                <br>
-                <button type="submit">Entrar</button>
-            </div>
-        </div>
+  <main>
+    <form id="login" action="php/login.php" method="post" accept-charset="UTF-8">
+      <div class="login-container">
+        <figure id="loginGat">
+          <div class="siteName"><span class="gat">Gat</span><span class="man">Man</span></div>
+          <img src="gat.jpeg" alt="Identidade visual do GatMan">
+        </figure>
+        <div class="divider" aria-hidden="true"></div>
+        <section class="loginSenha" aria-labelledby="tituloLogin">
+          <h1 id="tituloLogin">Entrar no GatMan</h1>
+          <p>Acesso autorizado ao sistema de gestão e manutenção hoteleira.</p>
+          <p id="loginErro" class="login-erro" role="alert" hidden></p>
+          <label for="usuario">Utilizador</label>
+          <input id="usuario" type="text" name="usuario" autocomplete="username" maxlength="100" required>
+          <label for="senha">Senha</label>
+          <input id="senha" type="password" name="senha" autocomplete="current-password" required>
+          <button type="submit">Entrar</button>
+        </section>
+      </div>
     </form>
+  </main>
+  <script>
+    const erroLogin = new URLSearchParams(window.location.search).get("erro");
+    if (erroLogin) {
+      const aviso = document.getElementById("loginErro");
+      aviso.textContent = erroLogin === "servico" ? "Não foi possível iniciar a sessão. Tente novamente mais tarde." : "Utilizador ou senha inválidos.";
+      aviso.hidden = false;
+    }
+  </script>
 </body>
-</html>
-
 </html>

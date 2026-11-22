@@ -167,6 +167,9 @@ flex: 1;
 .hvac-legenda-feito { background: #238636; }
 .hvac-legenda-dnd { background: #c83232; }
 .hvac-locais-lista { padding: .25rem 0 .5rem; }
+.botoeiras-resumo { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem .8rem; margin: .65rem 0; padding: .7rem .85rem; color: var(--gm-text); background: var(--gm-surface-raised); border: 1px solid var(--gm-border); border-radius: var(--gm-radius-sm); }
+.botoeiras-resumo strong { color: var(--gm-green); }
+.botoeiras-resumo span { color: var(--gm-text-muted); font-size: .85rem; }
 .hvac-andar { margin-top: .8rem; }
 .hvac-andar h4 { margin: 0 0 .5rem; font-size: 1rem; }
 .hvac-locais-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: .45rem; }

@@ -107,7 +107,6 @@ body {
   font-size: 1rem;
 }
 @media (max-width: 768px) {
-    .{}
   .login-container {
     flex-direction: column;
     width: 90%;
@@ -137,3 +136,8 @@ body {
     margin-bottom: 10px;
   }
 }
+
+.loginSenha h1 { margin: 0 0 .5rem; color: #3ab826; font-size: 1.6rem; }
+.loginSenha p { color: #e7e7e7; line-height: 1.45; }
+.loginSenha .login-erro { padding: .65rem .8rem; color: #fff; background: #8f2424; border: 1px solid #df6b6b; border-radius: 6px; }
+.loginSenha .login-erro[hidden] { display: none; }

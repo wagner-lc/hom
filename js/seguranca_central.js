@@ -40,6 +40,7 @@ const locaisSensoresCentral = {
 };
 
 let tabelaHistoricoSensoresCentral = null;
+let tabelaHistoricoBotoeirasCentral = null;
 let tabelaManutencoesSegurancaCentral = null;
 let tabelaAlarmesCentral = null;
 let imagensManutencoesSegurancaCentral = [];
@@ -368,8 +369,163 @@ function inicializarSelecaoColunaSensores(meses) {
 
 
 // =====================================================
-// 2ª ABA — BOTOEIRAS (reservada; ainda sem conteúdo)
+// 2ª ABA — INSPEÇÕES DE BOTOEIRAS
 // =====================================================
+
+const locaisBotoeirasCentral = [
+    { edificio: "GAT 1", andar: "Térreo", locais: ["Saída Back Office", "Entrada Hotel", "Waiting Room", "WCs", "Malagata"] },
+    { edificio: "GAT 1", andar: "1º Andar", locais: ["103", "Elevador", "Escada Emergência"] },
+    ...[2, 3, 4, 5, 6].map(andar => ({ edificio: "GAT 1", andar: `${andar}º Andar`, locais: ["Lado esquerdo", "Elevador", "Escada Emergência"] })),
+    { edificio: "GAT 2", andar: "Térreo", locais: ["Saída Emergência"] },
+    { edificio: "GAT 2", andar: "1º Andar", locais: ["Corredor Terraço", "Elevador"] },
+    { edificio: "GAT 2", andar: "2º Andar", locais: ["Elevador"] }
+];
+
+function abrirModalInspecaoBotoeiras() {
+    if (document.getElementById("modalInspecaoBotoeirasCentral")) return;
+    const hoje = new Date();
+    const dataHoje = [hoje.getFullYear(), String(hoje.getMonth() + 1).padStart(2, "0"), String(hoje.getDate()).padStart(2, "0")].join("-");
+    const modal = document.createElement("div");
+    modal.id = "modalInspecaoBotoeirasCentral";
+    modal.className = "modal-gatman hvac-modal-gatman";
+    modal.innerHTML = `
+        <section class="modal-gatman-conteudo hvac-modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalBotoeirasCentral">
+            <header class="modal-gatman-header"><h3 id="tituloModalBotoeirasCentral">Nova inspeção de botoeiras</h3><button type="button" class="modal-gatman-fechar" aria-label="Fechar modal" title="Fechar">×</button></header>
+            <div class="modal-gatman-body">
+                <p class="hvac-modal-instrucao">Selecione o estado de cada botoeira inspecionada.</p>
+                <div class="hvac-modal-campos">
+                    <label>Data da inspeção<input id="dataBotoeirasCentral" type="date" value="${dataHoje}"></label>
+                    <label>Observações<textarea id="obsBotoeirasCentral" rows="2" placeholder="Observações da inspeção"></textarea></label>
+                </div>
+                <p class="hvac-modal-legenda"><span class="hvac-legenda-feito">Feito</span><span class="hvac-legenda-dnd">DND</span><span>Toque/clique para alternar: sem seleção → Feito → DND → sem seleção.</span></p>
+                <div class="hvac-locais-lista">
+                    ${locaisBotoeirasCentral.map(grupo => `
+                        <section class="hvac-andar botoeiras-grupo"><h4>${escaparHTMLSensoresCentral(grupo.edificio)} · ${escaparHTMLSensoresCentral(grupo.andar)}</h4><div class="hvac-locais-grid">
+                            ${grupo.locais.map(local => `<button type="button" class="hvac-local-btn" data-edificio="${escaparHTMLSensoresCentral(grupo.edificio)}" data-andar="${escaparHTMLSensoresCentral(grupo.andar)}" data-local="${escaparHTMLSensoresCentral(local)}" data-status="" aria-pressed="false">${escaparHTMLSensoresCentral(local)}</button>`).join("")}
+                        </div></section>
+                    `).join("")}
+                </div>
+                <div class="botoes-form hvac-modal-footer"><button type="button" class="salvar-btn" data-acao="cancelar">❌ Cancelar</button><button type="button" class="salvar-btn" id="btnSalvarBotoeirasCentral" data-acao="salvar">💾 Salvar inspeção</button></div>
+            </div>
+        </section>`;
+    document.body.appendChild(modal);
+    const fechar = () => modal.remove();
+    const fecharComEsc = evento => { if (evento.key === "Escape") fechar(); };
+    const removerModal = modal.remove.bind(modal);
+    modal.remove = () => { document.removeEventListener("keydown", fecharComEsc); removerModal(); };
+    document.addEventListener("keydown", fecharComEsc);
+    modal.querySelector(".modal-gatman-fechar").addEventListener("click", fechar);
+    modal.querySelector('[data-acao="cancelar"]').addEventListener("click", fechar);
+    modal.addEventListener("click", evento => { if (evento.target === modal) fechar(); });
+    modal.querySelectorAll(".hvac-local-btn").forEach(botao => botao.addEventListener("click", () => {
+        const proximo = { "": "feito", feito: "dnd", dnd: "" }[botao.dataset.status];
+        botao.dataset.status = proximo;
+        botao.classList.toggle("feito", proximo === "feito");
+        botao.classList.toggle("dnd", proximo === "dnd");
+        botao.setAttribute("aria-pressed", String(Boolean(proximo)));
+    }));
+    modal.querySelector("#btnSalvarBotoeirasCentral").addEventListener("click", salvarInspecaoBotoeirasCentral);
+    modal.querySelector("#dataBotoeirasCentral").focus();
+}
+
+async function salvarInspecaoBotoeirasCentral() {
+    const modal = document.getElementById("modalInspecaoBotoeirasCentral");
+    if (!modal) return;
+    const locais = [...modal.querySelectorAll(".hvac-local-btn[data-status]")].filter(botao => botao.dataset.status).map(botao => ({
+        edificio: botao.dataset.edificio, andar: botao.dataset.andar, local: botao.dataset.local, status: botao.dataset.status === "dnd" ? "DND" : "Feito"
+    }));
+    if (!locais.length) { mostrarMensagem("Nenhuma botoeira foi selecionada.", "error"); return; }
+    const botao = modal.querySelector("#btnSalvarBotoeirasCentral");
+    botao.disabled = true; botao.textContent = "Salvando...";
+    try {
+        const resposta = await fetch("php/botoeiras.php", {
+            method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: modal.querySelector("#dataBotoeirasCentral").value || null, observacoes: modal.querySelector("#obsBotoeirasCentral").value, locais })
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Não foi possível salvar a inspeção de botoeiras.");
+        modal.remove(); mostrarMensagem("Inspeção de botoeiras salva!", "success"); await carregarHistoricoBotoeirasCentral();
+    } catch (erro) {
+        console.error("Erro ao salvar inspeção de botoeiras:", erro); mostrarMensagem(erro.message || "Erro ao salvar inspeção.", "error");
+        botao.disabled = false; botao.textContent = "💾 Salvar inspeção";
+    }
+}
+
+async function carregarHistoricoBotoeirasCentral() {
+    const container = document.getElementById("conteudoHistoricoBotoeiras");
+    if (!container) return;
+    if (tabelaHistoricoBotoeirasCentral) { tabelaHistoricoBotoeirasCentral.destroy(); tabelaHistoricoBotoeirasCentral = null; }
+    container.innerHTML = "Carregando histórico de botoeiras...";
+    try {
+        const resposta = await fetch("php/botoeiras.php", { credentials: "same-origin" });
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Não foi possível carregar o histórico de botoeiras.");
+        const registos = resultado.dados || [];
+        const meses = [...new Set(registos.map(r => String(r.data || "").slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort();
+        const mapa = new Map(registos.map(r => [`${r.edificio}|${r.andar}|${r.local}|${String(r.data || "").slice(0, 7)}`, r]));
+        const mesesNome = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+        const cabecalhoMes = mes => { const [ano, numero] = mes.split("-"); return `${mesesNome[Number(numero) - 1]}/${ano}`; };
+        const colunasMes = meses.map(mes => `<th data-mes="${mes}" data-filtro-data="${mes}-01">${cabecalhoMes(mes)}</th>`).join("");
+        const linhas = locaisBotoeirasCentral.flatMap(grupo => grupo.locais.map(local => {
+            const celulas = meses.map(mes => {
+                const r = mapa.get(`${grupo.edificio}|${grupo.andar}|${local}|${mes}`);
+                if (!r) return "<td>—</td>";
+                const titulo = escaparHTMLSensoresCentral(`${r.usuario_nome || ""} · ${r.obs || ""}`);
+                if (String(r.status || "").toLowerCase() === "dnd") return `<td><span class="hvac-status-dnd" title="${titulo}">DND</span></td>`;
+                const data = String(r.data || "").slice(0, 10).split("-").reverse().join("/");
+                return `<td><span title="${titulo}">${escaparHTMLSensoresCentral(data)}</span></td>`;
+            }).join("");
+            return `<tr><td>${escaparHTMLSensoresCentral(grupo.edificio)}</td><td>${escaparHTMLSensoresCentral(grupo.andar)}</td><td>${escaparHTMLSensoresCentral(local)}</td>${celulas}</tr>`;
+        })).join("");
+        const seletor = document.getElementById("seletorBotoeiras");
+        if (seletor) seletor.innerHTML = `<div class="botoeiras-resumo"><strong>Mapa de inspeção</strong><span>GAT 1: Térreo e 1º ao 6º andar · GAT 2: Térreo ao 2º andar</span></div>`;
+        container.innerHTML = `<div class="card-conteudo">
+            <div class="historico-filtro-header"><h3>Histórico de inspeções de botoeiras</h3><p>Os estados apresentam a data da inspeção concluída ou a indicação DND.</p></div>
+            <div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaHistoricoBotoeiras" placeholder="Pesquisar..." aria-label="Pesquisar inspeções de botoeiras"></div><div class="acoes-tabela" id="acoesHistoricoBotoeiras"></div></div>
+            <div id="filtrosHistoricoBotoeiras" class="filtros-gatman"></div>
+            <div id="barraColunaBotoeiras" class="barra-contextual barra-contextual-coluna" aria-live="polite"><div class="barra-contextual-info"><span id="contadorColunaBotoeiras">Nenhuma coluna selecionada</span></div><div class="barra-contextual-acoes">${nivelAcesso === "admin" ? '<button type="button" id="btnExcluirColunaBotoeiras" class="btn-contextual btn-contextual-excluir">🗑 Excluir mês</button>' : ""}<button type="button" id="btnFecharColunaBotoeiras" class="btn-contextual-fechar" aria-label="Cancelar seleção">×</button></div></div>
+            <div class="tabela-container"><table id="tabelaHistoricoBotoeirasCentral" class="tabela-gatman" data-titulo="Inspeções de botoeiras"><thead><tr><th>Edifício</th><th>Andar</th><th>Local</th>${colunasMes}</tr></thead><tbody>${linhas}</tbody></table></div>
+        </div>`;
+        inicializarSelecaoColunaBotoeiras(meses);
+        tabelaHistoricoBotoeirasCentral = tabelaGatman.iniciar({
+            tabela: "#tabelaHistoricoBotoeirasCentral", barraBotoes: "#acoesHistoricoBotoeiras", busca: "#buscaHistoricoBotoeiras",
+            titulo: "Inspeções de botoeiras", orientacao: "landscape",
+            filtros: { container: "#filtrosHistoricoBotoeiras", colunas: { edificio: 0, andar: 1, local: 2, mes: 3, ano: 3 } }
+        });
+        requestAnimationFrame(() => tabelaHistoricoBotoeirasCentral?.columns.adjust().draw(false));
+    } catch (erro) {
+        console.error("Erro ao carregar o histórico de botoeiras:", erro);
+        container.innerHTML = `<p class="mensagem-erro">${escaparHTMLSensoresCentral(erro.message || "Erro ao carregar o histórico de botoeiras.")}</p>`;
+    }
+}
+
+function inicializarSelecaoColunaBotoeiras() {
+    const tabela = document.getElementById("tabelaHistoricoBotoeirasCentral");
+    const barra = document.getElementById("barraColunaBotoeiras");
+    if (!tabela || !barra) return;
+    let mesAtivo = null;
+    const limpar = () => { tabela.querySelectorAll(".coluna-gatman-selecionada").forEach(el => el.classList.remove("coluna-gatman-selecionada")); barra.classList.remove("visivel"); mesAtivo = null; };
+    tabela.querySelector("thead").addEventListener("click", evento => {
+        const th = evento.target.closest("th[data-mes]"); if (!th) return;
+        evento.preventDefault(); evento.stopPropagation();
+        const indice = [...th.parentElement.children].indexOf(th);
+        if (mesAtivo === th.dataset.mes) { limpar(); return; }
+        limpar(); mesAtivo = th.dataset.mes;
+        tabela.querySelectorAll("tr").forEach(linha => linha.children[indice]?.classList.add("coluna-gatman-selecionada"));
+        document.getElementById("contadorColunaBotoeiras").textContent = `Mês ${th.textContent.trim()} selecionado`;
+        barra.classList.add("visivel");
+    });
+    document.getElementById("btnFecharColunaBotoeiras")?.addEventListener("click", limpar);
+    document.getElementById("btnExcluirColunaBotoeiras")?.addEventListener("click", async () => {
+        if (!mesAtivo || !confirm(`Excluir todos os registos de botoeiras de ${mesAtivo}? Esta ação não pode ser desfeita.`)) return;
+        try {
+            const resposta = await fetch("php/botoeiras.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "excluir_mes", mes: mesAtivo }) });
+            const resultado = await resposta.json();
+            if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Não foi possível excluir o mês.");
+            mostrarMensagem("Registos do mês excluídos.", "success"); await carregarHistoricoBotoeirasCentral();
+        } catch (erro) { mostrarMensagem(erro.message || "Erro ao excluir registos.", "error"); }
+    });
+}
 
 // =====================================================
 // 3ª ABA — MANUTENÇÕES
@@ -644,7 +800,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const carregadores = {
                 sensores: carregarHistoricoSensores,
                 central: window.carregarHistoricoCentral,
-                botoeiras: () => {},
+                botoeiras: carregarHistoricoBotoeirasCentral,
                 manutencoes: carregarHistoricoManutencoesCentral
             };
             if (typeof carregadores[id] === "function") carregadores[id]();
@@ -654,7 +810,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!btnNovo) return;
             btnNovo.onclick = id === "sensores"
                 ? abrirModalInspecaoSensoresCentral
-                : id === "manutencoes"
+                : id === "botoeiras"
+                    ? abrirModalInspecaoBotoeiras
+                    : id === "manutencoes"
                     ? abrirModalManutencaoSegurancaCentral
                     : id === "central" ? () => abrirModalAlarmeCentral() : null;
         }

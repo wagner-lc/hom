@@ -91,7 +91,7 @@ function rotuloMaquinaRelatorio(string $valor): string
                         </select></label>
                         <label id="opcoesSegurancaRelatorio" hidden>Segurança<select id="opcaoSegurancaRelatorio" disabled>
                             <option value="seguranca_sensores">Sensores de incêndio</option>
-                            <option value="seguranca_botoeiras" disabled>Botoeiras (sem registos no sistema)</option>
+                            <option value="seguranca_botoeiras">Botoeiras</option>
                             <option value="seguranca_manutencoes">Manutenção de central e sensores de incêndio</option>
                             <option value="seguranca_alarmes">Registros da central</option>
                             <option value="extintores_inspecao">Inspeção de extintores</option>

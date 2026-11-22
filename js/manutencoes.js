@@ -2026,7 +2026,11 @@ function selecionarManutencoes(tipo) {
             url: "php/excluir_manutencao.php",
             mensagem: ids.length === 1 ? "manutenção" : "manutenções",
             recarregar: exibirManutencoes
-        })
+        }),
+        aoAtualizarBarra: linhas => {
+            const replay = document.getElementById("btnReplayManutencaoSelecionada");
+            if (replay) replay.style.display = linhas.some(linha => linha.dataset.replay === "1") ? "" : "none";
+        }
     });
     configurarAcoesContextuaisManutencao();
 }
@@ -2069,6 +2073,7 @@ function configurarAcoesContextuaisManutencao() {
             botaoStatus.dataset.eventoInstalado = "1";
         }
     }
+    if (botaoReplay) botaoReplay.style.display = (selecaoTabela.linhasSelecionadas || []).some(linha => linha.dataset.replay === "1") ? "" : "none";
     if (botaoReplay && !botaoReplay.dataset.eventoInstalado) {
         botaoReplay.addEventListener("click", async () => {
             const selecionadas = linhasSelecionadasManutencao()
