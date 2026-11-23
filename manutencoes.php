@@ -54,6 +54,7 @@ $nivel = $_SESSION['nivel_acesso'] ?? '';
             <button type="button" id="btnStatusManutencaoSelecionada" class="btn-contextual" title="Alterar estado"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> Finalizar</button>
             <button type="button" id="btnReplayManutencaoSelecionada" class="btn-contextual" title="Executar replay"><i class="fa-solid fa-repeat" aria-hidden="true"></i> Replay</button>
             <?php if ($nivel === 'admin'): ?>
+            <button type="button" id="btnProgramacaoManutencaoSelecionada" class="btn-contextual" title="Editar programação"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Programação</button>
             <button type="button" id="btnExcluirSelecionados" class="btn-contextual btn-contextual-excluir" title="Excluir selecionados"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Excluir</button>
             <?php endif; ?>
             <button type="button" id="btnFecharContextual" class="btn-contextual-fechar" title="Cancelar seleção" aria-label="Fechar barra">×</button>

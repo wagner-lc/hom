@@ -7698,3 +7698,11 @@ Array
 (
     [dados] => {"dataManutencao":"2026-11-22","localManutencao":"Gat 1 - Geral","problema":"Tarefas de manutencão > Medidas de controle de legionella","tipoManutencao":"Manutenção feita","obsManutencao":"","statusManutencao":"pendente","checkout":null,"lembrete":"2026-11-22 10:53:00","prioridade":0,"replay":0}
 )
+Array
+(
+    [dados] => {"dataManutencao":"2026-11-23","localManutencao":"Gat 1 - Geral","problema":"Tarefas de manutencão > Medidas de controle de legionella","tipoManutencao":"Manutenção feita","obsManutencao":"","statusManutencao":"pendente","checkout":null,"lembrete":null,"prioridade":0,"replay":0}
+)
+Array
+(
+    [dados] => {"dataManutencao":"2026-11-23","localManutencao":"Gat 2 - Geral","problema":"Tarefas de manutencão > Medidas de controle de legionella","tipoManutencao":"Manutenção feita","obsManutencao":"","statusManutencao":"pendente","checkout":null,"lembrete":"2026-11-23 08:15:00","prioridade":0,"replay":0}
+)

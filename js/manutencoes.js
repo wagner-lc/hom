@@ -1841,27 +1841,25 @@ const imagemManutencaoIndisponivel = "data:image/svg+xml;charset=UTF-8," + encod
 let tabelaManutencoesAtiva = null;
 let tipoManutencaoAtivo = "pendentes";
 
-function abrirCadastroManutencao() {
-    estadoCadastroManutencao = "pendente";
-    const mapearOpcoes = (opcoes, incluirGrupo = false, preservarValorManutencao = false) => opcoes.map(opcao => {
+function mapearOpcoesManutencao(opcoes, incluirGrupo = false, preservarValorManutencao = false) {
+    return opcoes.map(opcao => {
         const categoria = (opcao.group || "").replace(/^[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+/, "").trim();
-        const valorLegado = preservarValorManutencao && opcao.value === "manutencaoFeita"
-            ? "Manutenção feita"
-            : opcao.label;
+        const valorLegado = preservarValorManutencao && opcao.value === "manutencaoFeita" ? "Manutenção feita" : opcao.label;
         if (!incluirGrupo || !opcao.group || opcao.value === "outro") {
             return { value: opcao.value === "outro" ? "outro" : valorLegado, label: opcao.label };
         }
-
         const partesGrupo = categoria.match(/^(.*?)\s+-\s+(Quarto|Casa de banho)$/i);
-        const grupo = partesGrupo
-            ? `${partesGrupo[2]} › ${partesGrupo[1]}`
-            : categoria;
+        const grupo = partesGrupo ? `${partesGrupo[2]} › ${partesGrupo[1]}` : categoria;
         const caminhoLegado = [categoria, opcao.subitem, opcao.label].filter(Boolean).join(" > ");
         return { value: caminhoLegado, label: opcao.label, group: grupo };
     });
-    configModalManutencao.campos.find(campo => campo.id === "localManutencao").opcoes = mapearOpcoes(catalogoLocaisManutencao);
-    configModalManutencao.campos.find(campo => campo.id === "problema").opcoes = mapearOpcoes(catalogoProblemasManutencao, true);
-    configModalManutencao.campos.find(campo => campo.id === "tipoManutencao").opcoes = mapearOpcoes(catalogoTiposManutencao, false, true);
+}
+
+function abrirCadastroManutencao() {
+    estadoCadastroManutencao = "pendente";
+    configModalManutencao.campos.find(campo => campo.id === "localManutencao").opcoes = mapearOpcoesManutencao(catalogoLocaisManutencao);
+    configModalManutencao.campos.find(campo => campo.id === "problema").opcoes = mapearOpcoesManutencao(catalogoProblemasManutencao, true);
+    configModalManutencao.campos.find(campo => campo.id === "tipoManutencao").opcoes = mapearOpcoesManutencao(catalogoTiposManutencao, false, true);
     modalGatman.abrir(configModalManutencao);
     modalGatman.elemento?.querySelectorAll("[data-campo-outro] label").forEach(label => label.remove());
     prepararOpcoesModalManutencao();
@@ -2006,9 +2004,9 @@ function selecionarManutencoes(tipo) {
             salvar: "php/editar_manutencao_campo.php",
             colunas: {
                 data: { tipo: "date" },
-                local: { tipo: "text" },
-                problema: { tipo: "text" },
-                tipo: { tipo: "text" },
+                local: { tipo: "select", opcoes: mapearOpcoesManutencao(catalogoLocaisManutencao) },
+                problema: { tipo: "select", opcoes: mapearOpcoesManutencao(catalogoProblemasManutencao, true) },
+                tipo: { tipo: "select", opcoes: mapearOpcoesManutencao(catalogoTiposManutencao, false, true) },
                 observacoes: { tipo: "text" }
             },
             onCellSaved: td => tabelaManutencoesAtiva?.cell(td).data(td.innerHTML)
@@ -2044,6 +2042,7 @@ function linhasSelecionadasManutencao() {
 function configurarAcoesContextuaisManutencao() {
     const botaoStatus = document.getElementById("btnStatusManutencaoSelecionada");
     const botaoReplay = document.getElementById("btnReplayManutencaoSelecionada");
+    const botaoProgramacao = document.getElementById("btnProgramacaoManutencaoSelecionada");
     if (botaoStatus) {
         botaoStatus.innerHTML = tipoManutencaoAtivo === "pendentes"
             ? '<i class="fa-solid fa-check" aria-hidden="true"></i> Finalizar'
@@ -2101,7 +2100,65 @@ function configurarAcoesContextuaisManutencao() {
         });
         botaoReplay.dataset.eventoInstalado = "1";
     }
+    if (botaoProgramacao && !botaoProgramacao.dataset.eventoInstalado) {
+        botaoProgramacao.addEventListener("click", abrirEdicaoProgramacaoManutencao);
+        botaoProgramacao.dataset.eventoInstalado = "1";
+    }
 }
+
+function abrirEdicaoProgramacaoManutencao() {
+    if (!linhasSelecionadasManutencao().length) return;
+    modalGatman.abrir(configModalProgramacaoManutencao);
+    const form = modalGatman.elemento?.querySelector("#formModalGatman");
+    [["acaoCheckout", "checkoutProgramacao"], ["acaoAlerta", "alertaProgramacao"]].forEach(([acaoId, campoId]) => {
+        const acao = form?.querySelector(`#${acaoId}`);
+        const campo = form?.querySelector(`#${campoId}`);
+        const grupo = campo?.closest(".campo-form");
+        if (!acao || !grupo) return;
+        const atualizarVisibilidade = () => { grupo.hidden = acao.value !== "definir"; };
+        acao.addEventListener("change", atualizarVisibilidade);
+        atualizarVisibilidade();
+    });
+}
+
+const configModalProgramacaoManutencao = {
+    titulo: "Editar programação das manutenções",
+    campos: [
+        { id: "programacaoPrioridade", label: "Prioridade", tipo: "select", value: "manter", opcoes: [{ value: "manter", label: "Manter como está" }, { value: "1", label: "Prioritária" }, { value: "0", label: "Sem prioridade" }] },
+        { id: "programacaoReplay", label: "Replay", tipo: "select", value: "manter", opcoes: [{ value: "manter", label: "Manter como está" }, { value: "1", label: "Ativar" }, { value: "0", label: "Desativar" }] },
+        { id: "acaoCheckout", label: "Checkout", tipo: "select", value: "manter", opcoes: [{ value: "manter", label: "Manter como está" }, { value: "definir", label: "Definir data" }, { value: "limpar", label: "Remover checkout" }] },
+        { id: "checkoutProgramacao", label: "Data de checkout", tipo: "date" },
+        { id: "acaoAlerta", label: "Alerta", tipo: "select", value: "manter", opcoes: [{ value: "manter", label: "Manter como está" }, { value: "definir", label: "Definir data e hora" }, { value: "limpar", label: "Remover alerta" }] },
+        { id: "alertaProgramacao", label: "Data e hora do alerta", tipo: "datetime-local" }
+    ],
+    salvar: async campos => {
+        const valor = chave => campos instanceof FormData ? campos.get(chave) : campos[chave];
+        const dados = {};
+        const prioridade = valor("programacaoPrioridade");
+        const replay = valor("programacaoReplay");
+        if (prioridade !== "manter") dados.prioridade = Number(prioridade);
+        if (replay !== "manter") dados.replay = Number(replay);
+        if (valor("acaoCheckout") === "definir") {
+            if (!valor("checkoutProgramacao")) throw new Error("Informe a data de checkout.");
+            dados.checkout = valor("checkoutProgramacao");
+        } else if (valor("acaoCheckout") === "limpar") dados.checkout = null;
+        if (valor("acaoAlerta") === "definir") {
+            if (!valor("alertaProgramacao")) throw new Error("Informe a data e hora do alerta.");
+            dados.lembrete = valor("alertaProgramacao").replace("T", " ") + ":00";
+        } else if (valor("acaoAlerta") === "limpar") dados.lembrete = null;
+        if (!Object.keys(dados).length) throw new Error("Escolha ao menos uma opção para alterar.");
+        dados.ids = linhasSelecionadasManutencao().map(item => item.id);
+        const resposta = await fetch("php/editar_programacao_manutencao.php", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados)
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.sucesso) throw new Error(resultado.erro || "Não foi possível atualizar a programação.");
+        modalGatman.fechar();
+        selecaoTabela.limparSelecao();
+        mostrarMensagem("Programação atualizada.", "success");
+        await exibirManutencoes();
+    }
+};
 
 function configurarModalCadastroManutencao() {
     document.getElementById("btnNovoManutencao")?.addEventListener("click", abrirCadastroManutencao);
@@ -2197,6 +2254,7 @@ function atualizarTabela(tipo, lista) {
             ? `<span class="selo-extra-manutencao lembrete-interacao"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> ${escaparHtmlManutencao(dataHoraLembreteBR(manutencao.lembrete_ultima_interacao))} - ${escaparHtmlManutencao(manutencao.lembrete_ultima_acao)}</span>`
             : "";
         const extras = [
+            prioridade ? '<span class="selo-extra-manutencao selo-prioridade"><i class="fa-solid fa-flag" aria-hidden="true"></i> Prioridade</span>' : "",
             manutencao.checkout ? `<span class="selo-extra-manutencao"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Checkout: ${escaparHtmlManutencao(formatarDataBR(manutencao.checkout))}</span>` : "",
             lembreteProgramado ? `<span class="selo-extra-manutencao"><i class="fa-solid fa-bell" aria-hidden="true"></i> ${escaparHtmlManutencao(dataHoraLembreteBR(lembreteProgramado))}</span>` : "",
             ultimaInteracao,

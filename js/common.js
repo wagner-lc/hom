@@ -24,7 +24,7 @@ function headerGat() {
                 </div>
 
                 <span class="header-subtitulo">
-                    Gestão e manutenção hoteleira
+                    Gestão de manutenção hoteleira
                 </span>
             </div>
         </div>
@@ -317,7 +317,6 @@ function mostrarClimaComFrase() {
     const climaEl = document.getElementById('clima');
     let mostrandoData = true;
 
-//Menu nav com permissões
 // ========================================
 // GATMAN 2.0 — MENU LATERAL E AVISOS
 // ========================================
@@ -487,11 +486,11 @@ function menuNav() {
             <li><a href="config.php"><i class="fa-solid fa-gear"></i><span> Configurações</span></a></li>
             <li class="menu-lembretes-item">
                 <button type="button" id="menuLembretesBotao" data-notificacao="lembretes" class="menu-lembretes-trigger" aria-label="Lembretes" aria-expanded="false" aria-controls="menuNotificacoesPainel">
-                    <i class="fa-solid fa-bell" aria-hidden="true"><span id="menuLembretesContagem" class="menu-lembretes-contagem" hidden>0</span></i>
+                    <span class="menu-lembretes-icone"><i class="fa-solid fa-bell" aria-hidden="true"></i><span id="menuLembretesContagem" class="menu-lembretes-contagem" hidden>0</span></span>
                     <span>Lembretes</span>
                 </button></li>
-            <li class="menu-lembretes-item menu-recados-item" id="menuRecadosItem" hidden><button type="button" id="menuRecadosBotao" data-notificacao="recados" class="menu-lembretes-trigger" aria-label="Recados" aria-expanded="false" aria-controls="menuNotificacoesPainel"><i class="fa-solid fa-message"><span id="menuRecadosContagem" class="menu-lembretes-contagem" hidden>0</span></i><span>Recados</span></button></li>
-            <li class="menu-lembretes-item menu-novidades-item" id="menuNovidadesItem" hidden><button type="button" id="menuNovidadesBotao" data-notificacao="novidades" class="menu-lembretes-trigger" aria-label="Novidades" aria-expanded="false" aria-controls="menuNotificacoesPainel"><i class="fa-solid fa-sparkles"><span id="menuNovidadesContagem" class="menu-lembretes-contagem" hidden>0</span></i><span>Novidades</span></button></li>
+            <li class="menu-lembretes-item menu-recados-item" id="menuRecadosItem" hidden><button type="button" id="menuRecadosBotao" data-notificacao="recados" class="menu-lembretes-trigger" aria-label="Recados" aria-expanded="false" aria-controls="menuNotificacoesPainel"><span class="menu-lembretes-icone"><i class="fa-solid fa-message" aria-hidden="true"></i><span id="menuRecadosContagem" class="menu-lembretes-contagem" hidden>0</span></span><span>Recados</span></button></li>
+            <li class="menu-lembretes-item menu-novidades-item" id="menuNovidadesItem" hidden><button type="button" id="menuNovidadesBotao" data-notificacao="novidades" class="menu-lembretes-trigger" aria-label="Novidades" aria-expanded="false" aria-controls="menuNotificacoesPainel"><span class="menu-lembretes-icone"><i class="fa-solid fa-star" aria-hidden="true"></i><span id="menuNovidadesContagem" class="menu-lembretes-contagem" hidden>0</span></span><span>Novidades</span></button></li>
         </ul>
         <section id="menuNotificacoesPainel" class="menu-notificacoes-painel" hidden aria-live="polite"><header><strong id="menuNotificacoesTitulo">Avisos</strong><button type="button" id="fecharMenuNotificacoes" aria-label="Fechar avisos">×</button></header><div id="menuNotificacoesConteudo"></div></section>
     `;
@@ -600,12 +599,10 @@ function menuNav() {
 
 }
 
-// =====================================================
 // ========================================
 // GATMAN 2.0 — LEMBRETES E RECADOS
 // ========================================
-// LEMBRETES NO MENU GLOBAL
-// =====================================================
+
 const gatmanLembretesMenu = new Map();
 const gatmanTimersMenu = new Map();
 const gatmanAudioMenu = new Audio("sons/lembrete.wav");
@@ -962,6 +959,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // ========================================
 // GATMAN 2.0 — NAVEGAÇÃO MOBILE
 // ========================================
+
 // --- MENU INFERIOR (apenas no mobile) ---
 function mobileNav() {
     if (window.innerWidth > 768) return; // só mostra em telas pequenas
@@ -1599,13 +1597,21 @@ function mostrarMensagem(texto, tipo = "success") {
 // ========================================
 // GATMAN 2.0 — NOVIDADES EDITÁVEIS
 // ========================================
-// Altere este array para publicar, corrigir ou retirar avisos.
-const GATMAN_NOVIDADES = [{ id: "gatman-2-2.0", titulo: "GatMan 2.0", mensagem: "O site foi totalmente repaginado.", link: "relatorios.php", textoLink: "Abrir relatórios" }];
+
+// Array para ediçao
+const GATMAN_NOVIDADES = [{ 
+    id: "gatman-2-2.0.1", 
+    titulo: "Teste", 
+    mensagem: "O site foi totalmente repaginado.", 
+    link: "inspecoes.php", 
+    textoLink: "Abrir relatórios" 
+}];
+
 function gatmanAtualizarNovidadesMenu() {
-    const item=document.getElementById("menuNovidadesItem"), contador=document.getElementById("menuNovidadesContagem");
-    if(!item||!contador)return;
+    const item=document.getElementById("menuNovidadesItem"), contador=document.getElementById("menuNovidadesContagem"), botao=document.getElementById("menuNovidadesBotao");
+    if(!item||!contador||!botao)return;
     const novas=GATMAN_NOVIDADES.filter(n=>!localStorage.getItem(`gatman-novidade-${n.id}`));
-    item.hidden=!novas.length; contador.textContent=String(novas.length); contador.hidden=!novas.length; item.classList.toggle("tem-lembretes",!!novas.length);
+    item.hidden=!novas.length; contador.textContent=String(novas.length); contador.hidden=!novas.length; item.classList.toggle("tem-lembretes",!!novas.length); botao.classList.toggle("tem-lembrete",!!novas.length);
     gatmanAtualizarBotaoMobileNotificacoes();
     if(window.gatmanCategoriaNotificacaoAberta==="novidades")gatmanRenderizarNotificacao("novidades");
 }
@@ -2234,16 +2240,25 @@ const dataGrid = {
                 : opcao;
 
             const option = document.createElement("option");
-
             option.value = valor;
             option.text = texto;
-
             if (String(valor) === String(selected)) {
                 option.selected = true;
                 encontrou = true;
             }
 
-            select.appendChild(option);
+            const grupo = typeof opcao === "object" ? String(opcao.group || "").trim() : "";
+            if (grupo) {
+                let optgroup = [...select.children].find(item => item.tagName === "OPTGROUP" && item.label === grupo);
+                if (!optgroup) {
+                    optgroup = document.createElement("optgroup");
+                    optgroup.label = grupo;
+                    select.appendChild(optgroup);
+                }
+                optgroup.appendChild(option);
+            } else {
+                select.appendChild(option);
+            }
 
         });
 

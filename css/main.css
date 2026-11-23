@@ -1292,7 +1292,7 @@ body:has(.menuNav:focus-within) main {
     border-color: var(--menu-borda);
 }
 
-.menuNav .menu-lembretes-trigger > i {
+.menuNav .menu-lembretes-icone {
     position: relative;
     display: inline-flex;
     flex: 0 0 26px;
@@ -1303,6 +1303,10 @@ body:has(.menuNav:focus-within) main {
     color: var(--menu-texto-secundario);
     font-size: 19px;
 }
+
+.menuNav .menu-lembretes-icone > i { color: inherit; font-size: inherit; }
+.menuNav #menuNovidadesBotao .menu-lembretes-icone > i { display: inline-block !important; color: var(--gm-danger, #d64550); font-family: "Font Awesome 6 Free"; font-style: normal; font-weight: 900; opacity: 1; visibility: visible; }
+.menuNav #menuNovidadesBotao.tem-lembrete .menu-lembretes-icone > i { color: var(--gm-danger, #d64550); animation: sino-lembrete 1.2s ease-in-out infinite; }
 
 .menu-lembretes-contagem {
     position: absolute;
@@ -1326,7 +1330,7 @@ body:has(.menuNav:focus-within) main {
 .menu-lembretes-item { position: fixed !important; left: 8px; bottom: 8px; z-index: 920; width: calc(var(--gm-menu-collapsed, 68px) - 16px) !important; padding: 0 !important; background: var(--gm-surface); }
 .menuNav:hover .menu-lembretes-item,
 .menuNav:focus-within .menu-lembretes-item { width: calc(var(--gm-menu-expanded, 240px) - 16px) !important; }
-.menu-lembretes-trigger.tem-lembrete > i { color: var(--gm-danger, #d64550); animation: sino-lembrete 1.2s ease-in-out infinite; }
+.menu-lembretes-trigger.tem-lembrete .menu-lembretes-icone > i { color: var(--gm-danger, #d64550); animation: sino-lembrete 1.2s ease-in-out infinite; }
 
 .menu-lembretes-painel {
     display: none;
@@ -1362,6 +1366,9 @@ body:has(.menuNav:focus-within) main {
 .menu-lembrete-card + .menu-lembrete-card { margin-top: 7px; }
 .menu-lembrete-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--gm-green); font-size: .74rem; font-weight: 700; }
 .menu-lembrete-topo time { color: var(--gm-text-muted); font-size: .68rem; white-space: nowrap; }
+.menu-lembrete-topo [data-marcar-novidade] { display: grid; flex: 0 0 26px; width: 26px; height: 26px; padding: 0; place-items: center; color: var(--gm-danger, #d64550); background: color-mix(in srgb, var(--gm-danger, #d64550) 12%, var(--gm-surface)); border: 1px solid color-mix(in srgb, var(--gm-danger, #d64550) 35%, var(--gm-border)); border-radius: 50%; font: 700 1.15rem/1 system-ui, sans-serif; cursor: pointer; transition: color .16s ease, background .16s ease, transform .16s ease; }
+.menu-lembrete-topo [data-marcar-novidade]:hover { color: #fff; background: var(--gm-danger, #d64550); transform: scale(1.08); }
+.menu-lembrete-topo [data-marcar-novidade]:focus-visible { outline: 2px solid var(--gm-danger, #d64550); outline-offset: 2px; }
 .menu-lembrete-local { display: block; margin-top: 6px; color: var(--gm-text); font-size: .88rem; }
 .menu-lembrete-problema { margin: 3px 0 9px; color: var(--gm-text-muted); font-size: .8rem; line-height: 1.4; overflow-wrap: anywhere; }
 .menu-lembrete-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
@@ -1379,7 +1386,8 @@ body:has(.menuNav:focus-within) main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .menu-lembretes-trigger.tem-lembrete > i { animation: none; }
+    .menu-lembretes-trigger.tem-lembrete .menu-lembretes-icone > i,
+    .menuNav #menuNovidadesBotao.tem-lembrete .menu-lembretes-icone > i { animation: none; }
 }
 
 /* Ao passar o mouse, o conteúdo desliza dentro da janela */
@@ -5603,3 +5611,27 @@ body.gm-editor-aberto {
     opacity: 1;
   }
 }
+
+/* Mantém o sino de avisos ao centro do cabeçalho compacto. */
+@media (max-width: 768px) {
+  #headerGat .header-notificacoes-slot.tem-avisos:not(.tem-toast) {
+    position: absolute !important;
+    top: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: 50% !important;
+    order: 0 !important;
+    transform: translate(-50%, -50%) !important;
+  }
+  #headerGat .header-notificacoes-slot.tem-toast {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    order: 99 !important;
+    transform: none !important;
+  }
+}
+
+.modal-gatman .campo-form[hidden] { display: none !important; }
