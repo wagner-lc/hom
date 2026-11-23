@@ -128,7 +128,7 @@ async function carregarDiario() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    breadcrumbGatman.iniciar({ container: '.breadcrumb-gatman', inicioUrl: 'index.php', itens: [{ nome: 'Diário de bordo' }] });
+    breadcrumbGatman.iniciar({ container: '.breadcrumb-gatman', inicioUrl: 'index.php', itens: [{ nome: 'Configurações', url: 'config.php' }, { nome: 'Diário de bordo' }] });
     document.getElementById('alternarFiltrosDiario').addEventListener('click', () => {
         const filtros = document.getElementById('filtrosDiario');
         filtros.hidden = !filtros.hidden;
@@ -139,7 +139,11 @@ document.addEventListener('DOMContentLoaded', () => {
         ['filtroUsuarioDiario', 'filtroModuloDiario', 'filtroInicioDiario', 'filtroFimDiario'].forEach(id => { document.getElementById(id).value = ''; });
         renderizarDiario();
     });
-    document.getElementById('imprimirDiario').addEventListener('click', () => window.print());
+    document.getElementById('imprimirDiario').addEventListener('click', () => {
+        const dataImpressao = document.getElementById('dataImpressaoDiario');
+        if (dataImpressao) dataImpressao.textContent = `Gerado em: ${new Intl.DateTimeFormat('pt-PT', { dateStyle: 'long', timeStyle: 'short' }).format(new Date())}`;
+        window.print();
+    });
     document.getElementById('exportarDiario').addEventListener('click', exportarDiarioExcel);
     carregarDiario();
 });

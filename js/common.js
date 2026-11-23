@@ -498,6 +498,18 @@ function menuNav() {
     html += `<li><a href="teste.php">🔑 Teste</a></li>`;
     }*/
     container.innerHTML = html;
+    const nomeExibicaoMenu = typeof nomeUsuario !== "undefined" ? nomeUsuario : "";
+    const identificacaoUsuario = document.createElement("div");
+    identificacaoUsuario.className = "menu-usuario-atual";
+    identificacaoUsuario.setAttribute("title", nomeExibicaoMenu || "Utilizador");
+    const avatarUsuario = document.createElement("span");
+    avatarUsuario.className = "menu-usuario-avatar";
+    avatarUsuario.textContent = (nomeExibicaoMenu || "U").trim().split(/\s+/).slice(0, 2).map(parte => parte.charAt(0)).join("").toLocaleUpperCase();
+    const nomeUsuarioMenu = document.createElement("span");
+    nomeUsuarioMenu.className = "menu-usuario-nome";
+    nomeUsuarioMenu.textContent = nomeExibicaoMenu || "Utilizador";
+    identificacaoUsuario.append(avatarUsuario, nomeUsuarioMenu);
+    container.appendChild(identificacaoUsuario);
     document.body.appendChild(document.getElementById("menuNotificacoesPainel"));
     gatmanAtualizarNovidadesMenu();
 

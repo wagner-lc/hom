@@ -59,7 +59,7 @@ try {
         $andar = trim((string) ($registo['andar'] ?? ''));
         $local = trim((string) ($registo['local'] ?? ''));
         $status = strtolower(trim((string) ($registo['status'] ?? '')));
-        if (!isset($permitidos[implode('|', [$edificio, $andar, $local])]) || !in_array($status, ['feito', 'dnd'], true)) {
+        if (!isset($permitidos[implode('|', [$edificio, $andar, $local])]) || $status !== 'feito') {
             throw new InvalidArgumentException('Local ou estado da inspeção inválido.');
         }
         $selecionados[implode('|', [$edificio, $andar, $local])] = compact('edificio', 'andar', 'local', 'status');

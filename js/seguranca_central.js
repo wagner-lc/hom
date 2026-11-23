@@ -392,12 +392,13 @@ function abrirModalInspecaoBotoeiras() {
         <section class="modal-gatman-conteudo hvac-modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalBotoeirasCentral">
             <header class="modal-gatman-header"><h3 id="tituloModalBotoeirasCentral">Nova inspeção de botoeiras</h3><button type="button" class="modal-gatman-fechar" aria-label="Fechar modal" title="Fechar">×</button></header>
             <div class="modal-gatman-body">
-                <p class="hvac-modal-instrucao">Selecione o estado de cada botoeira inspecionada.</p>
+                <p class="hvac-modal-instrucao">Selecione as botoeiras verificadas.</p>
                 <div class="hvac-modal-campos">
                     <label>Data da inspeção<input id="dataBotoeirasCentral" type="date" value="${dataHoje}"></label>
                     <label>Observações<textarea id="obsBotoeirasCentral" rows="2" placeholder="Observações da inspeção"></textarea></label>
                 </div>
-                <p class="hvac-modal-legenda"><span class="hvac-legenda-feito">Feito</span><span class="hvac-legenda-dnd">DND</span><span>Toque/clique para alternar: sem seleção → Feito → DND → sem seleção.</span></p>
+                <p class="hvac-modal-legenda"><span class="hvac-legenda-feito">Feito</span><span>Toque/clique para marcar ou desmarcar cada botoeira.</span></p>
+                <button type="button" id="btnSelecionarTodasBotoeiras" class="botoeiras-selecionar-todas">Selecionar todas</button>
                 <div class="hvac-locais-lista">
                     ${locaisBotoeirasCentral.map(grupo => `
                         <section class="hvac-andar botoeiras-grupo"><h4>${escaparHTMLSensoresCentral(grupo.edificio)} · ${escaparHTMLSensoresCentral(grupo.andar)}</h4><div class="hvac-locais-grid">
@@ -417,13 +418,25 @@ function abrirModalInspecaoBotoeiras() {
     modal.querySelector(".modal-gatman-fechar").addEventListener("click", fechar);
     modal.querySelector('[data-acao="cancelar"]').addEventListener("click", fechar);
     modal.addEventListener("click", evento => { if (evento.target === modal) fechar(); });
-    modal.querySelectorAll(".hvac-local-btn").forEach(botao => botao.addEventListener("click", () => {
-        const proximo = { "": "feito", feito: "dnd", dnd: "" }[botao.dataset.status];
+    const botoesLocais = [...modal.querySelectorAll(".hvac-local-btn[data-status]")];
+    const atualizarBotaoSelecionarTodas = () => {
+        const todasSelecionadas = botoesLocais.length > 0 && botoesLocais.every(item => item.dataset.status === "feito");
+        const seletor = modal.querySelector("#btnSelecionarTodasBotoeiras");
+        seletor.textContent = todasSelecionadas ? "Desmarcar todas" : "Selecionar todas";
+        seletor.setAttribute("aria-pressed", String(todasSelecionadas));
+    };
+    botoesLocais.forEach(botao => botao.addEventListener("click", () => {
+        const proximo = botao.dataset.status === "feito" ? "" : "feito";
         botao.dataset.status = proximo;
         botao.classList.toggle("feito", proximo === "feito");
-        botao.classList.toggle("dnd", proximo === "dnd");
         botao.setAttribute("aria-pressed", String(Boolean(proximo)));
+        atualizarBotaoSelecionarTodas();
     }));
+    modal.querySelector("#btnSelecionarTodasBotoeiras").addEventListener("click", evento => {
+        const marcar = evento.currentTarget.getAttribute("aria-pressed") !== "true";
+        botoesLocais.forEach(item => { item.dataset.status = marcar ? "feito" : ""; item.classList.toggle("feito", marcar); item.setAttribute("aria-pressed", String(marcar)); });
+        atualizarBotaoSelecionarTodas();
+    });
     modal.querySelector("#btnSalvarBotoeirasCentral").addEventListener("click", salvarInspecaoBotoeirasCentral);
     modal.querySelector("#dataBotoeirasCentral").focus();
 }
@@ -432,7 +445,7 @@ async function salvarInspecaoBotoeirasCentral() {
     const modal = document.getElementById("modalInspecaoBotoeirasCentral");
     if (!modal) return;
     const locais = [...modal.querySelectorAll(".hvac-local-btn[data-status]")].filter(botao => botao.dataset.status).map(botao => ({
-        edificio: botao.dataset.edificio, andar: botao.dataset.andar, local: botao.dataset.local, status: botao.dataset.status === "dnd" ? "DND" : "Feito"
+        edificio: botao.dataset.edificio, andar: botao.dataset.andar, local: botao.dataset.local, status: "Feito"
     }));
     if (!locais.length) { mostrarMensagem("Nenhuma botoeira foi selecionada.", "error"); return; }
     const botao = modal.querySelector("#btnSalvarBotoeirasCentral");
@@ -471,7 +484,6 @@ async function carregarHistoricoBotoeirasCentral() {
                 const r = mapa.get(`${grupo.edificio}|${grupo.andar}|${local}|${mes}`);
                 if (!r) return "<td>—</td>";
                 const titulo = escaparHTMLSensoresCentral(`${r.usuario_nome || ""} · ${r.obs || ""}`);
-                if (String(r.status || "").toLowerCase() === "dnd") return `<td><span class="hvac-status-dnd" title="${titulo}">DND</span></td>`;
                 const data = String(r.data || "").slice(0, 10).split("-").reverse().join("/");
                 return `<td><span title="${titulo}">${escaparHTMLSensoresCentral(data)}</span></td>`;
             }).join("");
@@ -480,7 +492,7 @@ async function carregarHistoricoBotoeirasCentral() {
         const seletor = document.getElementById("seletorBotoeiras");
         if (seletor) seletor.innerHTML = `<div class="botoeiras-resumo"><strong>Mapa de inspeção</strong><span>GAT 1: Térreo e 1º ao 6º andar · GAT 2: Térreo ao 2º andar</span></div>`;
         container.innerHTML = `<div class="card-conteudo">
-            <div class="historico-filtro-header"><h3>Histórico de inspeções de botoeiras</h3><p>Os estados apresentam a data da inspeção concluída ou a indicação DND.</p></div>
+            <div class="historico-filtro-header"><h3>Histórico de inspeções de botoeiras</h3><p>Cada registo apresenta a data em que a botoeira foi verificada.</p></div>
             <div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaHistoricoBotoeiras" placeholder="Pesquisar..." aria-label="Pesquisar inspeções de botoeiras"></div><div class="acoes-tabela" id="acoesHistoricoBotoeiras"></div></div>
             <div id="filtrosHistoricoBotoeiras" class="filtros-gatman"></div>
             <div id="barraColunaBotoeiras" class="barra-contextual barra-contextual-coluna" aria-live="polite"><div class="barra-contextual-info"><span id="contadorColunaBotoeiras">Nenhuma coluna selecionada</span></div><div class="barra-contextual-acoes">${nivelAcesso === "admin" ? '<button type="button" id="btnExcluirColunaBotoeiras" class="btn-contextual btn-contextual-excluir">🗑 Excluir mês</button>' : ""}<button type="button" id="btnFecharColunaBotoeiras" class="btn-contextual-fechar" aria-label="Cancelar seleção">×</button></div></div>

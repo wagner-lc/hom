@@ -158,6 +158,8 @@ flex: 1;
 .hvac-modal-conteudo { width: min(900px, 100%); }
 .hvac-modal-instrucao { margin: 0 0 .8rem; color: var(--gm-text-muted); }
 .hvac-status-dnd { color: #c83232; font-weight: 700; }
+.botoeiras-selecionar-todas { min-height: 38px; margin: 0 0 .65rem; padding: .45rem .8rem; border: 1px solid var(--gm-green); border-radius: 7px; background: var(--gm-surface); color: var(--gm-green); font: inherit; font-weight: 700; cursor: pointer; }
+.botoeiras-selecionar-todas:hover { background: var(--gm-green-soft); }
 .hvac-modal-campos { display: grid; grid-template-columns: minmax(180px, .7fr) 2fr; gap: 1rem; }
 .hvac-modal-campos label { display: grid; gap: .4rem; font-weight: 600; }
 .hvac-modal-campos input, .hvac-modal-campos textarea { width: 100%; padding: .65rem; color: var(--gm-text); background: var(--gm-surface); border: 1px solid var(--gm-border); border-radius: var(--gm-radius-sm); font: inherit; }

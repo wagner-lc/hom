@@ -1389,6 +1389,8 @@
 
                         const botaoEditarObservacoes = divSubitem.querySelector('[data-editar-observacoes]');
                         botaoEditarObservacoes?.addEventListener('click', () => {
+                            const painelObservacoes = botaoEditarObservacoes.closest('.quartos-ambientes-expansiveis');
+                            painelObservacoes?.classList.add('editando-observacoes');
                             const editorObs = document.createElement('div');
                             editorObs.className = 'quarto-editor-observacoes';
                             const textarea = document.createElement('textarea');
@@ -1400,6 +1402,12 @@
                             botoes.innerHTML = '<button type="button" data-salvar-observacoes title="Salvar"><i class="fa-solid fa-check"></i></button><button type="button" data-cancelar-observacoes title="Cancelar"><i class="fa-solid fa-xmark"></i></button>';
                             editorObs.append(textarea, botoes);
                             botaoEditarObservacoes.replaceWith(editorObs);
+                            const ajustarAlturaObservacoes = () => {
+                                textarea.style.height = 'auto';
+                                textarea.style.height = `${textarea.scrollHeight}px`;
+                            };
+                            textarea.addEventListener('input', ajustarAlturaObservacoes);
+                            ajustarAlturaObservacoes();
                             textarea.focus();
                             botoes.querySelector('[data-salvar-observacoes]').addEventListener('click', () => salvarEdicaoSubitemQuarto(item.id, 'observacoes', textarea.value, quartoId));
                             botoes.querySelector('[data-cancelar-observacoes]').addEventListener('click', () => carregarDadosQuarto(quartoId));

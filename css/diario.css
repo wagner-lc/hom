@@ -7,10 +7,7 @@
 .diario-resumo strong { font-size: 1.2rem; }
 .diario-resumo div span { color: var(--gm-text-muted); font-size: .82rem; }
 .diario-painel { padding: 1rem clamp(.8rem, 2vw, 1.4rem) 1.5rem; color: var(--gm-text); background: var(--gm-surface); border: 1px solid var(--gm-border); border-radius: var(--gm-radius); box-shadow: var(--gm-shadow); }
-.diario-acao-icone { width: 42px; height: 42px; padding: .55rem !important; }
-.diario-acao-icone .icone-botao { display: grid; width: 20px; height: 20px; place-items: center; }
-.diario-acao-icone svg { width: 20px; height: 20px; }
-.diario-acao-icone i { color: var(--gm-green); }
+.diario-cabecalho-impressao { display: none; }
 .diario-filtros { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: 0 0 1rem; padding: .85rem; background: var(--gm-surface-raised); border: 1px solid var(--gm-border); border-radius: var(--gm-radius-sm); }
 .diario-filtros[hidden] { display: none !important; }
 .diario-filtros label { display: grid; gap: .3rem; min-width: 150px; color: var(--gm-text-muted); font-size: .8rem; font-weight: 700; }
@@ -66,7 +63,14 @@
     header, #menuNav, .breadcrumb-gatman, .diario-resumo, .barra-tabela, .diario-filtros, #gatman-toast-container, #mensagemStatus { display: none !important; }
     main { margin: 0 !important; padding: 0 !important; }
     #diarioGatman { width: 100% !important; max-width: none !important; }
-    #diarioGatman .cabecalho-pagina { margin: 0 0 12px !important; }
+    #diarioGatman .cabecalho-pagina { display: none !important; }
+    .diario-cabecalho-impressao { display: block; width: 100%; margin: 0 0 18px; color: #202a24; font-family: Arial, sans-serif; }
+    .diario-cabecalho-impressao .cabecalho-topo { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
+    .diario-cabecalho-impressao .logo-gatman img { width: 48px; height: 48px; object-fit: contain; background: #000; border-radius: 50%; }
+    .diario-cabecalho-impressao .identificacao h1 { margin: 0 0 3px; font-size: 18pt; text-align: left; }
+    .diario-cabecalho-impressao .identificacao h2 { margin: 0 0 3px; font-size: 12pt; }
+    .diario-cabecalho-impressao .identificacao p { margin: 0; color: #555; font-size: 9pt; }
+    .diario-cabecalho-impressao .cabecalho-info { display: flex; justify-content: space-between; padding: 5px 0; border-top: 1px solid #999; border-bottom: 2px solid #222; color: #555; font-size: 8pt; }
     #diarioGatman .titulo-pagina h2 { font-size: 18pt !important; }
     .diario-painel { padding: 0 !important; border: 0 !important; box-shadow: none !important; }
     .diario-grupo-data { max-width: none; break-inside: avoid; }
