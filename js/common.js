@@ -933,6 +933,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // reconstruído quando a página já o montou.
     const menu = document.getElementById('menuNav');
     if (menu && !menu.children.length) menuNav();
+    iniciarPadronizacaoIconesTabelas();
     iniciarLembretesMenu();
 
     const main = document.getElementById('main');
@@ -967,6 +968,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // quartos.php já inclui seu próprio js/quartos.js; não injetar novamente.
 });
+
+function padronizarIconesAcoesTabela(raiz = document) {
+    const botoes = [...(raiz.matches?.('.acoes-tabela .dt-button') ? [raiz] : []), ...(raiz.querySelectorAll?.('.acoes-tabela .dt-button') || [])];
+    botoes.forEach(botao => {
+        let tipo = '';
+        if (botao.classList.contains('btn-filtros-datatables') || botao.id === 'alternarFiltrosDiario') tipo = 'filtro';
+        else if (botao.classList.contains('buttons-print') || botao.id === 'imprimirDiario') tipo = 'impressao';
+        else if (botao.classList.contains('buttons-excel') || botao.id === 'exportarDiario') tipo = 'excel';
+        if (!tipo || botao.dataset.iconeGatman === tipo) return;
+
+        if (tipo === 'impressao') {
+            botao.innerHTML = '<svg class="icone-acao-tabela" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+        } else {
+            const icone = tipo === 'filtro' ? 'fa-filter' : 'fa-file-excel';
+            botao.innerHTML = `<i class="fa-solid ${icone} icone-acao-tabela" aria-hidden="true"></i>`;
+        }
+        botao.dataset.iconeGatman = tipo;
+    });
+}
+
+function iniciarPadronizacaoIconesTabelas() {
+    padronizarIconesAcoesTabela();
+    if (window.observadorIconesAcoesGatman) return;
+    window.observadorIconesAcoesGatman = new MutationObserver(mudancas => {
+        mudancas.forEach(mudanca => mudanca.addedNodes.forEach(no => {
+            if (no.nodeType === Node.ELEMENT_NODE) padronizarIconesAcoesTabela(no);
+        }));
+    });
+    window.observadorIconesAcoesGatman.observe(document.body, { childList: true, subtree: true });
+}
 
 // ========================================
 // GATMAN 2.0 — NAVEGAÇÃO MOBILE
@@ -1073,12 +1104,23 @@ function mobileNav() {
 
 function ajustarToggleFullAlinhado() {
     const toggle=document.getElementById("toggleFull"); if(!toggle||window.innerWidth>768)return;
-    if (document.body.classList.contains("mobile-table-fullscreen")) { toggle.style.removeProperty("top"); toggle.style.removeProperty("bottom"); return; }
+    const btnTopo = document.getElementById("btnTopo");
+    if (document.body.classList.contains("mobile-table-fullscreen")) { toggle.style.removeProperty("top"); toggle.style.removeProperty("bottom"); btnTopo?.style.removeProperty("top"); btnTopo?.style.removeProperty("bottom"); return; }
     const botoes=[...document.querySelectorAll("#btnNovoManutencao, #btnNovoInspecao, #btnNovo, .barra-acoes .btn-novo")];
     const novo=botoes.find(botao=>botao.getClientRects().length&&getComputedStyle(botao).visibility!=="hidden");
-    if(!novo){toggle.style.removeProperty("top");toggle.style.removeProperty("bottom");return;}
-    const caixa=novo.getBoundingClientRect();
-    toggle.style.top = `${Math.round(caixa.top + (caixa.height - 44) / 2)}px`; toggle.style.bottom = "auto";
+    if(!novo){toggle.style.removeProperty("top");toggle.style.removeProperty("bottom");}
+    else {
+        const caixa=novo.getBoundingClientRect();
+        toggle.style.top = `${Math.round(caixa.top + (caixa.height - 44) / 2)}px`; toggle.style.bottom = "auto";
+    }
+    // O botão de voltar ao topo fica sempre logo abaixo do tela cheia.
+    if (btnTopo && toggle.getClientRects().length) {
+        const caixaToggle = toggle.getBoundingClientRect();
+        const top = Math.min(caixaToggle.bottom + 8, window.innerHeight - 54);
+        btnTopo.style.top = `${Math.max(8, Math.round(top))}px`;
+        btnTopo.style.bottom = "auto";
+        btnTopo.style.right = "10px";
+    }
 }
 
 function ajustarTabelasMobile() {

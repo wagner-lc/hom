@@ -1914,6 +1914,13 @@ body:has(.menuNav:focus-within) main {
         transform 180ms ease;
 }
 
+.acoes-tabela .dt-button.btn-filtros-datatables,
+.acoes-tabela .dt-button.buttons-print,
+.acoes-tabela .dt-button.buttons-excel,
+.acoes-tabela .dt-button.diario-acao-icone { width: 42px; min-width: 42px; height: 42px; min-height: 42px; padding: .6rem !important; }
+.acoes-tabela .dt-button .icone-acao-tabela { display: block; width: 16px; height: 16px; color: var(--gm-green); font-size: 16px; line-height: 1; }
+.acoes-tabela .dt-button.buttons-print .icone-acao-tabela { color: var(--gm-green); }
+
 .acoes-tabela .dt-button:hover:not(:disabled) {
     color: var(--gm-green) !important;
     background: var(--gm-surface-hover) !important;
@@ -4640,6 +4647,22 @@ body {
 /* ===== BOTÃO TOPO ===== */
 .btn-topo.visible {
   margin-bottom: 10rem;
+}
+@media (max-width: 768px) {
+  #btnTopo.btn-topo.visible { margin-bottom: 0; }
+  #btnTopo.btn-topo {
+    z-index: 1103;
+    width: 44px;
+    height: 44px;
+    color: #fff;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--gm-green) 92%, #fff 8%), color-mix(in srgb, var(--gm-green) 78%, #000 22%));
+    border: 1px solid color-mix(in srgb, var(--gm-green) 65%, #fff 35%);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--gm-green) 35%, transparent), inset 0 1px 0 #ffffff55;
+    font-size: 21px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  #btnTopo.btn-topo.visible:hover { color: #fff; background: var(--gm-green-hover); border-color: var(--gm-green); transform: translateY(-2px); }
 }
 #gatman-toast-container {
     display:none;

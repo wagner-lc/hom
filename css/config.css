@@ -750,8 +750,10 @@ body {
 .config-card-uso .barra { height: 100%; background: var(--gm-green); }
 .config-card-uso { gap: .45rem; }
 .config-card-uso .uso-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; align-items: center; margin: .15rem 0 .3rem; }
-.config-card-uso .uso-item p { display: flex; min-width: 0; flex-wrap: wrap; gap: .2rem .35rem; align-items: baseline; margin: 0; font-size: .8rem; }
-.config-card-uso .uso-item p strong { flex: 0 0 100%; font-size: .82rem; }
+.config-card-uso { min-width: 0; overflow: hidden; }
+.config-card-uso .uso-item p { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: .2rem; align-items: baseline; margin: 0; font-size: .8rem; }
+.config-card-uso .uso-item p strong { min-width: 0; max-width: 100%; font-size: .82rem; overflow-wrap: anywhere; }
+.config-card-uso .uso-item p > span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .config-card-uso .uso-item .barra-container { grid-column: 1 / 2; grid-row: 2; height: 9px; }
 .config-card-uso .uso-item small { grid-column: 2; grid-row: 2; font-size: .74rem; font-weight: 750; }
 .config-card-sair .config-card-icone { color: var(--gm-danger); background: color-mix(in srgb, var(--gm-danger) 12%, transparent); }

@@ -7,6 +7,9 @@
 .diario-resumo strong { font-size: 1.2rem; }
 .diario-resumo div span { color: var(--gm-text-muted); font-size: .82rem; }
 .diario-painel { padding: 1rem clamp(.8rem, 2vw, 1.4rem) 1.5rem; color: var(--gm-text); background: var(--gm-surface); border: 1px solid var(--gm-border); border-radius: var(--gm-radius); box-shadow: var(--gm-shadow); }
+.acoes-tabela .dt-button.diario-acao-icone { width: 42px; min-width: 42px; height: 42px; min-height: 42px; padding: .6rem !important; }
+.acoes-tabela .dt-button.diario-acao-icone > i,
+.acoes-tabela .dt-button.diario-acao-icone > .diario-icone-impressao { display: block; width: 16px; height: 16px; color: var(--gm-green); font-size: 16px; line-height: 1; }
 .diario-cabecalho-impressao { display: none; }
 .diario-filtros { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: 0 0 1rem; padding: .85rem; background: var(--gm-surface-raised); border: 1px solid var(--gm-border); border-radius: var(--gm-radius-sm); }
 .diario-filtros[hidden] { display: none !important; }

@@ -844,6 +844,14 @@
     function trocarQuarto(quartoId, pushState = true) {
         if (!quartoId) return;
 
+        if (typeof breadcrumbGatman !== 'undefined') {
+            breadcrumbGatman.iniciar({
+                container: '.breadcrumb-gatman',
+                inicioUrl: 'index.php',
+                itens: [{ nome: 'Status', url: 'quartos.php' }, { nome: `Quarto ${quartoId}` }]
+            });
+        }
+
         // Atualiza a URL se necessário
         if (pushState) {
             history.pushState({ quarto: quartoId }, '', `?quarto=${quartoId}`);

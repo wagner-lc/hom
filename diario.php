@@ -36,9 +36,9 @@ $nome = $_SESSION['usuario_nome'] ?? '';
                 <div class="barra-tabela">
                     <label class="busca-tabela"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="buscaDiario" placeholder="Pesquisar no diário..." aria-label="Pesquisar no diário"></label>
                     <div class="acoes-tabela">
-                        <button type="button" id="alternarFiltrosDiario" class="dt-button" title="Filtrar registros" aria-label="Filtrar registros"><span class="icone-botao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button>
-                        <button type="button" id="imprimirDiario" class="dt-button" title="Imprimir registros" aria-label="Imprimir registros"><span class="icone-botao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span></button>
-                        <button type="button" id="exportarDiario" class="dt-button" title="Exportar para Excel" aria-label="Exportar para Excel"><span class="icone-botao"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18M3 15h18M9 3v18" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></button>
+                        <button type="button" id="alternarFiltrosDiario" class="dt-button diario-acao-icone" title="Filtrar registros" aria-label="Filtrar registros"><i class="fa-solid fa-filter" aria-hidden="true"></i></button>
+                        <button type="button" id="imprimirDiario" class="dt-button diario-acao-icone" title="Imprimir registros" aria-label="Imprimir registros"><svg class="diario-icone-impressao" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+                        <button type="button" id="exportarDiario" class="dt-button diario-acao-icone" title="Exportar para Excel" aria-label="Exportar para Excel"><i class="fa-solid fa-file-excel" aria-hidden="true"></i></button>
                     </div>
                 </div>
                 <div id="filtrosDiario" class="diario-filtros" hidden>

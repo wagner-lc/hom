@@ -249,9 +249,7 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
             <h3>Uso do sistema</h3>
 
             <div class="uso-item">
-              <p><strong>Arquivos do site:</strong>
-                <?php echo $usoArquivos; ?> MB / <?php echo $limiteArquivos; ?> MB
-              </p>
+              <p><strong>Arquivos do site:</strong><span><?php echo $usoArquivos; ?> MB / <?php echo $limiteArquivos; ?> MB</span></p>
               <div class="barra-container">
                 <div class="barra" style="width: <?php echo $porcArquivos; ?>%;"></div>
               </div>
@@ -259,9 +257,7 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
             </div>
 
             <div class="uso-item">
-              <p><strong>Banco de dados:</strong>
-                <?php echo $usoBanco; ?> MB / <?php echo $limiteBanco; ?> MB
-              </p>
+              <p><strong>Banco de dados:</strong><span><?php echo $usoBanco; ?> MB / <?php echo $limiteBanco; ?> MB</span></p>
               <div class="barra-container">
                 <div class="barra" style="width: <?php echo $porcBanco; ?>%;"></div>
               </div>
