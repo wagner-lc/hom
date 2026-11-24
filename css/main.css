@@ -1917,8 +1917,12 @@ body:has(.menuNav:focus-within) main {
 .acoes-tabela .dt-button.btn-filtros-datatables,
 .acoes-tabela .dt-button.buttons-print,
 .acoes-tabela .dt-button.buttons-excel,
-.acoes-tabela .dt-button.diario-acao-icone { width: 42px; min-width: 42px; height: 42px; min-height: 42px; padding: .6rem !important; }
-.acoes-tabela .dt-button .icone-acao-tabela { display: block; width: 16px; height: 16px; color: var(--gm-green); font-size: 16px; line-height: 1; }
+.acoes-tabela .dt-button.diario-acao-icone,
+.acoes-tabela #alternarFiltrosDiario,
+.acoes-tabela #imprimirDiario,
+.acoes-tabela #exportarDiario { display: grid !important; width: 42px; min-width: 42px; height: 42px; min-height: 42px; padding: 0 !important; place-items: center; line-height: 0 !important; text-align: center; }
+.acoes-tabela .dt-button .icone-acao-tabela { display: block; width: 18px; height: 18px; margin: 0 !important; align-self: center; justify-self: center; color: var(--gm-green); font-size: 18px; line-height: 1 !important; }
+.acoes-tabela .dt-button .icone-acao-tabela::before { display: block; line-height: 1; }
 .acoes-tabela .dt-button.buttons-print .icone-acao-tabela { color: var(--gm-green); }
 
 .acoes-tabela .dt-button:hover:not(:disabled) {

@@ -23,15 +23,53 @@ try {
     $id = filter_var($entrada['id'] ?? null, FILTER_VALIDATE_INT);
     $campo = (string)($entrada['campo'] ?? '');
     $valor = trim((string)($entrada['valor'] ?? ''));
-    if (!$id || !in_array($campo, ['status', 'observacoes'], true)) {
+    if (!in_array($campo, ['status', 'observacoes', 'pintura', 'quantidade_funcionando'], true)) {
         responderEdicaoSubitem(400, ['sucesso' => false, 'mensagem' => 'Subitem ou campo inválido.']);
     }
     if ($campo === 'status' && !in_array($valor, ['novo', 'bom', 'ruim', 'manutencao', 'n/a'], true)) {
         responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'Status inválido.']);
     }
 
+    if ($campo === 'pintura' && !in_array($valor, ['', 'sim', 'nao'], true)) {
+        responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'Selecione Sim ou Não para pintura.']);
+    }
+    if ($campo === 'quantidade_funcionando' && (!ctype_digit($valor) || (int)$valor > 8)) {
+        responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'Informe uma quantidade entre 0 e 8.']);
+    }
+    if ($id && $campo === 'status') {
+        $verificar = $pdo->prepare('SELECT local, item_type, subitem FROM quartos_itens WHERE id = ?');
+        $verificar->execute([$id]);
+        $subitemAtual = $verificar->fetch(PDO::FETCH_ASSOC);
+        $tiposAutomaticos = ['quarto' => ['porta', 'parede', 'janelas', 'teto'], 'casa_banho' => ['porta', 'paredes', 'janela', 'teto']];
+        if ($subitemAtual && trim((string)$subitemAtual['subitem']) === 'condicoes' && in_array($subitemAtual['item_type'], $tiposAutomaticos[$subitemAtual['local']] ?? [], true)) {
+            responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'O status das condições gerais é calculado automaticamente.']);
+        }
+    }
+    if (!$id) {
+        $identificador = is_array($entrada['identificador'] ?? null) ? $entrada['identificador'] : [];
+        $quartoId = filter_var($identificador['quarto_id'] ?? null, FILTER_VALIDATE_INT);
+        $local = trim((string)($identificador['local'] ?? ''));
+        $itemType = trim((string)($identificador['item_type'] ?? ''));
+        $subitem = trim((string)($identificador['subitem'] ?? ''));
+        $tiposAutomaticos = ['quarto' => ['porta', 'parede', 'janelas', 'teto'], 'casa_banho' => ['porta', 'paredes', 'janela', 'teto']];
+        if (!$quartoId || !in_array($itemType, $tiposAutomaticos[$local] ?? [], true) || $subitem !== 'condicoes' || !in_array($campo, ['pintura', 'observacoes'], true)) {
+            responderEdicaoSubitem(400, ['sucesso' => false, 'mensagem' => 'Identificação do subitem invÃ¡lida.']);
+        }
+        $buscar = $pdo->prepare("SELECT id FROM quartos_itens WHERE quarto_id = ? AND local = ? AND item_type = ? AND COALESCE(NULLIF(TRIM(subitem), ''), '') = ? LIMIT 1");
+        $buscar->execute([$quartoId, $local, $itemType, $subitem]);
+        $id = (int)($buscar->fetchColumn() ?: 0);
+        if (!$id) {
+            $pintura = $campo === 'pintura' && $valor !== '' ? $valor : null;
+            $observacoes = $campo === 'observacoes' ? $valor : '';
+            $inserir = $pdo->prepare("INSERT INTO quartos_itens (quarto_id, local, item_type, subitem, status, pintura, observacoes, data_registro, usuario_nome) VALUES (?, ?, ?, ?, 'N/A', ?, ?, NOW(), ?)");
+            $inserir->execute([$quartoId, $local, $itemType, $subitem, $pintura, $observacoes, $_SESSION['usuario_nome'] ?? 'Desconhecido']);
+            responderEdicaoSubitem(200, ['sucesso' => true, 'mensagem' => 'Subitem atualizado.']);
+        }
+    }
+
+    $valorPersistido = $campo === 'quantidade_funcionando' ? (int)$valor : ($campo === 'pintura' && $valor === '' ? null : $valor);
     $stmt = $pdo->prepare("UPDATE quartos_itens SET {$campo} = ?, data_registro = NOW(), usuario_nome = ? WHERE id = ?");
-    $stmt->execute([$valor, $_SESSION['usuario_nome'] ?? 'Desconhecido', $id]);
+    $stmt->execute([$valorPersistido, $_SESSION['usuario_nome'] ?? 'Desconhecido', $id]);
     if ($stmt->rowCount() === 0) {
         $check = $pdo->prepare('SELECT id FROM quartos_itens WHERE id = ?');
         $check->execute([$id]);

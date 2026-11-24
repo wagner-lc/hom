@@ -313,6 +313,7 @@
 .quartos-ambientes-expansiveis.editando-observacoes .quartos-subitem-destaque { min-height: 0; flex: initial; overflow: visible; }
 .quarto-editor-observacoes { min-width: 0; box-sizing: border-box; }
 .quarto-editor-observacoes textarea { min-width: 0; max-width: 100%; box-sizing: border-box; resize: vertical; }
+.quarto-pintura-inline { max-width: 10rem; min-height: 30px; padding: .2rem .4rem; border: 1px solid var(--gm-border, #cbd5e1); border-radius: 6px; background: var(--gm-surface, #fff); color: var(--gm-text, #111827); font: inherit; }
 .quartos-ambientes-expansiveis.com-destaque { height: 30rem; min-height: 28rem; }
 .quartos-ambiente { flex: 1 1 0; min-width: 0; min-height: 0; height: 100%; overflow: hidden; border: 2px solid var(--quartos-cor-prioridade, var(--gm-border, #ddd)); border-radius: 12px; background: color-mix(in srgb, var(--quartos-cor-prioridade, #9e9e9e) 5%, var(--gm-surface, #fff)); transition: flex .4s ease, border-color .25s ease; }
 .quartos-ambiente.inicial { flex: 1 1 0; }

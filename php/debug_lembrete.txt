@@ -7706,3 +7706,15 @@ Array
 (
     [dados] => {"dataManutencao":"2026-11-23","localManutencao":"Gat 2 - Geral","problema":"Tarefas de manutencão > Medidas de controle de legionella","tipoManutencao":"Manutenção feita","obsManutencao":"","statusManutencao":"pendente","checkout":null,"lembrete":"2026-11-23 08:15:00","prioridade":0,"replay":0}
 )
+Array
+(
+    [dados] => {"dataManutencao":"2026-11-24","localManutencao":"Escritório gerência","problema":"Espelho - Quarto > espelho > Desapertado","tipoManutencao":"Retirar cama","obsManutencao":"","statusManutencao":"pendente","checkout":null,"lembrete":null,"prioridade":0,"replay":0}
+)
+Array
+(
+    [dados] => {"dataManutencao":"2026-11-24","localManutencao":"Lavanderia","problema":"Fora dos quartos > Aspirador não funciona","tipoManutencao":"Reparo feito","obsManutencao":"","statusManutencao":"finalizada","checkout":null,"lembrete":null,"prioridade":0,"replay":0}
+)
+Array
+(
+    [dados] => {"dataManutencao":"2026-11-24","localManutencao":"Área de Pequeno almoço","problema":"moscas","tipoManutencao":"All set","obsManutencao":"","statusManutencao":"finalizada","checkout":null,"lembrete":null,"prioridade":0,"replay":0}
+)

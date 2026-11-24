@@ -174,15 +174,7 @@
                                                         </tr>
                                                     </thead>
                                                 <tbody>
-                                                    <tr>
-                                                    <td>Condições gerais</td>
 
-                                                    <td><input type="radio" name="quarto-porta-condicoes" value="Novo" required></td>
-                                                    <td><input type="radio" name="quarto-porta-condicoes" value="Bom" required></td>
-                                                    <td><input type="radio" name="quarto-porta-condicoes" value="Ruim" required></td>
-                                                    <td><input type="radio" name="quarto-porta-condicoes" value="manutencao" required></td>
-
-                                                    </tr>
                                                     <tr>
                                                     <td>Guarnições</td>
 
@@ -210,6 +202,15 @@
                                                     <td><input type="radio" name="quarto-porta-macanetas" value="manutencao" required></td>
 
                                                     </tr>
+<tr>
+                                                            <td>Dobradiças</td>
+
+                                                    <td><input type="radio" name="quarto-porta-dobradicas" value="Novo" required></td>
+                                                    <td><input type="radio" name="quarto-porta-dobradicas" value="Bom" required></td>
+                                                    <td><input type="radio" name="quarto-porta-dobradicas" value="Ruim" required></td>
+                                                    <td><input type="radio" name="quarto-porta-dobradicas" value="manutencao" required></td>
+
+                                                    </tr>
                                                     <tr>
                                                     <td>Pilhas (AA)</td>
 
@@ -235,15 +236,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
-                                                        <td>Condições gerais</td>
 
-                                                        <td><input type="radio" name="quarto-parede-condicoes" value="Novo" required></td>
-                                                        <td><input type="radio" name="quarto-parede-condicoes" value="Bom" required></td>
-                                                        <td><input type="radio" name="quarto-parede-condicoes" value="Ruim" required></td>
-                                                        <td><input type="radio" name="quarto-parede-condicoes" value="manutencao" required></td>
-
-                                                    </tr>
                                                     <tr>
                                                         <td>Interruptores</td>
 
@@ -341,15 +334,7 @@
                                                     </tr>
                                                 </thead>
                                             <tbody>
-                                                <tr>
-                                                    <td>Condições gerais</td>
 
-                                                    <td><input type="radio" name="quarto-janelas-condicoes" value="Novo" required></td>
-                                                    <td><input type="radio" name="quarto-janelas-condicoes" value="Bom" required></td>
-                                                    <td><input type="radio" name="quarto-janelas-condicoes" value="Ruim" required></td>
-                                                    <td><input type="radio" name="quarto-janelas-condicoes" value="manutencao" required></td>
-
-                                                </tr>
                                                 <tr>
                                                     <td>Travas</td>
 
@@ -598,15 +583,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
-                                                        <td>Condições gerais</td>
 
-                                                        <td><input type="radio" name="quarto-piso-condicoes" value="Novo" required></td>
-                                                        <td><input type="radio" name="quarto-piso-condicoes" value="Bom" required></td>
-                                                        <td><input type="radio" name="quarto-piso-condicoes" value="Ruim" required></td>
-                                                        <td><input type="radio" name="quarto-piso-condicoes" value="manutencao" required></td>
-
-                                                    </tr>
                                                     <tr>
                                                         <td>Rodapé</td>
 
@@ -641,15 +618,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
-                                                        <td>Condições gerais</td>
 
-                                                        <td><input type="radio" name="quarto-teto-condicoes" value="Novo" required></td>
-                                                        <td><input type="radio" name="quarto-teto-condicoes" value="Bom" required></td>
-                                                        <td><input type="radio" name="quarto-teto-condicoes" value="Ruim" required></td>
-                                                        <td><input type="radio" name="quarto-teto-condicoes" value="manutencao" required></td>
-
-                                                    </tr>
                                                     <tr>
                                                         <td>Sensor de Incêndio</td>
 
@@ -680,15 +649,7 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        <tr>
-                                                            <td>Condições gerais</td>
 
-                                                            <td><input type="radio" name="casa_banho-porta-condicoes" value="Novo" required></td>
-                                                            <td><input type="radio" name="casa_banho-porta-condicoes" value="Bom" required></td>
-                                                            <td><input type="radio" name="casa_banho-porta-condicoes" value="Ruim" required></td>
-                                                            <td><input type="radio" name="casa_banho-porta-condicoes" value="manutencao" required></td>
-
-                                                        </tr>
                                                         <tr>
                                                             <td>Guarnições</td>
 
@@ -716,6 +677,15 @@
                                                             <td><input type="radio" name="casa_banho-porta-macanetas" value="manutencao" required></td>
 
                                                         </tr>
+<tr>
+                                                            <td>Dobradiças</td>
+
+                                                            <td><input type="radio" name="casa_banho-porta-dobradicas" value="Novo" required></td>
+                                                            <td><input type="radio" name="casa_banho-porta-dobradicas" value="Bom" required></td>
+                                                            <td><input type="radio" name="casa_banho-porta-dobradicas" value="Ruim" required></td>
+                                                            <td><input type="radio" name="casa_banho-porta-dobradicas" value="manutencao" required></td>
+
+                                                        </tr>
                                                     </tbody>
                                                 </table>
 
@@ -734,15 +704,7 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        <tr>
-                                                            <td>Condições gerais</td>
 
-                                                            <td><input type="radio" name="casa_banho-paredes-condicoes" value="Novo" required></td>
-                                                            <td><input type="radio" name="casa_banho-paredes-condicoes" value="Bom" required></td>
-                                                            <td><input type="radio" name="casa_banho-paredes-condicoes" value="Ruim" required></td>
-                                                            <td><input type="radio" name="casa_banho-paredes-condicoes" value="manutencao" required></td>
-
-                                                        </tr>
                                                         <tr>
                                                             <td>Sanita</td>
 
@@ -833,15 +795,7 @@
                                                         </tr>
                                                 	</thead>
                                                     <tbody>
-                                                        <tr>
-                                                            <td>Condições gerais</td>
 
-                                                            <td><input type="radio" name="casa_banho-janela-condicoes" value="Novo" required></td>
-                                                            <td><input type="radio" name="casa_banho-janela-condicoes" value="Bom" required></td>
-                                                            <td><input type="radio" name="casa_banho-janela-condicoes" value="Ruim" required></td>
-                                                            <td><input type="radio" name="casa_banho-janela-condicoes" value="manutencao" required></td>
-
-                                                        </tr>
                                                         <tr>
                                                             <td>Travas</td>
 
@@ -905,15 +859,7 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        <tr>
-                                                            <td>Condições gerais</td>
 
-                                                            <td><input type="radio" name="casa_banho-lavatorio-condicoes" value="Novo" required></td>
-                                                            <td><input type="radio" name="casa_banho-lavatorio-condicoes" value="Bom" required></td>
-                                                            <td><input type="radio" name="casa_banho-lavatorio-condicoes" value="Ruim" required></td>
-                                                            <td><input type="radio" name="casa_banho-lavatorio-condicoes" value="manutencao" required></td>
-
-                                                        </tr>
                                                         <tr>
                                                             <td>Torneira</td>
 
@@ -1013,15 +959,7 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        <tr>
-                                                            <td>Condições gerais</td>
 
-                                                            <td><input type="radio" name="casa_banho-banho-condicoes" value="Novo" required></td>
-                                                            <td><input type="radio" name="casa_banho-banho-condicoes" value="Bom" required></td>
-                                                            <td><input type="radio" name="casa_banho-banho-condicoes" value="Ruim" required></td>
-                                                            <td><input type="radio" name="casa_banho-banho-condicoes" value="manutencao" required></td>
-
-                                                        </tr>
                                                         <tr>
                                                             <td>Chuveiro</td>
 
@@ -1148,15 +1086,7 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        <tr>
-                                                            <td>Condições gerais</td>
 
-                                                            <td><input type="radio" name="casa_banho-piso-condicoes" value="Novo" required></td>
-                                                            <td><input type="radio" name="casa_banho-piso-condicoes" value="Bom" required></td>
-                                                            <td><input type="radio" name="casa_banho-piso-condicoes" value="Ruim" required></td>
-                                                            <td><input type="radio" name="casa_banho-piso-condicoes" value="manutencao" required></td>
-
-                                                        </tr>
                                                         <tr>
                                                             <td>Tampa</td>
 
@@ -1184,15 +1114,7 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        <tr>
-                                                            <td>Condições gerais</td>
 
-                                                            <td><input type="radio" name="casa_banho-teto-condicoes" value="Novo" required></td>
-                                                            <td><input type="radio" name="casa_banho-teto-condicoes" value="Bom" required></td>
-                                                            <td><input type="radio" name="casa_banho-teto-condicoes" value="Ruim" required></td>
-                                                            <td><input type="radio" name="casa_banho-teto-condicoes" value="manutencao" required></td>
-
-                                                        </tr>
                                                         <tr>
                                                             <td>Alçapões</td>
 

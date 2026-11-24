@@ -60,7 +60,7 @@ document.getElementById('salvarInspecaoBtn').addEventListener('click', async fun
                 subitem: parts.slice(2).join('-') || null,
                 status: radio.value,
                 observacoes: '',
-                quantidade_funcionando: 0
+                quantidade_funcionando: null
             };
 
             const qtdSelect = document.querySelector(`select[name="qtd-${radio.name}"]`);

@@ -1,9 +1,16 @@
 
 //Constantes com itens e nomes 
+    const tiposCondicoesGeraisAutomaticas = {
+        quarto: ['porta', 'parede', 'janelas', 'teto'],
+        casa_banho: ['porta', 'paredes', 'janela', 'teto']
+    };
+
     const itensQuartos = [
         
 		{ local: 'quarto', item_type: 'reforma', subitem: 'reforma' },
+        { local: 'quarto', item_type: 'porta', subitem: 'condicoes' },
         { local: 'quarto', item_type: 'porta', subitem: 'guarnicoes' },
+        { local: 'quarto', item_type: 'porta', subitem: 'dobradicas' },
         { local: 'quarto', item_type: 'porta', subitem: 'fechadura' },
         { local: 'quarto', item_type: 'porta', subitem: 'macanetas' },
         { local: 'quarto', item_type: 'porta', subitem: 'pilhas' },
@@ -51,6 +58,7 @@
     const itensCasaBanho = [
         { local: 'casa_banho', item_type: 'porta', subitem: 'condicoes' },
         { local: 'casa_banho', item_type: 'porta', subitem: 'guarnicoes' },
+        { local: 'casa_banho', item_type: 'porta', subitem: 'dobradicas' },
         { local: 'casa_banho', item_type: 'porta', subitem: 'fechadura' },
         { local: 'casa_banho', item_type: 'porta', subitem: 'macanetas' },
 
@@ -137,6 +145,7 @@
                 "" : "Porta",
                 condicoes: "Condições Gerais",
                 guarnicoes: "Guarnições",
+                dobradicas: "Dobradiças",
                 fechadura: "Fechadura",
                 macanetas: "Maçanetas",
                 pilhas: "Pilhas (AA)"
@@ -199,6 +208,7 @@
             "": "Porta",
             condicoes: "Condições Gerais",
             guarnicoes: "Guarnições",
+            dobradicas: "Dobradiças",
             fechadura: "Fechadura",
             macanetas: "Maçanetas"
             },
@@ -460,7 +470,7 @@
             .then(resposta => resposta.json())
             .then(json => {
                 if (!json.success) throw new Error(json.message || 'Falha ao carregar');
-                const dados = (json.dados || []).map(d => ({ ...d, status: normalizarStatus(d.status) }));
+                const dados = adicionarStatusAutomaticoCondicoes(json.dados || []).map(d => ({ ...d, status: normalizarStatus(d.status) }));
                 inicializarTabelaStatus(dados);
             })
             .catch(erro => {
@@ -485,7 +495,9 @@
     function popularSubitens(selectSubitem) {
     selectSubitem.innerHTML = '<option value="">Selecione um subitem</option>';
 
-    const todosItens = [...itensQuartos, ...itensCasaBanho];
+    const todosItens = [...itensQuartos, ...itensCasaBanho].filter(item =>
+        !(normalizarIdentificadorQuarto(item.subitem) === 'condicoes' && tiposCondicoesGeraisAutomaticas[item.local]?.includes(item.item_type))
+    );
 
     todosItens.forEach(item => {
         const { local, item_type, subitem } = item;
@@ -997,13 +1009,13 @@
     /* ==========================================================
        QUARTOS — EDIÇÃO INLINE DOS SUBITENS
        ========================================================== */
-    async function salvarEdicaoSubitemQuarto(id, campo, valor, quartoId) {
+    async function salvarEdicaoSubitemQuarto(id, campo, valor, quartoId, item = null) {
         try {
             const resposta = await fetch('php/editar_subitem_quarto.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'same-origin',
-                body: JSON.stringify({ id, campo, valor })
+                body: JSON.stringify({ id, campo, valor, identificador: item ? { quarto_id: quartoId, local: item.local, item_type: item.item_type, subitem: item.subitem } : null })
             });
             const resultado = await resposta.json();
             if (!resposta.ok || !resultado.sucesso) {
@@ -1250,6 +1262,10 @@
                         statusCalculado = calcularStatusCondicoesGerais(itensParaCalculo, ambiente, tipoItem);
                         statusDosTipos.push(statusCalculado);
                     }
+                    if (tiposCondicoesGeraisAutomaticas[ambiente]?.includes(tipoItem)) {
+                        const registoCondicoes = itensDoTipo.find(item => normalizarIdentificadorQuarto(item?.subitem) === 'condicoes');
+                        subitensVisiveis.unshift({ ...(registoCondicoes || {}), id: registoCondicoes?.id || null, local: ambiente, item_type: tipoItem, subitem: 'condicoes', status: statusCalculado, _condicoesAutomaticas: true });
+                    }
 
                     const statusClasse = 'status-' + normalizarStatusQuarto(statusCalculado).replace('/', '-');
                     tipoDetails.classList.add(statusClasse);
@@ -1295,20 +1311,27 @@
 
                         const podeEditarSubitem = window.gatmanPodeEditarQuarto === true;
                         const statusAtual = normalizarStatusQuarto(item.status);
-                        const statusHTML = podeEditarSubitem
+                        const statusHTML = podeEditarSubitem && !item._condicoesAutomaticas
                             ? `<button type="button" class="quarto-campo-inline" data-editar-status title="Clique para alterar o status"><span><strong>Status:</strong> ${escaparTextoCard(formatarStatus(item.status))}</span><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`
                             : `<span><strong>Status:</strong> ${escaparTextoCard(formatarStatus(item.status))}</span>`;
                         textoHTML += `<p class="quarto-linha-status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${statusHTML}</p>`;
 
-                        if (item.pintura === 'sim') {
-                            textoHTML += `<p><i class="fa-solid fa-paintbrush" aria-hidden="true"></i> <strong>Pintura:</strong> Sim</p>`;
+                        if (item._condicoesAutomaticas && podeEditarSubitem) {
+                            textoHTML += `<p><i class="fa-solid fa-paintbrush" aria-hidden="true"></i> <strong>Pintura:</strong> <select class="quarto-pintura-inline" data-editar-pintura aria-label="Pintura de ${escaparTextoCard(nomeBonito)}"><option value="" ${item.pintura ? '' : 'selected'}>Não informada</option><option value="sim" ${item.pintura === 'sim' ? 'selected' : ''}>Sim</option><option value="nao" ${item.pintura === 'nao' ? 'selected' : ''}>Não</option></select></p>`;
+                        } else if (item._condicoesAutomaticas || item.pintura === 'sim' || item.pintura === 'nao') {
+                            const pintura = item.pintura === 'sim' ? 'Sim' : item.pintura === 'nao' ? 'Não' : 'Não informada';
+                            textoHTML += `<p><i class="fa-solid fa-paintbrush" aria-hidden="true"></i> <strong>Pintura:</strong> ${pintura}</p>`;
                         }
 
-                        if (item.item_type === 'luzes' && item.quantidade_funcionando !== '0') {
-                            textoHTML += `<p><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> <strong>Funcionando:</strong> ${escaparTextoCard(item.quantidade_funcionando)}</p>`;
+                        const subitemComFuncionando = item.local === 'quarto' && item.item_type === 'luzes' && ['foto_luz', 'topo', 'leitura', 'verde'].includes(normalizarIdentificadorQuarto(item.subitem));
+                        if (subitemComFuncionando) {
+                            const quantidadeFuncionando = Number.parseInt(item.quantidade_funcionando ?? 0, 10) || 0;
+                            textoHTML += podeEditarSubitem
+                                ? `<p><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> <strong>Funcionando:</strong> <button type="button" class="quarto-campo-inline" data-editar-funcionando title="Clique para alterar a quantidade"><span>${quantidadeFuncionando}</span><i class="fa-solid fa-pen" aria-hidden="true"></i></button></p>`
+                                : `<p><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> <strong>Funcionando:</strong> ${quantidadeFuncionando}</p>`;
                         }
 
-                        if (item.medidas && item.medidas.toLowerCase() !== 'n/a') {
+                        if (!item._condicoesAutomaticas && item.medidas && item.medidas.toLowerCase() !== 'n/a') {
                             textoHTML += `<p><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i> <strong>Medidas:</strong> ${escaparTextoCard(item.medidas)}</p>`;
                         }
 
@@ -1322,10 +1345,10 @@
                         /* ==========================================================
                            QUARTOS — FOTOS DO SUBITEM / GALERIA GLOBAL
                            ========================================================== */
-                        const fotosSubitem = [1, 2, 3]
+                        const fotosSubitem = (item._condicoesAutomaticas ? [] : [1, 2, 3])
                             .map(i => ({ id: Number(item.id), campoFoto: `foto${i}`, imagem: item[`foto${i}`] || null }))
                             .filter(foto => foto.imagem);
-                        const campoFotoVazio = [1, 2, 3].map(i => `foto${i}`).find(campo => !item[campo]);
+                        const campoFotoVazio = item._condicoesAutomaticas ? null : [1, 2, 3].map(i => `foto${i}`).find(campo => !item[campo]);
                         const podeGerirFotos = window.gatmanPodeEditarQuarto === true;
                         const fotosHTML = fotosSubitem.map((foto, indice) => `
                             <button type="button" class="quarto-foto-miniatura" data-quarto-foto="${indice}" aria-label="Abrir foto ${indice + 1} de ${nomeBonito}">
@@ -1337,8 +1360,8 @@
                             : '';
 
                         divSubitem.innerHTML = `
-                            <div class="imagens-quarto" aria-label="Fotos de ${nomeBonito}">${fotosHTML}${adicionarFotoHTML}</div>
-                            <div class="quarto-subitem-conteudo"><div class="texto-inspecao">${textoHTML}</div><footer class="quarto-subitem-rodape">${atualizacaoHTML}</footer></div>
+                            <div class="imagens-quarto" aria-label="Fotos de ${nomeBonito}" ${item._condicoesAutomaticas ? 'hidden' : ''}>${fotosHTML}${adicionarFotoHTML}</div>
+                            <div class="quarto-subitem-conteudo"><div class="texto-inspecao">${textoHTML}</div><footer class="quarto-subitem-rodape" ${item._condicoesAutomaticas ? 'hidden' : ''}>${atualizacaoHTML}</footer></div>
                         `;
 
                         divSubitem.querySelectorAll('[data-quarto-foto]').forEach(botaoFoto => {
@@ -1395,6 +1418,34 @@
                             });
                         });
 
+                        const seletorPintura = divSubitem.querySelector('[data-editar-pintura]');
+                        seletorPintura?.addEventListener('change', () => salvarEdicaoSubitemQuarto(item.id, 'pintura', seletorPintura.value, quartoId, item));
+
+                        const botaoEditarFuncionando = divSubitem.querySelector('[data-editar-funcionando]');
+                        botaoEditarFuncionando?.addEventListener('click', () => {
+                            const campoQuantidade = document.createElement('input');
+                            campoQuantidade.type = 'number';
+                            campoQuantidade.min = '0';
+                            campoQuantidade.max = '8';
+                            campoQuantidade.step = '1';
+                            campoQuantidade.className = 'quarto-status-inline-select';
+                            campoQuantidade.value = String(Number.parseInt(item.quantidade_funcionando ?? 0, 10) || 0);
+                            botaoEditarFuncionando.replaceWith(campoQuantidade);
+                            campoQuantidade.focus();
+                            campoQuantidade.select();
+                            let cancelarQuantidade = false;
+                            const salvarQuantidade = () => {
+                                if (cancelarQuantidade) return;
+                                const quantidade = Math.max(0, Math.min(8, Number.parseInt(campoQuantidade.value, 10) || 0));
+                                salvarEdicaoSubitemQuarto(item.id, 'quantidade_funcionando', quantidade, quartoId, item);
+                            };
+                            campoQuantidade.addEventListener('blur', salvarQuantidade, { once: true });
+                            campoQuantidade.addEventListener('keydown', evento => {
+                                if (evento.key === 'Enter') { evento.preventDefault(); campoQuantidade.blur(); }
+                                if (evento.key === 'Escape') { cancelarQuantidade = true; carregarDadosQuarto(quartoId); }
+                            });
+                        });
+
                         const botaoEditarObservacoes = divSubitem.querySelector('[data-editar-observacoes]');
                         botaoEditarObservacoes?.addEventListener('click', () => {
                             const painelObservacoes = botaoEditarObservacoes.closest('.quartos-ambientes-expansiveis');
@@ -1417,7 +1468,7 @@
                             textarea.addEventListener('input', ajustarAlturaObservacoes);
                             ajustarAlturaObservacoes();
                             textarea.focus();
-                            botoes.querySelector('[data-salvar-observacoes]').addEventListener('click', () => salvarEdicaoSubitemQuarto(item.id, 'observacoes', textarea.value, quartoId));
+                            botoes.querySelector('[data-salvar-observacoes]').addEventListener('click', () => salvarEdicaoSubitemQuarto(item.id, 'observacoes', textarea.value, quartoId, item));
                             botoes.querySelector('[data-cancelar-observacoes]').addEventListener('click', () => carregarDadosQuarto(quartoId));
                         });
 
@@ -1945,17 +1996,37 @@
 
             // Atenção/manutenção prevalece sobre qualquer outro estado.
             if (statusComponentes.includes('manutencao')) return 'manutencao';
-            if (statusComponentes.every(status => status === 'novo')) return 'Novo';
+            if (statusComponentes.length === componentesRelevantes.length && statusComponentes.every(status => status === 'novo')) return 'Novo';
 
             const quantidadeRuim = statusComponentes.filter(status => status === 'ruim').length;
-            const quantidadeBom = statusComponentes.filter(status => status === 'bom').length;
+            const quantidadeBom = statusComponentes.filter(status => status === 'bom' || status === 'novo').length;
 
+            // Novo conta como Bom na média quando o grupo não é totalmente Novo.
             // Ruim exige maioria estrita; empate e maioria Bom resultam em Bom.
             return quantidadeRuim > quantidadeBom ? 'Ruim' : 'Bom';
         } catch (error) {
             console.error('Erro ao calcular status:', error);
             return 'N/A';
         }
+    }
+
+    function adicionarStatusAutomaticoCondicoes(dados) {
+        const grupos = new Map();
+        dados.forEach(item => {
+            const ambiente = normalizarIdentificadorQuarto(item.local);
+            const tipo = normalizarIdentificadorQuarto(item.item_type);
+            if (!tiposCondicoesGeraisAutomaticas[ambiente]?.includes(tipo)) return;
+            const chave = `${item.quarto_id}|${ambiente}|${tipo}`;
+            if (!grupos.has(chave)) grupos.set(chave, { quarto_id: item.quarto_id, ambiente, tipo, itens: [] });
+            grupos.get(chave).itens.push(item);
+        });
+        grupos.forEach(grupo => {
+            const status = calcularStatusCondicoesGerais(grupo.itens, grupo.ambiente, grupo.tipo);
+            const existente = dados.find(item => String(item.quarto_id) === String(grupo.quarto_id) && normalizarIdentificadorQuarto(item.local) === grupo.ambiente && normalizarIdentificadorQuarto(item.item_type) === grupo.tipo && normalizarIdentificadorQuarto(item.subitem) === 'condicoes');
+            if (existente) existente.status = status;
+            else dados.push({ quarto_id: grupo.quarto_id, local: grupo.ambiente, item_type: grupo.tipo, subitem: 'condicoes', data_manutencao: null, status });
+        });
+        return dados;
     }
 
 //Média condições Quarto/CB

@@ -290,7 +290,7 @@ try {
             throw new InvalidArgumentException('A inspeção contém um status inválido. Selecione Novo, Bom, Ruim ou Atenção.');
         }
         $obs   = sanitize($item['observacoes'] ?? '');
-        $qtd   = isset($item['quantidade_funcionando']) ? (int)$item['quantidade_funcionando'] : 0;
+        $qtd   = isset($item['quantidade_funcionando']) ? (int)$item['quantidade_funcionando'] : null;
 
         // Verifica se já existe o item
         $check = $pdo->prepare("
@@ -315,7 +315,7 @@ try {
                 UPDATE quartos_itens
                 SET status = :status_salvar,
                     observacoes = CASE WHEN :observacoes <> '' THEN :observacoes ELSE observacoes END,
-                    quantidade_funcionando = CASE WHEN :quantidade <> 0 THEN :quantidade ELSE quantidade_funcionando END,
+                    quantidade_funcionando = CASE WHEN :quantidade IS NOT NULL THEN :quantidade ELSE quantidade_funcionando END,
                     data_registro = :data_registro_atual,
                     usuario_nome = :usuario_nome
                 WHERE id = :id

@@ -346,11 +346,9 @@ if ($user_id) {
                                             <legend>Condições gerais</legend>
                                             
                                             <!-- Fotos -->
-                                            <input type="file" name="foto1" onchange="previewImage(event, 'img-porta')">
-                                            <img id="img-porta" src="default.jpg" style="max-width:100px;"><br>
 
-                                            <input type="file" name="foto2" onchange="previewImage(event, 'img-porta2')">
-                                            <img id="img-porta2" src="default.jpg" style="max-width:100px;"><br>
+
+
                                             
                                             <!-- Campos -->
 
@@ -436,6 +434,15 @@ if ($user_id) {
                                         </fieldset>
                                     </form>
 
+                                    <form id="formDobradicasQuarto" enctype="multipart/form-data">
+                                        <input type="hidden" name="quarto_id" value="room_edit">
+                                        <fieldset><legend>Dobradiças</legend>
+                                            <label>Status:</label><select name="status"><option value="novo">Novo</option><option value="bom">Bom</option><option value="ruim">Ruim</option><option value="manutencao">Atenção necessária</option></select>
+                                            <label>Observações:</label><textarea name="observacoes"></textarea>
+                                            <button type="button" onclick="salvarItem('formDobradicasQuarto', 'quarto', 'porta', 'dobradicas')">Salvar</button>
+                                        </fieldset>
+                                    </form>
+
                                     <form id="formPilhasQuarto" enctype="multipart/form-data">
                                         <input type="hidden" name="quarto_id" value="room_edit">
 
@@ -466,11 +473,9 @@ if ($user_id) {
                                             <legend>Condições gerais</legend>
                                             
                                             <!-- Fotos -->
-                                            <input type="file" name="foto1" onchange="previewImage(event, 'img-parede')">
-                                            <img id="img-parede" src="default.jpg" style="max-width:100px;"><br>
 
-                                            <input type="file" name="foto2" onchange="previewImage(event, 'img-parede2')">
-                                            <img id="img-parede2" src="default.jpg" style="max-width:100px;"><br>
+
+
                                             
                                             <!-- Campos -->
                                             
@@ -714,14 +719,11 @@ if ($user_id) {
                                         <fieldset>
                                             <legend>Condições gerais</legend>
                                             
-                                            <input type="file" name="foto1" onchange="previewImage(event, 'img-janela')">
-                                            <img id="img-janela" src="default.jpg" style="max-width:100px;"><br>
 
-                                            <input type="file" name="foto2" onchange="previewImage(event, 'img-janela')">
-                                            <img id="img-janela2" src="default.jpg" style="max-width:100px;"><br>
 
-                                            <input type="file" name="foto3" onchange="previewImage(event, 'img-janela3')">
-                                            <img id="img-janela3" src="default.jpg" style="max-width:100px;"><br>
+
+
+
 
                                             <label for="pinturaJanelas">Pintura:</label>
                                                 <select id="pinturaJanelas" name="pintura" required>
@@ -1296,11 +1298,9 @@ if ($user_id) {
                                         
                                             <legend>Condições gerais</legend>
 
-                                            <input type="file" name="foto1" onchange="previewImage(event, 'img-porta_cb')">    
-                                            <img id="img-porta_cb" src="default.jpg" style="max-width:100px;"><br>
                                             
-                                            <input type="file" name="foto2" onchange="previewImage(event, 'img-porta_cb')">    
-                                            <img id="img-porta_cb" src="default.jpg" style="max-width:100px;"><br>
+
+
 
                                             <label for="pinturaCbPorta">Pintura:</label>
                                             <select id="pinturaCbPorta" name="pintura">
@@ -1384,6 +1384,15 @@ if ($user_id) {
                                         </fieldset>
                                     </form>
 
+                                    <form id="formDobradicasCasaBanho" enctype="multipart/form-data">
+                                        <input type="hidden" name="quarto_id" value="room_edit">
+                                        <fieldset><legend>Dobradiças</legend>
+                                            <label>Status:</label><select name="status"><option value="novo">Novo</option><option value="bom">Bom</option><option value="ruim">Ruim</option><option value="manutencao">Atenção necessária</option></select>
+                                            <label>Observações:</label><textarea name="observacoes"></textarea>
+                                            <button type="button" onclick="salvarItem('formDobradicasCasaBanho', 'casa_banho', 'porta', 'dobradicas')">Salvar</button>
+                                        </fieldset>
+                                    </form>
+
                             </fieldset>
                             <fieldset>
                                 <legend>Paredes</legend> 
@@ -1393,8 +1402,7 @@ if ($user_id) {
                                         <fieldset>
                                             <legend>Condições gerais</legend>
 
-                                            <input type="file" name="foto1" onchange="previewImage(event, 'img-cb-parede')">    
-                                            <img id="img-cb-parede" src="default.jpg" style="max-width:100px;"><br>
+
 
                                             <label for="pinturaCbParedes">Pintura:</label>
                                             <select id="pinturaCbParedes" name="pintura">
@@ -1599,9 +1607,10 @@ if ($user_id) {
                                         <fieldset>
                                             <legend>Condições gerais</legend>
 
-                                            <input type="file" name="foto1" onchange="previewImage(event, 'img-cb-janela')">    
-                                            <img id="img-cb-janela" src="default.jpg" style="max-width:100px;"><br>
 
+
+                                            <label for="pinturaCbJanela">Pintura:</label>
+                                            <select id="pinturaCbJanela" name="pintura"><option value="sim">Sim</option><option value="nao">Não</option></select>
                                             <label for="obsCbJanela">Observações:</label>
                                             <textarea id="obsCbJanela" name="observacoes"></textarea>
 
@@ -2278,6 +2287,8 @@ if ($user_id) {
                                         <fieldset>
                                             <legend>Condições Gerais</legend>
 
+                                            <label for="pinturaCbTeto">Pintura:</label>
+                                            <select id="pinturaCbTeto" name="pintura"><option value="sim">Sim</option><option value="nao">Não</option></select>
                                             <label for="obsCbTeto">Observações:</label>
                                             <textarea id="obsCbTeto" name="observacoes"></textarea>
 
