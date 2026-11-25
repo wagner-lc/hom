@@ -18,13 +18,79 @@ try {
     $stmt = $pdo->prepare("SELECT 
                             id, quarto_id, local, item_type, subitem, 
                             data_manutencao, status, pintura, observacoes,
-                            quantidade_funcionando, medidas, unidades,
+                            quantidade_funcionando, medidas, unidades, marca, modelo, tamanho,
                             foto1, foto2, foto3, data_registro, usuario_nome, bloqueio,
                             DATE_FORMAT(data_registro, '%d/%m/%Y') AS ultima_atualizacao_data
                           FROM quartos_itens 
                           WHERE quarto_id = ?");
     $stmt->execute([$quarto_id]);
     $resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // Locais gerais usam o mesmo quarto_id numérico e a mesma tabela de itens.
+    // Inspeção, filtros e sensores permanecem exclusivos dos quartos.
+    $mapaLocaisNaoQuartos = require __DIR__ . '/mapa_locais_status.php';
+    if (isset($mapaLocaisNaoQuartos[$quarto_id])) {
+        $localGeral = $mapaLocaisNaoQuartos[$quarto_id];
+        $gruposGerais = ['porta' => 'Porta', 'paredes' => 'Paredes', 'luzes' => 'Luzes', 'piso' => 'Piso', 'teto' => 'Teto'];
+        $itensGerais = [];
+        foreach ($gruposGerais as $tipoGeral => $nomeGeral) {
+            $registro = null;
+            foreach ($resultados as $resultado) {
+                if (($resultado['local'] ?? '') === $localGeral['slug']
+                    && ($resultado['item_type'] ?? '') === $tipoGeral
+                    && ($resultado['subitem'] ?? '') === 'estado') {
+                    $registro = $resultado;
+                    break;
+                }
+            }
+            $itensGerais[] = $registro ?: [
+                'id' => null, 'quarto_id' => $quarto_id, 'local' => $localGeral['slug'],
+                'item_type' => $tipoGeral, 'subitem' => 'estado', 'status' => 'n/a',
+                'pintura' => null, 'observacoes' => '', 'unidades' => null,
+                'foto1' => null, 'foto2' => null, 'foto3' => null,
+                'data_registro' => null, 'usuario_nome' => null, '_virtual' => true
+            ];
+        }
+
+        $localManutencao = $localGeral['nome'];
+        $stmtManutencaoGeral = $pdo->prepare("SELECT DATE_FORMAT(data, '%d/%m/%Y') AS data, usuario_nome, problema FROM manutencoes WHERE status = 'finalizada' AND (local = ? OR local LIKE ? OR local = ? OR local LIKE ?) ORDER BY data DESC, id DESC LIMIT 1");
+        $stmtManutencaoGeral->execute([$localGeral['slug'], $localGeral['slug'] . ' %', $localManutencao, $localManutencao . ' %']);
+        $manutencaoGeral = $stmtManutencaoGeral->fetch(PDO::FETCH_ASSOC) ?: [];
+        $stmtPendenciasGeral = $pdo->prepare("SELECT COUNT(*) FROM manutencoes WHERE status = 'pendente' AND (local = ? OR local LIKE ? OR local = ? OR local LIKE ?)");
+        $stmtPendenciasGeral->execute([$localGeral['slug'], $localGeral['slug'] . ' %', $localManutencao, $localManutencao . ' %']);
+        $quantidadePendenciasGeral = (int)$stmtPendenciasGeral->fetchColumn();
+        $ultimaAtualizacao = null;
+        foreach ($itensGerais as $itemGeral) {
+            if (!empty($itemGeral['data_registro']) && (!$ultimaAtualizacao || strtotime($itemGeral['data_registro']) > strtotime($ultimaAtualizacao['data_registro']))) $ultimaAtualizacao = $itemGeral;
+        }
+        $fotoCapa = null;
+        foreach ($itensGerais as $itemGeral) {
+            $fotos = [];
+            foreach (['foto1', 'foto2', 'foto3'] as $campoFoto) if (!empty($itemGeral[$campoFoto])) $fotos[] = ['imagem' => $itemGeral[$campoFoto], 'campoFoto' => $campoFoto, 'id' => $itemGeral['id']];
+            if ($fotos) { $fotoCapa = ['id' => $itemGeral['id'], 'fotos' => $fotos]; break; }
+        }
+        if (!$fotoCapa) {
+            $registrosComId = array_values(array_filter($itensGerais, static fn($item) => !empty($item['id'])));
+            $registroFoto = $registrosComId[0] ?? null;
+            $fotoCapa = $registroFoto ? ['id' => $registroFoto['id'], 'campoVazio' => 'foto1', 'fotos' => []] : null;
+        }
+        $cabecalhoGeral = [
+            'ultima_inspecao' => 'N/A', 'usuario_ultima_inspecao' => 'N/A',
+            'ultima_manutencao' => $manutencaoGeral['data'] ?? 'N/A',
+            'usuario_ultima_manutencao' => $manutencaoGeral['usuario_nome'] ?? 'N/A',
+            'item_ultima_manutencao' => null, 'reforma' => 'N/A', 'bloqueio' => 'Não',
+            'condicoes_gerais' => 'N/A', 'pendencias' => $quantidadePendenciasGeral ? $quantidadePendenciasGeral . ' manutenção(ões) pendente(s)' : 'Nenhuma',
+            'troca_filtro' => 'N/A', 'teste_sensor' => 'N/A',
+            'foto_capa_registro' => $fotoCapa,
+            'itens_atualizacao' => $ultimaAtualizacao ? [[
+                'timestamp' => strtotime($ultimaAtualizacao['data_registro']),
+                'data' => date('d/m/Y', strtotime($ultimaAtualizacao['data_registro'])),
+                'usuario' => $ultimaAtualizacao['usuario_nome'] ?? 'N/A'
+            ]] : []
+        ];
+        echo json_encode(['success' => true, 'dados' => $itensGerais, 'cabecalho' => $cabecalhoGeral, 'pendencias_tarefas' => [], 'pendencias_manutencoes' => []], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        exit;
+    }
 
     // 2. Busca tarefas pendentes
     $stmtTarefas = $pdo->prepare("SELECT 
@@ -457,6 +523,49 @@ try {
     // ======================
     // FIM: integrar MANUTENÇÕES
     // ======================
+
+    // Itens incorporados ao catálogo recentemente: disponibiliza a linha no
+    // card mesmo para quartos que ainda não tenham um registo persistido.
+    $itensComplementares = [
+        ['local' => 'quarto', 'item_type' => 'moveis', 'subitem' => 'cabides'],
+        ['local' => 'quarto', 'item_type' => 'piso', 'subitem' => 'carpete'],
+        ['local' => 'casa_banho', 'item_type' => 'piso', 'subitem' => 'rejunte'],
+        ['local' => 'casa_banho', 'item_type' => 'porta', 'subitem' => 'dobradicas']
+    ];
+    foreach ($itensComplementares as $complementar) {
+        $jaExiste = false;
+        foreach ($resultados as $resultado) {
+            if (strcasecmp((string)($resultado['local'] ?? ''), $complementar['local']) === 0
+                && strcasecmp((string)($resultado['item_type'] ?? ''), $complementar['item_type']) === 0
+                && strcasecmp((string)($resultado['subitem'] ?? ''), $complementar['subitem']) === 0) {
+                $jaExiste = true;
+                break;
+            }
+        }
+        if (!$jaExiste) {
+            $resultados[] = array_merge($complementar, [
+                'id' => null,
+                'quarto_id' => $quarto_id,
+                'status' => 'n/a',
+                'pintura' => null,
+                'observacoes' => '',
+                'quantidade_funcionando' => null,
+                'unidades' => null,
+                'medidas' => null,
+                'foto1' => null,
+                'foto2' => null,
+                'foto3' => null,
+                'data_registro' => null,
+                'ultima_atualizacao_data' => 'N/A',
+                'ultima_atualizacao_usuario' => 'N/A',
+                'ultima_inspecao_data' => $ultimaInspecaoQuarto['data'] ?? 'N/A',
+                'ultima_inspecao_usuario' => $ultimaInspecaoQuarto['usuario_nome'] ?? 'N/A',
+                'ultima_manutencao_data' => 'N/A',
+                'ultima_manutencao_usuario' => 'N/A',
+                '_virtual' => true
+            ]);
+        }
+    }
 
     // Monta resposta
     $response = [

@@ -16,6 +16,7 @@ try {
 }*/
 
 require 'conexao.php';
+ $mapaLocaisNaoQuartos = require __DIR__ . '/mapa_locais_status.php';
 header('Content-Type: application/json; charset=utf-8');
 
 try {
@@ -282,6 +283,35 @@ try {
             'subitem' => $r['subitem'],
             'data_manutencao' => $r['data_manutencao'] ?? null,
             'status' => $r['status'] ?? ''
+        ];
+    }
+
+    // Os locais gerais aparecem na mesma listagem de Status dos quartos.
+    // Os IDs seguem andar + posição (01, 02, 11...), sem criar outra estrutura.
+    $out = array_values(array_filter($out, static fn($linha) => !isset($mapaLocaisNaoQuartos[(int)$linha['quarto_id']])));
+    $manutencoesLocais = $pdo->query("SELECT local, MAX(data) AS ultima_data FROM manutencoes WHERE status = 'finalizada' GROUP BY local")->fetchAll(PDO::FETCH_ASSOC);
+    $datasManutencaoLocal = [];
+    foreach ($manutencoesLocais as $manutencaoLocal) $datasManutencaoLocal[gm_norm_str($manutencaoLocal['local'] ?? '')] = $manutencaoLocal['ultima_data'] ?? null;
+    foreach ($mapaLocaisNaoQuartos as $codigo => $localGeral) {
+        $statusGeral = [];
+        foreach ($resultados as $registroGeral) {
+            if ((int)$registroGeral['quarto_id'] !== (int)$codigo || ($registroGeral['local'] ?? '') !== $localGeral['slug']) continue;
+            if (($registroGeral['subitem'] ?? '') === 'estado' && in_array(strtolower((string)$registroGeral['status']), ['bom', 'ruim'], true)) $statusGeral[] = strtolower((string)$registroGeral['status']);
+        }
+        $dataMaisRecente = $datasManutencaoLocal[gm_norm_str($localGeral['slug'])]
+            ?? $datasManutencaoLocal[gm_norm_str($localGeral['nome'])]
+            ?? null;
+        $quantidadeRuim = count(array_filter($statusGeral, static fn($status) => $status === 'ruim'));
+        $quantidadeBom = count(array_filter($statusGeral, static fn($status) => $status === 'bom'));
+        $statusResumo = !$statusGeral ? 'n/a' : ($quantidadeRuim > $quantidadeBom ? 'ruim' : 'bom');
+        $out[] = [
+            'quarto_id' => $codigo,
+            'local' => $localGeral['slug'],
+            'local_nome' => sprintf('%02d — %s', $codigo, $localGeral['nome']),
+            'item_type' => 'ambiente',
+            'subitem' => 'geral',
+            'data_manutencao' => $dataMaisRecente,
+            'status' => $statusResumo
         ];
     }
 

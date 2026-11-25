@@ -157,6 +157,8 @@
 .pagina-inspecao #cadastro .tabela-inspecao td:nth-child(3) input[type="radio"] { accent-color: #28a745; }
 .pagina-inspecao #cadastro .tabela-inspecao td:nth-child(4) input[type="radio"] { accent-color: #e7a923; }
 .pagina-inspecao #cadastro .tabela-inspecao td:nth-child(5) input[type="radio"] { accent-color: #dc3545; }
+.pagina-inspecao #cadastro .inspecao-subitem-inline { display: inline-flex; align-items: center; gap: .25rem; margin-top: .25rem; color: var(--gm-text-muted, #64748b); font-size: .72rem; font-weight: 650; white-space: nowrap; }
+.pagina-inspecao #cadastro .inspecao-subitem-inline select { max-width: 6rem; min-height: 28px; padding: .15rem .3rem; border: 1px solid var(--gm-border, #cbd5e1); border-radius: 6px; background: var(--gm-surface, #fff); color: var(--gm-text, #18212b); font: inherit; }
 
 .pagina-inspecao #inspecoesRealizadas tbody tr { cursor: pointer; }
 .pagina-inspecao #inspecoesRealizadas tbody tr.linha-selecionada { background: color-mix(in srgb, var(--gm-green, #087c55) 16%, transparent); }

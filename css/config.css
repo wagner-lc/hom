@@ -752,10 +752,18 @@ body {
 .config-card-uso .uso-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; align-items: center; margin: .15rem 0 .3rem; }
 .config-card-uso { min-width: 0; overflow: hidden; }
 .config-card-uso .uso-item p { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: .2rem; align-items: baseline; margin: 0; font-size: .8rem; }
-.config-card-uso .uso-item p strong { min-width: 0; max-width: 100%; font-size: .82rem; overflow-wrap: anywhere; }
-.config-card-uso .uso-item p > span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.config-card-uso .uso-item p { font-size: .68rem; line-height: 1.15; }
+.config-card-uso .uso-item p strong { min-width: 0; max-width: 100%; font-size: .7rem; line-height: 1.15; overflow-wrap: anywhere; }
+.config-card-uso .uso-item p > span { min-width: 0; max-width: 100%; font-size: .66rem; line-height: 1.15; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .config-card-uso .uso-item .barra-container { grid-column: 1 / 2; grid-row: 2; height: 9px; }
-.config-card-uso .uso-item small { grid-column: 2; grid-row: 2; font-size: .74rem; font-weight: 750; }
+.config-card-uso .uso-item small { grid-column: 2; grid-row: 2; font-size: .66rem; font-weight: 750; }
+.pagina-config .config-box > .config-card.config-card-uso { height: auto; min-height: 280px; overflow: hidden; }
+.config-card-uso > *,
+.config-card-uso .uso-item,
+.config-card-uso .uso-item p,
+.config-card-uso .uso-item p > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.config-card-uso .uso-item p strong,
+.config-card-uso .uso-item p > span { overflow-wrap: anywhere; word-break: break-word; }
 .config-card-sair .config-card-icone { color: var(--gm-danger); background: color-mix(in srgb, var(--gm-danger) 12%, transparent); }
 .config-card-sair .config-card-rodape { color: var(--gm-danger); }
 .config-som-controle { display: flex; align-items: center; gap: .65rem; margin: .85rem 0 auto; color: var(--gm-text); font-size: .86rem; font-weight: 700; cursor: pointer; }
@@ -803,5 +811,5 @@ body {
 @media (max-width: 600px) {
     .pagina-config #configuracoes { width: min(100% - 1rem, 1500px); }
     .pagina-config .config-paleta { grid-column: auto; }
-    .pagina-config .config-box > .config-card { height: 280px; }
+    .pagina-config .config-box > .config-card:not(.config-card-uso) { height: 280px; }
 }

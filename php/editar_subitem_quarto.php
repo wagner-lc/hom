@@ -23,24 +23,31 @@ try {
     $id = filter_var($entrada['id'] ?? null, FILTER_VALIDATE_INT);
     $campo = (string)($entrada['campo'] ?? '');
     $valor = trim((string)($entrada['valor'] ?? ''));
-    if (!in_array($campo, ['status', 'observacoes', 'pintura', 'quantidade_funcionando'], true)) {
+    if (!in_array($campo, ['status', 'observacoes', 'pintura', 'quantidade_funcionando', 'marca', 'modelo', 'tamanho', 'unidades', 'medidas'], true)) {
         responderEdicaoSubitem(400, ['sucesso' => false, 'mensagem' => 'Subitem ou campo inválido.']);
     }
     if ($campo === 'status' && !in_array($valor, ['novo', 'bom', 'ruim', 'manutencao', 'n/a'], true)) {
         responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'Status inválido.']);
     }
 
-    if ($campo === 'pintura' && !in_array($valor, ['', 'sim', 'nao'], true)) {
+    if ($campo === 'pintura' && !in_array($valor, ['', 'sim', 'nao', 'bom', 'ruim'], true)) {
         responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'Selecione Sim ou Não para pintura.']);
     }
     if ($campo === 'quantidade_funcionando' && (!ctype_digit($valor) || (int)$valor > 8)) {
         responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'Informe uma quantidade entre 0 e 8.']);
     }
+    if ($campo === 'unidades' && (!ctype_digit($valor) || (int)$valor > 50)) {
+        responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'Informe uma quantidade válida.']);
+    }
+    $tamanhoValor = function_exists('mb_strlen') ? mb_strlen($valor, 'UTF-8') : strlen($valor);
+    if (in_array($campo, ['marca', 'modelo', 'tamanho'], true) && $tamanhoValor > 150) {
+        responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'O campo pode ter no máximo 150 caracteres.']);
+    }
     if ($id && $campo === 'status') {
         $verificar = $pdo->prepare('SELECT local, item_type, subitem FROM quartos_itens WHERE id = ?');
         $verificar->execute([$id]);
         $subitemAtual = $verificar->fetch(PDO::FETCH_ASSOC);
-        $tiposAutomaticos = ['quarto' => ['porta', 'parede', 'janelas', 'teto'], 'casa_banho' => ['porta', 'paredes', 'janela', 'teto']];
+        $tiposAutomaticos = ['quarto' => ['porta', 'parede', 'janelas', 'piso', 'teto'], 'casa_banho' => ['porta', 'paredes', 'janela', 'piso', 'teto']];
         if ($subitemAtual && trim((string)$subitemAtual['subitem']) === 'condicoes' && in_array($subitemAtual['item_type'], $tiposAutomaticos[$subitemAtual['local']] ?? [], true)) {
             responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'O status das condições gerais é calculado automaticamente.']);
         }
@@ -51,14 +58,39 @@ try {
         $local = trim((string)($identificador['local'] ?? ''));
         $itemType = trim((string)($identificador['item_type'] ?? ''));
         $subitem = trim((string)($identificador['subitem'] ?? ''));
-        $tiposAutomaticos = ['quarto' => ['porta', 'parede', 'janelas', 'teto'], 'casa_banho' => ['porta', 'paredes', 'janela', 'teto']];
-        if (!$quartoId || !in_array($itemType, $tiposAutomaticos[$local] ?? [], true) || $subitem !== 'condicoes' || !in_array($campo, ['pintura', 'observacoes'], true)) {
+        $tiposAutomaticos = ['quarto' => ['porta', 'parede', 'janelas', 'piso', 'teto'], 'casa_banho' => ['porta', 'paredes', 'janela', 'piso', 'teto']];
+        $edicaoStatusInternoMovel = $local === 'quarto' && $itemType === 'moveis' && in_array($subitem, ['controle', 'pilhas', 'colchao'], true) && $campo === 'status';
+        $identidadeComplementar = "{$local}|{$itemType}|{$subitem}";
+        $camposComplementares = [
+            'quarto|moveis|cabides' => ['status', 'unidades', 'observacoes'],
+            'quarto|piso|carpete' => ['status', 'observacoes'],
+            'casa_banho|piso|rejunte' => ['status', 'observacoes'],
+            'casa_banho|porta|dobradicas' => ['status', 'observacoes']
+        ];
+        $edicaoComplementar = in_array($campo, $camposComplementares[$identidadeComplementar] ?? [], true);
+        $mapaLocaisNaoQuartos = require __DIR__ . '/mapa_locais_status.php';
+        $slugsLocaisGerais = array_column($mapaLocaisNaoQuartos, 'slug');
+        $edicaoLocalGeral = in_array($local, $slugsLocaisGerais, true)
+            && in_array($itemType, ['porta', 'paredes', 'luzes', 'piso', 'teto'], true)
+            && $subitem === 'estado'
+            && in_array($campo, ['status', 'pintura'], true);
+        $edicaoCondicoes = in_array($itemType, $tiposAutomaticos[$local] ?? [], true) && $subitem === 'condicoes' && in_array($campo, ['pintura', 'observacoes'], true);
+        if (!$quartoId || (!$edicaoStatusInternoMovel && !$edicaoComplementar && !$edicaoLocalGeral && !$edicaoCondicoes)) {
             responderEdicaoSubitem(400, ['sucesso' => false, 'mensagem' => 'Identificação do subitem invÃ¡lida.']);
         }
         $buscar = $pdo->prepare("SELECT id FROM quartos_itens WHERE quarto_id = ? AND local = ? AND item_type = ? AND COALESCE(NULLIF(TRIM(subitem), ''), '') = ? LIMIT 1");
         $buscar->execute([$quartoId, $local, $itemType, $subitem]);
         $id = (int)($buscar->fetchColumn() ?: 0);
         if (!$id) {
+            if ($edicaoStatusInternoMovel || $edicaoComplementar || $edicaoLocalGeral) {
+                $statusNovo = $campo === 'status' ? $valor : 'n/a';
+                $unidadesNovo = $campo === 'unidades' ? (int)$valor : null;
+                $observacoesNovo = $campo === 'observacoes' ? $valor : '';
+                $pinturaNova = $campo === 'pintura' ? $valor : null;
+                $inserir = $pdo->prepare("INSERT INTO quartos_itens (quarto_id, local, item_type, subitem, status, pintura, unidades, observacoes, data_registro, usuario_nome) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)");
+                $inserir->execute([$quartoId, $local, $itemType, $subitem, $statusNovo, $pinturaNova, $unidadesNovo, $observacoesNovo, $_SESSION['usuario_nome'] ?? 'Desconhecido']);
+                responderEdicaoSubitem(200, ['sucesso' => true, 'mensagem' => 'Estado atualizado.', 'id' => (int)$pdo->lastInsertId()]);
+            }
             $pintura = $campo === 'pintura' && $valor !== '' ? $valor : null;
             $observacoes = $campo === 'observacoes' ? $valor : '';
             $inserir = $pdo->prepare("INSERT INTO quartos_itens (quarto_id, local, item_type, subitem, status, pintura, observacoes, data_registro, usuario_nome) VALUES (?, ?, ?, ?, 'N/A', ?, ?, NOW(), ?)");
@@ -67,7 +99,7 @@ try {
         }
     }
 
-    $valorPersistido = $campo === 'quantidade_funcionando' ? (int)$valor : ($campo === 'pintura' && $valor === '' ? null : $valor);
+    $valorPersistido = in_array($campo, ['quantidade_funcionando', 'unidades'], true) ? (int)$valor : ($campo === 'pintura' && $valor === '' ? null : $valor);
     $stmt = $pdo->prepare("UPDATE quartos_itens SET {$campo} = ?, data_registro = NOW(), usuario_nome = ? WHERE id = ?");
     $stmt->execute([$valorPersistido, $_SESSION['usuario_nome'] ?? 'Desconhecido', $id]);
     if ($stmt->rowCount() === 0) {

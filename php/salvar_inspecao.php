@@ -291,6 +291,7 @@ try {
         }
         $obs   = sanitize($item['observacoes'] ?? '');
         $qtd   = isset($item['quantidade_funcionando']) ? (int)$item['quantidade_funcionando'] : null;
+        $unidades = isset($item['unidades']) ? (int)$item['unidades'] : null;
 
         // Verifica se já existe o item
         $check = $pdo->prepare("
@@ -316,6 +317,7 @@ try {
                 SET status = :status_salvar,
                     observacoes = CASE WHEN :observacoes <> '' THEN :observacoes ELSE observacoes END,
                     quantidade_funcionando = CASE WHEN :quantidade IS NOT NULL THEN :quantidade ELSE quantidade_funcionando END,
+                    unidades = CASE WHEN :unidades IS NOT NULL THEN :unidades ELSE unidades END,
                     data_registro = :data_registro_atual,
                     usuario_nome = :usuario_nome
                 WHERE id = :id
@@ -324,6 +326,7 @@ try {
                 ':status_salvar' => $status,
                 ':observacoes'  => $obs,
                 ':quantidade'   => $qtd,
+                ':unidades'     => $unidades,
                 ':data_registro_atual' => $dataAtual,
                 ':usuario_nome' => $nome,
                 ':id'           => $row['id']
@@ -332,8 +335,8 @@ try {
             // Insere novo
             $insert = $pdo->prepare("
                 INSERT INTO quartos_itens
-                (quarto_id, local, item_type, subitem, status, observacoes, quantidade_funcionando, data_registro, usuario_nome)
-                VALUES (:quarto_id, :local, :item_type, :subitem, :status_salvar, :observacoes, :quantidade, :data_registro_insert, :usuario_nome)
+                (quarto_id, local, item_type, subitem, status, observacoes, quantidade_funcionando, unidades, data_registro, usuario_nome)
+                VALUES (:quarto_id, :local, :item_type, :subitem, :status_salvar, :observacoes, :quantidade, :unidades, :data_registro_insert, :usuario_nome)
             ");
             $insert->execute([
                 ':quarto_id'    => $quartoId,
@@ -343,6 +346,7 @@ try {
                 ':status_salvar' => $status,
                 ':observacoes'  => $obs,
                 ':quantidade'   => $qtd,
+                ':unidades'     => $unidades,
                 ':data_registro_insert' => $dataAtual
                 , ':usuario_nome' => $nome
             ]);

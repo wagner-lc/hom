@@ -186,6 +186,18 @@ const catalogoLocaisManutencao = [
     "subitem": ""
   },
   {
+    "value": "copa_suja",
+    "label": "Copa Suja",
+    "group": "",
+    "subitem": ""
+  },
+  {
+    "value": "copa_limpa",
+    "label": "Copa Limpa",
+    "group": "",
+    "subitem": ""
+  },
+  {
     "value": "terracogat1",
     "label": "Terraço",
     "group": "",

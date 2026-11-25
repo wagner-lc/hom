@@ -1,8 +1,8 @@
 
 //Constantes com itens e nomes 
     const tiposCondicoesGeraisAutomaticas = {
-        quarto: ['porta', 'parede', 'janelas', 'teto'],
-        casa_banho: ['porta', 'paredes', 'janela', 'teto']
+        quarto: ['porta', 'parede', 'janelas', 'piso', 'teto'],
+        casa_banho: ['porta', 'paredes', 'janela', 'piso', 'teto']
     };
 
     const itensQuartos = [
@@ -40,6 +40,7 @@
         { local: 'quarto', item_type: 'luzes', subitem: 'verde' },
 
         { local: 'quarto', item_type: 'piso', subitem: 'condicoes' },
+        { local: 'quarto', item_type: 'piso', subitem: 'carpete' },
         { local: 'quarto', item_type: 'piso', subitem: 'rodape' },
         { local: 'quarto', item_type: 'piso', subitem: 'stopper' },
 
@@ -51,8 +52,10 @@
         { local: 'quarto', item_type: 'moveis', subitem: 'cofre' },
         { local: 'quarto', item_type: 'moveis', subitem: 'tv' },
         { local: 'quarto', item_type: 'moveis', subitem: 'controle' },
+        { local: 'quarto', item_type: 'moveis', subitem: 'pilhas' },
         { local: 'quarto', item_type: 'moveis', subitem: 'telefone' },
-        { local: 'quarto', item_type: 'moveis', subitem: 'cama' }
+        { local: 'quarto', item_type: 'moveis', subitem: 'cama' },
+        { local: 'quarto', item_type: 'moveis', subitem: 'colchao' }
         ];
 
     const itensCasaBanho = [
@@ -105,6 +108,7 @@
         { local: 'casa_banho', item_type: 'luzes', subitem: 'banho' },
 
         { local: 'casa_banho', item_type: 'piso', subitem: 'condicoes' },
+        { local: 'casa_banho', item_type: 'piso', subitem: 'rejunte' },
         { local: 'casa_banho', item_type: 'piso', subitem: 'ralo_chuveiro' },
         { local: 'casa_banho', item_type: 'piso', subitem: 'tampa_odor' },
         { local: 'casa_banho', item_type: 'piso', subitem: 'tampa' },
@@ -161,7 +165,7 @@
                 tampas: "Tampas",
                 varao_cortinas: "Varão e Cortinas",
                 tomadas: "Tomadas",
-                quadro_luz: "Quadro de Luz"
+                quadro_luz: "Quadro de Energia"
             },
             janelas: {
                 "": "Janela",
@@ -184,6 +188,7 @@
             piso: {
                 "": "Piso",
                 condicoes: "Condições Gerais",
+                carpete: "Carpete",
                 rodape: "Rodapé",
                 stopper: "Stopper"
             },
@@ -266,6 +271,7 @@
             piso: {
             "": "Piso",
             condicoes: "Condições Gerais",
+            rejunte: "Rejunte",
             ralo_chuveiro: "Ralo do chuveiro",
             tampa_odor: "Tampa anti-odor do ralo",
             tampa: "Tampa"
@@ -372,16 +378,16 @@
                     <div class="quartos-status-grafico"><h3><i class="fa-solid fa-chart-pie"></i> Distribuição</h3><canvas id="graficoPizza"></canvas></div>
                     <div class="quartos-status-grafico"><h3><i class="fa-solid fa-chart-column"></i> Quantidade por status</h3><canvas id="graficoBarra"></canvas></div>
                 </div>
-                <div id="lsResumo" class="quartos-status-legenda" aria-label="Quantidade de quartos por status"></div>
+                <div id="lsResumo" class="quartos-status-legenda" aria-label="Quantidade de locais por status"></div>
                 <section class="card-conteudo quartos-status-tabela">
                     <div class="barra-tabela">
-                        <div class="busca-tabela"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="buscaStatusQuartos" placeholder="Pesquisar quartos..." aria-label="Pesquisar status dos quartos"></div>
+                <div class="busca-tabela"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="buscaStatusQuartos" placeholder="Pesquisar locais..." aria-label="Pesquisar status dos locais"></div>
                         <div class="acoes-tabela" id="acoesStatusQuartos"></div>
                     </div>
                     <div id="filtrosStatusQuartos" class="filtros-gatman"></div>
                     <div class="tabela-container">
-                        <table id="lsTabela" class="tabela-gatman" data-titulo="Status dos quartos">
-                            <thead><tr><th>Quarto</th><th>Item</th><th>Data da última manutenção</th><th>Status</th></tr></thead>
+                        <table id="lsTabela" class="tabela-gatman" data-titulo="Status dos locais">
+                            <thead><tr><th>Local</th><th>Item</th><th>Data da última manutenção</th><th>Status</th></tr></thead>
                             <tbody id="lsTbody"></tbody>
                         </table>
                     </div>
@@ -404,6 +410,7 @@
             return partes[0].length === 4 ? `${partes[2]}/${partes[1]}/${partes[0]}` : `${partes[0]}/${partes[1]}/${partes[2]}`;
         };
         const labelItem = d => {
+            if (d.local_nome) return d.item_type === 'ambiente' ? 'Ambiente geral' : d.local_nome;
             const local = nomesFormatados?.local?.[d.local] || d.local || '';
             const tipo = nomesBonitos?.[d.local]?.[d.item_type]?.[''] || nomesFormatados?.item?.[d.item_type] || d.item_type || '';
             const subitem = nomesBonitos?.[d.local]?.[d.item_type]?.[d.subitem] || nomesBonitos?.[d.local]?.[d.item_type]?.[normalizarIdentificadorQuarto(d.subitem)] || d.subitem || '';
@@ -429,15 +436,15 @@
         };
 
         function inicializarTabelaStatus(dados) {
-            els.tbody.innerHTML = dados.map(d => `<tr><td>${escapar(d.quarto_id)}</td><td>${escapar(labelItem(d))}</td><td data-filtro-data="${escapar(d.data_manutencao || '')}">${dataBR(d.data_manutencao)}</td><td>${pill(d.status)}</td></tr>`).join('');
+            els.tbody.innerHTML = dados.map(d => `<tr><td><a class="quartos-status-link-local" href="quartos.php?quarto=${encodeURIComponent(d.quarto_id)}">${escapar(d.local_nome || d.quarto_id)}</a></td><td>${escapar(labelItem(d))}</td><td data-filtro-data="${escapar(d.data_manutencao || '')}">${dataBR(d.data_manutencao)}</td><td>${pill(d.status)}</td></tr>`).join('');
             const tabela = tabelaGatman.iniciar({
                 tabela: '#lsTabela', barraBotoes: '#acoesStatusQuartos', busca: '#buscaStatusQuartos',
-                titulo: 'Status dos quartos', orientacao: 'landscape',
+                titulo: 'Status dos locais', orientacao: 'landscape',
                 filtros: { container: '#filtrosStatusQuartos', colunas: { local: 0, intervalo: 2, status: 3 } }
             });
             const selectLocal = document.getElementById('filtroLocalGatman');
             const labelLocal = selectLocal?.previousElementSibling;
-            if (labelLocal) labelLocal.textContent = 'Quarto';
+            if (labelLocal) labelLocal.textContent = 'Local';
             const campos = document.querySelector('#filtrosStatusQuartos .filtros-gatman-campos');
             if (campos) {
                 const campoItem = document.createElement('div');
@@ -857,10 +864,13 @@
         if (!quartoId) return;
 
         if (typeof breadcrumbGatman !== 'undefined') {
+            const nomeLocalSelecionado = window.gatmanLocaisNaoQuartos?.[String(quartoId)]?.nome
+                || [...(document.getElementById('quartoSelect')?.options || [])].find(option => option.value === String(quartoId))?.textContent?.trim()
+                || `Quarto ${quartoId}`;
             breadcrumbGatman.iniciar({
                 container: '.breadcrumb-gatman',
                 inicioUrl: 'index.php',
-                itens: [{ nome: 'Status', url: 'quartos.php' }, { nome: `Quarto ${quartoId}` }]
+                itens: [{ nome: 'Status', url: 'quartos.php' }, { nome: nomeLocalSelecionado }]
             });
         }
 
@@ -980,7 +990,21 @@
     });
     container.querySelector('[data-adicionar-foto-capa]')?.addEventListener('click', () => {
         if (!capa?.campoVazio || typeof window.criarAcoesGaleriaGatman !== 'function') return;
-        montarAcoesFotoCapa().onSubstituir({ id: capa.id, campoFoto: capa.campoVazio, imagem: null });
+        if (capa.id) {
+            montarAcoesFotoCapa().onSubstituir({ id: capa.id, campoFoto: capa.campoVazio, imagem: null });
+            return;
+        }
+        const idLocal = String(document.getElementById('quartoSelect')?.value || '');
+        const dadosLocal = window.gatmanLocaisNaoQuartos?.[idLocal];
+        if (!dadosLocal) return;
+        fetch('php/editar_subitem_quarto.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+            body: JSON.stringify({ id: null, campo: 'status', valor: 'n/a', identificador: { quarto_id: idLocal, local: dadosLocal.slug, item_type: 'porta', subitem: 'estado' } })
+        }).then(async resposta => {
+            const resultado = await resposta.json();
+            if (!resposta.ok || !resultado.sucesso || !resultado.id) throw new Error(resultado.mensagem || 'Não foi possível preparar o espaço para receber uma foto.');
+            montarAcoesFotoCapa().onSubstituir({ id: resultado.id, campoFoto: capa.campoVazio, imagem: null });
+        }).catch(erro => mostrarMensagem(erro.message, 'error'));
     });
     }
 
@@ -1214,6 +1238,51 @@
                 console.log('Valor de troca_filtro:', dados?.cabecalho?.troca_filtro);*/
             preencherCabecalho(infoCabecalho);
 
+            const localGeral = window.gatmanLocaisNaoQuartos?.[String(quartoId)];
+            if (localGeral) {
+                infoCabecalho.reforma = 'N/A';
+                const statusGeralLocal = dados.map(item => normalizarStatusQuarto(item.status)).filter(status => ['bom', 'ruim'].includes(status));
+                infoCabecalho.condicoes_gerais = statusGeralLocal.length
+                    ? (statusGeralLocal.filter(status => status === 'ruim').length > statusGeralLocal.filter(status => status === 'bom').length ? 'ruim' : 'bom')
+                    : 'N/A';
+                infoCabecalho.foto_capa_registro = cabecalho?.foto_capa_registro || (() => {
+                    const registro = dados.find(item => Number(item.id) > 0 && (item.foto1 || item.foto2 || item.foto3))
+                        || dados.find(item => Number(item.id) > 0);
+                    if (!registro) return { id: null, campoVazio: 'foto1', fotos: [] };
+                    const fotos = [1, 2, 3].map(i => ({ id: Number(registro.id), campoFoto: `foto${i}`, imagem: registro[`foto${i}`] || null })).filter(foto => foto.imagem);
+                    return { id: Number(registro.id), campoVazio: [1, 2, 3].map(i => `foto${i}`).find(campo => !registro[campo]), fotos };
+                })();
+                preencherCabecalho(infoCabecalho);
+                const gruposGerais = [
+                    ['porta', 'Porta', 'fa-door-open'],
+                    ['paredes', 'Paredes', 'fa-paint-roller'],
+                    ['luzes', 'Luzes', 'fa-lightbulb'],
+                    ['piso', 'Piso', 'fa-grip'],
+                    ['teto', 'Teto', 'fa-house']
+                ];
+                const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+                const atributoDisabled = window.gatmanPodeEditarQuarto === true ? '' : ' disabled';
+                const grade = document.createElement('section');
+                grade.className = 'quartos-local-geral';
+                grade.innerHTML = `<h3><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${escapar(localGeral.nome)}</h3><p class="quartos-local-geral-ajuda">Atualize o estado dos itens deste local.</p>` + gruposGerais.map(([tipo, rotulo, icone]) => {
+                    const registro = dados.find(item => item.local === localGeral.slug && item.item_type === tipo && item.subitem === 'estado') || { local: localGeral.slug, item_type: tipo, subitem: 'estado', status: 'n/a', pintura: '' };
+                    const status = normalizarStatusQuarto(registro.status);
+                    const corStatus = { bom: '#2ecc71', ruim: '#f1c40f', 'n/a': '#9e9e9e' }[status] || '#9e9e9e';
+                    const opcoesStatus = ['bom', 'ruim'].map(valor => `<option value="${valor}" ${status === valor ? 'selected' : ''}>${valor === 'bom' ? 'Bom' : 'Ruim'}</option>`).join('');
+                    const editorPintura = tipo === 'paredes' ? `<label><span><i class="fa-solid fa-paint-roller" aria-hidden="true"></i> Pintura</span><select data-local-geral-campo="pintura"${atributoDisabled}><option value="">N/A</option><option value="bom" ${registro.pintura === 'bom' ? 'selected' : ''}>Bom</option><option value="ruim" ${registro.pintura === 'ruim' ? 'selected' : ''}>Ruim</option></select></label>` : '';
+                    return `<article class="quartos-local-geral-linha" data-tipo-local-geral="${tipo}" style="--local-geral-cor:${corStatus}"><strong><i class="fa-solid ${icone}" aria-hidden="true"></i> ${rotulo}</strong><label><span>Estado</span><select data-local-geral-campo="status"${atributoDisabled}><option value="">N/A</option>${opcoesStatus}</select></label>${editorPintura}</article>`;
+                }).join('');
+                grade.querySelectorAll('[data-local-geral-campo]').forEach(select => select.addEventListener('change', () => {
+                    const linha = select.closest('[data-tipo-local-geral]');
+                    const registro = dados.find(item => item.local === localGeral.slug && item.item_type === linha.dataset.tipoLocalGeral && item.subitem === 'estado') || { local: localGeral.slug, item_type: linha.dataset.tipoLocalGeral, subitem: 'estado' };
+                    const valor = select.dataset.localGeralCampo === 'pintura' && !select.value ? '' : select.value;
+                    if (select.dataset.localGeralCampo === 'status' && !valor) return;
+                    salvarEdicaoSubitemQuarto(registro.id ?? null, select.dataset.localGeralCampo, valor, quartoId, registro);
+                }));
+                container.replaceChildren(grade);
+                return;
+            }
+
             const ordemTiposPorLocal = {
                 quarto: ["porta", "parede", "janelas", "luzes", "piso", "teto", "moveis"],
                 casa_banho: ["porta", "paredes", "janela", "lavatorio", "banho", "luzes", "piso", "teto"]
@@ -1243,9 +1312,11 @@
                         item?.subitem !== 'reforma'
                     ) || [];
                     const itensParaCalculo = itensDoTipo;
-                    const subitensVisiveis = itensDoTipo.filter(item =>
-                        normalizarIdentificadorQuarto(item?.subitem) !== 'condicoes'
-                    );
+                    const subitensVisiveis = itensDoTipo.filter(item => {
+                        const subitem = normalizarIdentificadorQuarto(item?.subitem);
+                        const eCampoInternoDoMovel = local === 'quarto' && tipo === 'moveis' && ['controle', 'pilhas', 'colchao'].includes(subitem);
+                        return !['condicoes', 'grelha'].includes(subitem) && !eCampoInternoDoMovel;
+                    });
 
                     if (itensParaCalculo.length === 0) return;
 
@@ -1311,10 +1382,73 @@
 
                         const podeEditarSubitem = window.gatmanPodeEditarQuarto === true;
                         const statusAtual = normalizarStatusQuarto(item.status);
-                        const statusHTML = podeEditarSubitem && !item._condicoesAutomaticas
+                        const usarSeletorStatusSimples = podeEditarSubitem && ['carpete', 'rejunte'].includes(normalizarIdentificadorQuarto(item?.subitem));
+                        const statusHTML = usarSeletorStatusSimples
+                            ? `<select class="quarto-tv-status" data-editar-status-simples aria-label="Estado de ${escaparTextoCard(nomeBonito)}"><option value="" ${['novo', 'bom', 'ruim'].includes(statusAtual) ? '' : 'selected'}>Selecionar</option><option value="novo" ${statusAtual === 'novo' ? 'selected' : ''}>Novo</option><option value="bom" ${statusAtual === 'bom' ? 'selected' : ''}>Bom</option><option value="ruim" ${statusAtual === 'ruim' ? 'selected' : ''}>Ruim</option></select>`
+                            : (podeEditarSubitem && !item._condicoesAutomaticas
                             ? `<button type="button" class="quarto-campo-inline" data-editar-status title="Clique para alterar o status"><span><strong>Status:</strong> ${escaparTextoCard(formatarStatus(item.status))}</span><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`
-                            : `<span><strong>Status:</strong> ${escaparTextoCard(formatarStatus(item.status))}</span>`;
+                            : `<span><strong>Status:</strong> ${escaparTextoCard(formatarStatus(item.status))}</span>`);
                         textoHTML += `<p class="quarto-linha-status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${statusHTML}</p>`;
+
+                        if (local === 'quarto' && tipo === 'moveis' && normalizarIdentificadorQuarto(item?.subitem) === 'cabides') {
+                            const quantidadeCabides = Number.parseInt(item.unidades ?? 0, 10) || 0;
+                            const quantidadeHTML = podeEditarSubitem
+                                ? `<select class="quarto-tv-status" data-editar-quantidade-cabides aria-label="Quantidade de cabides">${[0, 1, 2, 3, 4, 5].map(quantidade => `<option value="${quantidade}" ${quantidadeCabides === quantidade ? 'selected' : ''}>${quantidade}</option>`).join('')}</select>`
+                                : String(quantidadeCabides || 'N/A');
+                            textoHTML += `<p><i class="fa-solid fa-shirt" aria-hidden="true"></i> <strong>Qtde de cabides:</strong> ${quantidadeHTML}</p>`;
+                        }
+
+                        if (normalizarIdentificadorQuarto(item?.subitem) === 'ar_condicionado') {
+                            const registoGrelha = itensDoTipo.find(registro => normalizarIdentificadorQuarto(registro?.subitem) === 'grelha');
+                            if (registoGrelha) {
+                                const statusGrelha = normalizarStatusQuarto(registoGrelha.status);
+                                const valorGrelha = ['bom', 'ruim'].includes(statusGrelha) ? statusGrelha : '';
+                                textoHTML += podeEditarSubitem
+                                    ? `<p><i class="fa-solid fa-border-all" aria-hidden="true"></i> <strong>Grelha do AC:</strong> <select class="quarto-grelha-inline" data-editar-grelha aria-label="Estado ilustrativo da grelha do ar condicionado"><option value="" ${valorGrelha ? '' : 'selected'}>Selecionar</option><option value="bom" ${valorGrelha === 'bom' ? 'selected' : ''}>Bom</option><option value="ruim" ${valorGrelha === 'ruim' ? 'selected' : ''}>Ruim</option></select></p>`
+                                    : `<p><i class="fa-solid fa-border-all" aria-hidden="true"></i> <strong>Grelha do AC:</strong> ${valorGrelha ? escaparTextoCard(formatarStatus(valorGrelha)) : 'N/A'}</p>`;
+                            }
+                        }
+
+                        if (local === 'quarto' && tipo === 'moveis' && normalizarIdentificadorQuarto(item?.subitem) === 'tv') {
+                            const registroControle = itensDoTipo.find(registro => normalizarIdentificadorQuarto(registro?.subitem) === 'controle');
+                            const registroPilhas = itensDoTipo.find(registro => normalizarIdentificadorQuarto(registro?.subitem) === 'pilhas');
+                            const campoTv = (campo, rotulo, icone) => {
+                                const valor = String(item[campo] || '').trim();
+                                const exibicao = valor || 'Não informado';
+                                return podeEditarSubitem
+                                    ? `<button type="button" class="quarto-campo-inline quarto-tv-dado" data-editar-tv-dado="${campo}" title="Clique para editar ${rotulo.toLowerCase()}"><i class="fa-solid ${icone}" aria-hidden="true"></i><span><strong>${rotulo}:</strong> ${escaparTextoCard(exibicao)}</span><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`
+                                    : `<span><i class="fa-solid ${icone}" aria-hidden="true"></i> <strong>${rotulo}:</strong> ${escaparTextoCard(exibicao)}</span>`;
+                            };
+                            const campoStatusTv = (registro, subitem, rotulo, icone) => {
+                                const status = normalizarStatusQuarto(registro?.status);
+                                const valor = ['novo', 'bom', 'ruim'].includes(status) ? status : '';
+                                const nome = registro?.id ? '' : ` data-quarto-tv-subitem="${subitem}"`;
+                                return podeEditarSubitem
+                                    ? `<p><i class="fa-solid ${icone}" aria-hidden="true"></i> <strong>${rotulo}:</strong> <select class="quarto-tv-status" data-editar-tv-status="${subitem}"${nome} aria-label="Estado de ${rotulo.toLowerCase()}"><option value="" ${valor ? '' : 'selected'}>Selecionar</option><option value="novo" ${valor === 'novo' ? 'selected' : ''}>Novo</option><option value="bom" ${valor === 'bom' ? 'selected' : ''}>Bom</option><option value="ruim" ${valor === 'ruim' ? 'selected' : ''}>Ruim</option></select></p>`
+                                    : `<p><i class="fa-solid ${icone}" aria-hidden="true"></i> <strong>${rotulo}:</strong> ${valor ? escaparTextoCard(formatarStatus(valor)) : 'N/A'}</p>`;
+                            };
+                            textoHTML += `<div class="quarto-tv-campos">${campoTv('marca', 'Marca', 'fa-tag')}${campoTv('modelo', 'Modelo', 'fa-barcode')}${campoTv('tamanho', 'Tamanho', 'fa-ruler-horizontal')}</div>`;
+                            textoHTML += campoStatusTv(registroControle, 'controle', 'Controle', 'fa-satellite-dish');
+                            textoHTML += campoStatusTv(registroPilhas, 'pilhas', 'Pilhas', 'fa-battery-half');
+                        }
+
+                        if (local === 'quarto' && tipo === 'moveis' && normalizarIdentificadorQuarto(item?.subitem) === 'cama') {
+                            const registroColchao = itensDoTipo.find(registro => normalizarIdentificadorQuarto(registro?.subitem) === 'colchao');
+                            const quantidadeCamas = Number.parseInt(item.unidades ?? item.quantidade_funcionando ?? 0, 10) || 0;
+                            const statusColchao = normalizarStatusQuarto(registroColchao?.status);
+                            const statusColchaoSelecionado = ['novo', 'bom', 'ruim'].includes(statusColchao) ? statusColchao : '';
+                            const seletorQuantidade = podeEditarSubitem
+                                ? `<select class="quarto-tv-status" data-editar-quantidade-camas aria-label="Quantidade de camas"><option value="" ${quantidadeCamas ? '' : 'selected'}>Selecionar</option><option value="1" ${quantidadeCamas === 1 ? 'selected' : ''}>1 cama</option><option value="2" ${quantidadeCamas === 2 ? 'selected' : ''}>2 camas</option><option value="3" ${quantidadeCamas === 3 ? 'selected' : ''}>3 camas</option></select>`
+                                : (quantidadeCamas ? String(quantidadeCamas) : 'N/A');
+                            textoHTML += `<p><i class="fa-solid fa-bed" aria-hidden="true"></i> <strong>Qtde de camas:</strong> ${seletorQuantidade}</p>`;
+                            textoHTML += podeEditarSubitem
+                                ? `<p><i class="fa-solid fa-bed-pulse" aria-hidden="true"></i> <strong>Colchão:</strong> <select class="quarto-tv-status" data-editar-status-colchao aria-label="Estado do colchão"><option value="" ${statusColchaoSelecionado ? '' : 'selected'}>Selecionar</option><option value="novo" ${statusColchaoSelecionado === 'novo' ? 'selected' : ''}>Novo</option><option value="bom" ${statusColchaoSelecionado === 'bom' ? 'selected' : ''}>Bom</option><option value="ruim" ${statusColchaoSelecionado === 'ruim' ? 'selected' : ''}>Ruim</option></select></p>`
+                                : `<p><i class="fa-solid fa-bed-pulse" aria-hidden="true"></i> <strong>Colchão:</strong> ${statusColchaoSelecionado ? escaparTextoCard(formatarStatus(statusColchaoSelecionado)) : 'N/A'}</p>`;
+                            const medida = String(item.medidas || '').trim();
+                            textoHTML += podeEditarSubitem
+                                ? `<button type="button" class="quarto-campo-inline quarto-tv-dado" data-editar-medida-colchao title="Clique para editar a medida do colchão"><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i><span><strong>Colchão: medida:</strong> ${escaparTextoCard(medida || 'Não informada')}</span><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`
+                                : `<p><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i> <strong>Colchão: medida:</strong> ${escaparTextoCard(medida || 'Não informada')}</p>`;
+                        }
 
                         if (item._condicoesAutomaticas && podeEditarSubitem) {
                             textoHTML += `<p><i class="fa-solid fa-paintbrush" aria-hidden="true"></i> <strong>Pintura:</strong> <select class="quarto-pintura-inline" data-editar-pintura aria-label="Pintura de ${escaparTextoCard(nomeBonito)}"><option value="" ${item.pintura ? '' : 'selected'}>Não informada</option><option value="sim" ${item.pintura === 'sim' ? 'selected' : ''}>Sim</option><option value="nao" ${item.pintura === 'nao' ? 'selected' : ''}>Não</option></select></p>`;
@@ -1331,7 +1465,7 @@
                                 : `<p><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> <strong>Funcionando:</strong> ${quantidadeFuncionando}</p>`;
                         }
 
-                        if (!item._condicoesAutomaticas && item.medidas && item.medidas.toLowerCase() !== 'n/a') {
+                        if (!item._condicoesAutomaticas && normalizarIdentificadorQuarto(item?.subitem) !== 'cama' && item.medidas && item.medidas.toLowerCase() !== 'n/a') {
                             textoHTML += `<p><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i> <strong>Medidas:</strong> ${escaparTextoCard(item.medidas)}</p>`;
                         }
 
@@ -1349,7 +1483,7 @@
                             .map(i => ({ id: Number(item.id), campoFoto: `foto${i}`, imagem: item[`foto${i}`] || null }))
                             .filter(foto => foto.imagem);
                         const campoFotoVazio = item._condicoesAutomaticas ? null : [1, 2, 3].map(i => `foto${i}`).find(campo => !item[campo]);
-                        const podeGerirFotos = window.gatmanPodeEditarQuarto === true;
+                        const podeGerirFotos = window.gatmanPodeEditarQuarto === true && !item._virtual;
                         const fotosHTML = fotosSubitem.map((foto, indice) => `
                             <button type="button" class="quarto-foto-miniatura" data-quarto-foto="${indice}" aria-label="Abrir foto ${indice + 1} de ${nomeBonito}">
                                 <img src="${foto.imagem}" alt="Foto de ${nomeBonito}" loading="lazy">
@@ -1412,14 +1546,85 @@
                             });
                             botaoEditarStatus.replaceWith(seletorStatus);
                             seletorStatus.focus();
-                            seletorStatus.addEventListener('change', () => salvarEdicaoSubitemQuarto(item.id, 'status', seletorStatus.value, quartoId));
+                            seletorStatus.addEventListener('change', () => salvarEdicaoSubitemQuarto(item.id, 'status', seletorStatus.value, quartoId, item));
                             seletorStatus.addEventListener('keydown', evento => {
                                 if (evento.key === 'Escape') carregarDadosQuarto(quartoId);
                             });
                         });
 
+                        const seletorStatusSimples = divSubitem.querySelector('[data-editar-status-simples]');
+                        seletorStatusSimples?.addEventListener('change', () => {
+                            if (seletorStatusSimples.value) salvarEdicaoSubitemQuarto(item.id, 'status', seletorStatusSimples.value, quartoId, item);
+                        });
+
+                        const seletorQuantidadeCabides = divSubitem.querySelector('[data-editar-quantidade-cabides]');
+                        seletorQuantidadeCabides?.addEventListener('change', () => salvarEdicaoSubitemQuarto(item.id, 'unidades', seletorQuantidadeCabides.value, quartoId, item));
+
                         const seletorPintura = divSubitem.querySelector('[data-editar-pintura]');
                         seletorPintura?.addEventListener('change', () => salvarEdicaoSubitemQuarto(item.id, 'pintura', seletorPintura.value, quartoId, item));
+
+                        const seletorGrelha = divSubitem.querySelector('[data-editar-grelha]');
+                        const registoGrelha = itensDoTipo.find(registro => normalizarIdentificadorQuarto(registro?.subitem) === 'grelha');
+                        seletorGrelha?.addEventListener('change', () => {
+                            if (!registoGrelha?.id || !seletorGrelha.value) return;
+                            salvarEdicaoSubitemQuarto(registoGrelha.id, 'status', seletorGrelha.value, quartoId, registoGrelha);
+                        });
+
+                        divSubitem.querySelectorAll('[data-editar-tv-dado]').forEach(botao => {
+                            botao.addEventListener('click', () => {
+                                const campo = botao.dataset.editarTvDado;
+                                const rotulo = campo.charAt(0).toLocaleUpperCase('pt-BR') + campo.slice(1);
+                                const editor = document.createElement('span');
+                                editor.className = 'quarto-tv-editor';
+                                const input = document.createElement('input');
+                                input.type = 'text';
+                                input.maxLength = 150;
+                                input.value = item[campo] || '';
+                                input.setAttribute('aria-label', rotulo);
+                                const salvar = document.createElement('button');
+                                salvar.type = 'button'; salvar.title = 'Salvar'; salvar.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+                                const cancelar = document.createElement('button');
+                                cancelar.type = 'button'; cancelar.title = 'Cancelar'; cancelar.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+                                salvar.addEventListener('click', () => salvarEdicaoSubitemQuarto(item.id, campo, input.value, quartoId, item));
+                                cancelar.addEventListener('click', () => carregarDadosQuarto(quartoId));
+                                editor.append(input, salvar, cancelar);
+                                botao.replaceWith(editor);
+                                input.focus();
+                            });
+                        });
+
+                        divSubitem.querySelectorAll('[data-editar-tv-status]').forEach(seletor => {
+                            seletor.addEventListener('change', () => {
+                                if (!seletor.value) return;
+                                const subitem = seletor.dataset.editarTvStatus;
+                                const registro = itensDoTipo.find(registroAtual => normalizarIdentificadorQuarto(registroAtual?.subitem) === subitem);
+                                const identificador = registro || { local: 'quarto', item_type: 'moveis', subitem };
+                                salvarEdicaoSubitemQuarto(registro?.id || null, 'status', seletor.value, quartoId, identificador);
+                            });
+                        });
+
+                        const seletorQuantidadeCamas = divSubitem.querySelector('[data-editar-quantidade-camas]');
+                        seletorQuantidadeCamas?.addEventListener('change', () => {
+                            if (seletorQuantidadeCamas.value) salvarEdicaoSubitemQuarto(item.id, 'unidades', seletorQuantidadeCamas.value, quartoId, item);
+                        });
+
+                        const seletorStatusColchao = divSubitem.querySelector('[data-editar-status-colchao]');
+                        const registroColchao = itensDoTipo.find(registroAtual => normalizarIdentificadorQuarto(registroAtual?.subitem) === 'colchao');
+                        seletorStatusColchao?.addEventListener('change', () => {
+                            if (!seletorStatusColchao.value) return;
+                            const identificador = registroColchao || { local: 'quarto', item_type: 'moveis', subitem: 'colchao' };
+                            salvarEdicaoSubitemQuarto(registroColchao?.id || null, 'status', seletorStatusColchao.value, quartoId, identificador);
+                        });
+
+                        const botaoMedidaColchao = divSubitem.querySelector('[data-editar-medida-colchao]');
+                        botaoMedidaColchao?.addEventListener('click', () => {
+                            const input = document.createElement('input');
+                            input.type = 'text'; input.maxLength = 150; input.className = 'quarto-status-inline-select'; input.value = item.medidas || ''; input.setAttribute('aria-label', 'Medida do colchão');
+                            botaoMedidaColchao.replaceWith(input); input.focus();
+                            const salvar = () => salvarEdicaoSubitemQuarto(item.id, 'medidas', input.value, quartoId, item);
+                            input.addEventListener('keydown', evento => { if (evento.key === 'Enter') { evento.preventDefault(); input.blur(); } if (evento.key === 'Escape') carregarDadosQuarto(quartoId); });
+                            input.addEventListener('blur', salvar, { once: true });
+                        });
 
                         const botaoEditarFuncionando = divSubitem.querySelector('[data-editar-funcionando]');
                         botaoEditarFuncionando?.addEventListener('click', () => {
@@ -1969,7 +2174,7 @@
         return (mapaItens[ambiente] || [])
             .filter(item =>
                 normalizarIdentificadorQuarto(item.item_type) === normalizarIdentificadorQuarto(tipo) &&
-                normalizarIdentificadorQuarto(item.subitem) !== 'condicoes'
+                !['condicoes', 'grelha'].includes(normalizarIdentificadorQuarto(item.subitem))
             )
             .map(item => normalizarIdentificadorQuarto(item.subitem));
     }

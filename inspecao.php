@@ -265,21 +265,18 @@
 
                                                     </tr>
                                                     <tr>
-                                                        <td>Ar Condicionado</td>
+                                                        <td>Ar Condicionado<br><label class="inspecao-subitem-inline">Grelha:
+                                                            <select class="inspecao-status-select" data-inspecao-item data-local="quarto" data-item-type="parede" data-subitem="grelha" aria-label="Estado ilustrativo da grelha do ar condicionado" required>
+                                                                <option value="">Selecionar</option>
+                                                                <option value="bom">Bom</option>
+                                                                <option value="ruim">Ruim</option>
+                                                            </select>
+                                                        </label></td>
 
                                                         <td><input type="radio" name="quarto-parede-ar_condicionado" value="Novo" required></td>
                                                         <td><input type="radio" name="quarto-parede-ar_condicionado" value="Bom" required></td>
                                                         <td><input type="radio" name="quarto-parede-ar_condicionado" value="Ruim" required></td>
                                                         <td><input type="radio" name="quarto-parede-ar_condicionado" value="manutencao" required></td>
-
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Grelha do Ar Condicionado</td>
-
-                                                        <td><input type="radio" name="quarto-parede-grelha" value="Novo" required></td>
-                                                        <td><input type="radio" name="quarto-parede-grelha" value="Bom" required></td>
-                                                        <td><input type="radio" name="quarto-parede-grelha" value="Ruim" required></td>
-                                                        <td><input type="radio" name="quarto-parede-grelha" value="manutencao" required></td>
 
                                                     </tr>
                                                     <tr>
@@ -310,7 +307,7 @@
 
                                                     </tr>
                                                     <tr>
-                                                        <td>Quadro de Luz</td>
+                                                        <td>Quadro de Energia</td>
 
                                                         <td><input type="radio" name="quarto-parede-quadro_luz" value="Novo" required></td>
                                                         <td><input type="radio" name="quarto-parede-quadro_luz" value="Bom" required></td>
@@ -395,7 +392,7 @@
                                                         <td><input type="radio" name="quarto-moveis-cabides" value="Bom" required></td>
                                                         <td><input type="radio" name="quarto-moveis-cabides" value="Ruim" required></td>
                                                         <td><input type="radio" name="quarto-moveis-cabides" value="manutencao" required></td>
-                                                        <td><select id="qtd_quarto-moveis-cabide" name="qtd_quarto-moveis-cabide">
+                                                        <td><select id="qtd-quarto-moveis-cabides" name="qtd-quarto-moveis-cabides" aria-label="Quantidade de cabides">
                                                                 <option value="0">0</option>
                                                                 <option value="1">1</option>
                                                                 <option value="2">2</option>
@@ -416,22 +413,20 @@
 
                                                     </tr>
                                                     <tr>
-                                                        <td>TV</td>
+                                                        <td>TV<br><label class="inspecao-subitem-inline">Controle:
+                                                            <select class="inspecao-status-select" data-inspecao-item data-local="quarto" data-item-type="moveis" data-subitem="controle" aria-label="Estado do controle remoto" required>
+                                                                <option value="">Selecionar</option><option value="novo">Novo</option><option value="bom">Bom</option><option value="ruim">Ruim</option>
+                                                            </select>
+                                                        </label><br><label class="inspecao-subitem-inline">Pilhas:
+                                                            <select class="inspecao-status-select" data-inspecao-item data-local="quarto" data-item-type="moveis" data-subitem="pilhas" aria-label="Estado das pilhas do controle remoto" required>
+                                                                <option value="">Selecionar</option><option value="novo">Novo</option><option value="bom">Bom</option><option value="ruim">Ruim</option>
+                                                            </select>
+                                                        </label></td>
 
                                                         <td><input type="radio" name="quarto-moveis-tv" value="Novo" required></td>
                                                         <td><input type="radio" name="quarto-moveis-tv" value="Bom" required></td>
                                                         <td><input type="radio" name="quarto-moveis-tv" value="Ruim" required></td>
                                                         <td><input type="radio" name="quarto-moveis-tv" value="manutencao" required></td>
-                                                        <td></td>
-
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Controle remoto</td>
-
-                                                        <td><input type="radio" name="quarto-moveis-controle" value="Novo" required></td>
-                                                        <td><input type="radio" name="quarto-moveis-controle" value="Bom" required></td>
-                                                        <td><input type="radio" name="quarto-moveis-controle" value="Ruim" required></td>
-                                                        <td><input type="radio" name="quarto-moveis-controle" value="manutencao" required></td>
                                                         <td></td>
 
                                                     </tr>
@@ -446,17 +441,20 @@
 
                                                     </tr>
                                                     <tr>
-                                                        <td>Cama</td>
+                                                        <td>Cama<br><label class="inspecao-subitem-inline">Colchão:
+                                                            <select class="inspecao-status-select" data-inspecao-item data-local="quarto" data-item-type="moveis" data-subitem="colchao" aria-label="Estado do colchão" required>
+                                                                <option value="">Selecionar</option><option value="novo">Novo</option><option value="bom">Bom</option><option value="ruim">Ruim</option>
+                                                            </select>
+                                                        </label></td>
 
                                                         <td><input type="radio" name="quarto-moveis-cama" value="Novo" required></td>
                                                         <td><input type="radio" name="quarto-moveis-cama" value="Bom" required></td>
                                                         <td><input type="radio" name="quarto-moveis-cama" value="Ruim" required></td>
                                                         <td><input type="radio" name="quarto-moveis-cama" value="manutencao" required></td>
-                                                        <td><select id="qtd_quarto-moveis-cama" name="qtd_quarto-moveis-cama">
-                                                                <option value="0">0</option>
+                                                        <td><select id="qtd_quarto-moveis-cama" name="qtd_quarto-moveis-cama" aria-label="Quantidade de camas">
                                                                 <option value="1">1</option>
                                                                 <option value="2">2</option>
-                                                                <option value="2">2</option>
+                                                                <option value="3">3</option>
                                                             </select></td>
 
                                                     </tr>
@@ -601,6 +599,13 @@
                                                         <td><input type="radio" name="quarto-piso-stopper" value="Ruim" required></td>
                                                         <td><input type="radio" name="quarto-piso-stopper" value="manutencao" required></td>
 
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Carpete</td>
+                                                        <td><input type="radio" name="quarto-piso-carpete" value="Novo" required></td>
+                                                        <td><input type="radio" name="quarto-piso-carpete" value="Bom" required></td>
+                                                        <td><input type="radio" name="quarto-piso-carpete" value="Ruim" required></td>
+                                                        <td><input type="radio" name="quarto-piso-carpete" value="manutencao" required></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -1095,6 +1100,13 @@
                                                             <td><input type="radio" name="casa_banho-piso-tampa" value="Ruim" required></td>
                                                             <td><input type="radio" name="casa_banho-piso-tampa" value="manutencao" required></td>
 
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Rejunte</td>
+                                                            <td><input type="radio" name="casa_banho-piso-rejunte" value="Novo" required></td>
+                                                            <td><input type="radio" name="casa_banho-piso-rejunte" value="Bom" required></td>
+                                                            <td><input type="radio" name="casa_banho-piso-rejunte" value="Ruim" required></td>
+                                                            <td><input type="radio" name="casa_banho-piso-rejunte" value="manutencao" required></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>

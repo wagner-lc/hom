@@ -4,6 +4,7 @@ require_once "php/verifica_login.php";
 $nivel = $_SESSION['nivel_acesso'] ?? '';
 $nome = $_SESSION['usuario_nome'] ?? '';
 $quartoSelecionado = max(0, (int)($_GET['quarto'] ?? $_GET['quarto_id'] ?? 0));
+$mapaLocaisNaoQuartos = require __DIR__ . '/php/mapa_locais_status.php';
 
 
 // Conecta ao banco de dados
@@ -65,7 +66,7 @@ if ($user_id) {
                     <i class="fa-solid fa-bed icone-slide" aria-hidden="true"></i>
                     <div class="titulo-pagina-texto">
                         <h2><?php echo $quartoSelecionado ? 'Locais' : 'Status'; ?></h2>
-                        <p><?php echo $quartoSelecionado ? 'Consulte e atualize as condições do local selecionado.' : 'Consulte e acompanhe as condições dos quartos e casas de banho.'; ?></p>
+                        <p><?php echo $quartoSelecionado ? 'Consulte e atualize as condições do local selecionado.' : 'Consulte e acompanhe quartos, casas de banho e outros locais.'; ?></p>
                     </div>
                 </div>
                 <div class="barra-acoes quartos-acoes-cabecalho">
@@ -73,7 +74,7 @@ if ($user_id) {
                     <a class="btn-novo" id="btnAbrirLocais" href="quartos.php?quarto=101" title="Abrir o quarto 101"><span class="quartos-locais-icone-desktop" aria-hidden="true">＋</span><i class="fa-solid fa-door-open quartos-locais-icone-mobile" aria-hidden="true"></i> Locais</a>
                     <?php endif; ?>
                 <?php if ($nivel === 'admin'): ?>
-                    <?php if ($quartoSelecionado): ?>
+                    <?php if ($quartoSelecionado >= 100): ?>
                     <button type="button" class="btn-novo" id="btnAbrirEdicaoGrupo" title="Alterar o status de vários quartos"><span aria-hidden="true">＋</span> Edição grupo</button>
                     <?php endif; ?>
                 <?php endif; ?>
@@ -165,6 +166,15 @@ if ($user_id) {
                 <option value="606">606</option>
                 <option value="607">607</option>
                 <option value="608">608</option>
+                <?php for ($andarLocal = 0; $andarLocal <= 6; $andarLocal++): ?>
+                    <optgroup label="Outros locais — <?php echo $andarLocal === 0 ? 'Térreo' : $andarLocal . 'º piso'; ?>">
+                        <?php foreach ($mapaLocaisNaoQuartos as $codigoLocal => $dadosLocal): ?>
+                            <?php if ($dadosLocal['andar'] === $andarLocal): ?>
+                                <option value="<?php echo $codigoLocal; ?>" <?php echo $quartoSelecionado === $codigoLocal ? 'selected' : ''; ?>><?php echo htmlspecialchars(sprintf('%02d — %s', $codigoLocal, $dadosLocal['nome']), ENT_QUOTES, 'UTF-8'); ?></option>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </optgroup>
+                <?php endfor; ?>
             </select>
             </div>
             <?php if ($nivel === 'admin'): ?>
@@ -2371,6 +2381,7 @@ if ($user_id) {
             </div>
         </section>
     </main>
+<script>window.gatmanLocaisNaoQuartos = <?php echo json_encode($mapaLocaisNaoQuartos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;</script>
     
     <script>
         const nivelAcesso = "<?php echo $_SESSION['nivel_acesso'] ?? ''; ?>";
