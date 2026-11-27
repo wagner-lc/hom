@@ -92,7 +92,7 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">  
     <link rel="stylesheet" href="css/config.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
     <title>GatMan - Configurações</title>
@@ -286,6 +286,7 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
 
       </section>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
     <script>
         const nivelAcesso = "<?php echo $_SESSION['nivel_acesso'] ?? ''; ?>";
         const nomeUsuario = "<?php echo htmlspecialchars($_SESSION['usuario_nome'] ?? '', ENT_QUOTES); ?>";

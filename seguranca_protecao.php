@@ -9,7 +9,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Inspeções dos equipamentos de proteção e emergência - GatMan">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/apontamentos.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
@@ -35,6 +35,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
         <section id="paginaManutencoesProtecao" hidden><div id="conteudoManutencoesProtecao"></div></section>
     </section>
 </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
 <div id="mensagemStatus" class="toast"></div><div id="gatman-toast-container"></div>
 <script>const nivelAcesso = <?= json_encode($nivel) ?>; const nomeUsuario = <?= json_encode($nome) ?>;</script>
 <script src="js/common.js"></script>

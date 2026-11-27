@@ -24,7 +24,7 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/painel.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <title>GatMan</title>
 </head>
 <body>
@@ -50,6 +50,7 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             const nomeUsuario = "<?php echo htmlspecialchars($_SESSION['usuario_nome'] ?? '', ENT_QUOTES); ?>";
         </script>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
     <div id="mensagemStatus" class="toast"></div>
     <script src="js/common.js"></script>
     <script src="js/painel.js"></script>

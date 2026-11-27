@@ -1014,7 +1014,7 @@
     function carregarDadosQuarto(quartoId) {
         if (!quartoId) return;
 
-        fetch(`php/carregar_quarto.php?quarto_id=${encodeURIComponent(quartoId)}`)
+            return fetch(`php/carregar_quarto.php?quarto_id=${encodeURIComponent(quartoId)}&_=${Date.now()}`, { cache: 'no-store' })
             .then(async res => {
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.message || `Falha HTTP ${res.status}`);
@@ -1046,7 +1046,7 @@
                 throw new Error(resultado.mensagem || 'Não foi possível salvar a alteração.');
             }
             mostrarMensagem('Subitem atualizado.', 'success');
-            carregarDadosQuarto(quartoId);
+            await carregarDadosQuarto(quartoId);
         } catch (erro) {
             console.error('Erro ao salvar edição do subitem:', erro);
             mostrarMensagem(erro.message || 'Erro ao salvar o subitem.', 'error');
@@ -1253,24 +1253,27 @@
                     return { id: Number(registro.id), campoVazio: [1, 2, 3].map(i => `foto${i}`).find(campo => !registro[campo]), fotos };
                 })();
                 preencherCabecalho(infoCabecalho);
-                const gruposGerais = [
-                    ['porta', 'Porta', 'fa-door-open'],
-                    ['paredes', 'Paredes', 'fa-paint-roller'],
-                    ['luzes', 'Luzes', 'fa-lightbulb'],
-                    ['piso', 'Piso', 'fa-grip'],
-                    ['teto', 'Teto', 'fa-house']
-                ];
+                const catalogoGeral = {
+                    porta: ['Porta', 'fa-door-open', true], paredes: ['Paredes', 'fa-paint-roller', true],
+                    luzes: ['Luzes', 'fa-lightbulb', false], piso: ['Piso', 'fa-grip', true],
+                    teto: ['Teto', 'fa-house', true], tomadas: ['Tomadas', 'fa-plug', false],
+                    sanita: ['Sanita', 'fa-toilet', false], lavatorio: ['Lavatório', 'fa-faucet', false],
+                    pia: ['Pia', 'fa-sink', false], ac: ['AC', 'fa-snowflake', false]
+                };
+                const gruposGerais = [...['porta', 'paredes', 'luzes', 'piso', 'teto', 'tomadas'], ...(localGeral.extras || [])]
+                    .filter((tipo, indice, lista) => lista.indexOf(tipo) === indice)
+                    .map(tipo => [tipo, ...(catalogoGeral[tipo] || [tipo, 'fa-circle', false])]);
                 const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
                 const atributoDisabled = window.gatmanPodeEditarQuarto === true ? '' : ' disabled';
                 const grade = document.createElement('section');
                 grade.className = 'quartos-local-geral';
-                grade.innerHTML = `<h3><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${escapar(localGeral.nome)}</h3><p class="quartos-local-geral-ajuda">Atualize o estado dos itens deste local.</p>` + gruposGerais.map(([tipo, rotulo, icone]) => {
+                grade.innerHTML = `<h3><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${escapar(localGeral.nome)}</h3><p class="quartos-local-geral-ajuda">Atualize o status dos itens deste local.</p>` + gruposGerais.map(([tipo, rotulo, icone, temPintura]) => {
                     const registro = dados.find(item => item.local === localGeral.slug && item.item_type === tipo && item.subitem === 'estado') || { local: localGeral.slug, item_type: tipo, subitem: 'estado', status: 'n/a', pintura: '' };
                     const status = normalizarStatusQuarto(registro.status);
                     const corStatus = { bom: '#2ecc71', ruim: '#f1c40f', 'n/a': '#9e9e9e' }[status] || '#9e9e9e';
                     const opcoesStatus = ['bom', 'ruim'].map(valor => `<option value="${valor}" ${status === valor ? 'selected' : ''}>${valor === 'bom' ? 'Bom' : 'Ruim'}</option>`).join('');
-                    const editorPintura = tipo === 'paredes' ? `<label><span><i class="fa-solid fa-paint-roller" aria-hidden="true"></i> Pintura</span><select data-local-geral-campo="pintura"${atributoDisabled}><option value="">N/A</option><option value="bom" ${registro.pintura === 'bom' ? 'selected' : ''}>Bom</option><option value="ruim" ${registro.pintura === 'ruim' ? 'selected' : ''}>Ruim</option></select></label>` : '';
-                    return `<article class="quartos-local-geral-linha" data-tipo-local-geral="${tipo}" style="--local-geral-cor:${corStatus}"><strong><i class="fa-solid ${icone}" aria-hidden="true"></i> ${rotulo}</strong><label><span>Estado</span><select data-local-geral-campo="status"${atributoDisabled}><option value="">N/A</option>${opcoesStatus}</select></label>${editorPintura}</article>`;
+                    const editorPintura = temPintura ? `<label><span><i class="fa-solid fa-paint-roller" aria-hidden="true"></i> Pintura</span><select data-local-geral-campo="pintura"${atributoDisabled}><option value="">N/A</option><option value="bom" ${registro.pintura === 'bom' ? 'selected' : ''}>Bom</option><option value="ruim" ${registro.pintura === 'ruim' ? 'selected' : ''}>Ruim</option></select></label>` : '';
+                    return `<article class="quartos-local-geral-linha" data-tipo-local-geral="${tipo}" style="--local-geral-cor:${corStatus}"><strong><i class="fa-solid ${icone}" aria-hidden="true"></i> ${rotulo}</strong><label><span>Status</span><select data-local-geral-campo="status"${atributoDisabled}><option value="" ${status === 'n/a' ? 'selected' : ''}>N/A</option>${opcoesStatus}</select></label>${editorPintura}</article>`;
                 }).join('');
                 grade.querySelectorAll('[data-local-geral-campo]').forEach(select => select.addEventListener('change', () => {
                     const linha = select.closest('[data-tipo-local-geral]');

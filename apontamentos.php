@@ -23,7 +23,7 @@ $cardsApontamentos = [
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/apontamentos.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <title>GatMan - Apontamentos</title>
 </head>
 <body>
@@ -71,6 +71,7 @@ $cardsApontamentos = [
             </div>
         </section>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
     <div id="mensagemStatus" class="toast"></div>
     <div id="gatman-toast-container"></div>
     <script>const nivelAcesso = "<?= htmlspecialchars($nivel, ENT_QUOTES, 'UTF-8') ?>"; const nomeUsuario = "<?= htmlspecialchars($nome, ENT_QUOTES, 'UTF-8') ?>";</script>

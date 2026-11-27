@@ -15,7 +15,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/home.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <title>GatMan - Início</title>
 </head>
 <body class="pagina-home">
@@ -74,6 +74,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
             </div>
         </section>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
 
     <div id="homeRecadosOverlay" class="home-recados-overlay" hidden aria-hidden="true">
         <section class="home-recados-dialog" role="dialog" aria-modal="true" aria-labelledby="tituloRecadosHome">

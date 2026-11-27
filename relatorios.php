@@ -49,7 +49,7 @@ function rotuloMaquinaRelatorio(string $valor): string
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/relatorios.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <title>GatMan - Relatórios</title>
 </head>
 <body class="pagina-relatorios">
@@ -115,7 +115,7 @@ function rotuloMaquinaRelatorio(string $valor): string
                     </div>
                     <article id="documentoRelatorio" class="relatorio-documento">
                         <header class="relatorio-documento-cabecalho">
-                            <img src="favicon.gif" alt="GatMan">
+                            <img src="favicon.png" alt="GatMan">
                             <div class="relatorio-identificacao"><h1>GatMan</h1><h2><span id="tituloDocumentoRelatorio">RELATÓRIO DE MANUTENÇÃO</span><span id="separadorSubtituloRelatorio"> · </span><span id="subtituloRelatorio">Elevadores</span></h2><p>GAT Rossio · Manutenção</p></div>
                         </header>
                         <div class="relatorio-cabecalho-info"><span id="dataGeracaoRelatorio"></span><span id="periodoRelatorio"></span><span>Documento interno</span></div>
@@ -138,6 +138,7 @@ function rotuloMaquinaRelatorio(string $valor): string
             </div>
         </section>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
     <div id="mensagemStatus" class="toast"></div><div id="gatman-toast-container"></div>
     <script>const nivelAcesso = <?= json_encode($nivel, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>; const nomeUsuario = <?= json_encode($nome, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;</script>
     <script src="js/common.js"></script>

@@ -52,5 +52,6 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         
     <script src="js/common.js"></script>
     <script>menuNav();</script>
-    </body>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
+</body>
     </html>

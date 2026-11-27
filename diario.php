@@ -12,7 +12,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/diario.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <title>GatMan - Diário de bordo</title>
 </head>
 <body class="pagina-diario">
@@ -24,7 +24,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
     <main>
         <section id="diarioGatman" aria-labelledby="tituloDiario">
             <div class="breadcrumb-gatman"></div>
-            <div class="diario-cabecalho-impressao" aria-hidden="true"><div class="cabecalho-topo"><div class="logo-gatman"><img src="favicon.gif" alt="Logo do GatMan"></div><div class="identificacao"><h1>GatMan</h1><h2>Diário de bordo</h2><p>GAT Rossio · Manutenção</p></div></div><div class="cabecalho-info"><span id="dataImpressaoDiario">Gerado em</span><span>Documento interno</span></div></div>
+            <div class="diario-cabecalho-impressao" aria-hidden="true"><div class="cabecalho-topo"><div class="logo-gatman"><img src="favicon.png" alt="Logo do GatMan"></div><div class="identificacao"><h1>GatMan</h1><h2>Diário de bordo</h2><p>GAT Rossio · Manutenção</p></div></div><div class="cabecalho-info"><span id="dataImpressaoDiario">Gerado em</span><span>Documento interno</span></div></div>
             <div class="cabecalho-pagina">
                 <div class="titulo-pagina">
                     <i class="fa-solid fa-book-open icone-slide" aria-hidden="true"></i>
@@ -53,6 +53,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
             </section>
         </section>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
     <div id="mensagemStatus" class="toast"></div><div id="gatman-toast-container"></div>
     <script>const nivelAcesso = <?= json_encode($nivel, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>; const nomeUsuario = <?= json_encode($nome, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;</script>
     <script src="js/common.js"></script>

@@ -27,7 +27,7 @@ require_once "php/conexao.php";
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">  
     <link rel="stylesheet" href="css/apontamentos.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <title>GatMan - Sensores de incêndio</title>
 </head>
 <body>
@@ -105,6 +105,7 @@ require_once "php/conexao.php";
             <button id="btnTopo" title="Voltar ao topo" class="btn-topo hidden">↑</button>
         </section>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
 
     <script>
     const nivelAcesso = "<?php echo $_SESSION['nivel_acesso'] ?? ''; ?>";
@@ -127,5 +128,5 @@ require_once "php/conexao.php";
             });
         });
     </script>
-    </body>
+</body>
 </html>

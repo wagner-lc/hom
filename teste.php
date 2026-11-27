@@ -39,7 +39,7 @@ if ($user_id) {
     <link rel="stylesheet" href="css/main.css">  
     <link rel="stylesheet" href="css/apontamentos.css">
     <link rel="stylesheet" href="css/teste.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <title>GatMan - Inspeção de máquinas</title>
 </head>
 <body data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
@@ -290,6 +290,7 @@ if ($user_id) {
 			</div>       			
     	</section>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
 
     <div id="mensagemStatus" class="toast">
       <div class="save-toast">
@@ -316,8 +317,5 @@ if ($user_id) {
     <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>-->
     <!--<script src="js/config.js"></script>-->
     <script>ativarOtimizacaoDeImagens({maxDim: 800, quality: 0.7, forceJpeg: true, onlyIfBiggerThanKB: 150});</script>    
-
-
-            
 </body>
 </html>

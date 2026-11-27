@@ -31,7 +31,7 @@ try {
     }
 
     if ($campo === 'pintura' && !in_array($valor, ['', 'sim', 'nao', 'bom', 'ruim'], true)) {
-        responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'Selecione Sim ou Não para pintura.']);
+        responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'Selecione Bom, Ruim ou N/A para pintura.']);
     }
     if ($campo === 'quantidade_funcionando' && (!ctype_digit($valor) || (int)$valor > 8)) {
         responderEdicaoSubitem(422, ['sucesso' => false, 'mensagem' => 'Informe uma quantidade entre 0 e 8.']);
@@ -69,9 +69,13 @@ try {
         ];
         $edicaoComplementar = in_array($campo, $camposComplementares[$identidadeComplementar] ?? [], true);
         $mapaLocaisNaoQuartos = require __DIR__ . '/mapa_locais_status.php';
-        $slugsLocaisGerais = array_column($mapaLocaisNaoQuartos, 'slug');
-        $edicaoLocalGeral = in_array($local, $slugsLocaisGerais, true)
-            && in_array($itemType, ['porta', 'paredes', 'luzes', 'piso', 'teto'], true)
+        $tiposLocaisGerais = ['porta', 'paredes', 'luzes', 'piso', 'teto', 'tomadas'];
+        if (isset($mapaLocaisNaoQuartos[$quartoId])) {
+            $tiposLocaisGerais = array_merge($tiposLocaisGerais, $mapaLocaisNaoQuartos[$quartoId]['extras'] ?? []);
+        }
+        $edicaoLocalGeral = isset($mapaLocaisNaoQuartos[$quartoId])
+            && $mapaLocaisNaoQuartos[$quartoId]['slug'] === $local
+            && in_array($itemType, $tiposLocaisGerais, true)
             && $subitem === 'estado'
             && in_array($campo, ['status', 'pintura'], true);
         $edicaoCondicoes = in_array($itemType, $tiposAutomaticos[$local] ?? [], true) && $subitem === 'condicoes' && in_array($campo, ['pintura', 'observacoes'], true);

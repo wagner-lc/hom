@@ -301,13 +301,19 @@ try {
         $dataMaisRecente = $datasManutencaoLocal[gm_norm_str($localGeral['slug'])]
             ?? $datasManutencaoLocal[gm_norm_str($localGeral['nome'])]
             ?? null;
+        foreach ($localGeral['aliases'] ?? [] as $aliasLocal) {
+            if (!empty($datasManutencaoLocal[gm_norm_str($aliasLocal)])
+                && (!$dataMaisRecente || strtotime($datasManutencaoLocal[gm_norm_str($aliasLocal)]) > strtotime($dataMaisRecente))) {
+                $dataMaisRecente = $datasManutencaoLocal[gm_norm_str($aliasLocal)];
+            }
+        }
         $quantidadeRuim = count(array_filter($statusGeral, static fn($status) => $status === 'ruim'));
         $quantidadeBom = count(array_filter($statusGeral, static fn($status) => $status === 'bom'));
         $statusResumo = !$statusGeral ? 'n/a' : ($quantidadeRuim > $quantidadeBom ? 'ruim' : 'bom');
         $out[] = [
             'quarto_id' => $codigo,
             'local' => $localGeral['slug'],
-            'local_nome' => sprintf('%02d — %s', $codigo, $localGeral['nome']),
+            'local_nome' => $localGeral['nome'],
             'item_type' => 'ambiente',
             'subitem' => 'geral',
             'data_manutencao' => $dataMaisRecente,

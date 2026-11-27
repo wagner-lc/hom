@@ -3,10 +3,179 @@
 // ========================================
 // chama ao carregar o DOM
 document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('login')) {
+        iniciarLoginGatman();
+        return;
+    }
+    if (document.body.matches('.pagina-institucional, .pagina-privacidade')) {
+        iniciarInstitucionalGatman();
+        return;
+    }
+    if (sessionStorage.getItem('gatman-transicao-entrada') === '1') {
+        sessionStorage.removeItem('gatman-transicao-entrada');
+        document.body.classList.add('gatman-site-entrando');
+        window.setTimeout(() => document.body.classList.remove('gatman-site-entrando'), 900);
+    }
     headerGat();
     iniciarTemaHeader();
     mostrarClimaComFrase();
 });
+
+function iniciarInstitucionalGatman() {
+    if (document.documentElement.dataset.gatmanInstitucionalInicializado === 'true') return;
+    document.documentElement.dataset.gatmanInstitucionalInicializado = 'true';
+
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.addEventListener('click', evento => {
+            const id = decodeURIComponent(link.getAttribute('href').slice(1));
+            const destino = document.getElementById(id);
+            if (!destino) return;
+            evento.preventDefault();
+            destino.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                block: 'start'
+            });
+            history.pushState(null, '', `#${encodeURIComponent(id)}`);
+        });
+    });
+}
+
+function iniciarLoginGatman() {
+    const formulario = document.getElementById('login');
+    if (!formulario) return;
+
+    const aviso = document.getElementById('loginErro');
+    const erroLogin = new URLSearchParams(window.location.search).get('erro');
+    if (aviso && erroLogin) {
+        aviso.textContent = erroLogin === 'servico'
+            ? 'Não foi possível iniciar a sessão. Tente novamente mais tarde.'
+            : 'Utilizador ou senha inválidos.';
+        aviso.hidden = false;
+    }
+
+    const transicao = document.getElementById('transicao');
+    const cartao = document.getElementById('cartao-login');
+    const saudacao = document.getElementById('saudacao');
+    if (saudacao) {
+        const hora = new Date().getHours();
+        saudacao.textContent = hora < 12 ? 'Bom dia' : hora < 19 ? 'Boa tarde' : 'Boa noite';
+    }
+    if (transicao) {
+        transicao.classList.add('ativa');
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            transicao.classList.add('mostrar-gato', 'mostrar-login');
+        } else {
+            window.setTimeout(() => transicao.classList.add('mostrar-gato'), 900);
+            window.setTimeout(() => transicao.classList.add('mostrar-login'), 1800);
+        }
+    }
+    if (erroLogin && cartao) {
+        window.setTimeout(() => {
+            cartao.classList.remove('tremer');
+            void cartao.offsetWidth;
+            cartao.classList.add('tremer');
+        }, 1100);
+    }
+
+    const campoSenha = document.getElementById('senha');
+    const botaoVerSenha = document.getElementById('ver-senha');
+    const avisoCaps = document.getElementById('aviso-caps');
+    if (campoSenha && botaoVerSenha) {
+        botaoVerSenha.addEventListener('click', () => {
+            const mostrar = campoSenha.type === 'password';
+            campoSenha.type = mostrar ? 'text' : 'password';
+            botaoVerSenha.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+        });
+    }
+    if (campoSenha && avisoCaps) {
+        ['keydown', 'keyup'].forEach(evento => campoSenha.addEventListener(evento, e => {
+            avisoCaps.classList.toggle('visivel', Boolean(e.getModifierState && e.getModifierState('CapsLock')));
+        }));
+        campoSenha.addEventListener('blur', () => avisoCaps.classList.remove('visivel'));
+    }
+    if (aviso) formulario.addEventListener('input', () => { aviso.hidden = true; });
+
+    formulario.addEventListener('submit', async evento => {
+        evento.preventDefault();
+        const botao = formulario.querySelector('button[type="submit"]');
+        if (!botao || formulario.dataset.processando === 'true') return;
+        formulario.dataset.processando = 'true';
+        botao.disabled = true;
+        botao.innerHTML = '<span class="login-spinner" aria-hidden="true"></span> Entrando...';
+        formulario.classList.add('login-enviando');
+        try {
+            const resposta = await fetch(formulario.action, {
+                method: 'POST',
+                body: new FormData(formulario),
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' }
+            });
+            const resultado = await resposta.json();
+            if (!resposta.ok || resultado.ok !== true) {
+                const mensagem = resultado.erro === 'servico'
+                    ? 'Não foi possível iniciar a sessão. Tente novamente mais tarde.'
+                    : 'Utilizador ou senha inválidos.';
+                throw new Error(mensagem);
+            }
+            const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduzirMovimento || !transicao) {
+                sessionStorage.setItem('gatman-transicao-entrada', '1');
+                window.location.assign('index.php');
+                return;
+            }
+            transicao.classList.add('saindo');
+            window.setTimeout(() => transicao.classList.add('saindo-gato'), 700);
+            window.setTimeout(() => transicao.classList.add('saindo-final'), 1500);
+            window.setTimeout(() => {
+                sessionStorage.setItem('gatman-transicao-entrada', '1');
+                window.location.assign('index.php');
+            }, 2000);
+        } catch (erro) {
+            if (aviso) {
+                aviso.textContent = erro.message || 'Não foi possível ligar ao servidor.';
+                aviso.hidden = false;
+            }
+            formulario.dataset.processando = 'false';
+            formulario.classList.remove('login-enviando');
+            botao.disabled = false;
+            botao.textContent = 'Entrar no GatMan';
+            if (cartao) {
+                cartao.classList.remove('tremer');
+                void cartao.offsetWidth;
+                cartao.classList.add('tremer');
+            }
+        }
+    });
+
+    const estado = document.getElementById('estadoSistema');
+    if (!estado) return;
+
+    const atualizarEstadoSistema = async () => {
+        const controlador = new AbortController();
+        const timeout = window.setTimeout(() => controlador.abort(), 5000);
+        try {
+            const resposta = await fetch('php/estado_sistema.php', {
+                cache: 'no-store',
+                credentials: 'same-origin',
+                signal: controlador.signal
+            });
+            const resultado = await resposta.json();
+            const versao = document.getElementById('loginVersaoSistema');
+            if (versao && resultado.versao) versao.textContent = `Versão ${resultado.versao}`;
+            if (!resposta.ok || resultado.online !== true) throw new Error('Sistema indisponível');
+            estado.dataset.estado = 'online';
+            estado.querySelector('.login-status-texto').textContent = 'Sistema online';
+        } catch (_) {
+            estado.dataset.estado = 'offline';
+            estado.querySelector('.login-status-texto').textContent = 'Sistema offline';
+        } finally {
+            window.clearTimeout(timeout);
+        }
+    };
+
+    atualizarEstadoSistema();
+    window.setInterval(atualizarEstadoSistema, 30000);
+}
 
 // HEADER GATMAN 2.0
 function headerGat() {
@@ -16,7 +185,7 @@ function headerGat() {
 
     container.innerHTML = `
         <div class="header-identidade">
-            <img src="favicon.gif" alt="Logo do GatMan">
+            <img src="favicon.png" alt="Logo do GatMan">
 
             <div class="header-titulos">
                 <div class="headerName">
@@ -114,7 +283,7 @@ function iniciarTemaHeader() {
     atualizarIcone();
 }
 
-iniciarTemaHeader();
+if (!document.getElementById('login')) iniciarTemaHeader();
 
 
 // ========================================
@@ -154,7 +323,7 @@ async function carregarPaletaGatman() {
     }
 }
 
-carregarPaletaGatman();
+if (!document.getElementById('login')) carregarPaletaGatman();
 
 document.addEventListener("DOMContentLoaded", () => {
   const toggleBtn = document.getElementById("btnToggleMenus");
@@ -216,11 +385,14 @@ function dataAtual() {
         return;
     }
 
-    document.getElementById("dataAtual").textContent = saudacaoCompleta;
+    const dataAtualEl = document.getElementById("dataAtual");
+    if (dataAtualEl) dataAtualEl.textContent = saudacaoCompleta;
 }
 
-setInterval(dataAtual, 1000);
-dataAtual();
+if (document.getElementById("dataAtual") || document.getElementById("saudacaoHome")) {
+    setInterval(dataAtual, 1000);
+    dataAtual();
+}
 
 
 //Temperatura e previsão
@@ -335,17 +507,16 @@ function menuNav() {
                     <li><a href="quartos.php"><i class="fa-solid fa-list-check"></i>Geral</a>
                     <li><a href="#"><i class="fa-solid fa-hotel"></i><i class="fa-solid fa-building"></i>Térreo</a>
                         <ul>
-                            <li><a href="recepcao"><i class="fa-solid fa-bell-concierge"></i>Recepção</a></li>
-                            <li><a href="back"><i class="fa-solid fa-users"></i>Back Office</a></li>
-                            <li><a href="oficio_0"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
-                            <li><a href="servidores"><i class="fa-solid fa-server"></i>Servidores</a></li>
-                            <li><a href="waiting_room"><i class="fa-solid fa-couch"></i>Waiting Room</a></li>
-                            <li><a href="escritorio"><i class="fa-solid fa-briefcase"></i>Escritório gerência</a></li>
-                            <li><a href="casas_banho_handcap"><i class="fa-solid fa-restroom"></i>C/B clientes Handcap</a></li>
-                            <li><a href="casas_banho_masculina"><i class="fa-solid fa-restroom"></i>C/B clientes Masculino</a></li>
-                            <li><a href="casas_banho_feminina"><i class="fa-solid fa-restroom"></i>C/B clientes Feminino</a></li>
-                            <li><a href="bastidor_malagata"><i class="fa-solid fa-server"></i>Bastidor da Malagata</a></li>
-                            <li><a href="malagata"><i class="fa-solid fa-people-roof"></i>Malagata</a></li>
+                            <li><a href="quartos.php?quarto=1"><i class="fa-solid fa-bell-concierge"></i>Recepção</a></li>
+                            <li><a href="quartos.php?quarto=2"><i class="fa-solid fa-users"></i>Back Office</a></li>
+                            <li><a href="quartos.php?quarto=3"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
+                            <li><a href="quartos.php?quarto=4"><i class="fa-solid fa-server"></i>Servidores</a></li>
+                            <li><a href="quartos.php?quarto=5"><i class="fa-solid fa-couch"></i>Waiting Room</a></li>
+                            <li><a href="quartos.php?quarto=6"><i class="fa-solid fa-briefcase"></i>Escritório gerência</a></li>
+                            <li><a href="quartos.php?quarto=7"><i class="fa-solid fa-person-walking-arrow-right"></i>Escada Emergência</a></li>
+                            <li><a href="quartos.php?quarto=8"><i class="fa-solid fa-restroom"></i>C/B clientes Feminino</a></li>
+                            <li><a href="quartos.php?quarto=9"><i class="fa-solid fa-restroom"></i>C/B clientes Masculino</a></li>
+                            <li><a href="quartos.php?quarto=10"><i class="fa-solid fa-restroom"></i>C/B clientes Handicap</a></li>
                         </ul>
                     </li>
 
@@ -361,13 +532,13 @@ function menuNav() {
                             <li><a href="quartos.php?quarto=115"><i class="fa-solid fa-door-open"></i>115 - Gat 2</a></li>
                             <li><a href="quartos.php?quarto=116"><i class="fa-solid fa-door-open"></i>116 - Gat 2</a></li>
                             <li><a href="quartos.php?quarto=117"><i class="fa-solid fa-door-open"></i>117 - Gat 2</a></li>
-                            <li><a href="copa_suja"><i class="fa-solid fa-utensils"></i>Copa suja</a></li>
-                            <li><a href="copa_limpa"><i class="fa-solid fa-utensils"></i>Copa limpa</a></li>
-                            <li><a href="pequeno_almoco"><i class="fa-solid fa-utensils"></i>Área de Pequeno almoço</a></li>
-                            <li><a href="oficio_1"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
-                            <li><a href="room_room"><i class="fa-solid fa-couch"></i>Room Room</a></li>
-                            <li><a href="terracogat1"><i class="fa-solid fa-umbrella-beach"></i>Terraço</a></li>
-                            <li><a href="terracogat2"><i class="fa-solid fa-sun"></i>Terraço - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=11"><i class="fa-solid fa-utensils"></i>Copa suja</a></li>
+                            <li><a href="quartos.php?quarto=12"><i class="fa-solid fa-utensils"></i>Copa limpa</a></li>
+                            <li><a href="quartos.php?quarto=13"><i class="fa-solid fa-server"></i>Bastidor da Malagata</a></li>
+                            <li><a href="quartos.php?quarto=14"><i class="fa-solid fa-people-roof"></i>Malagata</a></li>
+                            <li><a href="quartos.php?quarto=15"><i class="fa-solid fa-utensils"></i>Área de Pequeno almoço</a></li>
+                            <li><a href="quartos.php?quarto=16"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
+                            <li><a href="quartos.php?quarto=17"><i class="fa-solid fa-couch"></i>Room Room</a></li>
                         </ul>
                     </li>
 
@@ -390,9 +561,9 @@ function menuNav() {
                             <li><a href="quartos.php?quarto=215"><i class="fa-solid fa-door-open"></i>215 - Gat 2</a></li>
                             <li><a href="quartos.php?quarto=216"><i class="fa-solid fa-door-open"></i>216 - Gat 2</a></li>
                             <li><a href="quartos.php?quarto=217"><i class="fa-solid fa-door-open"></i>217 - Gat 2</a></li>
-                            <li><a href="vestiario_feminino"><i class="fa-solid fa-restroom"></i>Vestiário feminino</a></li>
-                            <li><a href="vestiario_masculino"><i class="fa-solid fa-restroom"></i>Vestiário masculino</a></li>
-                            <li><a href="refeitorio"><i class="fa-solid fa-utensils"></i>Refeitório - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=21"><i class="fa-solid fa-restroom"></i>Vestiário feminino</a></li>
+                            <li><a href="quartos.php?quarto=22"><i class="fa-solid fa-restroom"></i>Vestiário masculino</a></li>
+                            <li><a href="quartos.php?quarto=23"><i class="fa-solid fa-utensils"></i>Refeitório - Gat 2</a></li>
                         </ul>
                     </li>
 
@@ -410,9 +581,9 @@ function menuNav() {
                             <li><a href="quartos.php?quarto=310"><i class="fa-solid fa-door-closed"></i>310</a></li>
                             <li><a href="quartos.php?quarto=311"><i class="fa-solid fa-door-closed"></i>311</a></li>
                             <li><a href="quartos.php?quarto=312"><i class="fa-solid fa-door-closed"></i>312</a></li>
-                            <li><a href="armazem"><i class="fa-solid fa-boxes-stacked"></i>Armazém</a></li>
-                            <li><a href="oficio_3"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
-                            <li><a href="area_tecnica_gat2"><i class="fa-solid fa-screwdriver-wrench"></i>Área Técnica - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=31"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
+                            <li><a href="quartos.php?quarto=32"><i class="fa-solid fa-boxes-stacked"></i>Armazém</a></li>
+                            <li><a href="quartos.php?quarto=33"><i class="fa-solid fa-screwdriver-wrench"></i>Área Técnica - Gat 2</a></li>
                         </ul>
                     </li>
 
@@ -430,8 +601,8 @@ function menuNav() {
                             <li><a href="quartos.php?quarto=410"><i class="fa-solid fa-door-closed"></i>410</a></li>
                             <li><a href="quartos.php?quarto=411"><i class="fa-solid fa-door-closed"></i>411</a></li>
                             <li><a href="quartos.php?quarto=412"><i class="fa-solid fa-door-closed"></i>412</a></li>
-                            <li><a href="oficio_manutencao"><i class="fa-solid fa-screwdriver-wrench"></i>Ofício Manutenção</a></li>
-                            <li><a href="oficio_4"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
+                            <li><a href="quartos.php?quarto=41"><i class="fa-solid fa-screwdriver-wrench"></i>Ofício Manutenção</a></li>
+                            <li><a href="quartos.php?quarto=42"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
                         </ul>
                     </li>
 
@@ -449,8 +620,8 @@ function menuNav() {
                             <li><a href="quartos.php?quarto=510"><i class="fa-solid fa-door-closed"></i>510</a></li>
                             <li><a href="quartos.php?quarto=511"><i class="fa-solid fa-door-closed"></i>511</a></li>
                             <li><a href="quartos.php?quarto=512"><i class="fa-solid fa-door-closed"></i>512</a></li>
-                            <li><a href="lavanderia"><i class="fa-solid fa-soap"></i>Lavanderia</a></li>
-                            <li><a href="oficio_chefia"><i class="fa-solid fa-briefcase"></i>Ofício Housekeeping chefia</a></li>
+                            <li><a href="quartos.php?quarto=51"><i class="fa-solid fa-soap"></i>Lavanderia</a></li>
+                            <li><a href="quartos.php?quarto=52"><i class="fa-solid fa-briefcase"></i>Ofício Housekeeping chefia</a></li>
                         </ul>
                     </li>
 
@@ -464,8 +635,8 @@ function menuNav() {
                             <li><a href="quartos.php?quarto=606"><i class="fa-solid fa-door-closed"></i>606</a></li>
                             <li><a href="quartos.php?quarto=607"><i class="fa-solid fa-door-closed"></i>607</a></li>
                             <li><a href="quartos.php?quarto=608"><i class="fa-solid fa-door-closed"></i>608</a></li>
-                            <li><a href="area_tecnica"><i class="fa-solid fa-screwdriver-wrench"></i>Área Técnica</a></li>
-                            <li><a href="oficio_6"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
+                            <li><a href="quartos.php?quarto=61"><i class="fa-solid fa-screwdriver-wrench"></i>Área Técnica</a></li>
+                            <li><a href="quartos.php?quarto=62"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
                         </ul>
                     </li>
                 </ul>
@@ -498,6 +669,21 @@ function menuNav() {
     html += `<li><a href="teste.php">🔑 Teste</a></li>`;
     }*/
     container.innerHTML = html;
+    container.querySelectorAll('li').forEach(itemMenu => {
+        const painelSubmenu = itemMenu.querySelector(':scope > ul');
+        if (!painelSubmenu) return;
+        const ajustarPainel = () => requestAnimationFrame(() => {
+            const rectItem = itemMenu.getBoundingClientRect();
+            const alturaCabecalho = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gm-header-height')) || 64;
+            const espacoAbaixo = Math.max(120, window.innerHeight - rectItem.top - 10);
+            const espacoAcima = Math.max(120, rectItem.bottom - alturaCabecalho - 10);
+            const precisaSubir = painelSubmenu.scrollHeight > espacoAbaixo && espacoAcima > espacoAbaixo;
+            itemMenu.classList.toggle('menu-submenu-acima', precisaSubir);
+            painelSubmenu.style.maxHeight = `${Math.min(painelSubmenu.scrollHeight, precisaSubir ? espacoAcima : espacoAbaixo)}px`;
+        });
+        itemMenu.addEventListener('mouseenter', ajustarPainel);
+        itemMenu.addEventListener('focusin', ajustarPainel);
+    });
     const nomeExibicaoMenu = typeof nomeUsuario !== "undefined" ? nomeUsuario : "";
     const identificacaoUsuario = document.createElement("div");
     identificacaoUsuario.className = "menu-usuario-atual";
@@ -929,6 +1115,7 @@ function iniciarLembretesMenu() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('login')) return;
     // O menu é estático; não precisa consultar obter_nivel.php nem ser
     // reconstruído quando a página já o montou.
     const menu = document.getElementById('menuNav');
@@ -2771,7 +2958,7 @@ const tabelaGatman = {
                         logo.className = "logo-gatman";
 
                         const imagem = doc.createElement("img");
-                        imagem.src = new URL("favicon.gif", window.location.href).href;
+                        imagem.src = new URL("favicon.png", window.location.href).href;
                         imagem.alt = "Logo do GatMan";
 
                         logo.appendChild(imagem);

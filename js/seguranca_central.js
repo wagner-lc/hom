@@ -288,7 +288,7 @@ async function carregarHistoricoSensores() {
                         cabecalho.className = "cabecalho-gatman";
                         cabecalho.innerHTML = `
                             <div class="cabecalho-topo">
-                                <div class="logo-gatman"><img src="${new URL("favicon.gif", window.location.href).href}" alt="Logo do GatMan"></div>
+                                <div class="logo-gatman"><img src="${new URL("favicon.png", window.location.href).href}" alt="Logo do GatMan"></div>
                                 <div class="identificacao">
                                     <h1>GatMan</h1>
                                     <h2>Inspeções de sensores</h2>

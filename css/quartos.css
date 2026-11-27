@@ -790,12 +790,22 @@
 .quartos-local-geral { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--gm-border, #dfe5df); border-radius: 12px; background: var(--gm-surface, #fff); color: var(--gm-text, #222); }
 .quartos-local-geral > h3 { margin: 0; padding-bottom: .65rem; border-bottom: 1px solid var(--gm-border, #dfe5df); font-size: 1.1rem; }
 .quartos-local-geral-ajuda { margin: -.35rem 0 .1rem; color: var(--gm-text-muted, #64748b); font-size: .88rem; }
-.quartos-local-geral-linha { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(160px, 230px) minmax(160px, 230px); align-items: center; gap: .75rem; min-height: 58px; padding: .65rem .8rem; border: 1px solid var(--gm-border, #dfe5df); border-left: 5px solid var(--local-geral-cor, var(--gm-primary, #3ab826)); border-radius: 9px; background: color-mix(in srgb, var(--local-geral-cor, #9e9e9e) 9%, var(--gm-surface, #fff)); }
+.quartos-local-geral-linha { display: grid; grid-template-columns: minmax(180px, 1fr) repeat(2, minmax(140px, 220px)); align-items: center; gap: .75rem; min-height: 58px; padding: .65rem .8rem; border: 1px solid var(--gm-border, #dfe5df); border-radius: 9px; background: color-mix(in srgb, var(--local-geral-cor, #9e9e9e) 9%, var(--gm-surface, #fff)); font: inherit; }
+.quartos-local-geral-linha, .quartos-local-geral-linha > strong, .quartos-local-geral-linha label { font-weight: 700; }
 .quartos-local-geral-linha > strong { font-weight: 700; }
 .quartos-local-geral-linha > strong i { width: 1.4rem; color: var(--gm-primary, #3ab826); }
 .quartos-local-geral-linha label { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 600; }
 .quartos-local-geral-linha select { min-width: 90px; padding: .45rem .55rem; border: 1px solid var(--gm-border, #cbd5e1); border-radius: 7px; background: var(--gm-surface, #fff); color: var(--gm-text, #222); font: inherit; }
+body.dark-mode .quartos-local-geral-linha select { color-scheme: dark; background: var(--gm-surface-raised, #303d35); color: #fff; border-color: var(--gm-border, #3a4a40); }
+body.dark-mode .quartos-local-geral-linha select option { background: var(--gm-surface-raised, #303d35); color: #fff; }
 .quartos-status-link-local { color: inherit; font-weight: 700; text-decoration: none; }
 .quartos-status-link-local:hover { color: var(--gm-primary, #3ab826); text-decoration: underline; }
+@media (max-width: 900px) { .quartos-local-geral-linha { grid-template-columns: minmax(130px, 1fr) repeat(2, minmax(120px, 180px)); } }
 @media (max-width: 700px) { .quartos-local-geral-linha { grid-template-columns: 1fr; gap: .45rem; } .quartos-local-geral-linha label { justify-content: space-between; } }
+
+/* O seletor Local herda o mesmo tratamento dos campos dos formulários +Novo. */
+#seletor #quartoSelect { position: static; display: block; min-width: 180px; padding: .75rem .9rem; border: 1px solid var(--gm-border); border-radius: var(--gm-radius-sm, 8px); background: var(--gm-surface); color: var(--gm-text); font: inherit; color-scheme: light; }
+#seletor #quartoSelect option { background: var(--gm-surface); color: var(--gm-text); }
+body.dark-mode #seletor #quartoSelect { background: var(--gm-surface-raised); color: #fff; border-color: var(--gm-border); color-scheme: dark; }
+body.dark-mode #seletor #quartoSelect option { background: var(--gm-surface-raised); color: #fff; }
 

@@ -17,7 +17,7 @@ require_once "php/conexao.php";
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
     <link rel="stylesheet" href="css/main.css">  
     <link rel="stylesheet" href="css/apontamentos.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
     <title>GatMan - Inspeção de filtros HVAC</title>
@@ -282,6 +282,7 @@ require_once "php/conexao.php";
         </div>
 
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
 
     <div id="mensagemStatus" class="toast"></div>
     <div id="gatman-toast-container">
@@ -305,7 +306,6 @@ require_once "php/conexao.php";
     <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.html5.min.js"></script>
 
     <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.print.min.js"></script>
-                
 </body>
 </html>
                     

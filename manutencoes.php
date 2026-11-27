@@ -14,7 +14,7 @@ $nivel = $_SESSION['nivel_acesso'] ?? '';
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/manutencoes.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <title>GatMan - Manutenções</title>
 </head>
 <body>
@@ -48,6 +48,7 @@ $nivel = $_SESSION['nivel_acesso'] ?? '';
             <section id="finalizadas" hidden></section>
         </section>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
     <div id="barraContextual" class="barra-contextual">
         <div class="barra-contextual-info"><span id="contadorSelecionados">0 selecionados</span></div>
         <div class="barra-contextual-acoes">

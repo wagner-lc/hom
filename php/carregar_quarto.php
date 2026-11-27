@@ -2,6 +2,8 @@
 require 'conexao.php';
 require_once __DIR__ . '/garantir_usuario_quartos.php';
 header('Content-Type: application/json');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 
 try {
     garantirColunaUsuarioQuartos($pdo);
@@ -31,9 +33,14 @@ try {
     $mapaLocaisNaoQuartos = require __DIR__ . '/mapa_locais_status.php';
     if (isset($mapaLocaisNaoQuartos[$quarto_id])) {
         $localGeral = $mapaLocaisNaoQuartos[$quarto_id];
-        $gruposGerais = ['porta' => 'Porta', 'paredes' => 'Paredes', 'luzes' => 'Luzes', 'piso' => 'Piso', 'teto' => 'Teto'];
+        $catalogoGeral = [
+            'porta' => 'Porta', 'paredes' => 'Paredes', 'luzes' => 'Luzes', 'piso' => 'Piso', 'teto' => 'Teto',
+            'tomadas' => 'Tomadas', 'sanita' => 'Sanita', 'lavatorio' => 'Lavatório', 'pia' => 'Pia', 'ac' => 'AC'
+        ];
+        $tiposGerais = array_merge(['porta', 'paredes', 'luzes', 'piso', 'teto', 'tomadas'], $localGeral['extras'] ?? []);
         $itensGerais = [];
-        foreach ($gruposGerais as $tipoGeral => $nomeGeral) {
+        foreach (array_unique($tiposGerais) as $tipoGeral) {
+            $nomeGeral = $catalogoGeral[$tipoGeral];
             $registro = null;
             foreach ($resultados as $resultado) {
                 if (($resultado['local'] ?? '') === $localGeral['slug']
@@ -52,12 +59,20 @@ try {
             ];
         }
 
-        $localManutencao = $localGeral['nome'];
-        $stmtManutencaoGeral = $pdo->prepare("SELECT DATE_FORMAT(data, '%d/%m/%Y') AS data, usuario_nome, problema FROM manutencoes WHERE status = 'finalizada' AND (local = ? OR local LIKE ? OR local = ? OR local LIKE ?) ORDER BY data DESC, id DESC LIMIT 1");
-        $stmtManutencaoGeral->execute([$localGeral['slug'], $localGeral['slug'] . ' %', $localManutencao, $localManutencao . ' %']);
+        $valoresLocalManutencao = array_values(array_unique(array_merge([$localGeral['slug'], $localGeral['nome']], $localGeral['aliases'] ?? [])));
+        $condicoesLocalManutencao = [];
+        $parametrosLocalManutencao = [];
+        foreach ($valoresLocalManutencao as $valorLocalManutencao) {
+            $condicoesLocalManutencao[] = '(local = ? OR local LIKE ?)';
+            $parametrosLocalManutencao[] = $valorLocalManutencao;
+            $parametrosLocalManutencao[] = $valorLocalManutencao . ' %';
+        }
+        $whereLocalManutencao = implode(' OR ', $condicoesLocalManutencao);
+        $stmtManutencaoGeral = $pdo->prepare("SELECT DATE_FORMAT(data, '%d/%m/%Y') AS data, usuario_nome, problema FROM manutencoes WHERE status = 'finalizada' AND ({$whereLocalManutencao}) ORDER BY data DESC, id DESC LIMIT 1");
+        $stmtManutencaoGeral->execute($parametrosLocalManutencao);
         $manutencaoGeral = $stmtManutencaoGeral->fetch(PDO::FETCH_ASSOC) ?: [];
-        $stmtPendenciasGeral = $pdo->prepare("SELECT COUNT(*) FROM manutencoes WHERE status = 'pendente' AND (local = ? OR local LIKE ? OR local = ? OR local LIKE ?)");
-        $stmtPendenciasGeral->execute([$localGeral['slug'], $localGeral['slug'] . ' %', $localManutencao, $localManutencao . ' %']);
+        $stmtPendenciasGeral = $pdo->prepare("SELECT COUNT(*) FROM manutencoes WHERE status = 'pendente' AND ({$whereLocalManutencao})");
+        $stmtPendenciasGeral->execute($parametrosLocalManutencao);
         $quantidadePendenciasGeral = (int)$stmtPendenciasGeral->fetchColumn();
         $ultimaAtualizacao = null;
         foreach ($itensGerais as $itemGeral) {

@@ -30,7 +30,7 @@ if ($userId) {
     <link rel="stylesheet" href="css/galeria.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <title>GatMan - Galeria</title>
 </head>
 <body data-lang="<?= htmlspecialchars($userPref['language'], ENT_QUOTES, 'UTF-8') ?>" data-theme="<?= htmlspecialchars($userPref['theme'], ENT_QUOTES, 'UTF-8') ?>">
@@ -93,6 +93,7 @@ if ($userId) {
             <?php endif; ?>
         </section>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
     <div id="mensagemStatus" class="toast"></div>
     <div id="gatman-toast-container"></div>
     <script>const nivelAcesso = "<?= htmlspecialchars($nivel, ENT_QUOTES, 'UTF-8') ?>"; const nomeUsuario = "<?= htmlspecialchars($nome, ENT_QUOTES, 'UTF-8') ?>";</script>

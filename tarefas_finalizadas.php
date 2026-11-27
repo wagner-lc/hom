@@ -89,6 +89,7 @@ try {
                 </div>
                 </div>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
     <script>
         const nivelAcesso = "<?php echo $_SESSION['nivel_acesso'] ?? ''; ?>";
         const nomeUsuario = "<?php echo htmlspecialchars($_SESSION['usuario_nome'] ?? '', ENT_QUOTES); ?>";

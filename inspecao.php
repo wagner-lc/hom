@@ -20,7 +20,7 @@
         <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
         <link rel="stylesheet" href="css/main.css">
         <link rel="stylesheet" href="css/inspecao.css">
-        <link rel="icon" type="image/gif" href="favicon.gif">
+        <link rel="icon" type="image/png" href="favicon.png">
         <title>GatMan - Inspeção</title>
     </head>
     <body class="pagina-inspecao">
@@ -1181,6 +1181,7 @@
                 <?php endif; ?>
             </section>
         </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
 
 
         <!-- Scripts -->
@@ -1213,6 +1214,5 @@
         <div id="mensagemStatus" class="toast"></div>
 
         <div id="gatman-toast-container"><!-- Popup de Novidades GatMan --></div>
-
-    </body>
+</body>
 </html>

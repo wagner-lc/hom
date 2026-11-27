@@ -22,7 +22,7 @@ function dataExtintor($valor): string {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Gestão dos extintores de incêndio - GatMan">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/apontamentos.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
@@ -91,6 +91,7 @@ function dataExtintor($valor): string {
         <section id="paginaManutencoesExtintores" hidden><div id="conteudoManutencoesExtintores"></div></section>
     </section>
 </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
 
 <div id="barraContextualInspecoesExtintores" class="barra-contextual">
     <div class="barra-contextual-info"><span id="contadorInspecoesExtintores">0 selecionados</span></div>

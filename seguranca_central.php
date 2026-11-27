@@ -13,7 +13,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
 
     <title>GatMan - Central de incêndio</title>
 
@@ -170,6 +170,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
     </section>
 
 </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
 
 <div id="barraContextualManutencoesCentral" class="barra-contextual">
     <div class="barra-contextual-info"><span id="contadorSelecionadosManutencoesCentral">0 selecionados</span></div>
@@ -209,6 +210,5 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 <script src="https://cdn.datatables.net/buttons/4.1.2/js/buttons.print.min.js"></script>
 <script src="js/seguranca_central.js"></script>
 <script src="js/config.js" defer></script>
-
 </body>
 </html>

@@ -85,7 +85,7 @@ function escaparUsuarioAdmin(string $valor): string
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/admin_novo_usuario.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
     <title>GatMan - Novo usuário</title>
 </head>
 <body class="pagina-admin-usuario">
@@ -149,6 +149,7 @@ function escaparUsuarioAdmin(string $valor): string
             </div>
         </section>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
     <div id="mensagemStatus" class="toast"></div>
     <div id="gatman-toast-container"></div>
     <script>const nivelAcesso = "<?= escaparUsuarioAdmin($nivelLogado) ?>"; const nomeUsuario = "<?= escaparUsuarioAdmin($nomeLogado) ?>";</script>

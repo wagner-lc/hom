@@ -40,7 +40,7 @@ if ($user_id) {
     <link rel="stylesheet" href="css/quartos.css">  
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
-    <link rel="icon" type="image/gif" href="favicon.gif">  
+    <link rel="icon" type="image/png" href="favicon.png">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
 
@@ -170,7 +170,7 @@ if ($user_id) {
                     <optgroup label="Outros locais — <?php echo $andarLocal === 0 ? 'Térreo' : $andarLocal . 'º piso'; ?>">
                         <?php foreach ($mapaLocaisNaoQuartos as $codigoLocal => $dadosLocal): ?>
                             <?php if ($dadosLocal['andar'] === $andarLocal): ?>
-                                <option value="<?php echo $codigoLocal; ?>" <?php echo $quartoSelecionado === $codigoLocal ? 'selected' : ''; ?>><?php echo htmlspecialchars(sprintf('%02d — %s', $codigoLocal, $dadosLocal['nome']), ENT_QUOTES, 'UTF-8'); ?></option>
+                                <option value="<?php echo $codigoLocal; ?>" <?php echo $quartoSelecionado === $codigoLocal ? 'selected' : ''; ?>><?php echo htmlspecialchars($dadosLocal['nome'], ENT_QUOTES, 'UTF-8'); ?></option>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     </optgroup>
@@ -2381,6 +2381,7 @@ if ($user_id) {
             </div>
         </section>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
 <script>window.gatmanLocaisNaoQuartos = <?php echo json_encode($mapaLocaisNaoQuartos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;</script>
     
     <script>

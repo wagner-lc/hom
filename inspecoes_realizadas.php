@@ -63,6 +63,7 @@ try {
                     </tbody>
             </table>
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
     <script>
         const nivelAcesso = "<?php echo $_SESSION['nivel_acesso'] ?? ''; ?>";
         const nomeUsuario = "<?php echo htmlspecialchars($_SESSION['usuario_nome'] ?? '', ENT_QUOTES); ?>";
@@ -73,6 +74,5 @@ try {
     <script>mostrarClimaComFrase();</script>
     <script>menuNav();</script>
     <div id="mensagemStatus" class="toast"></div>
-
 </body>
 </html>

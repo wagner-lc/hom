@@ -63,7 +63,7 @@ $totalPendencias = '--';
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/apontamentos.css">
 
-    <link rel="icon" type="image/gif" href="favicon.gif">
+    <link rel="icon" type="image/png" href="favicon.png">
 
     <title>GatMan - Segurança</title>
 
@@ -314,6 +314,7 @@ $totalPendencias = '--';
         </section>
 
     </main>
+    <?php require __DIR__ . '/includes/rodape.php'; ?>
 
 
     <!-- =====================================================
@@ -341,8 +342,6 @@ $totalPendencias = '--';
     <script src="js/seguranca.js"></script>
     <script src="js/seguranca_dashboard.js"></script>
     <script src="js/config.js" defer></script>
-
-
 </body>
 
 </html>
