@@ -9,7 +9,10 @@ session_set_cookie_params([
 ]);
 session_start();
 
-$loginJson = str_contains(strtolower((string)($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json');
+$loginJson = strpos(
+    strtolower((string)($_SERVER['HTTP_ACCEPT'] ?? '')),
+    'application/json'
+) !== false;
 $responderLogin = static function (array $dados, int $status = 200) use ($loginJson): void {
     if ($loginJson) {
         http_response_code($status);

@@ -7718,3 +7718,7 @@ Array
 (
     [dados] => {"dataManutencao":"2026-11-24","localManutencao":"Área de Pequeno almoço","problema":"moscas","tipoManutencao":"All set","obsManutencao":"","statusManutencao":"finalizada","checkout":null,"lembrete":null,"prioridade":0,"replay":0}
 )
+Array
+(
+    [dados] => {"dataManutencao":"2026-11-26","localManutencao":"Ofício Manutenção","problema":"Limpeza geral","tipoManutencao":"All set","obsManutencao":"","statusManutencao":"finalizada","checkout":null,"lembrete":null,"prioridade":0,"replay":0}
+)
