@@ -490,9 +490,8 @@ async function carregarHistoricoBotoeirasCentral() {
             return `<tr><td>${escaparHTMLSensoresCentral(grupo.edificio)}</td><td>${escaparHTMLSensoresCentral(grupo.andar)}</td><td>${escaparHTMLSensoresCentral(local)}</td>${celulas}</tr>`;
         })).join("");
         const seletor = document.getElementById("seletorBotoeiras");
-        if (seletor) seletor.innerHTML = `<div class="botoeiras-resumo"><strong>Mapa de inspeção</strong><span>GAT 1: Térreo e 1º ao 6º andar · GAT 2: Térreo ao 2º andar</span></div>`;
+        if (seletor) seletor.innerHTML = ``;
         container.innerHTML = `<div class="card-conteudo">
-            <div class="historico-filtro-header"><h3>Histórico de inspeções de botoeiras</h3><p>Cada registo apresenta a data em que a botoeira foi verificada.</p></div>
             <div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaHistoricoBotoeiras" placeholder="Pesquisar..." aria-label="Pesquisar inspeções de botoeiras"></div><div class="acoes-tabela" id="acoesHistoricoBotoeiras"></div></div>
             <div id="filtrosHistoricoBotoeiras" class="filtros-gatman"></div>
             <div id="barraColunaBotoeiras" class="barra-contextual barra-contextual-coluna" aria-live="polite"><div class="barra-contextual-info"><span id="contadorColunaBotoeiras">Nenhuma coluna selecionada</span></div><div class="barra-contextual-acoes">${nivelAcesso === "admin" ? '<button type="button" id="btnExcluirColunaBotoeiras" class="btn-contextual btn-contextual-excluir">🗑 Excluir mês</button>' : ""}<button type="button" id="btnFecharColunaBotoeiras" class="btn-contextual-fechar" aria-label="Cancelar seleção">×</button></div></div>

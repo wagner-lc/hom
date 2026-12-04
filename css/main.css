@@ -1611,6 +1611,10 @@ body:has(.menuNav:focus-within) main {
 .menu-lembrete-topo [data-marcar-novidade]:focus-visible { outline: 2px solid var(--gm-danger, #d64550); outline-offset: 2px; }
 .menu-lembrete-local { display: block; margin-top: 6px; color: var(--gm-text); font-size: .88rem; }
 .menu-lembrete-problema { margin: 3px 0 9px; color: var(--gm-text-muted); font-size: .8rem; line-height: 1.4; overflow-wrap: anywhere; }
+.menu-novidade-card .menu-lembrete-local { overflow-wrap: anywhere; }
+.menu-novidades-itens { display: grid; gap: .55rem; margin-top: .45rem; }
+.menu-novidade-item + .menu-novidade-item { padding-top: .55rem; border-top: 1px solid var(--gm-divider); }
+.menu-novidade-item .menu-lembrete-problema { margin: 0 0 .35rem; white-space: pre-line; }
 .menu-lembrete-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .menu-lembrete-acoes button { padding: 6px 5px; color: var(--gm-text); background: var(--gm-surface-raised); border: 1px solid var(--gm-border); border-radius: 6px; font: 600 .72rem/1.2 system-ui, sans-serif; cursor: pointer; }
 .menu-lembrete-acoes button:hover { color: var(--gm-green); background: var(--gm-green-soft); border-color: var(--gm-green); }

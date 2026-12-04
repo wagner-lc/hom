@@ -59,7 +59,7 @@
 }
 @media (max-width: 768px) {
     .pagina-diario main { padding-top: 32px; }
-    #diarioGatman .breadcrumb-gatman { margin-top: 2rem; transform: translateY(8px); }
+    #diarioGatman .breadcrumb-gatman { display: none !important; }
 }
 @media print {
     body { color: #202a24 !important; background: #fff !important; }

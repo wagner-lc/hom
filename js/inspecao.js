@@ -72,26 +72,6 @@ document.getElementById('salvarInspecaoBtn').addEventListener('click', async fun
         }
     });
 
-    // Campos internos do AC e da TV são gravados como itens próprios para
-    // conservar os dados, embora a grelha não entre no cálculo do ambiente.
-    const seletoresStatus = [...document.querySelectorAll('#cadastro select[data-inspecao-item]')];
-    const seletorIncompleto = seletoresStatus.find(seletor => !seletor.value);
-    if (seletorIncompleto) {
-        mostrarMensagem('Selecione uma opção para ' + seletorIncompleto.getAttribute('aria-label') + '.', 'error');
-        seletorIncompleto.focus();
-        return;
-    }
-    seletoresStatus.forEach(seletor => {
-        itens.push({
-            local: seletor.dataset.local,
-            item_type: seletor.dataset.itemType,
-            subitem: seletor.dataset.subitem,
-            status: seletor.value,
-            observacoes: '',
-            quantidade_funcionando: null
-        });
-    });
-
     // 2) Busca status atuais (para comparar)
     let atuais = [];
     try {
@@ -111,7 +91,6 @@ document.getElementById('salvarInspecaoBtn').addEventListener('click', async fun
     // 3) Monta diffs para todos os subitens cujo status realmente mudou.
 const alteracoes = [];
 itens.forEach(novo => {
-    if (novo.subitem === 'grelha') return;
     const existente = atuais.find(it =>
         String(it.local ?? '').trim() === String(novo.local ?? '').trim() &&
         String(it.item_type ?? '').trim() === String(novo.item_type ?? '').trim() &&

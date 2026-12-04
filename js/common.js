@@ -848,8 +848,8 @@ function gatmanRenderizarNotificacao(tipo) {
     const painel=document.getElementById("menuNotificacoesPainel"), conteudo=document.getElementById("menuNotificacoesConteudo"), titulo=document.getElementById("menuNotificacoesTitulo");
     if(!painel||!conteudo||!titulo)return;
     const nomes={lembretes:"Lembretes",recados:"Recados",novidades:"Novidades"}; titulo.textContent=nomes[tipo]||"Avisos";
-    const itens=tipo==="novidades" ? GATMAN_NOVIDADES.filter(n=>!localStorage.getItem(`gatman-novidade-${n.id}`)) : [...gatmanLembretesMenu.values()].filter(i=>i.tocando&&(tipo==="recados"?i.tipo==="recado":i.tipo!=="recado"));
-    if(tipo==="novidades") conteudo.innerHTML=itens.length?itens.map(n=>`<article class="menu-lembrete-card"><div class="menu-lembrete-topo"><span><i class="fa-solid fa-sparkles"></i> Novidade</span><button type="button" data-marcar-novidade="${gatmanEscaparLembrete(n.id)}" aria-label="Marcar como lida">×</button></div><strong class="menu-lembrete-local">${gatmanEscaparLembrete(n.titulo)}</strong><p class="menu-lembrete-problema">${gatmanEscaparLembrete(n.mensagem)}</p>${n.link?`<a class="menu-novidade-link" href="${gatmanEscaparLembrete(n.link)}">${gatmanEscaparLembrete(n.textoLink||"Abrir")} <i class="fa-solid fa-arrow-right"></i></a>`:""}</article>`).join(""):'<div class="menu-lembretes-vazio">Não há novidades por ler.</div>';
+    const itens=tipo==="novidades" ? (gatmanNovidadeEstaPendente() ? [GATMAN_NOVIDADES] : []) : [...gatmanLembretesMenu.values()].filter(i=>i.tocando&&(tipo==="recados"?i.tipo==="recado":i.tipo!=="recado"));
+    if(tipo==="novidades") conteudo.innerHTML=itens.length?itens.map(n=>`<article class="menu-lembrete-card menu-novidade-card"><div class="menu-lembrete-topo"><span><i class="fa-solid fa-sparkles" aria-hidden="true"></i> Versão ${gatmanEscaparLembrete(n.versao)}</span><button type="button" data-marcar-novidade="${gatmanEscaparLembrete(n.versao)}" aria-label="Marcar novidades como lidas">×</button></div><strong class="menu-lembrete-local">${gatmanEscaparLembrete(n.titulo)}</strong><div class="menu-novidades-itens">${(Array.isArray(n.itens)?n.itens:[]).map(atualizacao=>`<div class="menu-novidade-item"><p class="menu-lembrete-problema">${gatmanEscaparLembrete(atualizacao.mensagem||"")}</p>${atualizacao.link?`<a class="menu-novidade-link" href="${gatmanEscaparLembrete(atualizacao.link)}">${gatmanEscaparLembrete(atualizacao.textoLink||"Abrir")} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>`:""}</div>`).join("")}</div></article>`).join(""):'<div class="menu-lembretes-vazio">Não há novidades por ler.</div>';
     else conteudo.innerHTML=itens.length?itens.map(item=>{const r=item.manutencao, recado=tipo==="recados";return `<article class="menu-lembrete-card" data-menu-lembrete="${gatmanEscaparLembrete(item.chave)}"><div class="menu-lembrete-topo"><span><i class="fa-solid ${recado?"fa-message":"fa-bell"}"></i> ${recado?"Recado":"Lembrete de manutenção"}</span><time>${gatmanEscaparLembrete(gatmanDataHoraLembrete(r.lembrete_proximo||r.lembrete))}</time></div><strong class="menu-lembrete-local">${gatmanEscaparLembrete(r.local||"")}</strong><p class="menu-lembrete-problema">${gatmanEscaparLembrete(recado?r.recado:r.problema)}</p><div class="menu-lembrete-acoes"><button type="button" data-acao-lembrete="resolvido" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}"><i class="fa-solid fa-check"></i> ${recado?"Lido":"Resolvido"}</button><button type="button" data-acao-lembrete="adiar5" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}">5 min</button><button type="button" data-acao-lembrete="amanha" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}">Amanhã</button></div></article>`}).join(""):`<div class="menu-lembretes-vazio">Não há ${tipo==="recados"?"recados":"lembretes"} a apresentar.</div>`;
     if(window.innerWidth<=768){conteudo.insertAdjacentHTML("afterbegin",`<nav class="notificacoes-abas">${["lembretes","recados","novidades"].map(t=>`<button type="button" class="${t===tipo?"ativo":""}" data-notificacao="${t}">${nomes[t]}</button>`).join("")}</nav>`)}
     painel.hidden=false; painel.classList.add("aberto");
@@ -876,7 +876,7 @@ function gatmanAtualizarContadorRecados() {
 
 function gatmanAtualizarBotaoMobileNotificacoes() {
     const botao=document.getElementById("mobileNotificacoesBotao"); if(!botao)return;
-    const total=[...gatmanLembretesMenu.values()].filter(i=>i.tocando).length+GATMAN_NOVIDADES.filter(n=>!localStorage.getItem(`gatman-novidade-${n.id}`)).length;
+    const total=[...gatmanLembretesMenu.values()].filter(i=>i.tocando).length+(gatmanNovidadeEstaPendente()?1:0);
     botao.hidden=!total; botao.classList.toggle("tem-avisos",!!total);
     document.getElementById("headerNotificacoesSlot")?.classList.toggle("tem-avisos",!!total);
 }
@@ -1840,23 +1840,60 @@ function mostrarMensagem(texto, tipo = "success") {
 // ========================================
 
 // Array para ediçao
-const GATMAN_NOVIDADES = [{ 
-    id: "gatman-2-2.0.1", 
-    titulo: "Teste", 
-    mensagem: "O site foi totalmente repaginado.", 
-    link: "inspecoes.php", 
-    textoLink: "Abrir relatórios" 
-}];
+const GATMAN_NOVIDADES = {
+    versao: "2.0.2",
+    titulo: "Atualização 2.0.2",
+
+    itens: [
+        {
+            mensagem: "Correção na página de botoeiras.",
+            link: "seguranca_central.php",
+            textoLink: "Abrir relatórios"
+        },
+        {
+            mensagem: "Correção no formulário de inspeções.",
+            link: "inspecao.php",
+            textoLink: "Abrir inspeções"
+        },
+        {
+            mensagem: "Melhorias na visualização mobile do diário de bordo.",
+            link: "diario.php",
+            textoLink: "Abrir diário de bordo"
+        }
+    ]
+};
+
+function gatmanNovidadeEstaPendente() {
+    const versao = String(GATMAN_NOVIDADES?.versao || "").trim();
+    return Boolean(versao && !localStorage.getItem(`gatman-novidade-${versao}`));
+}
 
 function gatmanAtualizarNovidadesMenu() {
-    const item=document.getElementById("menuNovidadesItem"), contador=document.getElementById("menuNovidadesContagem"), botao=document.getElementById("menuNovidadesBotao");
-    if(!item||!contador||!botao)return;
-    const novas=GATMAN_NOVIDADES.filter(n=>!localStorage.getItem(`gatman-novidade-${n.id}`));
-    item.hidden=!novas.length; contador.textContent=String(novas.length); contador.hidden=!novas.length; item.classList.toggle("tem-lembretes",!!novas.length); botao.classList.toggle("tem-lembrete",!!novas.length);
+    const item = document.getElementById("menuNovidadesItem");
+    const contador = document.getElementById("menuNovidadesContagem");
+    const botao = document.getElementById("menuNovidadesBotao");
+
+    if (!item || !contador || !botao) return;
+
+    const idNovidade = `gatman-novidade-${GATMAN_NOVIDADES.versao}`;
+
+    const temNovidade = !localStorage.getItem(idNovidade);
+
+    item.hidden = !temNovidade;
+    contador.textContent = temNovidade ? "1" : "0";
+    contador.hidden = !temNovidade;
+
+    item.classList.toggle("tem-lembretes", temNovidade);
+    botao.classList.toggle("tem-lembrete", temNovidade);
+
     gatmanAtualizarBotaoMobileNotificacoes();
-    if(window.gatmanCategoriaNotificacaoAberta==="novidades")gatmanRenderizarNotificacao("novidades");
+
+    if (window.gatmanCategoriaNotificacaoAberta === "novidades") {
+        gatmanRenderizarNotificacao("novidades");
+    }
 }
-document.addEventListener("DOMContentLoaded",gatmanAtualizarNovidadesMenu);
+
+document.addEventListener("DOMContentLoaded", gatmanAtualizarNovidadesMenu);
 
 // =====================================================
 // ---------------------2.0-----------------------------
@@ -3152,7 +3189,7 @@ const breadcrumbGatman = {
 
         let html = `
             <a href="index.php" class="breadcrumb-inicio">
-                🏠
+                <i class="fa-solid fa-home" aria-hidden="true"></i>
             </a>
         `;
 
