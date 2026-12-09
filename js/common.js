@@ -1841,24 +1841,24 @@ function mostrarMensagem(texto, tipo = "success") {
 
 // Array para ediçao
 const GATMAN_NOVIDADES = {
-    versao: "2.0.2",
-    titulo: "Atualização 2.0.2",
+    versao: "2.0.3",
+    titulo: "Atualização 2.0.3",
 
     itens: [
         {
-            mensagem: "Correção na página de botoeiras.",
-            link: "seguranca_central.php",
-            textoLink: "Abrir relatórios"
+            mensagem: "A impressão de Tipos de filtro HVAC agora inclui o cabeçalho GatMan e uma tabela compacta para acompanhamento manual.",
+            link: "filtros_hvac.php",
+            textoLink: "Abrir Filtros HVAC"
         },
         {
-            mensagem: "Correção no formulário de inspeções.",
+            mensagem: "No telemóvel, os anexos permitem tirar uma foto com a câmara ou escolher uma imagem da galeria. Os cards de Condições gerais também aceitam fotografias.",
+            link: "quartos.php",
+            textoLink: "Abrir Status e Locais"
+        },
+        {
+            mensagem: "O modal de nova inspeção foi ajustado e os ambientes no mobile agora crescem para acomodar o subitem selecionado.",
             link: "inspecao.php",
-            textoLink: "Abrir inspeções"
-        },
-        {
-            mensagem: "Melhorias na visualização mobile do diário de bordo.",
-            link: "diario.php",
-            textoLink: "Abrir diário de bordo"
+            textoLink: "Abrir Inspeções"
         }
     ]
 };
@@ -5916,8 +5916,78 @@ function selecionarImagemGatman(registro, aoSalvar) {
 
     });
 
-    input.click();
+    gatmanSolicitarArquivoImagem(input);
 }
+
+/* ==========================================================
+   ORIGEM DE IMAGEM NO MOBILE — CÂMERA OU GALERIA
+   ========================================================== */
+
+function gatmanSolicitarArquivoImagem(input) {
+    if (!input) return;
+
+    const mobile = window.matchMedia?.("(max-width: 768px)").matches;
+    if (!mobile) {
+        input.click();
+        return;
+    }
+
+    const anterior = document.getElementById("gmEscolhaOrigemImagem");
+    anterior?.remove();
+
+    const dialog = document.createElement("dialog");
+    dialog.id = "gmEscolhaOrigemImagem";
+    dialog.className = "gm-escolha-imagem";
+    dialog.innerHTML = `
+        <form method="dialog" class="gm-escolha-imagem-conteudo">
+            <h2>Adicionar imagem</h2>
+            <p>Escolha de onde deseja obter a imagem.</p>
+            <button type="button" data-origem-imagem="camera"><i class="fa-solid fa-camera" aria-hidden="true"></i> Tirar foto</button>
+            <button type="button" data-origem-imagem="galeria"><i class="fa-solid fa-images" aria-hidden="true"></i> Escolher da galeria</button>
+            <button type="submit" class="gm-escolha-imagem-cancelar">Cancelar</button>
+        </form>
+    `;
+    document.body.appendChild(dialog);
+
+    const fechar = () => {
+        if (dialog.open) dialog.close();
+        dialog.remove();
+    };
+
+    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    dialog.addEventListener("click", event => {
+        if (event.target === dialog) fechar();
+    });
+    dialog.querySelectorAll("[data-origem-imagem]").forEach(botao => {
+        botao.addEventListener("click", () => {
+            const origem = botao.dataset.origemImagem;
+            if (origem === "camera") input.setAttribute("capture", "environment");
+            else input.removeAttribute("capture");
+
+            // Evita reabrir este seletor quando acionamos o input por código.
+            input.dataset.gmOrigemImagemPronta = "1";
+            fechar();
+            input.click();
+        });
+    });
+    dialog.showModal();
+    dialog.querySelector("[data-origem-imagem='camera']")?.focus();
+}
+
+document.addEventListener("click", event => {
+    const input = event.target.closest?.('input[type="file"]');
+    if (!input || !/(^|,|\s)image\//i.test(input.accept || "")) return;
+
+    if (input.dataset.gmOrigemImagemPronta === "1") {
+        delete input.dataset.gmOrigemImagemPronta;
+        return;
+    }
+    if (!window.matchMedia?.("(max-width: 768px)").matches) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    gatmanSolicitarArquivoImagem(input);
+}, true);
 
 window.selecionarImagemGatman = selecionarImagemGatman;
 

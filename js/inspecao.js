@@ -382,7 +382,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const atualizarAlturaBarraInspecao = () => {
         if (!modalCadastro || !formularioCadastro) return;
         const altura = Math.ceil(formularioCadastro.getBoundingClientRect().height);
-        modalCadastro.style.setProperty('--inspecao-toolbar-height', `${altura + 12}px`);
+        modalCadastro.style.setProperty('--inspecao-toolbar-height', `${altura}px`);
     };
     if (formularioCadastro && 'ResizeObserver' in window) {
         new ResizeObserver(atualizarAlturaBarraInspecao).observe(formularioCadastro);

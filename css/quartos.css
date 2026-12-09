@@ -429,6 +429,12 @@
   .quartos-subitem-destaque .quarto-subitem-metadado { grid-template-columns: minmax(0, 1fr) minmax(66px, 32%); gap: .15rem; padding: .1rem 0; font-size: .61rem; line-height: 1.2; }
   .quartos-subitem-destaque .quarto-subitem-usuario { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; font-size: .58rem; }
   .quartos-subitem-destaque .quarto-subitem-rodape { flex-wrap: wrap; gap: .2rem; padding-top: .3rem; font-size: .6rem; line-height: 1.2; }
+  /* O ambiente ativo cresce com o destaque e desloca o ambiente recolhido abaixo. */
+  .quartos-ambientes-expansiveis.com-destaque { align-items: stretch; height: auto !important; min-height: 0; overflow: visible !important; }
+  .quartos-ambientes-expansiveis.com-destaque > .quartos-ambiente.ativo { flex: 0 0 auto; width: 100%; height: auto; min-height: 26rem; overflow: visible; }
+  .quartos-ambientes-expansiveis.com-destaque > .quartos-ambiente.ativo .quartos-ambiente-conteudo { flex: 0 0 auto; height: auto; min-height: 0; overflow: visible; }
+  .quartos-ambientes-expansiveis.com-destaque .quartos-grade-itens.modo-subitem { flex: 0 0 auto; min-height: 0; align-content: start; overflow: visible; }
+  .quartos-ambientes-expansiveis.com-destaque .quartos-subitem-destaque { flex: 0 0 auto; min-height: 10rem; overflow: visible; }
 }
 
 /*------------------------------Gráfico e tabelas de lista-----------------------------------*/

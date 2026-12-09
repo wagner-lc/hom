@@ -99,7 +99,7 @@ try {
             $observacoes = $campo === 'observacoes' ? $valor : '';
             $inserir = $pdo->prepare("INSERT INTO quartos_itens (quarto_id, local, item_type, subitem, status, pintura, observacoes, data_registro, usuario_nome) VALUES (?, ?, ?, ?, 'N/A', ?, ?, NOW(), ?)");
             $inserir->execute([$quartoId, $local, $itemType, $subitem, $pintura, $observacoes, $_SESSION['usuario_nome'] ?? 'Desconhecido']);
-            responderEdicaoSubitem(200, ['sucesso' => true, 'mensagem' => 'Subitem atualizado.']);
+            responderEdicaoSubitem(200, ['sucesso' => true, 'mensagem' => 'Subitem atualizado.', 'id' => (int)$pdo->lastInsertId()]);
         }
     }
 

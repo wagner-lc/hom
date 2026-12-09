@@ -1004,15 +1004,48 @@ async function inicializarTabelaTiposFiltrosHVAC() {
                 customize: function (janela) {
                     const estilo = janela.document.createElement("style");
                     estilo.textContent = `
-                        @page { size: portrait; margin: 10mm; }
-                        body { font-family: Arial, sans-serif; font-size: 10pt; }
-                        table { width: 100% !important; border-collapse: collapse !important; }
-                        th, td { border: 1px solid #555 !important; padding: 6px !important; }
-                        th { background: #e8f2ec !important; color: #111 !important; }
+                        @page { size: portrait; margin: 8mm; }
+                        body { font-family: Arial, sans-serif; font-size: 8pt; padding: 0 !important; color: #202a24; }
+                        .cabecalho-gatman { width: 100%; margin: 0 0 7px; font-family: Arial, sans-serif; }
+                        .cabecalho-topo { display: flex; align-items: center; gap: 9px; padding-bottom: 5px; }
+                        .logo-gatman img { width: 34px; height: 34px; object-fit: contain; background: #000; border-radius: 50%; }
+                        .identificacao h1 { margin: 0 0 2px; font-size: 14pt; text-align: left; }
+                        .identificacao h2 { margin: 0 0 2px; font-size: 9pt; }
+                        .identificacao p { margin: 0; color: #555; font-size: 7pt; }
+                        .cabecalho-info { display: flex; justify-content: space-between; padding: 3px 0; color: #555; border-top: 1px solid #999; border-bottom: 2px solid #222; font-size: 6.5pt; }
+                        table { width: 100% !important; border-collapse: collapse !important; table-layout: auto !important; margin: 0 !important; }
+                        thead { display: table-header-group; }
+                        tr { break-inside: avoid; page-break-inside: avoid; }
+                        th, td { border: 1px solid #dce5df !important; padding: 2px 3px !important; line-height: 1.05 !important; vertical-align: middle !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                        th { background: #dcebe2 !important; color: #007c4c !important; font-size: 7pt !important; font-weight: 700 !important; }
+                        tbody tr:nth-child(even) { background: #f0f0f0 !important; }
+                        tbody tr:nth-child(odd) { background: #fff !important; }
+                        td { font-size: 7pt !important; }
                         th:nth-child(3), th:nth-child(4), td:nth-child(3), td:nth-child(4) { width: 12%; text-align: center; }
-                        td:nth-child(3), td:nth-child(4) { font-size: 16pt !important; }
+                        td:nth-child(3), td:nth-child(4) { font-size: 10pt !important; }
                     `;
                     janela.document.head.appendChild(estilo);
+
+                    // O título padrão do botão de impressão é substituído pelo cabeçalho GatMan abaixo.
+                    janela.document.body.querySelector(":scope > h1")?.remove();
+
+                    const cabecalho = janela.document.createElement("header");
+                    cabecalho.className = "cabecalho-gatman";
+                    cabecalho.innerHTML = `
+                        <div class="cabecalho-topo">
+                            <div class="logo-gatman"><img src="${new URL("favicon.png", window.location.href).href}" alt="Logo do GatMan"></div>
+                            <div class="identificacao">
+                                <h1>GatMan</h1>
+                                <h2>Tipos de filtro HVAC</h2>
+                                <p>GAT Rossio · Manutenção</p>
+                            </div>
+                        </div>
+                        <div class="cabecalho-info">
+                            <span>Gerado em: ${new Date().toLocaleString("pt-PT")}</span>
+                            <span>Documento interno · Acompanhamento manual</span>
+                        </div>
+                    `;
+                    janela.document.body.prepend(cabecalho);
                 }
             },
             {

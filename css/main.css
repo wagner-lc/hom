@@ -1615,6 +1615,15 @@ body:has(.menuNav:focus-within) main {
 .menu-novidades-itens { display: grid; gap: .55rem; margin-top: .45rem; }
 .menu-novidade-item + .menu-novidade-item { padding-top: .55rem; border-top: 1px solid var(--gm-divider); }
 .menu-novidade-item .menu-lembrete-problema { margin: 0 0 .35rem; white-space: pre-line; }
+.gm-escolha-imagem { width: min(390px, calc(100vw - 32px)); padding: 0; color: var(--gm-text); background: var(--gm-surface); border: 1px solid var(--gm-border); border-radius: 14px; box-shadow: 0 18px 55px #0005; }
+.gm-escolha-imagem::backdrop { background: #10191499; }
+.gm-escolha-imagem-conteudo { display: grid; gap: 10px; padding: 20px; }
+.gm-escolha-imagem h2 { margin: 0; font-size: 1.05rem; }
+.gm-escolha-imagem p { margin: -4px 0 5px; color: var(--gm-text-muted); font-size: .85rem; }
+.gm-escolha-imagem button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; color: var(--gm-text); background: var(--gm-surface-raised); border: 1px solid var(--gm-border); border-radius: 9px; font: inherit; font-size: .9rem; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; }
+.gm-escolha-imagem button i { width: 20px; color: var(--gm-green); text-align: center; }
+.gm-escolha-imagem button:hover { background: var(--gm-surface-hover); border-color: var(--gm-green); }
+.gm-escolha-imagem .gm-escolha-imagem-cancelar { justify-content: center; color: var(--gm-text-muted); background: transparent; }
 .menu-lembrete-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .menu-lembrete-acoes button { padding: 6px 5px; color: var(--gm-text); background: var(--gm-surface-raised); border: 1px solid var(--gm-border); border-radius: 6px; font: 600 .72rem/1.2 system-ui, sans-serif; cursor: pointer; }
 .menu-lembrete-acoes button:hover { color: var(--gm-green); background: var(--gm-green-soft); border-color: var(--gm-green); }

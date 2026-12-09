@@ -1482,10 +1482,10 @@
                         /* ==========================================================
                            QUARTOS — FOTOS DO SUBITEM / GALERIA GLOBAL
                            ========================================================== */
-                        const fotosSubitem = (item._condicoesAutomaticas ? [] : [1, 2, 3])
+                        const fotosSubitem = [1, 2, 3]
                             .map(i => ({ id: Number(item.id), campoFoto: `foto${i}`, imagem: item[`foto${i}`] || null }))
                             .filter(foto => foto.imagem);
-                        const campoFotoVazio = item._condicoesAutomaticas ? null : [1, 2, 3].map(i => `foto${i}`).find(campo => !item[campo]);
+                        const campoFotoVazio = [1, 2, 3].map(i => `foto${i}`).find(campo => !item[campo]);
                         const podeGerirFotos = window.gatmanPodeEditarQuarto === true && !item._virtual;
                         const fotosHTML = fotosSubitem.map((foto, indice) => `
                             <button type="button" class="quarto-foto-miniatura" data-quarto-foto="${indice}" aria-label="Abrir foto ${indice + 1} de ${nomeBonito}">
@@ -1497,7 +1497,7 @@
                             : '';
 
                         divSubitem.innerHTML = `
-                            <div class="imagens-quarto" aria-label="Fotos de ${nomeBonito}" ${item._condicoesAutomaticas ? 'hidden' : ''}>${fotosHTML}${adicionarFotoHTML}</div>
+                            <div class="imagens-quarto" aria-label="Fotos de ${nomeBonito}">${fotosHTML}${adicionarFotoHTML}</div>
                             <div class="quarto-subitem-conteudo"><div class="texto-inspecao">${textoHTML}</div><footer class="quarto-subitem-rodape" ${item._condicoesAutomaticas ? 'hidden' : ''}>${atualizacaoHTML}</footer></div>
                         `;
 
@@ -1523,14 +1523,45 @@
 
                         divSubitem.querySelector('[data-quarto-adicionar-foto]')?.addEventListener('click', evento => {
                             evento.stopPropagation();
-                            const acoes = window.criarAcoesGaleriaGatman({
+                            const criarAcoes = () => window.criarAcoesGaleriaGatman({
                                 admin: podeGerirFotos,
                                 prefixo: 'quarto',
                                 substituir: 'php/substituir_foto_quarto.php',
                                 excluir: 'php/excluir_foto_quarto.php',
                                 atualizar: () => carregarDadosQuarto(quartoId)
                             });
-                            acoes.onSubstituir({ id: Number(item.id), campoFoto: campoFotoVazio, imagem: null });
+                            const adicionar = async () => {
+                                let idRegistro = Number(item.id) || 0;
+                                if (!idRegistro && item._condicoesAutomaticas) {
+                                    const resposta = await fetch('php/editar_subitem_quarto.php', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        credentials: 'same-origin',
+                                        body: JSON.stringify({
+                                            id: null,
+                                            campo: 'observacoes',
+                                            valor: item.observacoes || '',
+                                            identificador: {
+                                                quarto_id: quartoId,
+                                                local: item.local,
+                                                item_type: item.item_type,
+                                                subitem: 'condicoes'
+                                            }
+                                        })
+                                    });
+                                    const resultado = await resposta.json();
+                                    if (!resposta.ok || !resultado.sucesso || !resultado.id) {
+                                        throw new Error(resultado.mensagem || 'Não foi possível preparar as condições gerais para receber uma foto.');
+                                    }
+                                    idRegistro = Number(resultado.id);
+                                }
+                                if (!idRegistro) throw new Error('Não foi possível identificar o registro para anexar a foto.');
+                                criarAcoes().onSubstituir({ id: idRegistro, campoFoto: campoFotoVazio, imagem: null });
+                            };
+                            adicionar().catch(erro => {
+                                console.error('Erro ao preparar foto das condições gerais:', erro);
+                                mostrarMensagem(erro.message || 'Não foi possível adicionar a foto.', 'erro');
+                            });
                         });
 
                         const botaoEditarStatus = divSubitem.querySelector('[data-editar-status]');

@@ -162,17 +162,17 @@
 
 /* Modais exclusivos da inspeção */
 .pagina-inspecao .modal-inspecao-conteudo { width: min(1180px, calc(100vw - 2rem)); max-height: min(94dvh, 1100px); }
-.pagina-inspecao .modal-inspecao-body { padding: 1rem; overflow: auto; }
+.pagina-inspecao .modal-inspecao-body { padding: 0; overflow: auto; }
 .pagina-inspecao .modal-inspecao-body .tabela-inspecao { margin-bottom: 1rem; }
 .pagina-inspecao .modal-inspecao-body #cadastro .main-form {
   position: sticky;
   top: 0;
   z-index: 30;
-  width: calc(100% + 2rem);
+  width: 100%;
   max-width: none;
   max-height: none;
   overflow: visible;
-  margin: 0 0 .75rem -1rem;
+  margin: 0;
   background: var(--gm-surface, #fff);
   box-shadow: 0 5px 12px rgba(15, 23, 42, .12);
 }
@@ -180,7 +180,7 @@
   position: sticky;
   top: var(--inspecao-toolbar-height, 0px);
   z-index: 20;
-  margin-top: 0;
+  margin: 0 0 .5rem;
   background: var(--gm-surface, #fff);
   box-shadow: 0 3px 8px rgba(15, 23, 42, .08);
   text-align: center;
@@ -264,7 +264,7 @@ body.dark-mode .status-inspecao-novo { color: #a7f3d0; background: #164e3b; }
     padding: .65rem;
     box-shadow: 0 -5px 14px rgba(15, 23, 42, .16);
   }
-  .pagina-inspecao .modal-inspecao-body #cadastro h3 { top: 0; z-index: 20; margin-top: .5rem; text-align: center; }
+  .pagina-inspecao .modal-inspecao-body #cadastro h3 { top: 0; z-index: 20; margin: 0 0 .5rem; text-align: center; }
   .pagina-inspecao .observacoes-gerais-inspecao { min-width: 0; margin-top: .35rem; }
   .pagina-inspecao #cadastro .main-form select,
   .pagina-inspecao #cadastro #salvarInspecaoBtn { margin: 0 .4rem .5rem 0; }
@@ -273,7 +273,7 @@ body.dark-mode .status-inspecao-novo { color: #a7f3d0; background: #164e3b; }
   .pagina-inspecao #cadastro .tabela-inspecao td { padding: .35rem .4rem; font-size: .8rem; }
   .pagina-inspecao #cadastro .tabela-inspecao input[type="radio"] { width: 16px; height: 16px; }
   .pagina-inspecao .modal-inspecao-conteudo { width: 100%; max-height: 96dvh; }
-  .pagina-inspecao .modal-inspecao-body { padding: .6rem .6rem 10rem; }
+  .pagina-inspecao .modal-inspecao-body { padding: 0 .6rem 10rem; }
   .modal-conflitos-inspecao { padding: .5rem; }
   .modal-conflitos-inspecao-conteudo { max-height: 94dvh; border-radius: 12px; }
   .modal-conflitos-inspecao-cabecalho { padding: .9rem; }
