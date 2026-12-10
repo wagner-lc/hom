@@ -1,0 +1,201 @@
+:root {
+  --cor-primaria: #007bff;
+  --cor-verde: #3ab826;
+  --cor-vermelho: #dc3545;
+  --cor-amarelo: #ffc107;
+  --cor-preto: #222;
+  --cor-branco: #ffffff;
+  --cor-cinza: #f0f0f0;
+}
+/* Botões */
+#manutencoesPendentes button, #tarefasAndamento button, #manutencoesFinalizadas button, #tarefasFinalizadas button, #inspecoesRealizadas button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 5px;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+
+}
+
+#manutencoesPendentes button:hover, #tarefasAndamento button:hover, #manutencoesFinalizadas button:hover, #tarefasFinalizadas button:hover{
+  opacity: 0.85;
+}
+#tarefasAndamento table tbody tr td button.btn-historico {
+  background-color:white !important;
+  color: black;
+  border: solid 1px black;
+}
+#manutencoesPendentes table tbody tr td button.btn-alterar, #tarefasAndamento table tbody tr td button.btn-alterar {
+  background-color: #ffc107 !important;
+  border: solid #ffc107;
+}
+
+#manutencoesPendentes table tbody tr td button.btn-finalizar, #tarefasAndamento table tbody tr td button.btn-finalizar{
+  background-color: #28a745 !important;
+  border: solid #28a745;
+}
+
+#manutencoesPendentes table tbody tr td button.btn-excluir, #tarefasAndamento table tbody tr td button.btn-excluir {
+  background-color: #dc3545 !important;
+  border: solid #dc3545;
+}
+
+#tarefasFinalizadas button.btn-historico{
+    background-color:white !important;
+    color: black;
+    border: solid 1px black;
+}
+#manutencoesFinalizadas .btn-alterar, #tarefasFinalizadas .btn-alterar{
+    background-color: #ffc107 !important;
+    border: solid #ffc107;
+}
+#manutencoesFinalizadas .btn-excluir, #tarefasFinalizadas .btn-excluir, #inspecoesRealizadas .btn-excluir{
+  background-color: #dc3545 !important;
+  border: solid #dc3545;
+}
+/* H2 fixo no topo - DESKTOP */
+#divisorH2 {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--cor-branco);
+  padding: 0;
+  border-bottom: 2px solid var(--cor-preto);
+  margin-bottom: 0.2rem;
+}
+
+#divisorH2 h2 {
+  margin-top: 0.2rem;
+  color: var(--cor-branco);
+  border: 2px solid var(--cor-preto);
+  background: var(--cor-preto);
+  border-radius: 10px 10px 0 0;                
+  display: inline-block;              
+  padding: 0.2rem 1rem;
+  font-size: 1.2rem;
+}
+
+/* Container com rolagem horizontal */
+.table-wrapper {
+  overflow-x: auto;
+  overflow-y: auto; /* ESSENCIAL para funcionar no PC */
+  width: 100%;
+  max-height: calc(100vh - 3.5rem); /* ajuste se necessário */
+}
+
+
+/* Tabela */
+#manutencoesFinalizadas, #tarefasFinalizadas, #inspecoesRealizadas {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 800px;
+}
+
+/* THEAD sticky abaixo do H2 no DESKTOP */
+#manutencoesFinalizadas thead th,
+#tarefasFinalizadas thead th,
+#inspecoesRealizadas thead th {
+  position: sticky;
+  top: 0; /* Altura aproximada do h2 */
+  background-color: var(--cor-preto);
+  color: var(--cor-branco);
+  z-index: 9;
+  padding: 10px;
+  text-align: left;
+  border-bottom: 2px solid white;
+}
+
+td {
+  padding: 10px 14px;
+  border: 1px solid var(--cor-preto);
+  color: var(--cor-preto);
+  text-align: left;
+}
+
+/* Evita que a primeira linha fique atrás do thead */
+#manutencoesFinalizadas tbody::before,
+#tarefasFinalizadas tbody::before,
+#inspecoesRealizadas tbody::before {
+  content: '';
+  display: table-row;
+  height: 0; /* mesmo valor do top do thead */
+}
+
+/* Linhas da tabela */
+#manutencoesFinalizadas td,
+#tarefasFinalizadas td,
+#inspecoesRealizadas td {
+  padding: 10px;
+  background: var(--cor-branco);
+  border-bottom: 1px solid #ccc;
+}
+
+/* Zebra striping */
+tbody tr:nth-child(even) {
+  background-color: var(--cor-cinza);
+}
+tbody tr:nth-child(odd) {
+  background-color: var(--cor-branco);
+}
+
+/* Arredondamento */
+thead th:first-child {
+  border-top-left-radius: 12px;
+}
+thead th:last-child {
+  border-top-right-radius: 12px;
+}
+tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 12px;
+}
+tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 12px;
+}
+/* Responsivo */
+@media (max-width: 768px) {
+
+  #divisorH2 {
+    top: 4rem; /* abaixo do header fixo */
+    z-index: 8;
+  }
+
+  #manutencoesFinalizadas thead th,
+  #tarefasFinalizadas thead th,
+  #inspecoesRealizadas thead th {
+    top: 4rem; /* header (2rem) + h2 (~2.2rem) */
+    font-size: 0.75rem;
+    padding: 6px 4px;
+    white-space: nowrap;
+    z-index: 8;
+  }
+
+  #manutencoesFinalizadas td,
+  #tarefasFinalizadas td,
+  #inspecoesRealizadas td {
+    font-size: 0.7rem;
+    padding: 6px 4px;
+    white-space: nowrap;
+    top: 6rem;
+  }
+
+  .table-wrapper {
+    max-height: calc(100vh - 6.5rem); /* garante rolagem vertical */
+  }
+
+  #manutencoesFinalizadas,
+  #tarefasFinalizadas,
+  #inspecoesRealizadas {
+    min-width: 560px;
+  }
+
+  #manutencoesFinalizadas tbody::before,
+  #tarefasFinalizadas tbody::before,
+  #inspecoesRealizadas tbody::before {
+    content: '';
+    display: table-row;
+    height: 4rem; /* mesmo valor que o 'top' do thead */
+  }
+
+}

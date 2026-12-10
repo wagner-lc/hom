@@ -1,0 +1,92 @@
+#relatoriosHOM { width: min(100% - 2rem, 1450px); margin: 0 auto; }
+#relatoriosHOM .breadcrumb-hom { margin: 2rem 0 1rem; }
+#relatoriosHOM .cabecalho-pagina { margin-bottom: 1.25rem; }
+.relatorios-layout { display: grid; gap: 1rem; }
+.relatorio-filtros, .relatorio-resultado { min-width: 0; padding: clamp(.9rem, 2vw, 1.3rem); color: var(--gm-text); background: var(--gm-surface); border: 1px solid var(--gm-border); border-radius: var(--gm-radius); box-shadow: var(--gm-shadow); }
+.relatorio-filtros-titulo { display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem; }
+.relatorio-icone { display: grid; flex: 0 0 44px; width: 44px; height: 44px; place-items: center; color: var(--gm-green); background: var(--gm-green-soft); border-radius: 12px; }
+.relatorio-filtros-titulo > div { display: grid; gap: .15rem; }
+.relatorio-filtros-titulo strong { font-size: 1.05rem; }
+.relatorio-filtros-titulo small { color: var(--gm-text-muted); }
+.relatorio-campos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+.relatorio-campos label { display: grid; gap: .35rem; color: var(--gm-text-muted); font-size: .82rem; font-weight: 700; }
+.relatorio-campos input, .relatorio-campos select { min-height: 42px; box-sizing: border-box; padding: .55rem .65rem; color: var(--gm-text); background: var(--gm-surface-raised); border: 1px solid var(--gm-border); border-radius: var(--gm-radius-sm); font: inherit; }
+.relatorio-campos input:focus, .relatorio-campos select:focus { border-color: var(--gm-green); outline: 2px solid var(--gm-green-soft); }
+.relatorio-campos label[hidden] { display: none !important; }
+.relatorio-form-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1rem; }
+.relatorio-form-acoes .btn-novo { display: inline-flex; align-items: center; gap: .5rem; }
+#estadoGeracaoRelatorio { color: var(--gm-text-muted); font-size: .85rem; }
+#estadoGeracaoRelatorio.relatorio-erro { color: var(--gm-danger); }
+.relatorio-resultado[hidden] { display: none !important; }
+.relatorio-acoes { display: flex; justify-content: flex-end; gap: .5rem; margin-bottom: .75rem; }
+.relatorio-acao-icone { display: grid; width: 42px; height: 42px; place-items: center; color: var(--gm-text); background: var(--gm-surface-raised); border: 1px solid var(--gm-border); border-radius: var(--gm-radius-sm); cursor: pointer; }
+.relatorio-acao-icone:hover { color: var(--gm-green); background: var(--gm-surface-hover); border-color: var(--gm-green); }
+.relatorio-documento { max-width: 1050px; margin: 0 auto; padding: clamp(1rem, 3vw, 2rem); color: #202a24; background: #fff; border: 1px solid var(--gm-border); border-radius: var(--gm-radius-sm); }
+.relatorio-documento-amplo { max-width: none; }
+.relatorio-documento-cabecalho { display: flex; align-items: center; gap: 1rem; padding-bottom: .6rem; }
+.relatorio-documento-cabecalho img { width: 58px; height: 58px; padding: 3px; object-fit: contain; background: #000; border-radius: 50%; }
+.relatorio-identificacao h1 { margin: 0 0 .2rem; font-size: 1.25rem; }
+.relatorio-identificacao h2 { margin: 0 0 .2rem; color: #44554a; font-size: .95rem; }
+.relatorio-identificacao p { margin: 0; color: #5c6b61; font-size: .82rem; }
+.relatorio-cabecalho-info { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; color: #5c6b61; border-top: 1px solid #999; border-bottom: 2px solid #222; font-size: .76rem; }
+.relatorio-opcao { display: flex; width: fit-content; align-items: center; gap: .5rem; margin-top: .8rem; color: var(--gm-text-muted); font-size: .85rem; }
+.relatorio-opcao[hidden] { display: none !important; }
+.relatorio-indicadores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin: 1rem 0 1.2rem; }
+.relatorio-indicadores > div { display: grid; gap: .2rem; padding: .8rem; background: #f3f7f4; border: 1px solid #dce5df; border-radius: 8px; }
+.relatorio-indicadores span { color: #607168; font-size: .78rem; }
+.relatorio-indicadores strong { color: #007c4c; font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+.relatorio-secao-narrativa { margin: 1rem 0; }
+.relatorio-secao-narrativa h3 { margin: 0 0 .35rem; color: #007c4c; font-size: .98rem; }
+.relatorio-secao-narrativa p { margin: .25rem 0; color: #303b34; font-size: .9rem; line-height: 1.55; }
+.relatorio-sem-registos { margin: 1rem 0; padding: .85rem; color: #5e6b63; background: #f3f7f4; border-radius: 8px; }
+.relatorio-tabela-wrap { overflow-x: auto; }
+.relatorio-tabela { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.relatorio-tabela th, .relatorio-tabela td { padding: .6rem .55rem; border: 1px solid #dce5df; text-align: left; vertical-align: top; white-space: normal; word-break: normal; overflow-wrap: normal; }
+.relatorio-tabela th { color: #214333; background: #e8f1eb; font-size: .78rem; }
+.relatorio-tabela .relatorio-grupo-tabela th { padding: .65rem .55rem; color: #08764b; background: #f0f6f2; border-top: 2px solid #cbdcd1; font-size: .84rem; }
+.relatorio-tabela .relatorio-coluna-data { width: 70px; min-width: 62px; }
+.relatorio-tabela .relatorio-data-quebravel { white-space: normal; }
+.relatorio-tabela .relatorio-coluna-usuario { min-width: 95px; max-width: 125px; }
+.relatorio-tabela td:first-child { white-space: normal; }
+.relatorio-celula-foto { width: 72px; min-width: 72px; text-align: center !important; }
+.relatorio-miniatura { display: block; width: 58px; height: 46px; margin: 0 auto; object-fit: cover; border: 1px solid #dce5df; border-radius: 5px; }
+.relatorio-documento-rodape { margin-top: 1.2rem; padding-top: .6rem; color: #738078; border-top: 1px solid #dce5df; font-size: .72rem; }
+@media (max-width: 700px) {
+    #relatoriosHOM { width: min(100% - 1rem, 1450px); }
+    .relatorio-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .relatorio-documento-cabecalho { align-items: flex-start; }
+    .relatorio-documento-cabecalho img { width: 44px; height: 44px; }
+    .relatorio-cabecalho-info { flex-wrap: wrap; }
+    .relatorio-indicadores { gap: .4rem; }
+    .relatorio-indicadores > div { padding: .55rem .45rem; }
+    .relatorio-indicadores span { font-size: .68rem; }
+    .relatorio-indicadores strong { font-size: 1.3rem; }
+}
+@media (max-width: 500px) {
+    .relatorio-campos { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+    @page { size: A4 portrait; margin: 14mm 12mm; }
+    @page relatorio-amplo { size: A4 landscape; margin: 8mm; }
+    body, body.dark-mode { color: #202a24 !important; background: #fff !important; }
+    body > header, #menuNav, .breadcrumb-hom, .cabecalho-pagina, .relatorio-filtros, .relatorio-acoes, #mensagemStatus, #hom-toast-container { display: none !important; }
+    main { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    #relatoriosHOM { width: 100% !important; max-width: none !important; }
+    .relatorio-resultado { display: block !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; }
+    .relatorio-documento { max-width: none; padding: 0; border: 0; border-radius: 0; }
+    .relatorio-documento-amplo { page: relatorio-amplo; }
+    .relatorio-documento-cabecalho, .relatorio-indicadores > div, .relatorio-tabela th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .relatorio-documento-cabecalho { gap: 12px; }
+    .relatorio-documento-cabecalho { display: flex !important; visibility: visible !important; }
+    .relatorio-identificacao, .relatorio-identificacao h1, .relatorio-identificacao h2, .relatorio-identificacao p { display: block !important; visibility: visible !important; }
+    .relatorio-documento-cabecalho img { width: 48px; height: 48px; }
+    .relatorio-identificacao h1 { font-size: 18px; }
+    .relatorio-identificacao h2 { font-size: 12px; }
+    .relatorio-identificacao p, .relatorio-cabecalho-info { font-size: 8px; }
+    .relatorio-indicadores > div, .relatorio-secao-narrativa, .relatorio-tabela tr { break-inside: avoid; }
+    .relatorio-tabela { table-layout: fixed; font-size: 7px; }
+    .relatorio-tabela th, .relatorio-tabela td { padding: 3px; font-size: 6px; white-space: normal; word-break: normal; overflow-wrap: normal; }
+    .relatorio-tabela .relatorio-coluna-data { width: 7%; min-width: 0; }
+    .relatorio-tabela .relatorio-coluna-usuario { width: 12%; min-width: 0; }
+    .relatorio-data-quebravel { white-space: normal; }
+}

@@ -1,0 +1,283 @@
+/* Estilos exclusivos da página de inspeção. Os componentes compartilhados
+   (cabeçalho, tabela HOM, botão Novo e barra contextual) vêm de main.css. */
+
+.pagina-inspecao #infoLinha {
+  visibility: hidden;
+}
+
+/* Cadastro */
+.pagina-inspecao #cadastro {
+  min-width: 0;
+}
+
+.pagina-inspecao #cadastro h3 {
+  margin: 1.1rem 1rem .5rem;
+  padding: .55rem .75rem;
+  color: var(--gm-text, #18212b);
+  background: var(--gm-surface, #fff);
+  border: 0;
+  border-bottom: 1px solid var(--gm-border, #d9dee5);
+  border-radius: 7px;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.pagina-inspecao #cadastro .main-form {
+  position: static;
+  z-index: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  margin: 0 0 .75rem;
+  padding: 1rem;
+  background: var(--gm-surface, #fff);
+  border: 1px solid var(--gm-border, #d9dee5);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .08);
+}
+
+.pagina-inspecao #cadastro .main-form select {
+  min-height: 42px;
+  padding: .5rem .75rem;
+  color: var(--gm-text, #18212b);
+  background: var(--gm-surface, #fff);
+  border: 1px solid var(--gm-border, #d9dee5);
+  border-radius: 9px;
+}
+
+.pagina-inspecao #cadastro .main-form input[type="radio"] {
+  accent-color: var(--gm-green, #087c55);
+}
+
+.pagina-inspecao #cadastro .main-form input[name="geral"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pagina-inspecao #cadastro .radio-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  margin-right: .3rem;
+  padding: .45rem .8rem;
+  color: var(--gm-text, #18212b);
+  background: var(--gm-surface, #fff);
+  border: 1px solid var(--gm-border, #d9dee5);
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 650;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+
+.pagina-inspecao #cadastro .main-form #geral_novo:checked + .radio-btn {
+  color: #fff;
+  background: #2585c5;
+  border-color: #2585c5;
+}
+.pagina-inspecao #cadastro .main-form #geral_bom:checked + .radio-btn {
+  color: #fff;
+  background: #28a745;
+  border-color: #28a745;
+}
+.pagina-inspecao #cadastro .main-form #geral_ruim:checked + .radio-btn {
+  color: #222;
+  background: #ffc107;
+  border-color: #ffc107;
+}
+.pagina-inspecao #cadastro .main-form #geral_manutencao:checked + .radio-btn {
+  color: #fff;
+  background: #dc3545;
+  border-color: #dc3545;
+}
+
+.pagina-inspecao #cadastro #salvarInspecaoBtn {
+  order: 1;
+  min-height: 40px;
+  padding: .5rem .85rem;
+  color: #fff;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.pagina-inspecao #cadastro .tabela-inspecao {
+  width: calc(100% - 2rem);
+  margin: 1rem;
+  padding: .4rem;
+  color: var(--gm-text, #18212b);
+  background: var(--gm-surface, #fff);
+  border: 1px solid var(--gm-border, #d9dee5);
+  border-radius: 10px;
+  border-collapse: separate;
+  border-spacing: 0;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, .06);
+  font-family: inherit;
+}
+
+.pagina-inspecao #cadastro .tabela-inspecao th,
+.pagina-inspecao #cadastro .tabela-inspecao td {
+  position: relative;
+  padding: .55rem .7rem;
+  color: var(--gm-text, #18212b);
+  border: 0;
+  font-weight: 500;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.pagina-inspecao #cadastro .tabela-inspecao thead th {
+  color: var(--gm-text, #18212b);
+  background: var(--gm-surface-raised, #f1f4f6);
+  border-bottom: 2px solid var(--gm-border, #d9dee5);
+  font-weight: 700;
+}
+
+.pagina-inspecao #cadastro .tabela-inspecao th:first-child,
+.pagina-inspecao #cadastro .tabela-inspecao td:first-child {
+  min-width: 145px;
+  text-align: left;
+}
+
+.pagina-inspecao #cadastro .tabela-inspecao tbody tr:nth-child(even) {
+  background: var(--gm-surface-raised, #f7f8f9);
+}
+
+.pagina-inspecao #cadastro .tabela-inspecao input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.pagina-inspecao #cadastro .tabela-inspecao td:nth-child(2) input[type="radio"] { accent-color: #2585c5; }
+.pagina-inspecao #cadastro .tabela-inspecao td:nth-child(3) input[type="radio"] { accent-color: #28a745; }
+.pagina-inspecao #cadastro .tabela-inspecao td:nth-child(4) input[type="radio"] { accent-color: #e7a923; }
+.pagina-inspecao #cadastro .tabela-inspecao td:nth-child(5) input[type="radio"] { accent-color: #dc3545; }
+.pagina-inspecao #inspecoesRealizadas tbody tr { cursor: pointer; }
+.pagina-inspecao #inspecoesRealizadas tbody tr.linha-selecionada { background: color-mix(in srgb, var(--gm-green, #087c55) 16%, transparent); }
+
+/* Modais exclusivos da inspeção */
+.pagina-inspecao .modal-inspecao-conteudo { width: min(1180px, calc(100vw - 2rem)); max-height: min(94dvh, 1100px); }
+.pagina-inspecao .modal-inspecao-body { padding: 0; overflow: auto; }
+.pagina-inspecao .modal-inspecao-body .tabela-inspecao { margin-bottom: 1rem; }
+.pagina-inspecao .modal-inspecao-body #cadastro .main-form {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  margin: 0;
+  background: var(--gm-surface, #fff);
+  box-shadow: 0 5px 12px rgba(15, 23, 42, .12);
+}
+.pagina-inspecao .modal-inspecao-body #cadastro h3 {
+  position: sticky;
+  top: var(--inspecao-toolbar-height, 0px);
+  z-index: 20;
+  margin: 0 0 .5rem;
+  background: var(--gm-surface, #fff);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, .08);
+  text-align: center;
+}
+.pagina-inspecao .observacoes-gerais-inspecao {
+  min-width: min(250px, 100%);
+}
+.pagina-inspecao .observacoes-gerais-inspecao textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: .45rem .6rem;
+  resize: vertical;
+  color: var(--gm-text, #18212b);
+  background: var(--gm-surface, #fff);
+  border: 1px solid var(--gm-border, #d9dee5);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+}
+body.modal-aberto-hom { overflow: hidden; }
+
+.modal-conflitos-inspecao {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(10, 16, 24, .62);
+  backdrop-filter: blur(3px);
+}
+
+.modal-conflitos-inspecao-conteudo {
+  display: flex;
+  flex-direction: column;
+  width: min(980px, 100%);
+  max-height: min(88dvh, 900px);
+  overflow: hidden;
+  color: var(--gm-text, #18212b);
+  background: var(--gm-surface, #fff);
+  border: 1px solid var(--gm-border, #d9dee5);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+}
+
+.modal-conflitos-inspecao-cabecalho { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--gm-border, #d9dee5); }
+.modal-conflitos-inspecao-cabecalho h3 { margin: .45rem 0 0; color: var(--gm-text, #18212b); font-size: 1.15rem; }
+.modal-conflitos-inspecao-selo { display: inline-flex; align-items: center; gap: .4rem; color: var(--gm-green, #087c55); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.modal-conflitos-inspecao-fechar { width: 36px; height: 36px; color: var(--gm-text-muted, #64748b); background: var(--gm-surface-raised, #f1f4f6); border: 0; border-radius: 9px; cursor: pointer; }
+.modal-conflitos-inspecao-corpo { overflow: auto; padding: 1rem 1.25rem 1.25rem; }
+.modal-conflitos-inspecao-intro { margin: 0 0 .85rem; color: var(--gm-text-muted, #64748b); }
+.modal-conflitos-inspecao-lote { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .85rem; }
+.modal-conflitos-inspecao-lote button { padding: .55rem .8rem; color: var(--gm-text, #18212b); background: var(--gm-surface, #fff); border: 1px solid var(--gm-border, #d9dee5); border-radius: 8px; cursor: pointer; }
+.modal-conflitos-inspecao-lote button:hover { color: var(--gm-green, #087c55); border-color: var(--gm-green, #087c55); }
+.modal-conflitos-inspecao-tabela-wrap { overflow: auto; border: 1px solid var(--gm-border, #d9dee5); border-radius: 10px; }
+.modal-conflitos-inspecao-tabela { width: 100%; min-width: 680px; border-collapse: separate; border-spacing: 0; }
+.modal-conflitos-inspecao-tabela th { padding: .7rem .8rem; color: var(--gm-text-muted, #64748b); background: var(--gm-surface-raised, #f1f4f6); font-size: .75rem; text-align: left; text-transform: uppercase; }
+.modal-conflitos-inspecao-tabela td { padding: .7rem .8rem; border-top: 1px solid var(--gm-border, #d9dee5); }
+.modal-conflitos-inspecao-item { font-weight: 650; }
+.modal-conflitos-inspecao-escolha { white-space: nowrap; }
+.modal-conflitos-inspecao-escolha label { display: inline-flex; align-items: center; gap: .3rem; margin-right: .55rem; font-size: .84rem; }
+.status-inspecao-atual, .status-inspecao-novo { display: inline-flex; padding: .25rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 700; text-transform: capitalize; }
+.status-inspecao-atual { color: #475569; background: #e2e8f0; }
+.status-inspecao-novo { color: #075f43; background: #d9f3e7; }
+.modal-conflitos-inspecao-acoes { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
+.modal-conflitos-inspecao-acoes button { min-height: 40px; padding: .55rem .9rem; border-radius: 8px; font-weight: 650; cursor: pointer; }
+.modal-conflitos-inspecao-cancelar { color: var(--gm-text, #18212b); background: var(--gm-surface, #fff); border: 1px solid var(--gm-border, #d9dee5); }
+.modal-conflitos-inspecao-salvar { color: #fff; background: var(--gm-green, #087c55); border: 1px solid var(--gm-green, #087c55); }
+body.dark-mode .status-inspecao-atual { color: #e2e8f0; background: #384250; }
+body.dark-mode .status-inspecao-novo { color: #a7f3d0; background: #164e3b; }
+
+@media (max-width: 768px) {
+  .pagina-inspecao .modal-inspecao-body #cadastro .main-form {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    display: block;
+    width: calc(100% + 1.2rem);
+    margin: 0 0 -.6rem -.6rem;
+    padding: .65rem;
+    box-shadow: 0 -5px 14px rgba(15, 23, 42, .16);
+  }
+  .pagina-inspecao .modal-inspecao-body #cadastro h3 { top: 0; z-index: 20; margin: 0 0 .5rem; text-align: center; }
+  .pagina-inspecao .observacoes-gerais-inspecao { min-width: 0; margin-top: .35rem; }
+  .pagina-inspecao #cadastro .main-form select,
+  .pagina-inspecao #cadastro #salvarInspecaoBtn { margin: 0 .4rem .5rem 0; }
+  .pagina-inspecao #cadastro .tabela-inspecao { width: 100%; margin: .5rem 0; }
+  .pagina-inspecao #cadastro .tabela-inspecao th,
+  .pagina-inspecao #cadastro .tabela-inspecao td { padding: .35rem .4rem; font-size: .8rem; }
+  .pagina-inspecao #cadastro .tabela-inspecao input[type="radio"] { width: 16px; height: 16px; }
+  .pagina-inspecao .modal-inspecao-conteudo { width: 100%; max-height: 96dvh; }
+  .pagina-inspecao .modal-inspecao-body { padding: 0 .6rem 10rem; }
+  .modal-conflitos-inspecao { padding: .5rem; }
+  .modal-conflitos-inspecao-conteudo { max-height: 94dvh; border-radius: 12px; }
+  .modal-conflitos-inspecao-cabecalho { padding: .9rem; }
+  .modal-conflitos-inspecao-corpo { padding: .85rem; }
+  .modal-conflitos-inspecao-acoes { flex-direction: column-reverse; }
+  .modal-conflitos-inspecao-acoes button { width: 100%; }
+}

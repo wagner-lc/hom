@@ -1,0 +1,216 @@
+:root {
+  --cor-primaria: #007bff;
+  --cor-verde: #3ab826;
+  --cor-vermelho: #dc3545;
+  --cor-amarelo: #ffc107;
+  --cor-preto: #222;
+  --cor-branco: #ffffff;
+  --cor-cinza: #f0f0f0;
+}
+.save {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: 80px;
+    height: 80px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 32px;
+
+    /* emoji piscando */
+    animation: piscar 1.2s infinite;
+}
+
+/* piscando só o emoji */
+@keyframes piscar {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* borda */
+.save::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+
+    border-radius: 50%;
+
+    /* começa com tudo preto */
+    background:
+      conic-gradient(
+        #000 0deg 60deg,
+        transparent 60deg 90deg,
+        #000 90deg 150deg,
+        transparent 150deg 180deg,
+        #000 180deg 240deg,
+        transparent 240deg 270deg,
+        #000 270deg 330deg,
+        transparent 330deg 360deg
+      );
+
+    mask:
+      radial-gradient(circle, transparent 60%, black 61%);
+
+    animation: preencher 2.4s forwards steps(4);
+}
+
+/* animação de preenchimento */
+@keyframes preencher {
+
+    /* 1 verde */
+    25% {
+        background:
+          conic-gradient(
+            #00c853 0deg 60deg,
+            transparent 60deg 90deg,
+            #000 90deg 150deg,
+            transparent 150deg 180deg,
+            #000 180deg 240deg,
+            transparent 240deg 270deg,
+            #000 270deg 330deg,
+            transparent 330deg 360deg
+          );
+    }
+
+    /* 2 verdes */
+    50% {
+        background:
+          conic-gradient(
+            #00c853 0deg 60deg,
+            transparent 60deg 90deg,
+            #00c853 90deg 150deg,
+            transparent 150deg 180deg,
+            #000 180deg 240deg,
+            transparent 240deg 270deg,
+            #000 270deg 330deg,
+            transparent 330deg 360deg
+          );
+    }
+
+    /* 3 verdes */
+    75% {
+        background:
+          conic-gradient(
+            #00c853 0deg 60deg,
+            transparent 60deg 90deg,
+            #00c853 90deg 150deg,
+            transparent 150deg 180deg,
+            #00c853 180deg 240deg,
+            transparent 240deg 270deg,
+            #000 270deg 330deg,
+            transparent 330deg 360deg
+          );
+    }
+
+    /* tudo verde (final) */
+    100% {
+        background:
+          conic-gradient(
+            #00c853 0deg 60deg,
+            transparent 60deg 90deg,
+            #00c853 90deg 150deg,
+            transparent 150deg 180deg,
+            #00c853 180deg 240deg,
+            transparent 240deg 270deg,
+            #00c853 270deg 330deg,
+            transparent 330deg 360deg
+          );
+    }
+}
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #fff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all .4s ease;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.save-toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Ícone */
+.save-icon {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    animation: piscar 1s infinite;
+}
+
+/* só o emoji pisca */
+@keyframes piscar {
+    0%,100% { opacity: 1 }
+    50% { opacity: .3 }
+}
+
+/* Borda */
+.save-icon::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+
+    background:
+      conic-gradient(
+        #000 0deg 60deg, transparent 60deg 90deg,
+        #000 90deg 150deg, transparent 150deg 180deg,
+        #000 180deg 240deg, transparent 240deg 270deg,
+        #000 270deg 330deg, transparent 330deg 360deg
+      );
+
+    mask: radial-gradient(circle, transparent 60%, black 61%);
+    animation: preencher 1.6s forwards steps(4);
+}
+
+/* preenchimento progressivo */
+@keyframes preencher {
+    100% {
+        background:
+          conic-gradient(
+            #00c853 0deg 60deg, transparent 60deg 90deg,
+            #00c853 90deg 150deg, transparent 150deg 180deg,
+            #00c853 180deg 240deg, transparent 240deg 270deg,
+            #00c853 270deg 330deg, transparent 330deg 360deg
+          );
+    }
+}
+
+/* Texto */
+.save-text {
+    font-weight: 600;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all .4s ease;
+}
+
+/* estado final */
+.toast.concluido .save-icon {
+    animation: none;
+}
+
+.toast.concluido .save-text {
+    opacity: 1;
+    transform: translateX(0);
+}

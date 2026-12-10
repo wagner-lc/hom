@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Acesso ao sistema HOM de gestão e manutenção.">
+  <title>Entrar | HOM</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="icon" type="image/png" href="favicon.png">
+</head>
+<body class="pagina-login">
+  <main>
+    <div id="transicao" aria-live="polite">
+      <div class="conteudo-login">
+        <section class="coluna-gato" aria-label="HOM">
+          <div class="hom-intro">
+            <img src="gat.jpeg" alt="HOM">
+          </div>
+          <div class="gato-texto">
+            <p>Manutenções, inspeções e histórico<br>num só lugar.</p>
+            <div id="estadoSistema" class="login-status" data-estado="verificando" role="status" aria-live="polite">
+              <span class="login-status-indicador" aria-hidden="true"></span>
+              <span class="login-status-texto">Verificando sistema...</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="login-container" id="cartao-login" aria-labelledby="tituloLogin">
+          <span class="saudacao" id="saudacao"></span>
+          <h1 id="tituloLogin">Bem-vindo ao HOM</h1>
+          <p>Entre com as suas credenciais de acesso.</p>
+
+          <form id="login" action="php/login.php" method="post" accept-charset="UTF-8">
+            <div class="erro-msg" id="loginErro" role="alert" hidden></div>
+
+            <label class="login-label" for="usuario"></label>
+            <div class="campo-login">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+              <input id="usuario" type="text" name="usuario" autocomplete="username" maxlength="100" placeholder="Utilizador" required>
+            </div>
+
+            <label class="login-label" for="senha"></label>
+            <div class="campo-login campo-login-senha">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input id="senha" type="password" name="senha" autocomplete="current-password" placeholder="Senha" required>
+              <button type="button" class="ver-senha" id="ver-senha" aria-label="Mostrar senha">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="aviso-caps" id="aviso-caps">Caps Lock está ligado.</div>
+
+            <label class="lembrar-sessao" for="lembrar">
+              <input id="lembrar" type="checkbox" name="lembrar" value="1">
+              <span>Manter sessão iniciada</span>
+            </label>
+
+            <button type="submit" class="btn-login" id="btn-login">Entrar no HOM</button>
+          </form>
+
+          <div class="login-rodape">
+            <span>Acesso restrito à equipe autorizada</span>
+            <span class="login-rodape-versao">© 2025 - 2026 HOM · <span id="loginVersaoSistema">Versão —</span></span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="js/common.js"></script>
+</body>
+</html>

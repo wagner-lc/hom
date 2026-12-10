@@ -1,0 +1,139 @@
+/* ----- Base do layout ----- */
+body {
+  background-color: white;
+  font-family: sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+#login {
+  display: flex;
+  justify-content: center;
+  margin: 5%;
+}
+
+.login-container {
+  display: flex;
+  background-color: #171714;
+  border: solid #3ab826;
+  border-radius: 12px;
+  overflow: hidden;
+  width: 80%;
+  max-width: 900px;
+  min-height: 400px;
+}
+
+/* ----- Bloco da imagem ----- */
+#loginGat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background-color: #171714;
+  padding: 20px;
+  position: relative;
+}
+
+#loginGat img {
+  width: 100%;
+  max-width: 250px;
+  height: auto;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+/* ----- Nome no topo ----- */
+.siteName {
+  font-size: 2rem;
+  font-weight: bold;
+  color: white;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.gat {
+  color: white;
+}
+
+.man {
+  color: #3ab826;
+}
+
+/* ----- Divisor ----- */
+.divider {
+  width: 2px;
+  background-color: #3ab826;
+}
+
+/* ----- Formulário ----- */
+.loginSenha {
+  flex: 1;
+  color: var(--cor-verde, #3ab826);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 30px; /* diminui um pouco à direita */
+  background-color: #171714;
+  box-sizing: border-box; /* garante que padding entra no cálculo da largura */
+}
+
+.loginSenha input {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0 20px;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  box-sizing: border-box; /* importantíssimo para inputs largar certinho */
+}
+
+/* opcional: para que labels tenham um pouco de margin abaixo */
+.loginSenha label {
+  margin-top: 10px;
+  margin-bottom: 5px;
+  color: var(--cor-verde, #3ab826);
+  font-weight: 600;
+}
+
+.loginSenha button {
+  padding: 10px;
+  background-color: #3ab826;
+  color: black;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1rem;
+}
+@media (max-width: 768px) {
+    .{}
+  .login-container {
+    flex-direction: column;
+    width: 90%;
+  }
+
+  #loginGat {
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  #loginGat img {
+    max-width: 200px;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .loginSenha {
+    padding: 30px 20px;
+    text-align: center;
+  }
+
+  .siteName {
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+  }
+}
