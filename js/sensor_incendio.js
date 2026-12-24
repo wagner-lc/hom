@@ -7,29 +7,29 @@ const locais = {
     ["waiting_room", "Waiting Room"],
     ["escritorio", "Escritório gerência"],
     ["casas_banho", "C/B clientes"],
-    ["bastidor_malagata", "Bastidor da Malagata"],
-    ["malagata", "Malagata"]
+    ["bastidor_malagata", "Bastidor"],
+    ["malagata", "Área técnica"]
   ],
   "1º Andar": [
     ["101", "101"], ["102", "102"], ["103", "103"], ["104", "104"], ["105", "105"],
-    ["113", "113 - Gat 2"], ["114", "114 - Gat 2"], ["115", "115 - Gat 2"],
-    ["116", "116 - Gat 2"], ["117", "117 - Gat 2"],
+    ["113", "113"], ["114", "114"], ["115", "115"],
+    ["116", "116"], ["117", "117"],
     ["pequeno_almoco", "Área de Pequeno Almoço"],
     ["oficio_1", "Ofício Housekeeping"],
     ["room_room", "Room Room"],
     ["terracogat1", "Terraço"],
-    ["terracogat2", "Terraço - Gat 2"]
+    ["terracogat2", "Terraço"]
   ],
   "2º Andar": [
     ["201", "201"], ["202", "202"], ["203", "203"], ["204", "204"],
     ["205", "205"], ["206", "206"], ["207", "207"], ["208", "208"],
     ["ce2", "Corredor Esq. 2º andar"], ["cc2", "Elevador 2º andar"], ["cd2", "Corredor Dir. 2º andar"],
     ["209", "209"], ["210", "210"], ["211", "211"], ["212", "212"],
-    ["213", "213 - Gat 2"], ["214", "214 - Gat 2"], ["215", "215 - Gat 2"],
-    ["216", "216 - Gat 2"], ["217", "217 - Gat 2"],
+    ["213", "213"], ["214", "214"], ["215", "215"],
+    ["216", "216"], ["217", "217"],
     ["vestiario_feminino", "Vestiário feminino"],
     ["vestiario_masculino", "Vestiário masculino"],
-    ["refeitorio", "Refeitório - Gat 2"]
+    ["refeitorio", "Refeitório"]
   ],
   "3º Andar": [
     ["301", "301"], ["302", "302"], ["303", "303"], ["304", "304"],
@@ -37,7 +37,7 @@ const locais = {
     ["ce3", "Corredor Esq. 3º andar"], ["cc3", "Elevador 3º andar"], ["cd3", "Corredor Dir. 3º andar"],
     ["309", "309"], ["310", "310"], ["311", "311"], ["312", "312"],
     ["oficio_3", "Ofício Housekeeping"],
-    ["area_tecnica_gat2", "Área Técnica - Gat 2"]
+    ["area_tecnica_gat2", "Área Técnica"]
   ],
   "4º Andar": [
     ["401", "401"], ["402", "402"], ["403", "403"], ["404", "404"],

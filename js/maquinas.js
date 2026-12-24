@@ -43,7 +43,7 @@ function formatarManutencao(codigo){
 // Conecta o botão Novo
 document.addEventListener("DOMContentLoaded", () => {
 
-    breadcrumbGatman.iniciar(configBreadcrumbMaquinas);
+    breadcrumbHOM.iniciar(configBreadcrumbMaquinas);
     carregarHistoricoMaquinas();
 
 });
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 const configMaquinas = {
 
-    tabela: ".tabela-gatman",
+    tabela: ".tabela-hom",
 
     salvar: "php/editar_maquinas.php",
 
@@ -215,7 +215,7 @@ const configModalMaquinas = {
 
         }
 
-        modalGatman.fechar();
+        modalHOM.fechar();
 
         mostrarMensagem("Inspeção salva com sucesso!");
 
@@ -226,7 +226,7 @@ const configModalMaquinas = {
 };
 
 function abrirModalMaquinas() {
-    modalGatman.abrir(configModalMaquinas);
+    modalHOM.abrir(configModalMaquinas);
 }
 
 // =====================================================
@@ -236,7 +236,7 @@ function abrirModalMaquinas() {
 
 function adicionarFotoMaquinas(id) {
 
-    const acoes = criarAcoesGaleriaGatman({
+    const acoes = criarAcoesGaleriaHOM({
 
         admin: nivelAcesso === "admin",
 
@@ -385,7 +385,7 @@ async function carregarHistoricoMaquinas() {
         imagens = dadosHistoricoMaquinas.filter(item => item.imagem);
 
         // Configura o seletor global
-        seletorGatman.iniciar({
+        seletorHOM.iniciar({
 
             container: "#seletorMaquinas",
 
@@ -429,7 +429,7 @@ function selecionarMaquinaHistorico(maquina) {
 
     maquinaSelecionada = maquina;
 
-    seletorGatman.selecionar(
+    seletorHOM.selecionar(
         "#seletorMaquinas",
         maquina,
         false
@@ -562,11 +562,11 @@ function renderizarHistoricoMaquinas(dados) {
 
             </div>
 
-            <div id="filtrosGatman" class="filtros-gatman"></div>
+            <div id="filtrosHOM" class="filtros-hom"></div>
 
             <div class="tabela-container">
 
-                <table class="tabela-gatman" data-titulo="${tituloTabela}">
+                <table class="tabela-hom" data-titulo="${tituloTabela}">
 
                     <thead>
                         <tr>
@@ -605,7 +605,7 @@ function renderizarHistoricoMaquinas(dados) {
 
 function inicializarTabelaMaquinas(tituloTabela) {
 
-    tabelaMaquinas = new DataTable(".tabela-gatman", {
+    tabelaMaquinas = new DataTable(".tabela-hom", {
 
         layout: {
             topStart: null,
@@ -633,7 +633,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
                     title: "Filtrar registros"
                 },
                 action: function () {
-                    filtrosGatman.alternar();
+                    filtrosHOM.alternar();
                 }
             },
 
@@ -702,7 +702,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
                                     font-size:22px;
                                     font-weight:700;
                                     color:#222;
-                                ">GatMan</div>
+                                ">HOM</div>
 
                                 <div style="
                                     margin-top:3px;
@@ -743,7 +743,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
                     </span>
                 `,
 
-                title: tituloExcelGatman(tituloTabela),
+                title: tituloExcelHOM(tituloTabela),
 
                 attr: {
                     title: "Registros em Excel"
@@ -755,7 +755,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
                         search: "applied"
                     }
                 },
-                customize: personalizarPlanilhaGatman
+                customize: personalizarPlanilhaHOM
 
             }
 
@@ -782,9 +782,9 @@ function inicializarTabelaMaquinas(tituloTabela) {
 
 
     // Filtros
-    filtrosGatman.iniciar({
+    filtrosHOM.iniciar({
 
-        container: "#filtrosGatman",
+        container: "#filtrosHOM",
         tabela: tabelaMaquinas,
 
         filtros: [
@@ -845,7 +845,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
 
     selecaoTabela.init({
 
-        tabela: ".tabela-gatman",
+        tabela: ".tabela-hom",
         barraContextual: "#barraContextual",
         contador: "#contadorSelecionados",
         botaoExcluir: "#btnExcluirSelecionados",
@@ -887,7 +887,7 @@ function inicializarTabelaMaquinas(tituloTabela) {
 
 const configBreadcrumbMaquinas = {
 
-    container: ".breadcrumb-gatman",
+    container: ".breadcrumb-hom",
 
     inicioUrl: "index.php",
 
@@ -913,11 +913,11 @@ const configBreadcrumbMaquinas = {
 
 function abrirPhotoSwipe(indice) {
 
-    abrirGaleriaGatman(imagens, indice, {
+    abrirGaleriaHOM(imagens, indice, {
 
         admin: nivelAcesso === "admin",
 
-        ...criarAcoesGaleriaGatman({
+        ...criarAcoesGaleriaHOM({
 
             admin: nivelAcesso === "admin",
 

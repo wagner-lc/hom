@@ -46,13 +46,19 @@ $totalPendencias = '--';
 <html lang="pt-BR">
 
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta
         name="description"
-        content="Gestão dos sistemas de segurança - GatMan"
+        content="Gestão dos sistemas de segurança - HOM"
     >
 
     <link
@@ -65,7 +71,7 @@ $totalPendencias = '--';
 
     <link rel="icon" type="image/png" href="favicon.png">
 
-    <title>GatMan - Segurança</title>
+    <title>HOM - Segurança</title>
 
 </head>
 
@@ -87,7 +93,7 @@ $totalPendencias = '--';
 
         </div>
 
-        <div id="headerGat"></div>
+        <div id="headerHOM"></div>
 
     </header>
 
@@ -112,7 +118,7 @@ $totalPendencias = '--';
                 BREADCRUMB
             ====================================================== -->
 
-            <div class="breadcrumb-gatman"></div>
+            <div class="breadcrumb-hom"></div>
 
 
             <!-- =====================================================
@@ -131,7 +137,7 @@ $totalPendencias = '--';
 
                         <p>
                             Gestão e acompanhamento dos sistemas de
-                            segurança e proteção do hotel.
+                            segurança e proteção das instalações.
                         </p>
 
                     </div>
@@ -323,7 +329,7 @@ $totalPendencias = '--';
 
     <div id="mensagemStatus" class="toast"></div>
 
-    <div id="gatman-toast-container"></div>
+    <div id="hom-toast-container"></div>
 
 
     <!-- =====================================================

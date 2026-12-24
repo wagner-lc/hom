@@ -104,7 +104,7 @@ async function exportarDiarioExcel() {
         return { Data: horario.data, Hora: horario.hora, 'Feito por': item.usuario_nome || '', Ação: item.acao || '', Módulo: item.modulo || '', Descrição: item.descricao || '' };
     });
     try {
-        await exportarDadosGatmanExcel({ arquivo: 'diario-de-bordo.xlsx', folhas: [{ nome: 'Diário de bordo', titulo: 'Diário de bordo', dados }] });
+        await exportarDadosHOMExcel({ arquivo: 'diario-de-bordo.xlsx', folhas: [{ nome: 'Diário de bordo', titulo: 'Diário de bordo', dados }] });
     } catch (erro) {
         mostrarMensagem(erro.message || 'A exportação para Excel não está disponível.', 'error');
     }
@@ -128,7 +128,7 @@ async function carregarDiario() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    breadcrumbGatman.iniciar({ container: '.breadcrumb-gatman', inicioUrl: 'index.php', itens: [{ nome: 'Configurações', url: 'config.php' }, { nome: 'Diário de bordo' }] });
+    breadcrumbHOM.iniciar({ container: '.breadcrumb-hom', inicioUrl: 'index.php', itens: [{ nome: 'Configurações', url: 'config.php' }, { nome: 'Diário de bordo' }] });
     document.getElementById('alternarFiltrosDiario').addEventListener('click', () => {
         const filtros = document.getElementById('filtrosDiario');
         filtros.hidden = !filtros.hidden;

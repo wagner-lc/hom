@@ -1,7 +1,7 @@
 // Conecta o botão Novo
 document.addEventListener("DOMContentLoaded", () => {
 
-    breadcrumbGatman.iniciar(configBreadcrumbElevadores);
+    breadcrumbHOM.iniciar(configBreadcrumbElevadores);
     carregarHistoricoElevadores();
 
 });
@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // =====================================================
 const configElevadores = {
 
-    tabela: ".tabela-gatman",
+    tabela: ".tabela-hom",
 
     salvar: "php/editar_elevadores.php",
 
@@ -28,7 +28,7 @@ const configElevadores = {
 
         local: {
             tipo: "select",
-            opcoes: ["GAT 1", "GAT 2"]
+            opcoes: [{ value: "Elevador 1", label: "Elevador 1" }, { value: "Elevador 2", label: "Elevador 2" }]
         },
 
         motivo: {
@@ -95,8 +95,8 @@ const configModalElevadores = {
             required: true,
             placeholder: "Selecione o elevador",
             opcoes: [
-                { value: "gat1Elevador", label: "GAT 1" },
-                { value: "gat2Elevador", label: "GAT 2" }
+                { value: "gat1Elevador", label: "Elevador 1" },
+                { value: "gat2Elevador", label: "Elevador 2" }
             ],
             mostrarQuando: {
                 campo: "tipo",
@@ -163,7 +163,7 @@ salvar: async dados => {
         );
     }
 
-    modalGatman.fechar();
+    modalHOM.fechar();
 
     mostrarMensagem("Manutenção de elevadores salva!");
 
@@ -176,7 +176,7 @@ salvar: async dados => {
 
 
 function abrirModalElevadores() {
-    modalGatman.abrir(configModalElevadores);
+    modalHOM.abrir(configModalElevadores);
 }
 // =====================================================
 // CARREGAR DADOS DA TABELA
@@ -184,7 +184,7 @@ function abrirModalElevadores() {
 
 function adicionarFotoElevadores(id) {
 
-    const acoes = criarAcoesGaleriaGatman({
+    const acoes = criarAcoesGaleriaHOM({
 
         admin: nivelAcesso === "admin",
 
@@ -327,11 +327,11 @@ async function carregarHistoricoElevadores() {
 
                 </div>
 
-                <div id="filtrosGatman" class="filtros-gatman"></div>
+                <div id="filtrosHOM" class="filtros-hom"></div>
 
                 <div class="tabela-container">
 
-                    <table class="tabela-gatman" data-titulo="Manutenção de elevadores">
+                    <table class="tabela-hom" data-titulo="Manutenção de elevadores">
 
                         <thead>
                             <tr>
@@ -358,16 +358,16 @@ async function carregarHistoricoElevadores() {
         `;
 
         // DataTables
-        tabelaElevadores = tabelaGatman.iniciar({
+        tabelaElevadores = tabelaHOM.iniciar({
 
-            tabela: ".tabela-gatman",
+            tabela: ".tabela-hom",
             barraBotoes: "#acoesElevadores",
             busca: "#buscaElevadores",
             titulo: "Manutenção de elevadores",
             orientacao: "portrait",
             
             filtros: {
-                container: "#filtrosGatman",
+                container: "#filtrosHOM",
                 colunas: {
                     periodo: 0,
                     intervalo: 0,
@@ -388,7 +388,7 @@ async function carregarHistoricoElevadores() {
         // Seleção de linhas
         selecaoTabela.init({
 
-            tabela: ".tabela-gatman",
+            tabela: ".tabela-hom",
             barraContextual: "#barraContextual",
             contador: "#contadorSelecionados",
             botaoExcluir: "#btnExcluirSelecionados",
@@ -424,7 +424,7 @@ async function carregarHistoricoElevadores() {
 
 const configBreadcrumbElevadores = {
 
-    container: ".breadcrumb-gatman",
+    container: ".breadcrumb-hom",
 
     inicioUrl: "index.php",
 
@@ -446,11 +446,11 @@ const configBreadcrumbElevadores = {
 
 function abrirPhotoSwipe(indice) {
 
-    abrirGaleriaGatman(imagens, indice, {
+    abrirGaleriaHOM(imagens, indice, {
 
         admin: nivelAcesso === "admin",
 
-        ...criarAcoesGaleriaGatman({
+        ...criarAcoesGaleriaHOM({
 
             admin: nivelAcesso === "admin",
 

@@ -7,11 +7,11 @@ const opcoesLocaisLegionella = [
     { value: "103", label: "103" },
     { value: "104", label: "104" },
     { value: "105", label: "105" },
-    { value: "113", label: "113 - Gat 2" },
-    { value: "114", label: "114 - Gat 2" },
-    { value: "115", label: "115 - Gat 2" },
-    { value: "116", label: "116 - Gat 2" },
-    { value: "117", label: "117 - Gat 2" },
+    { value: "113", label: "113" },
+    { value: "114", label: "114" },
+    { value: "115", label: "115" },
+    { value: "116", label: "116" },
+    { value: "117", label: "117" },
     { value: "pequeno_almoco", label: "Área de Pequeno almoço" },
 
     // 2º andar
@@ -27,20 +27,20 @@ const opcoesLocaisLegionella = [
     { value: "210", label: "210" },
     { value: "211", label: "211" },
     { value: "212", label: "212" },
-    { value: "213", label: "213 - Gat 2" },
-    { value: "214", label: "214 - Gat 2" },
-    { value: "215", label: "215 - Gat 2" },
-    { value: "216", label: "216 - Gat 2" },
-    { value: "217", label: "217 - Gat 2" },
+    { value: "213", label: "213" },
+    { value: "214", label: "214" },
+    { value: "215", label: "215" },
+    { value: "216", label: "216" },
+    { value: "217", label: "217" },
     { value: "vestiario_feminino", label: "Vestiário feminino" },
     { value: "vestiario_masculino", label: "Vestiário masculino" },
-    { value: "refeitorio", label: "Refeitório - Gat 2" },
+    { value: "refeitorio", label: "Refeitório" },
 
     // 3º andar
     ...["301", "302", "303", "304", "305", "306",
         "307", "308", "309", "310", "311", "312"]
         .map(v => ({ value: v, label: v })),
-    { value: "area_tecnica_gat2", label: "Área Técnica - Gat 2" },
+    { value: "area_tecnica_gat2", label: "Área Técnica" },
 
     // 4º andar
     ...["401", "402", "403", "404", "405", "406",
@@ -66,7 +66,7 @@ const opcoesLocaisLegionella = [
 // =====================================================
 const configLegionella = {
 
-    tabela: ".tabela-gatman",
+    tabela: ".tabela-hom",
 
     salvar: "php/editar_legionella.php",
 
@@ -164,93 +164,93 @@ const configModalLegionella = {
             step: "0.01"
         },
 
-        // GAT 1
+        // Edifício 1
 
         {
             id: "gat1_caldeira1",
             tipo: "number",
-            label: "GAT 1",
-            placeholder: "GAT 1 - Caldeira 1",
+            label: "Edifício 1",
+            placeholder: "Edifício 1 - Caldeira 1",
             step: "0.1"
         },
 
         {
             id: "gat1_caldeira2",
             tipo: "number",
-            placeholder: "GAT 1 - Caldeira 2",
+            placeholder: "Edifício 1 - Caldeira 2",
             step: "0.1"
         },
 
         {
             id: "gat1_saida",
             tipo: "number",
-            placeholder: "GAT 1 - Saída",
+            placeholder: "Edifício 1 - Saída",
             step: "0.1"
         },
 
         {
             id: "gat1_retorno1",
             tipo: "number",
-            placeholder: "GAT 1 - Retorno 1",
+            placeholder: "Edifício 1 - Retorno 1",
             step: "0.1"
         },
 
         {
             id: "gat1_retorno2",
             tipo: "number",
-            placeholder: "GAT 1 - Retorno 2",
+            placeholder: "Edifício 1 - Retorno 2",
             step: "0.1"
         },
 
         {
             id: "gat1_agua",
             tipo: "number",
-            placeholder: "GAT 1 - Água",
+            placeholder: "Edifício 1 - Água",
             step: "0.1"
         },
 
-        // GAT 2
+        // Edifício 2
 
         {
             id: "gat2_caldeira1",
             tipo: "number",
-            label: "GAT 2",
-            placeholder: "GAT 2 - Caldeira 1",
+            label: "Edifício 2",
+            placeholder: "Edifício 2 - Caldeira 1",
             step: "0.1"
         },
 
         {
             id: "gat2_caldeira2",
             tipo: "number",
-            placeholder: "GAT 2 - Caldeira 2",
+            placeholder: "Edifício 2 - Caldeira 2",
             step: "0.1"
         },
 
         {
             id: "gat2_saida",
             tipo: "number",
-            placeholder: "GAT 2 - Saída",
+            placeholder: "Edifício 2 - Saída",
             step: "0.1"
         },
 
         {
             id: "gat2_retorno1",
             tipo: "number",
-            placeholder: "GAT 2 - Tanque 1",
+            placeholder: "Edifício 2 - Tanque 1",
             step: "0.1"
         },
 
         {
             id: "gat2_retorno2",
             tipo: "number",
-            placeholder: "GAT 2 - Tanque 2",
+            placeholder: "Edifício 2 - Tanque 2",
             step: "0.1"
         },
 
         {
             id: "gat2_agua",
             tipo: "number",
-            placeholder: "GAT 2 - Água",
+            placeholder: "Edifício 2 - Água",
             step: "0.1"
         }
 
@@ -302,7 +302,7 @@ const configModalLegionella = {
 
         }
 
-        modalGatman.fechar();
+        modalHOM.fechar();
 
         mostrarMensagem("Medição de Legionella salva!");
 
@@ -315,7 +315,7 @@ const configModalLegionella = {
 
 
 function abrirModalLegionella() {
-    modalGatman.abrir(configModalLegionella);
+    modalHOM.abrir(configModalLegionella);
 }
 // =====================================================
 // CARREGAR DADOS DA TABELA
@@ -515,11 +515,11 @@ async function carregarHistoricoLegionella() {
 
                 </div>
 
-                <div id="filtrosGatman" class="filtros-gatman"></div>
+                <div id="filtrosHOM" class="filtros-hom"></div>
 
                 <div class="tabela-container">
 
-                    <table class="tabela-gatman" data-titulo="Histórico de Legionella">
+                    <table class="tabela-hom" data-titulo="Histórico de Legionella">
 
                         <thead>
                             <tr>
@@ -560,16 +560,16 @@ async function carregarHistoricoLegionella() {
         `;
 
         // DataTables
-        tabelaLegionella = tabelaGatman.iniciar({
+        tabelaLegionella = tabelaHOM.iniciar({
 
-            tabela: ".tabela-gatman",
+            tabela: ".tabela-hom",
             barraBotoes: "#acoesLegionella",
             busca: "#buscaLegionella",
             titulo: "Histórico de medidas de prevenção a legionella",
             orientacao: "landscape",
             
             filtros: {
-                container: "#filtrosGatman",
+                container: "#filtrosHOM",
                 colunas: {
                     periodo: 0,
                     intervalo: 0,
@@ -588,7 +588,7 @@ async function carregarHistoricoLegionella() {
         // Seleção de linhas
         selecaoTabela.init({
 
-            tabela: ".tabela-gatman",
+            tabela: ".tabela-hom",
             barraContextual: "#barraContextual",
             contador: "#contadorSelecionados",
             botaoExcluir: "#btnExcluirSelecionados",
@@ -624,7 +624,7 @@ async function carregarHistoricoLegionella() {
 
 const configBreadcrumbLegionella = {
 
-    container: ".breadcrumb-gatman",
+    container: ".breadcrumb-hom",
 
     inicioUrl: "index.php",
 
@@ -646,7 +646,7 @@ const configBreadcrumbLegionella = {
 // Conecta o botão Novo
 document.addEventListener("DOMContentLoaded", () => {
 
-    breadcrumbGatman.iniciar(configBreadcrumbLegionella);
+    breadcrumbHOM.iniciar(configBreadcrumbLegionella);
     carregarHistoricoLegionella();
 
 });

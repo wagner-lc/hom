@@ -122,9 +122,9 @@ body.galeria-comparador-aberto { overflow: hidden; }
 .galeria-acao-excluir { color: #c83232; }
 .galeria-acoes-linha button:hover { background: var(--gm-surface-raised, #f1f3f5); }
 
-.modal-gatman .modal-gatman-preview { display: block; max-width: min(100%, 280px); max-height: 160px; margin: 8px 0 12px; object-fit: contain; border: 1px solid var(--gm-border, #d8dde3); border-radius: 8px; }
-.modal-gatman .modal-gatman-preview[hidden] { display: none !important; }
-.modal-gatman .campo-form label[hidden] { display: none !important; }
+.modal-hom .modal-hom-preview { display: block; max-width: min(100%, 280px); max-height: 160px; margin: 8px 0 12px; object-fit: contain; border: 1px solid var(--gm-border, #d8dde3); border-radius: 8px; }
+.modal-hom .modal-hom-preview[hidden] { display: none !important; }
+.modal-hom .campo-form label[hidden] { display: none !important; }
 .galeria-modal-titulo-fotos { grid-column: 1 / -1; margin: 4px 0 -4px; color: var(--gm-text); font-size: .95rem; font-weight: 700; }
 .galeria-escolher-foto { display: inline-flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 10px 12px; color: var(--gm-text); background: var(--gm-surface-raised); border: 1px dashed var(--gm-border); border-radius: 8px; cursor: pointer; }
 .galeria-escolher-foto:hover { border-color: var(--gm-green); color: var(--gm-green); }

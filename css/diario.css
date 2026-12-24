@@ -1,6 +1,6 @@
-#diarioGatman { width: min(100% - 2rem, 1450px); margin: 0 auto; }
-#diarioGatman .breadcrumb-gatman { position: relative; z-index: 2; display: flex !important; margin: 2rem 0 1rem; }
-#diarioGatman .cabecalho-pagina { margin: 0 0 1rem; }
+#diarioHOM { width: min(100% - 2rem, 1450px); margin: 0 auto; }
+#diarioHOM .breadcrumb-hom { position: relative; z-index: 2; display: flex !important; margin: 2rem 0 1rem; }
+#diarioHOM .cabecalho-pagina { margin: 0 0 1rem; }
 .diario-resumo { display: inline-flex; align-items: center; gap: .8rem; margin: 0 0 1rem; padding: .8rem 1rem; color: var(--gm-text); background: var(--gm-surface); border: 1px solid var(--gm-border); border-radius: var(--gm-radius); box-shadow: var(--gm-shadow); }
 .diario-resumo-icone { display: grid; width: 42px; height: 42px; place-items: center; color: var(--gm-green); background: var(--gm-green-soft); border-radius: 12px; }
 .diario-resumo div { display: flex; flex-direction: column; gap: .1rem; }
@@ -48,8 +48,8 @@
 .home-diario-item span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .home-diario-carregando { color: var(--gm-text-muted); font-size: .78rem; }
 @media (max-width: 650px) {
-    #diarioGatman { width: min(100% - 1rem, 1450px); }
-    #diarioGatman .breadcrumb-gatman { margin: 1.25rem 0 .85rem; }
+    #diarioHOM { width: min(100% - 1rem, 1450px); }
+    #diarioHOM .breadcrumb-hom { margin: 1.25rem 0 .85rem; }
     .diario-painel { padding: .65rem .55rem 1rem; }
     .diario-evento { grid-template-columns: 43px minmax(0, 1fr); gap: 20px; }
     .diario-eventos::before { left: 53px; }
@@ -59,22 +59,22 @@
 }
 @media (max-width: 768px) {
     .pagina-diario main { padding-top: 32px; }
-    #diarioGatman .breadcrumb-gatman { display: none !important; }
+    #diarioHOM .breadcrumb-hom { display: none !important; }
 }
 @media print {
     body { color: #202a24 !important; background: #fff !important; }
-    header, #menuNav, .breadcrumb-gatman, .diario-resumo, .barra-tabela, .diario-filtros, #gatman-toast-container, #mensagemStatus { display: none !important; }
+    header, #menuNav, .breadcrumb-hom, .diario-resumo, .barra-tabela, .diario-filtros, #hom-toast-container, #mensagemStatus { display: none !important; }
     main { margin: 0 !important; padding: 0 !important; }
-    #diarioGatman { width: 100% !important; max-width: none !important; }
-    #diarioGatman .cabecalho-pagina { display: none !important; }
+    #diarioHOM { width: 100% !important; max-width: none !important; }
+    #diarioHOM .cabecalho-pagina { display: none !important; }
     .diario-cabecalho-impressao { display: block; width: 100%; margin: 0 0 18px; color: #202a24; font-family: Arial, sans-serif; }
     .diario-cabecalho-impressao .cabecalho-topo { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
-    .diario-cabecalho-impressao .logo-gatman img { width: 48px; height: 48px; object-fit: contain; background: #000; border-radius: 50%; }
+    .diario-cabecalho-impressao .logo-hom img { width: 48px; height: 48px; object-fit: contain; background: #000; border-radius: 50%; }
     .diario-cabecalho-impressao .identificacao h1 { margin: 0 0 3px; font-size: 18pt; text-align: left; }
     .diario-cabecalho-impressao .identificacao h2 { margin: 0 0 3px; font-size: 12pt; }
     .diario-cabecalho-impressao .identificacao p { margin: 0; color: #555; font-size: 9pt; }
     .diario-cabecalho-impressao .cabecalho-info { display: flex; justify-content: space-between; padding: 5px 0; border-top: 1px solid #999; border-bottom: 2px solid #222; color: #555; font-size: 8pt; }
-    #diarioGatman .titulo-pagina h2 { font-size: 18pt !important; }
+    #diarioHOM .titulo-pagina h2 { font-size: 18pt !important; }
     .diario-painel { padding: 0 !important; border: 0 !important; box-shadow: none !important; }
     .diario-grupo-data { max-width: none; break-inside: avoid; }
     .diario-evento-corpo, .diario-localizador, .diario-modulo { print-color-adjust: exact; -webkit-print-color-adjust: exact; }

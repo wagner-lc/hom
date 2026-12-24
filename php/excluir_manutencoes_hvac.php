@@ -136,7 +136,7 @@ try {
     // 7. Excluir fotos após o commit
     foreach (array_unique($fotosParaExcluir) as $arquivo) {
         if (is_file($arquivo) && !@unlink($arquivo)) {
-            error_log('GatMan: não foi possível excluir foto HVAC: ' . $arquivo);
+            error_log('HOM: não foi possível excluir foto HVAC: ' . $arquivo);
         }
     }
 

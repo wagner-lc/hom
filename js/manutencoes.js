@@ -1,13 +1,13 @@
 const catalogoLocaisManutencao = [
   {
     "value": "gat1",
-    "label": "Gat 1 - Geral",
+    "label": "Edifício 1 - Geral",
     "group": "",
     "subitem": ""
   },
   {
     "value": "gat2",
-    "label": "Gat 2 - Geral",
+    "label": "Edifício 2 - Geral",
     "group": "",
     "subitem": ""
   },
@@ -79,25 +79,25 @@ const catalogoLocaisManutencao = [
   },
   {
     "value": "bastidor_malagata",
-    "label": "Bastidor da Malagata",
+    "label": "Bastidor",
     "group": "",
     "subitem": ""
   },
   {
     "value": "malagata",
-    "label": "Malagata",
+    "label": "Área técnica",
     "group": "",
     "subitem": ""
   },
   {
     "value": "elevador_gat2",
-    "label": "Elevador - Gat 2",
+    "label": "Elevador",
     "group": "",
     "subitem": ""
   },
   {
     "value": "garagem",
-    "label": "Garagem - Malagata/Gat 2",
+    "label": "Garagem - Garagem",
     "group": "",
     "subitem": ""
   },
@@ -139,31 +139,31 @@ const catalogoLocaisManutencao = [
   },
   {
     "value": "113",
-    "label": "113 - Gat 2",
+    "label": "113",
     "group": "",
     "subitem": ""
   },
   {
     "value": "114",
-    "label": "114 - Gat 2",
+    "label": "114",
     "group": "",
     "subitem": ""
   },
   {
     "value": "115",
-    "label": "115 - Gat 2",
+    "label": "115",
     "group": "",
     "subitem": ""
   },
   {
     "value": "116",
-    "label": "116 - Gat 2",
+    "label": "116",
     "group": "",
     "subitem": ""
   },
   {
     "value": "117",
-    "label": "117 - Gat 2",
+    "label": "117",
     "group": "",
     "subitem": ""
   },
@@ -205,19 +205,19 @@ const catalogoLocaisManutencao = [
   },
   {
     "value": "corredor_gat2",
-    "label": "Corredor - Gat 2",
+    "label": "Corredor",
     "group": "",
     "subitem": ""
   },
   {
     "value": "terracogat2",
-    "label": "Terraço - Gat 2",
+    "label": "Terraço",
     "group": "",
     "subitem": ""
   },
   {
     "value": "escada_emergencia_Gat2",
-    "label": "Escada emergência Gat 2",
+    "label": "Escada emergência Edifício 2",
     "group": "",
     "subitem": ""
   },
@@ -301,31 +301,31 @@ const catalogoLocaisManutencao = [
   },
   {
     "value": "213",
-    "label": "213 - Gat 2",
+    "label": "213",
     "group": "",
     "subitem": ""
   },
   {
     "value": "214",
-    "label": "214 - Gat 2",
+    "label": "214",
     "group": "",
     "subitem": ""
   },
   {
     "value": "215",
-    "label": "215 - Gat 2",
+    "label": "215",
     "group": "",
     "subitem": ""
   },
   {
     "value": "216",
-    "label": "216 - Gat 2",
+    "label": "216",
     "group": "",
     "subitem": ""
   },
   {
     "value": "217",
-    "label": "217 - Gat 2",
+    "label": "217",
     "group": "",
     "subitem": ""
   },
@@ -343,7 +343,7 @@ const catalogoLocaisManutencao = [
   },
   {
     "value": "refeitorio",
-    "label": "Refeitório - Gat 2",
+    "label": "Refeitório",
     "group": "",
     "subitem": ""
   },
@@ -439,7 +439,7 @@ const catalogoLocaisManutencao = [
   },
   {
     "value": "area_tecnica_gat2",
-    "label": "Área Técnica - Gat 2",
+    "label": "Área Técnica",
     "group": "",
     "subitem": ""
   },
@@ -1872,8 +1872,8 @@ function abrirCadastroManutencao() {
     configModalManutencao.campos.find(campo => campo.id === "localManutencao").opcoes = mapearOpcoesManutencao(catalogoLocaisManutencao);
     configModalManutencao.campos.find(campo => campo.id === "problema").opcoes = mapearOpcoesManutencao(catalogoProblemasManutencao, true);
     configModalManutencao.campos.find(campo => campo.id === "tipoManutencao").opcoes = mapearOpcoesManutencao(catalogoTiposManutencao, false, true);
-    modalGatman.abrir(configModalManutencao);
-    modalGatman.elemento?.querySelectorAll("[data-campo-outro] label").forEach(label => label.remove());
+    modalHOM.abrir(configModalManutencao);
+    modalHOM.elemento?.querySelectorAll("[data-campo-outro] label").forEach(label => label.remove());
     prepararOpcoesModalManutencao();
 }
 
@@ -1889,7 +1889,7 @@ const configModalManutencao = {
     ],
     salvar: async campos => {
         const valor = chave => campos instanceof FormData ? campos.get(chave) : campos[chave];
-        const formulario = modalGatman.elemento?.querySelector("#formModalGatman");
+        const formulario = modalHOM.elemento?.querySelector("#formModalHOM");
         const opcaoAtiva = id => formulario?.querySelector(`#${id}`)?.checked || false;
         const checkout = opcaoAtiva("incluirCheckout") ? formulario.querySelector("#checkoutOpcional")?.value : "";
         const lembrete = opcaoAtiva("incluirLembrete") ? formulario.querySelector("#lembreteOpcional")?.value : "";
@@ -1914,7 +1914,7 @@ const configModalManutencao = {
         const resposta = await fetch("php/salvar_manutencao.php", { method: "POST", body: formData });
         const resultado = await resposta.json();
         if (!resposta.ok || !resultado.sucesso) throw new Error(resultado.erro || "Não foi possível salvar a manutenção.");
-        modalGatman.fechar();
+        modalHOM.fechar();
         mostrarMensagem("Manutenção salva!", "success");
         await exibirManutencoes();
     }
@@ -1923,7 +1923,7 @@ const configModalManutencao = {
 let estadoCadastroManutencao = "pendente";
 
 function prepararOpcoesModalManutencao() {
-    const form = modalGatman.elemento?.querySelector("#formModalGatman");
+    const form = modalHOM.elemento?.querySelector("#formModalHOM");
     const acoes = form?.querySelector(".botoes-form");
     const campos = form?.querySelector(".linha-form");
     if (!form || !acoes || !campos) return;
@@ -1982,12 +1982,12 @@ function selecionarManutencoes(tipo) {
     }
     const div = document.getElementById(tipo);
     if (div) div.hidden = tipo !== tipoManutencaoAtivo;
-    const tabela = div?.querySelector("table.tabela-gatman");
+    const tabela = div?.querySelector("table.tabela-hom");
     if (!tabela) return;
 
     // Os filtros globais usam IDs fixos. Manter filtros dos dois painéis
     // simultaneamente cria IDs duplicados e direciona os controles ao painel oculto.
-    document.querySelectorAll(".filtros-gatman").forEach(container => {
+    document.querySelectorAll(".filtros-hom").forEach(container => {
         container.replaceChildren();
         container.classList.remove("visivel");
     });
@@ -1996,7 +1996,7 @@ function selecionarManutencoes(tipo) {
     if (campoBusca) campoBusca.replaceWith(campoBusca.cloneNode(true));
 
     const suffix = tipo === "pendentes" ? "Pendentes" : "Finalizadas";
-    tabelaManutencoesAtiva = tabelaGatman.iniciar({
+    tabelaManutencoesAtiva = tabelaHOM.iniciar({
         tabela: `#${tabela.id}`,
         barraBotoes: `#acoesManutencoes${suffix}`,
         busca: `#buscaManutencoes${suffix}`,
@@ -2120,8 +2120,8 @@ function configurarAcoesContextuaisManutencao() {
 
 function abrirEdicaoProgramacaoManutencao() {
     if (!linhasSelecionadasManutencao().length) return;
-    modalGatman.abrir(configModalProgramacaoManutencao);
-    const form = modalGatman.elemento?.querySelector("#formModalGatman");
+    modalHOM.abrir(configModalProgramacaoManutencao);
+    const form = modalHOM.elemento?.querySelector("#formModalHOM");
     [["acaoCheckout", "checkoutProgramacao"], ["acaoAlerta", "alertaProgramacao"]].forEach(([acaoId, campoId]) => {
         const acao = form?.querySelector(`#${acaoId}`);
         const campo = form?.querySelector(`#${campoId}`);
@@ -2165,7 +2165,7 @@ const configModalProgramacaoManutencao = {
         });
         const resultado = await resposta.json();
         if (!resposta.ok || !resultado.sucesso) throw new Error(resultado.erro || "Não foi possível atualizar a programação.");
-        modalGatman.fechar();
+        modalHOM.fechar();
         selecaoTabela.limparSelecao();
         mostrarMensagem("Programação atualizada.", "success");
         await exibirManutencoes();
@@ -2303,9 +2303,9 @@ function atualizarTabela(tipo, lista) {
                 </div>
                 <div class="acoes-tabela" id="acoesManutencoes${suffix}"></div>
             </div>
-            <div id="filtrosManutencoes${suffix}" class="filtros-gatman"></div>
+            <div id="filtrosManutencoes${suffix}" class="filtros-hom"></div>
             <div class="tabela-container">
-                <table id="manutencoes-${tipo}" class="tabela-gatman" data-titulo="Manutenções ${tipo}">
+                <table id="manutencoes-${tipo}" class="tabela-hom" data-titulo="Manutenções ${tipo}">
                     <thead><tr><th>Data</th><th>Local</th><th>Problema</th><th>Manutenção</th><th>Observações</th><th>Programação</th><th>Anexo</th><th>Usuário</th></tr></thead>
                     <tbody>${linhas}</tbody>
                 </table>
@@ -2329,7 +2329,7 @@ function atualizarTabela(tipo, lista) {
             if (indice < 0) return;
 
             if (miniatura.dataset.fotoIndisponivel === "1") {
-                const acoes = criarAcoesGaleriaGatman({
+                const acoes = criarAcoesGaleriaHOM({
                     admin: nivelAcesso === "admin",
                     prefixo: "manutencao",
                     substituir: "php/substituir_foto_manutencao.php",
@@ -2337,15 +2337,15 @@ function atualizarTabela(tipo, lista) {
                     atualizar: exibirManutencoes
                 });
                 acoes.onEditar = null;
-                abrirGaleriaGatman([
+                abrirGaleriaHOM([
                     { ...imagens[indice], imagem: imagemManutencaoIndisponivel }
                 ], 0, { admin: nivelAcesso === "admin", ...acoes });
                 return;
             }
 
-            abrirGaleriaGatman(imagens, indice, {
+            abrirGaleriaHOM(imagens, indice, {
                 admin: nivelAcesso === "admin",
-                ...criarAcoesGaleriaGatman({
+                ...criarAcoesGaleriaHOM({
                     admin: nivelAcesso === "admin",
                     prefixo: "manutencao",
                     substituir: "php/substituir_foto_manutencao.php",
@@ -2358,7 +2358,7 @@ function atualizarTabela(tipo, lista) {
     div.querySelectorAll("[data-adicionar-foto-manutencao]").forEach(botao => {
         botao.addEventListener("click", evento => {
             evento.stopPropagation();
-            criarAcoesGaleriaGatman({
+            criarAcoesGaleriaHOM({
                 admin: nivelAcesso === "admin",
                 prefixo: "manutencao",
                 substituir: "php/substituir_foto_manutencao.php",
@@ -2376,7 +2376,7 @@ function formatarDataBR(dataISO) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    seletorGatman.iniciar({
+    seletorHOM.iniciar({
         container: "#seletorManutencoes",
         selecionado: tipoManutencaoAtivo,
         opcoes: [
@@ -2387,8 +2387,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     configurarModalCadastroManutencao();
-    breadcrumbGatman.iniciar({
-        container: ".breadcrumb-gatman",
+    breadcrumbHOM.iniciar({
+        container: ".breadcrumb-hom",
         inicioUrl: "index.php",
         itens: [{ nome: "Manutenções" }]
     });

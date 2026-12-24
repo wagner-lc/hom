@@ -10,7 +10,7 @@ try {
     $consultaMaquinas = $pdo->query("SELECT DISTINCT maquina FROM maquinas WHERE TRIM(COALESCE(maquina, '')) <> '' ORDER BY maquina");
     $maquinasDisponiveis = $consultaMaquinas->fetchAll(PDO::FETCH_COLUMN);
 } catch (Throwable $erro) {
-    error_log('GatMan: não foi possível carregar as máquinas para os relatórios: ' . $erro->getMessage());
+    error_log('HOM: não foi possível carregar as máquinas para os relatórios: ' . $erro->getMessage());
 }
 
 function rotuloMaquinaRelatorio(string $valor): string
@@ -43,28 +43,34 @@ function rotuloMaquinaRelatorio(string $valor): string
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Relatórios informativos dos apontamentos do GatMan.">
+    <meta name="description" content="Relatórios informativos dos apontamentos do HOM.">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/relatorios.css">
     <link rel="icon" type="image/png" href="favicon.png">
-    <title>GatMan - Relatórios</title>
+    <title>HOM - Relatórios</title>
 </head>
 <body class="pagina-relatorios">
     <header>
         <div id="infoLinha"><span id="dataAtual">Carregando data...</span><span id="clima" style="display:none">Carregando clima...</span></div>
-        <div id="headerGat"></div>
+        <div id="headerHOM"></div>
     </header>
     <nav id="menuNav" class="menuNav"></nav>
     <main>
-        <section id="relatoriosGatman" aria-labelledby="tituloRelatorios">
-            <div class="breadcrumb-gatman"></div>
+        <section id="relatoriosHOM" aria-labelledby="tituloRelatorios">
+            <div class="breadcrumb-hom"></div>
             <div class="cabecalho-pagina">
                 <div class="titulo-pagina">
                     <i class="fa-solid fa-file-lines icone-slide" aria-hidden="true"></i>
-                    <div class="titulo-pagina-texto"><h2 id="tituloRelatorios">Relatórios de apontamentos</h2><p>Documentos informativos baseados nos registros do GatMan.</p></div>
+                    <div class="titulo-pagina-texto"><h2 id="tituloRelatorios">Relatórios de apontamentos</h2><p>Documentos informativos baseados nos registros do HOM.</p></div>
                 </div>
             </div>
 
@@ -115,8 +121,8 @@ function rotuloMaquinaRelatorio(string $valor): string
                     </div>
                     <article id="documentoRelatorio" class="relatorio-documento">
                         <header class="relatorio-documento-cabecalho">
-                            <img src="favicon.png" alt="GatMan">
-                            <div class="relatorio-identificacao"><h1>GatMan</h1><h2><span id="tituloDocumentoRelatorio">RELATÓRIO DE MANUTENÇÃO</span><span id="separadorSubtituloRelatorio"> · </span><span id="subtituloRelatorio">Elevadores</span></h2><p>GAT Rossio · Manutenção</p></div>
+                            <img src="favicon.png" alt="HOM">
+                            <div class="relatorio-identificacao"><h1>HOM</h1><h2><span id="tituloDocumentoRelatorio">RELATÓRIO DE MANUTENÇÃO</span><span id="separadorSubtituloRelatorio"> · </span><span id="subtituloRelatorio">Elevadores</span></h2><p>HOM · Manutenção</p></div>
                         </header>
                         <div class="relatorio-cabecalho-info"><span id="dataGeracaoRelatorio"></span><span id="periodoRelatorio"></span><span>Documento interno</span></div>
                         <div class="relatorio-indicadores">
@@ -132,14 +138,14 @@ function rotuloMaquinaRelatorio(string $valor): string
                                 <tbody id="linhasRelatorio"></tbody>
                             </table>
                         </div>
-                        <footer class="relatorio-documento-rodape">Documento informativo gerado pelo GatMan.</footer>
+                        <footer class="relatorio-documento-rodape">Documento informativo gerado pelo HOM.</footer>
                     </article>
                 </div>
             </div>
         </section>
     </main>
     <?php require __DIR__ . '/includes/rodape.php'; ?>
-    <div id="mensagemStatus" class="toast"></div><div id="gatman-toast-container"></div>
+    <div id="mensagemStatus" class="toast"></div><div id="hom-toast-container"></div>
     <script>const nivelAcesso = <?= json_encode($nivel, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>; const nomeUsuario = <?= json_encode($nome, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;</script>
     <script src="js/common.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>

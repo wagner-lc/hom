@@ -3,7 +3,7 @@
 // =====================================================
 
 document.addEventListener('DOMContentLoaded', () => {
-    breadcrumbGatman.iniciar(configBreadcrumbGas);
+    breadcrumbHOM.iniciar(configBreadcrumbGas);
     carregarHistoricoGas();
 });
 
@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // ABASTECE O DATAGRID
 // =====================================================
 const configGas = {
-    tabela: ".tabela-gatman",
+    tabela: ".tabela-hom",
 
     salvar: "php/salvar_gas.php",
 
@@ -65,14 +65,14 @@ const configModalGas = {
             id: "gas_gat1",
             tipo: "number",
             label: "",
-            placeholder: "Leitura do GAT 1"
+            placeholder: "Leitura do Edifício 1"
         },
 
         {
             id: "gas_gat2",
             tipo: "number",
             label: "",
-            placeholder: "Leitura do GAT 2"
+            placeholder: "Leitura do Edifício 2"
         }
 
     ],
@@ -110,7 +110,7 @@ const configModalGas = {
                 "Nova leitura salva com sucesso!"
             );
             mostrarMensagem("Leitura salva!")
-            modalGatman.fechar();
+            modalHOM.fechar();
 
             carregarHistoricoGas();
 
@@ -133,7 +133,7 @@ const configModalGas = {
 
 function abrirModalGas() {
 
-    modalGatman.abrir(configModalGas);
+    modalHOM.abrir(configModalGas);
 
 }
 
@@ -242,18 +242,18 @@ async function carregarHistoricoGas() {
 
                 </div>
 
-                <div id="filtrosGatman" class="filtros-gatman"></div>
+                <div id="filtrosHOM" class="filtros-hom"></div>
 
                 <div class="tabela-container">
 
-                    <table class="tabela-gatman" data-titulo="Leitura de gás">
+                    <table class="tabela-hom" data-titulo="Leitura de gás">
                         <thead>
                             <tr>
                                 <th>Data</th>
-                                <th>GAT 1</th>
-                                <th>Consumo GAT 1</th>
-                                <th>GAT 2</th>
-                                <th>Consumo GAT 2</th>
+                                <th>Edifício 1</th>
+                                <th>Consumo Edifício 1</th>
+                                <th>Edifício 2</th>
+                                <th>Consumo Edifício 2</th>
                                 <th>Observações</th>
                                 <th>Usuário</th>
                             </tr>
@@ -271,16 +271,16 @@ async function carregarHistoricoGas() {
 
 
         // DataTables
-        tabelaGas = tabelaGatman.iniciar({
+        tabelaGas = tabelaHOM.iniciar({
 
-            tabela: ".tabela-gatman",
+            tabela: ".tabela-hom",
             barraBotoes: "#acoesGas",
             busca: "#buscaGas",
             titulo: "Leituras de gás",
             orientacao: "portrait",
 
             filtros: {
-                container: "#filtrosGatman",
+                container: "#filtrosHOM",
                 colunas: {
                     periodo: 0,
                     intervalo: 0,
@@ -295,7 +295,7 @@ async function carregarHistoricoGas() {
     dataGrid.init(configGas);
     
     selecaoTabela.init({
-        tabela: ".tabela-gatman",
+        tabela: ".tabela-hom",
         barraContextual: "#barraContextual",
         contador: "#contadorSelecionados",
         botaoExcluir: "#btnExcluirSelecionados",
@@ -324,7 +324,7 @@ async function carregarHistoricoGas() {
 
 const configBreadcrumbGas = {
 
-    container: ".breadcrumb-gatman",
+    container: ".breadcrumb-hom",
 
     inicioUrl: "index.php",
 

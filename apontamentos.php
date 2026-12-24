@@ -17,30 +17,36 @@ $cardsApontamentos = [
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Acesso aos apontamentos e últimos registos do GatMan.">
+    <meta name="description" content="Acesso aos apontamentos e últimos registos do HOM.">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/apontamentos.css">
     <link rel="icon" type="image/png" href="favicon.png">
-    <title>GatMan - Apontamentos</title>
+    <title>HOM - Apontamentos</title>
 </head>
 <body>
     <header>
         <div id="infoLinha"><span id="dataAtual">Carregando data...</span><span id="clima" style="display:none">Carregando clima...</span></div>
-        <div id="headerGat"></div>
+        <div id="headerHOM"></div>
     </header>
     <nav id="menuNav" class="menuNav"></nav>
     <main>
         <section id="paginaApontamentos">
-            <div class="breadcrumb-gatman"></div>
+            <div class="breadcrumb-hom"></div>
             <div class="cabecalho-pagina">
                 <div class="titulo-pagina">
                     <i class="fa-solid fa-clipboard-list icone-slide"></i>
                     <div class="titulo-pagina-texto">
                         <h2>Apontamentos</h2>
-                        <p>Acesso rápido aos registos e acompanhamentos das áreas do hotel.</p>
+                        <p>Acesso rápido aos registos e acompanhamentos das áreas operacionais.</p>
                     </div>
                 </div>
             </div>
@@ -73,7 +79,7 @@ $cardsApontamentos = [
     </main>
     <?php require __DIR__ . '/includes/rodape.php'; ?>
     <div id="mensagemStatus" class="toast"></div>
-    <div id="gatman-toast-container"></div>
+    <div id="hom-toast-container"></div>
     <script>const nivelAcesso = "<?= htmlspecialchars($nivel, ENT_QUOTES, 'UTF-8') ?>"; const nomeUsuario = "<?= htmlspecialchars($nome, ENT_QUOTES, 'UTF-8') ?>";</script>
     <script src="js/common.js"></script>
     <script src="js/apontamentos_dashboard.js"></script>

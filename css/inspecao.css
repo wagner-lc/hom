@@ -1,5 +1,5 @@
 /* Estilos exclusivos da página de inspeção. Os componentes compartilhados
-   (cabeçalho, tabela GatMan, botão Novo e barra contextual) vêm de main.css. */
+   (cabeçalho, tabela HOM, botão Novo e barra contextual) vêm de main.css. */
 
 .pagina-inspecao #infoLinha {
   visibility: hidden;
@@ -200,7 +200,7 @@
   font: inherit;
   font-weight: 400;
 }
-body.modal-aberto-gatman { overflow: hidden; }
+body.modal-aberto-hom { overflow: hidden; }
 
 .modal-conflitos-inspecao {
   position: fixed;

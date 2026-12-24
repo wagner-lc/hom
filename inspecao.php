@@ -10,6 +10,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
     <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="Inspeções de quartos">
@@ -21,7 +27,7 @@
         <link rel="stylesheet" href="css/main.css">
         <link rel="stylesheet" href="css/inspecao.css">
         <link rel="icon" type="image/png" href="favicon.png">
-        <title>GatMan - Inspeção</title>
+        <title>HOM - Inspeção</title>
     </head>
     <body class="pagina-inspecao">
         <header>
@@ -29,12 +35,12 @@
                 <span id="dataAtual">Carregando data...</span>
                 <span id="clima" style="display: none;">Carregando clima...</span>
             </div>
-            <div id="headerGat"><!--js --></div>
+            <div id="headerHOM"><!--js --></div>
         </header>
         <nav id="menuNav" class="menuNav"></nav>
         <main>
             <section id="inspecoes">
-                    <div class="breadcrumb-gatman"></div>
+                    <div class="breadcrumb-hom"></div>
                     <div class="cabecalho-pagina">
                         <div class="titulo-pagina">
                             <i class="fa-solid fa-clipboard-check icone-slide" aria-hidden="true"></i>
@@ -50,13 +56,13 @@
                         <?php endif; ?>
                     </div>
 
-                <div id="modalCadastroInspecao" class="modal-gatman" hidden>
-                    <div class="modal-gatman-conteudo modal-inspecao-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalInspecao">
-                        <div class="modal-gatman-header">
+                <div id="modalCadastroInspecao" class="modal-hom" hidden>
+                    <div class="modal-hom-conteudo modal-inspecao-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalInspecao">
+                        <div class="modal-hom-header">
                             <h3 id="tituloModalInspecao">Nova inspeção</h3>
-                            <button type="button" class="modal-gatman-fechar" id="fecharModalInspecao" aria-label="Fechar">×</button>
+                            <button type="button" class="modal-hom-fechar" id="fecharModalInspecao" aria-label="Fechar">×</button>
                         </div>
-                        <div class="modal-gatman-body modal-inspecao-body">
+                        <div class="modal-hom-body modal-inspecao-body">
                 <div id="cadastro">
                     <div class="main-form">
                             <select id="quartoSelect">Quarto:
@@ -66,11 +72,11 @@
                                 <option value="103">103</option>
                                 <option value="104">104</option>
                                 <option value="105">105</option>
-                                <option value="113">113 - Gat 2</option>
-                                <option value="114">114 - Gat 2</option>
-                                <option value="115">115 - Gat 2</option>
-                                <option value="116">116 - Gat 2</option>
-                                <option value="117">117 - Gat 2</option>
+                                <option value="113">113</option>
+                                <option value="114">114</option>
+                                <option value="115">115</option>
+                                <option value="116">116</option>
+                                <option value="117">117</option>
                                 <!-- 2º Andar -->
                                 <option value="201">201</option>
                                 <option value="202">202</option>
@@ -84,11 +90,11 @@
                                 <option value="210">210</option>
                                 <option value="211">211</option>
                                 <option value="212">212</option>
-                                <option value="213">213 - Gat 2</option>
-                                <option value="214">214 - Gat 2</option>
-                                <option value="215">215 - Gat 2</option>
-                                <option value="216">216 - Gat 2</option>
-                                <option value="217">217 - Gat 2</option>
+                                <option value="213">213</option>
+                                <option value="214">214</option>
+                                <option value="215">215</option>
+                                <option value="216">216</option>
+                                <option value="217">217</option>
                                 <!-- 3º Andar -->
                                 <option value="301">301</option>
                                 <option value="302">302</option>
@@ -1174,9 +1180,9 @@
                             </div>
                             <div class="acoes-tabela" id="acoesHistoricoInspecao"></div>
                         </div>
-                        <div id="filtrosHistoricoInspecao" class="filtros-gatman"></div>
+                        <div id="filtrosHistoricoInspecao" class="filtros-hom"></div>
                         <div class="tabela-container">
-                            <table id="inspecoesRealizadas" class="tabela-gatman" data-titulo="Histórico de inspeções">
+                            <table id="inspecoesRealizadas" class="tabela-hom" data-titulo="Histórico de inspeções">
                                 <thead><tr><th>Data</th><th>Quarto</th><th>Observações</th><th>Usuário</th></tr></thead>
                                 <tbody><tr><td colspan="4" class="inspecao-carregando">Carregando inspeções...</td></tr></tbody>
                             </table>
@@ -1226,6 +1232,6 @@
         <script>document.addEventListener("DOMContentLoaded", () => ativarOtimizacaoDeImagens({maxDim: 800, quality: 0.6, forceJpeg: true, onlyIfBiggerThanKB: 150}));</script>
         <div id="mensagemStatus" class="toast"></div>
 
-        <div id="gatman-toast-container"><!-- Popup de Novidades GatMan --></div>
+        <div id="hom-toast-container"><!-- Popup de Novidades HOM --></div>
 </body>
 </html>

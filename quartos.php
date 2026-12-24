@@ -31,9 +31,15 @@ if ($user_id) {
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Descrição breve do site GatMan">
+    <meta name="description" content="Descrição breve do site HOM">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/config.css">
     <link rel="stylesheet" href="css/main.css">
@@ -45,7 +51,7 @@ if ($user_id) {
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
 
 
-	<title>GatMan - <?php echo $quartoSelecionado ? 'Locais' : 'Status'; ?></title>
+	<title>HOM - <?php echo $quartoSelecionado ? 'Locais' : 'Status'; ?></title>
 </head>
 <body class="pagina-quartos-page" data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
       data-theme="<?php echo $userPref['theme'] ?? 'light'; ?>">
@@ -54,13 +60,13 @@ if ($user_id) {
             <span id="dataAtual">Carregando data...</span>
             <span id="clima" style="display: none;">Carregando clima...</span>
         </div>
-        <div id="headerGat"><!--js --></div>
+        <div id="headerHOM"><!--js --></div>
     </header>
 	<div id="google_translate_element" style="display: none;"></div>
 	<nav id="menuNav" class="menuNav"></nav>
 	<main>
         <section id="paginaQuartos" class="pagina-quartos">
-            <div class="breadcrumb-gatman"></div>
+            <div class="breadcrumb-hom"></div>
             <div class="cabecalho-pagina">
                 <div class="titulo-pagina">
                     <i class="fa-solid fa-bed icone-slide" aria-hidden="true"></i>
@@ -90,11 +96,11 @@ if ($user_id) {
                 <option value="103">103</option>
                 <option value="104">104</option>
                 <option value="105">105</option>
-                <option value="113">113 - Gat 2</option>
-                <option value="114">114 - Gat 2</option>
-                <option value="115">115 - Gat 2</option>
-                <option value="116">116 - Gat 2</option>
-                <option value="117">117 - Gat 2</option>
+                <option value="113">113</option>
+                <option value="114">114</option>
+                <option value="115">115</option>
+                <option value="116">116</option>
+                <option value="117">117</option>
                 
                 <!-- 2º Andar -->
                 <option value="201">201</option>
@@ -109,11 +115,11 @@ if ($user_id) {
                 <option value="210">210</option>
                 <option value="211">211</option>
                 <option value="212">212</option>
-                <option value="213">213 - Gat 2</option>
-                <option value="214">214 - Gat 2</option>
-                <option value="215">215 - Gat 2</option>
-                <option value="216">216 - Gat 2</option>
-                <option value="217">217 - Gat 2</option>
+                <option value="213">213</option>
+                <option value="214">214</option>
+                <option value="215">215</option>
+                <option value="216">216</option>
+                <option value="217">217</option>
                 
                 <!-- 3º Andar -->
                 <option value="301">301</option>
@@ -178,10 +184,10 @@ if ($user_id) {
             </select>
             </div>
             <?php if ($nivel === 'admin'): ?>
-            <div id="modalEdicaoGrupo" class="modal-gatman quartos-modal-edicao-grupo" hidden aria-hidden="true">
-                <section class="modal-gatman-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalEdicaoGrupo">
-                    <header class="modal-gatman-header"><div><h3 id="tituloModalEdicaoGrupo">Edição grupo</h3><p>Selecione o status, o item e os quartos que deseja atualizar.</p></div><button type="button" class="modal-gatman-fechar" data-fechar-edicao-grupo aria-label="Fechar">×</button></header>
-                    <div class="modal-gatman-body">
+            <div id="modalEdicaoGrupo" class="modal-hom quartos-modal-edicao-grupo" hidden aria-hidden="true">
+                <section class="modal-hom-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalEdicaoGrupo">
+                    <header class="modal-hom-header"><div><h3 id="tituloModalEdicaoGrupo">Edição grupo</h3><p>Selecione o status, o item e os quartos que deseja atualizar.</p></div><button type="button" class="modal-hom-fechar" data-fechar-edicao-grupo aria-label="Fechar">×</button></header>
+                    <div class="modal-hom-body">
                         <div id="formStatus" class="secao-manutencao">
                             <div class="mini-form">
                                 <button type="button" class="btn-status" data-status="novo" style="background:#3498db; color:#fff;">Novo</button>
@@ -225,11 +231,11 @@ if ($user_id) {
                                 <option value="103">103</option>
                                 <option value="104">104</option>
                                 <option value="105">105</option>
-                                <option value="113">113 - Gat 2</option>
-                                <option value="114">114 - Gat 2</option>
-                                <option value="115">115 - Gat 2</option>
-                                <option value="116">116 - Gat 2</option>
-                                <option value="117">117 - Gat 2</option>
+                                <option value="113">113</option>
+                                <option value="114">114</option>
+                                <option value="115">115</option>
+                                <option value="116">116</option>
+                                <option value="117">117</option>
                                 
                                 <!-- 2º Andar -->
                                 <option value="201">201</option>
@@ -244,11 +250,11 @@ if ($user_id) {
                                 <option value="210">210</option>
                                 <option value="211">211</option>
                                 <option value="212">212</option>
-                                <option value="213">213 - Gat 2</option>
-                                <option value="214">214 - Gat 2</option>
-                                <option value="215">215 - Gat 2</option>
-                                <option value="216">216 - Gat 2</option>
-                                <option value="217">217 - Gat 2</option>
+                                <option value="213">213</option>
+                                <option value="214">214</option>
+                                <option value="215">215</option>
+                                <option value="216">216</option>
+                                <option value="217">217</option>
                                 
                                 <!-- 3º Andar -->
                                 <option value="301">301</option>
@@ -2382,13 +2388,13 @@ if ($user_id) {
         </section>
     </main>
     <?php require __DIR__ . '/includes/rodape.php'; ?>
-<script>window.gatmanLocaisNaoQuartos = <?php echo json_encode($mapaLocaisNaoQuartos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;</script>
+<script>window.homLocaisNaoQuartos = <?php echo json_encode($mapaLocaisNaoQuartos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;</script>
     
     <script>
         const nivelAcesso = "<?php echo $_SESSION['nivel_acesso'] ?? ''; ?>";
         const quartoInicialPagina = <?php echo json_encode($quartoSelecionado ?: null); ?>;
-        window.gatmanNivelAcesso = nivelAcesso;
-        window.gatmanPodeEditarQuarto = nivelAcesso === 'admin' || <?php echo json_encode($nome === 'Wagner Cardoso'); ?>;
+        window.homNivelAcesso = nivelAcesso;
+        window.homPodeEditarQuarto = nivelAcesso === 'admin' || <?php echo json_encode($nome === 'Wagner Cardoso'); ?>;
         const nomeUsuario = "<?php echo htmlspecialchars($_SESSION['usuario_nome'] ?? '', ENT_QUOTES); ?>";
     </script>
 
@@ -2401,6 +2407,6 @@ if ($user_id) {
     <script src="js/config.js"></script>
     <script src="js/quartos.js"></script>
     <div id="mensagemStatus" class="toast"></div>
-	<div id="gatman-toast-container"><!-- Popup de Novidades GatMan -->
+	<div id="hom-toast-container"><!-- Popup de Novidades HOM -->
 </body>
 </html>

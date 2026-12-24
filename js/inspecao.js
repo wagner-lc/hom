@@ -333,7 +333,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     `;
                 }).join("");
 
-                tabelaHistoricoInspecao = tabelaGatman.iniciar({
+                tabelaHistoricoInspecao = tabelaHOM.iniciar({
                     tabela: "#inspecoesRealizadas",
                     barraBotoes: "#acoesHistoricoInspecao",
                     busca: "#buscaHistoricoInspecao",
@@ -390,7 +390,7 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('resize', atualizarAlturaBarraInspecao, { passive: true });
     const abrirCadastro = () => {
         modalCadastro?.removeAttribute('hidden');
-        document.body.classList.add('modal-aberto-gatman');
+        document.body.classList.add('modal-aberto-hom');
         requestAnimationFrame(() => {
             atualizarAlturaBarraInspecao();
             document.getElementById('quartoSelect')?.focus();
@@ -405,8 +405,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (evento.key === 'Escape' && modalCadastro && !modalCadastro.hidden) fecharModalCadastroInspecao(false);
     });
 
-    breadcrumbGatman.iniciar({
-        container: ".breadcrumb-gatman",
+    breadcrumbHOM.iniciar({
+        container: ".breadcrumb-hom",
         inicioUrl: "index.php",
         itens: [{ nome: "Inspeções" }]
     });
@@ -417,7 +417,7 @@ function fecharModalCadastroInspecao(limpar) {
     const modal = document.getElementById('modalCadastroInspecao');
     if (!modal) return;
     modal.setAttribute('hidden', '');
-    document.body.classList.remove('modal-aberto-gatman');
+    document.body.classList.remove('modal-aberto-hom');
     if (!limpar) return;
     const quartoSelect = document.getElementById('quartoSelect');
     if (quartoSelect) quartoSelect.value = '';

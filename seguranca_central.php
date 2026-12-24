@@ -10,12 +10,18 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 <html lang="pt-BR">
 
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="favicon.png">
 
-    <title>GatMan - Central de incêndio</title>
+    <title>HOM - Central de incêndio</title>
 
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/apontamentos.css">
@@ -36,7 +42,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
         <span id="clima" style="display:none;"></span>
     </div>
 
-    <div id="headerGat"></div>
+    <div id="headerHOM"></div>
 
 </header>
 
@@ -47,7 +53,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
     <section id="segurancaCentral">
 
         <!-- BREADCRUMB -->
-        <div class="breadcrumb-gatman"></div>
+        <div class="breadcrumb-hom"></div>
 
 
         <!-- CABEÇALHO -->
@@ -194,7 +200,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 
 
 <div id="mensagemStatus" class="toast"></div>
-<div id="gatman-toast-container"></div>
+<div id="hom-toast-container"></div>
 
 
 <script>

@@ -24,18 +24,18 @@ return [
 
     11 => ['slug' => 'copa_suja', 'nome' => 'Copa Suja', 'andar' => 1, 'posicao' => 1, 'extras' => ['pia', 'ac']],
     12 => ['slug' => 'copa_limpa', 'nome' => 'Copa Limpa', 'andar' => 1, 'posicao' => 2, 'extras' => ['pia', 'ac']],
-    13 => ['slug' => 'bastidor_malagata', 'nome' => 'Bastidor da Malagata', 'andar' => 1, 'posicao' => 3, 'extras' => ['pia', 'ac']],
-    14 => ['slug' => 'malagata', 'nome' => 'Malagata', 'andar' => 1, 'posicao' => 4, 'extras' => ['ac']],
+    13 => ['slug' => 'bastidor_malagata', 'nome' => 'Bastidor', 'andar' => 1, 'posicao' => 3, 'extras' => ['pia', 'ac']],
+    14 => ['slug' => 'malagata', 'nome' => 'Área técnica', 'andar' => 1, 'posicao' => 4, 'extras' => ['ac']],
     15 => ['slug' => 'pequeno_almoco', 'nome' => 'Área de Pequeno Almoço', 'andar' => 1, 'posicao' => 5, 'extras' => ['ac']],
     16 => ['slug' => 'oficio_1', 'nome' => 'Ofício Housekeeping', 'andar' => 1, 'posicao' => 6],
     17 => ['slug' => 'room_room', 'nome' => 'Room Room', 'andar' => 1, 'posicao' => 7, 'extras' => ['ac']],
 
     21 => ['slug' => 'vestiario_feminino', 'nome' => 'Vestiário Feminino', 'andar' => 2, 'posicao' => 1, 'extras' => ['sanita', 'lavatorio']],
     22 => ['slug' => 'vestiario_masculino', 'nome' => 'Vestiário Masculino', 'andar' => 2, 'posicao' => 2, 'extras' => ['sanita', 'lavatorio']],
-    23 => ['slug' => 'refeitorio', 'nome' => 'Refeitório - Gat 2', 'andar' => 2, 'posicao' => 3, 'extras' => ['pia']],
+    23 => ['slug' => 'refeitorio', 'nome' => 'Refeitório', 'andar' => 2, 'posicao' => 3, 'extras' => ['pia']],
     31 => ['slug' => 'oficio_3', 'nome' => 'Ofício Housekeeping', 'andar' => 3, 'posicao' => 1],
     32 => ['slug' => 'armazem', 'nome' => 'Armazém', 'andar' => 3, 'posicao' => 2, 'extras' => ['pia']],
-    33 => ['slug' => 'area_tecnica_gat2', 'nome' => 'Área Técnica - Gat 2', 'andar' => 3, 'posicao' => 3],
+    33 => ['slug' => 'area_tecnica_gat2', 'nome' => 'Área Técnica', 'andar' => 3, 'posicao' => 3],
 
     41 => ['slug' => 'oficio_manutencao', 'nome' => 'Ofício Manutenção', 'andar' => 4, 'posicao' => 1, 'extras' => ['pia']],
     42 => ['slug' => 'oficio_4', 'nome' => 'Ofício Housekeeping', 'andar' => 4, 'posicao' => 2],

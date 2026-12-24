@@ -2,10 +2,10 @@
 header('Content-Type: application/json');
 
 // Conexão com o banco
-$host = 'sql206.infinityfree.com';
-$db   = 'if0_38735832_gatman';
-$user = 'if0_38735832';
-$pass = 'Mclaren0000007';
+$host = 'localhost';
+$db   = 'gatman';
+$user = 'root';
+$pass = '';
 $charset = 'utf8mb4';
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";

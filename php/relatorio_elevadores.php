@@ -78,7 +78,7 @@ try {
         if ($corretivas) $tiposTexto[] = formatarNumeroNarrativa($corretivas) . ' corretivas (' . $percentualCorretivas . ')';
         if ($semTipo > 0) $tiposTexto[] = formatarNumeroNarrativa($semTipo) . ' sem tipo identificado';
         $narrativa = [
-            ['titulo' => '1. Objetivo e âmbito', 'linhas' => ['Este relatório reúne as atividades de manutenção dos elevadores registadas no GatMan entre ' . date('d/m/Y', strtotime($inicio)) . ' e ' . date('d/m/Y', strtotime($fim)), 'A assistência e manutenção dos equipamentos são realizadas pela Enor.']],
+            ['titulo' => '1. Objetivo e âmbito', 'linhas' => ['Este relatório reúne as atividades de manutenção dos elevadores registadas no HOM entre ' . date('d/m/Y', strtotime($inicio)) . ' e ' . date('d/m/Y', strtotime($fim)), 'A assistência e manutenção dos equipamentos são realizadas pela Enor.']],
             ['titulo' => '2. Resumo das manutenções', 'linhas' => ['No período foram registados ' . formatarNumeroNarrativa($total) . ' serviços de manutenção.', 'Distribuição por tipo: ' . ($tiposTexto ? implode('; ', $tiposTexto) . '.' : 'não há tipos identificados.')]],
             ['titulo' => '3. Manutenções preventivas e corretivas', 'linhas' => ['As intervenções preventivas corresponderam a ' . formatarNumeroNarrativa($preventivas) . ' registos; as corretivas totalizaram ' . formatarNumeroNarrativa($corretivas) . '.', $tiposPreventivos ? 'Locais com intervenções preventivas: ' . $textoFrequencias($frequencias($tiposPreventivos, 'local')) . '.' : 'Não há intervenções preventivas registadas.', $tiposCorretivos ? 'Motivos das intervenções corretivas: ' . $textoFrequencias($frequencias($tiposCorretivos, 'motivo')) . '.' : 'Não há intervenções corretivas registadas.']],
             ['titulo' => '4. Locais e motivos das intervenções', 'linhas' => [$locais ? 'Locais com mais intervenções: ' . $textoFrequencias($locais) . '.' : 'Não há locais identificados nos registos.', $motivos ? 'Motivos registados com maior frequência: ' . $textoFrequencias($motivos) . '.' : 'Não foram registados motivos para as intervenções.']],
@@ -113,6 +113,6 @@ try {
         'dados' => $registros,
     ]);
 } catch (Throwable $erro) {
-    error_log('GatMan: erro ao gerar relatório de elevadores: ' . $erro->getMessage());
+    error_log('HOM: erro ao gerar relatório de elevadores: ' . $erro->getMessage());
     responderJsonRelatorio(500, ['success' => false, 'erro' => 'Não foi possível gerar o relatório. Tente novamente.']);
 }

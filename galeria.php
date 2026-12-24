@@ -22,26 +22,32 @@ if ($userId) {
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Galeria de registos fotográficos do GatMan.">
+    <meta name="description" content="Galeria de registos fotográficos do HOM.">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/galeria.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
     <link rel="icon" type="image/png" href="favicon.png">
-    <title>GatMan - Galeria</title>
+    <title>HOM - Galeria</title>
 </head>
 <body data-lang="<?= htmlspecialchars($userPref['language'], ENT_QUOTES, 'UTF-8') ?>" data-theme="<?= htmlspecialchars($userPref['theme'], ENT_QUOTES, 'UTF-8') ?>">
     <header>
         <div id="infoLinha"><span id="dataAtual">Carregando data...</span><span id="clima" style="display:none">Carregando clima...</span></div>
-        <div id="headerGat"></div>
+        <div id="headerHOM"></div>
     </header>
     <nav id="menuNav" class="menuNav"></nav>
     <main>
         <section id="paginaGaleria">
-            <div class="breadcrumb-gatman"></div>
+            <div class="breadcrumb-hom"></div>
             <div class="cabecalho-pagina">
                 <div class="titulo-pagina">
                     <i class="fa-solid fa-images icone-slide"></i>
@@ -72,9 +78,9 @@ if ($userId) {
                             </div>
                             <div class="acoes-tabela" id="acoesGaleria"></div>
                         </div>
-                        <div id="filtrosGaleria" class="filtros-gatman"></div>
+                        <div id="filtrosGaleria" class="filtros-hom"></div>
                         <div class="tabela-container">
-                            <table id="tabelaGaleria" class="tabela-gatman" data-titulo="Galeria GatMan">
+                            <table id="tabelaGaleria" class="tabela-hom" data-titulo="Galeria HOM">
                                 <thead><tr><th>Data</th><th>Usuário</th><th>Título</th><th>Descrição</th><th>Foto antes</th><th>Foto depois</th></tr></thead>
                                 <tbody></tbody>
                             </table>
@@ -95,7 +101,7 @@ if ($userId) {
     </main>
     <?php require __DIR__ . '/includes/rodape.php'; ?>
     <div id="mensagemStatus" class="toast"></div>
-    <div id="gatman-toast-container"></div>
+    <div id="hom-toast-container"></div>
     <script>const nivelAcesso = "<?= htmlspecialchars($nivel, ENT_QUOTES, 'UTF-8') ?>"; const nomeUsuario = "<?= htmlspecialchars($nome, ENT_QUOTES, 'UTF-8') ?>";</script>
     <script src="https://cdn.datatables.net/3.1.3/js/dataTables.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>

@@ -158,7 +158,7 @@ try {
     if (!@unlink($arquivoReal)) {
 
         error_log(
-            'GatMan: caminho da foto limpo, mas o arquivo não pôde '
+            'HOM: caminho da foto limpo, mas o arquivo não pôde '
             . 'ser excluído. Inspeção ' . $id
         );
 

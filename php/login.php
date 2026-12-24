@@ -55,16 +55,16 @@ try {
     $_SESSION['nivel_acesso'] = $usuarioData['nivel_acesso'];
 
     if (($_POST['lembrar'] ?? '') === '1') {
-        gatmanCriarSessaoLembrada($pdo, (int)$usuarioData['id']);
-    } elseif (!empty($_COOKIE[GATMAN_COOKIE_SESSAO_LEMBRADA])) {
-        gatmanRevogarSessaoLembrada($pdo);
+        homCriarSessaoLembrada($pdo, (int)$usuarioData['id']);
+    } elseif (!empty($_COOKIE[HOM_COOKIE_SESSAO_LEMBRADA])) {
+        homRevogarSessaoLembrada($pdo);
     } else {
-        gatmanLimparCookieLembrada();
+        homLimparCookieLembrada();
     }
 
     registrarLog($pdo, $usuarioData['id'], $usuarioData['nome'], 'LOGIN', 'Sistema', 'fez login no sistema');
     $responderLogin(['ok' => true, 'redirect' => '../index.php']);
 } catch (Throwable $erro) {
-    error_log('GatMan: erro no processo de login: ' . $erro->getMessage());
+    error_log('HOM: erro no processo de login: ' . $erro->getMessage());
     $responderLogin(['ok' => false, 'erro' => 'servico'], 503);
 }

@@ -1,7 +1,7 @@
 // Conecta o botão Novo
 document.addEventListener("DOMContentLoaded", () => {
 
-    breadcrumbGatman.iniciar(configBreadcrumbPragas);
+    breadcrumbHOM.iniciar(configBreadcrumbPragas);
     carregarHistoricoPragas();
 
 });
@@ -11,8 +11,8 @@ document.addEventListener("DOMContentLoaded", () => {
 // =====================================================
 
 const opcoesLocaisPragas = [
-                { value: "gat1", label: "Gat 1 - Geral" },
-                { value: "gat2", label: "Gat 2 - Geral" },
+                { value: "gat1", label: "Edifício 1 - Geral" },
+                { value: "gat2", label: "Edifício 2 - Geral" },
                 { value: "corredores", label: "Corredores" },
                 { value: "recepcao", label: "Recepção" },
                 { value: "back", label: "Back Office" },
@@ -24,10 +24,10 @@ const opcoesLocaisPragas = [
                 { value: "escada", label: "Escada principal" },
                 { value: "escada_emergencia", label: "Escada emergência" },
                 { value: "casas_banho", label: "C/B clientes" },
-                { value: "bastidor_malagata", label: "Bastidor da Malagata" },
-                { value: "malagata", label: "Malagata" },
-                { value: "elevador_gat2", label: "Elevador - Gat 2" },
-                { value: "garagem", label: "Garagem - Malagata/Gat 2" },
+                { value: "bastidor_malagata", label: "Bastidor" },
+                { value: "malagata", label: "Área técnica" },
+                { value: "elevador_gat2", label: "Elevador" },
+                { value: "garagem", label: "Garagem - Garagem" },
 
                 { value: "1andar", label: "1º andar" },
                 { value: "101", label: "101" },
@@ -35,18 +35,18 @@ const opcoesLocaisPragas = [
                 { value: "103", label: "103" },
                 { value: "104", label: "104" },
                 { value: "105", label: "105" },
-                { value: "113", label: "113 - Gat 2" },
-                { value: "114", label: "114 - Gat 2" },
-                { value: "115", label: "115 - Gat 2" },
-                { value: "116", label: "116 - Gat 2" },
-                { value: "117", label: "117 - Gat 2" },
+                { value: "113", label: "113" },
+                { value: "114", label: "114" },
+                { value: "115", label: "115" },
+                { value: "116", label: "116" },
+                { value: "117", label: "117" },
                 { value: "pequeno_almoco", label: "Área de Pequeno almoço" },
                 { value: "oficio_1", label: "Ofício Housekeeping" },
                 { value: "room_room", label: "Room Room" },
                 { value: "terracogat1", label: "Terraço" },
-                { value: "corredor_gat2", label: "Corredor - Gat 2" },
-                { value: "terracogat2", label: "Terraço - Gat 2" },
-                { value: "escada_emergencia_Gat2", label: "Escada emergência Gat 2" },
+                { value: "corredor_gat2", label: "Corredor" },
+                { value: "terracogat2", label: "Terraço" },
+                { value: "escada_emergencia_Gat2", label: "Escada emergência Edifício 2" },
 
                 { value: "2andar", label: "2º andar" },
                 { value: "201", label: "201" },
@@ -61,14 +61,14 @@ const opcoesLocaisPragas = [
                 { value: "210", label: "210" },
                 { value: "211", label: "211" },
                 { value: "212", label: "212" },
-                { value: "213", label: "213 - Gat 2" },
-                { value: "214", label: "214 - Gat 2" },
-                { value: "215", label: "215 - Gat 2" },
-                { value: "216", label: "216 - Gat 2" },
-                { value: "217", label: "217 - Gat 2" },
+                { value: "213", label: "213" },
+                { value: "214", label: "214" },
+                { value: "215", label: "215" },
+                { value: "216", label: "216" },
+                { value: "217", label: "217" },
                 { value: "vestiario_feminino", label: "Vestiário feminino" },
                 { value: "vestiario_masculino", label: "Vestiário masculino" },
-                { value: "refeitorio", label: "Refeitório - Gat 2" },
+                { value: "refeitorio", label: "Refeitório" },
 
                 { value: "3andar", label: "3º andar" },
                 { value: "301", label: "301" },
@@ -85,7 +85,7 @@ const opcoesLocaisPragas = [
                 { value: "312", label: "312" },
                 { value: "oficio_3", label: "Ofício Housekeeping" },
                 { value: "armazem", label: "Armazém" },
-                { value: "area_tecnica_gat2", label: "Área Técnica - Gat 2" },
+                { value: "area_tecnica_gat2", label: "Área Técnica" },
 
                 { value: "4andar", label: "4º andar" },
                 { value: "401", label: "401" },
@@ -133,7 +133,7 @@ const opcoesLocaisPragas = [
             ];
 const configPragas = {
 
-    tabela: ".tabela-gatman",
+    tabela: ".tabela-hom",
 
     salvar: "php/editar_pragas.php",
 
@@ -297,7 +297,7 @@ const configModalPragas = {
             );
         }
 
-        modalGatman.fechar();
+        modalHOM.fechar();
 
         mostrarMensagem("Inspeção de pragas salva!");
 
@@ -308,7 +308,7 @@ const configModalPragas = {
 
 
 function abrirModalPragas() {
-    modalGatman.abrir(configModalPragas);
+    modalHOM.abrir(configModalPragas);
 }
 // =====================================================
 // CARREGAR DADOS DA TABELA
@@ -317,7 +317,7 @@ function abrirModalPragas() {
 
 function adicionarFotoPragas(id) {
 
-    const acoes = criarAcoesGaleriaGatman({
+    const acoes = criarAcoesGaleriaHOM({
 
         admin: nivelAcesso === "admin",
 
@@ -464,11 +464,11 @@ async function carregarHistoricoPragas() {
 
                 </div>
 
-                <div id="filtrosGatman" class="filtros-gatman"></div>
+                <div id="filtrosHOM" class="filtros-hom"></div>
 
                 <div class="tabela-container">
 
-                    <table class="tabela-gatman" data-titulo="Inspeção de pragas">
+                    <table class="tabela-hom" data-titulo="Inspeção de pragas">
 
                         <thead>
                             <tr>
@@ -495,7 +495,7 @@ async function carregarHistoricoPragas() {
             </div>
         `;
 
-        tabelaPragas = new DataTable(".tabela-gatman", {
+        tabelaPragas = new DataTable(".tabela-hom", {
 
             layout: {
                 topStart: null,
@@ -523,7 +523,7 @@ async function carregarHistoricoPragas() {
                         title: "Filtrar registros"
                     },
                     action: function () {
-                        filtrosGatman.alternar();
+                        filtrosHOM.alternar();
                     }
                 },
 
@@ -588,7 +588,7 @@ async function carregarHistoricoPragas() {
                                         font-size:22px;
                                         font-weight:700;
                                         color:#222;
-                                    ">GatMan</div>
+                                    ">HOM</div>
 
                                     <div style="
                                         margin-top:3px;
@@ -626,7 +626,7 @@ async function carregarHistoricoPragas() {
                                 </svg>
                             </span>
                             `,
-                    title: tituloExcelGatman("Inspeção de pragas"),
+                    title: tituloExcelHOM("Inspeção de pragas"),
                     attr: {
                         title: "Registros em Excel"
                     },
@@ -636,7 +636,7 @@ async function carregarHistoricoPragas() {
                             search: "applied"
                         }
                     },
-                    customize: personalizarPlanilhaGatman
+                    customize: personalizarPlanilhaHOM
                 }
 
             ]
@@ -657,9 +657,9 @@ async function carregarHistoricoPragas() {
             });
 
         // Filtros
-        filtrosGatman.iniciar({
+        filtrosHOM.iniciar({
 
-            container: "#filtrosGatman",
+            container: "#filtrosHOM",
             tabela: tabelaPragas,
 
             filtros: [
@@ -711,7 +711,7 @@ async function carregarHistoricoPragas() {
         // Seleção de linhas
         selecaoTabela.init({
 
-            tabela: ".tabela-gatman",
+            tabela: ".tabela-hom",
             barraContextual: "#barraContextual",
             contador: "#contadorSelecionados",
             botaoExcluir: "#btnExcluirSelecionados",
@@ -747,7 +747,7 @@ async function carregarHistoricoPragas() {
 
 const configBreadcrumbPragas = {
 
-    container: ".breadcrumb-gatman",
+    container: ".breadcrumb-hom",
 
     inicioUrl: "index.php",
 
@@ -773,11 +773,11 @@ const configBreadcrumbPragas = {
 
 function abrirPhotoSwipe(indice) {
 
-    abrirGaleriaGatman(imagens, indice, {
+    abrirGaleriaHOM(imagens, indice, {
 
         admin: nivelAcesso === "admin",
 
-        ...criarAcoesGaleriaGatman({
+        ...criarAcoesGaleriaHOM({
 
             admin: nivelAcesso === "admin",
 

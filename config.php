@@ -86,16 +86,22 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <meta name="description" content="Configurações - Gatman"/>
+    <meta name="description" content="Configurações - HOM"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">  
     <link rel="stylesheet" href="css/config.css">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
-    <title>GatMan - Configurações</title>
+    <title>HOM - Configurações</title>
 </head>
 <body class="pagina-config">
     <header>
@@ -103,7 +109,7 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
           <span id="dataAtual">Carregando data...</span>
           <span id="clima" style="display: none;">Carregando clima...</span>
       </div>
-      <div id="headerGat"></div>
+      <div id="headerHOM"></div>
     </header>
     <nav id="menuNav" class="menuNav"></nav>
     <main>
@@ -114,7 +120,7 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
               BREADCRUMB
           ====================================================== -->
 
-          <div class="breadcrumb-gatman"></div>
+          <div class="breadcrumb-hom"></div>
 
           <!-- =====================================================
               CABEÇALHO DA PÁGINA
@@ -130,7 +136,7 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
 
                   <div class="titulo-pagina-texto">
                       <h2>Configurações</h2>
-                      <p>Configurações, alterações e dados do GatMan.</p>
+                      <p>Configurações, alterações e dados do HOM.</p>
                   </div>
               </div>
 
@@ -146,7 +152,7 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
             <div class="config-coluna">
                 <label>Cor principal do sistema</label>
 
-                <div id="paletaCores" class="paletas-gatman"
+                <div id="paletaCores" class="paletas-hom"
                     role="group" aria-label="Escolha a paleta de cores">
 
                     <button type="button" class="paleta-opcao"
@@ -215,7 +221,7 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
                 </div>
 
                 <small>
-                    Escolha a identidade visual do GatMan. Sua preferência será salva automaticamente.
+                    Escolha a identidade visual do HOM. Sua preferência será salva automaticamente.
                 </small>
             </div>
 
@@ -234,7 +240,7 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
           <div class="config-card">
             <div class="config-card-topo"><span class="config-card-icone"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></span><a class="config-card-link" href="relatorios.php" aria-label="Abrir relatórios" title="Abrir relatórios"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
             <h3>Relatórios de apontamentos</h3>
-            <p>Gere relatórios informativos com os registros reais do GatMan.</p>
+            <p>Gere relatórios informativos com os registros reais do HOM.</p>
             <a href="relatorios.php" class="config-card-rodape"><span>Abrir relatórios</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           </div>
           <div class="config-card">
@@ -276,8 +282,8 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
           <?php endif; ?>
 
           <div class="config-card config-card-sair">
-            <div class="config-card-topo"><span class="config-card-icone"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></span><a class="config-card-link" href="php/logout.php" aria-label="Sair do GatMan" title="Sair do GatMan"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
-            <h3>Sair do GatMan</h3>
+            <div class="config-card-topo"><span class="config-card-icone"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></span><a class="config-card-link" href="php/logout.php" aria-label="Sair do HOM" title="Sair do HOM"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+            <h3>Sair do HOM</h3>
             <p>Encerre sua sessão neste dispositivo.</p>
             <a href="php/logout.php" class="config-card-rodape"><span>Fazer logoff</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           </div>
@@ -296,11 +302,11 @@ $porcBanco = min(100, round(($usoBanco / $limiteBanco) * 100, 1));
     <script> 
     document.addEventListener("DOMContentLoaded", async () => {
 
-    breadcrumbGatman.iniciar(configBreadcrumbConfig);
+    breadcrumbHOM.iniciar(configBreadcrumbConfig);
     });</script>
 
 
     <div id="mensagemStatus" class="toast"></div>
-    <div id="gatman-toast-container"></div>
+    <div id="hom-toast-container"></div>
 </body>
 </html>

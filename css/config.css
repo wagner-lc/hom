@@ -587,7 +587,7 @@ body {
    SELETOR VISUAL DE PALETAS
 ======================================== */
 
-.paletas-gatman {
+.paletas-hom {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
     gap: 10px;
@@ -696,12 +696,12 @@ body {
 }
 
 @media (max-width: 480px) {
-    .paletas-gatman {
+    .paletas-hom {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-/* GatMan 2.0 — painel de configurações */
+/* HOM 2.0 — painel de configurações */
 .pagina-config #configuracoes { width: min(100% - 2rem, 1500px); margin: 0 auto; }
 .pagina-config #configuracoes > .cabecalho-pagina { margin-bottom: 1.25rem; }
 .pagina-config .config-box {

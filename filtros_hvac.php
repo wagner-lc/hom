@@ -10,9 +10,15 @@ require_once "php/conexao.php";
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Inspeção de filtros HVAC - GatMan">
+    <meta name="description" content="Inspeção de filtros HVAC - HOM">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">    
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
     <link rel="stylesheet" href="css/main.css">  
@@ -20,7 +26,7 @@ require_once "php/conexao.php";
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
-    <title>GatMan - Inspeção de filtros HVAC</title>
+    <title>HOM - Inspeção de filtros HVAC</title>
 </head>
 <body>
     <header>
@@ -28,7 +34,7 @@ require_once "php/conexao.php";
             <span id="dataAtual">Carregando data...</span>
             <span id="clima" style="display: none;">Carregando clima...</span>
         </div>
-        <div id="headerGat"></div>
+        <div id="headerHOM"></div>
     </header>
     <nav id="menuNav" class="menuNav"></nav>
     <main>
@@ -39,7 +45,7 @@ require_once "php/conexao.php";
                 BREADCRUMB
             ====================================================== -->
 
-            <div class="breadcrumb-gatman"></div>
+            <div class="breadcrumb-hom"></div>
 
 
             <!-- =====================================================
@@ -56,7 +62,7 @@ require_once "php/conexao.php";
 
                     <div class="titulo-pagina-texto">
                         <h2>Inspeção de filtros HVAC</h2>
-                        <p>Histórico das inspeções e manutenções preventivas e corretivas registradas no GatMan.</p>
+                        <p>Histórico das inspeções e manutenções preventivas e corretivas registradas no HOM.</p>
                     </div>
 
                 </div>
@@ -138,7 +144,7 @@ require_once "php/conexao.php";
 
                     <p class="hvac-filtros-instrucao">Clique duas vezes no tipo de filtro para editar. As colunas DND e OK ficam em branco para preenchimento manual após a impressão.</p>
                     <div class="tabela-container">
-                <table id="tabelaTiposFiltrosHVAC" class="tabela-gatman" data-titulo="Tipos de filtro HVAC">
+                <table id="tabelaTiposFiltrosHVAC" class="tabela-hom" data-titulo="Tipos de filtro HVAC">
                     <thead>
                         <tr>
                             <th>Local</th>
@@ -209,7 +215,7 @@ require_once "php/conexao.php";
                         <tr><td>606</td><td>Preto</td></tr>
                         <tr><td>607</td><td>Preto</td></tr>
                         <tr><td>608</td><td>Preto</td></tr>
-                        <tr><td><b>GAT 2<b></b></b></td>
+                        <tr><td><b>Edifício 2<b></b></b></td>
                         </tr><tr><td>113</td><td>Retícula</td></tr>
                         <tr><td>114</td><td>Retícula</td></tr>
                         <tr><td>115</td><td>Preto</td></tr>
@@ -232,7 +238,7 @@ require_once "php/conexao.php";
                         <tr><td>Server 2</td><td>Lavável</td></tr>
                         <tr><td>Recepção 1</td><td></td></tr>
                         <tr><td>Recepção 2</td><td></td></tr>
-                        <tr><td>MALAGATA</td><td></td></tr>
+                        <tr><td>ÁREA TÉCNICA</td><td></td></tr>
                     </tbody>
                 </table>
                     </div>
@@ -285,7 +291,7 @@ require_once "php/conexao.php";
     <?php require __DIR__ . '/includes/rodape.php'; ?>
 
     <div id="mensagemStatus" class="toast"></div>
-    <div id="gatman-toast-container">
+    <div id="hom-toast-container">
 
     <!-- Scripts -->
     <script>

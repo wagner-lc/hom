@@ -2,25 +2,25 @@ const locaisSensoresCentral = {
     "Térreo": [
         ["recepcao", "Recepção"], ["back", "Back Office"], ["oficio_0", "Ofício Housekeeping"],
         ["servidores", "Servidores"], ["waiting_room", "Waiting Room"], ["escritorio", "Escritório gerência"],
-        ["casas_banho", "C/B clientes"], ["bastidor_malagata", "Bastidor da Malagata"], ["malagata", "Malagata"]
+        ["casas_banho", "C/B clientes"], ["bastidor_malagata", "Bastidor"], ["malagata", "Área técnica"]
     ],
     "1º Andar": [
         ["101", "101"], ["102", "102"], ["103", "103"], ["104", "104"], ["105", "105"],
-        ["113", "113 - Gat 2"], ["114", "114 - Gat 2"], ["115", "115 - Gat 2"], ["116", "116 - Gat 2"], ["117", "117 - Gat 2"],
+        ["113", "113"], ["114", "114"], ["115", "115"], ["116", "116"], ["117", "117"],
         ["pequeno_almoco", "Área de Pequeno Almoço"], ["oficio_1", "Ofício Housekeeping"], ["room_room", "Room Room"],
-        ["terracogat1", "Terraço"], ["terracogat2", "Terraço - Gat 2"]
+        ["terracogat1", "Terraço"], ["terracogat2", "Terraço"]
     ],
     "2º Andar": [
         ["201", "201"], ["202", "202"], ["203", "203"], ["204", "204"], ["205", "205"], ["206", "206"], ["207", "207"], ["208", "208"],
         ["ce2", "Corredor Esq. 2º andar"], ["cc2", "Elevador 2º andar"], ["cd2", "Corredor Dir. 2º andar"],
-        ["209", "209"], ["210", "210"], ["211", "211"], ["212", "212"], ["213", "213 - Gat 2"], ["214", "214 - Gat 2"],
-        ["215", "215 - Gat 2"], ["216", "216 - Gat 2"], ["217", "217 - Gat 2"], ["vestiario_feminino", "Vestiário feminino"],
-        ["vestiario_masculino", "Vestiário masculino"], ["refeitorio", "Refeitório - Gat 2"]
+        ["209", "209"], ["210", "210"], ["211", "211"], ["212", "212"], ["213", "213"], ["214", "214"],
+        ["215", "215"], ["216", "216"], ["217", "217"], ["vestiario_feminino", "Vestiário feminino"],
+        ["vestiario_masculino", "Vestiário masculino"], ["refeitorio", "Refeitório"]
     ],
     "3º Andar": [
         ["301", "301"], ["302", "302"], ["303", "303"], ["304", "304"], ["305", "305"], ["306", "306"], ["307", "307"], ["308", "308"],
         ["ce3", "Corredor Esq. 3º andar"], ["cc3", "Elevador 3º andar"], ["cd3", "Corredor Dir. 3º andar"],
-        ["309", "309"], ["310", "310"], ["311", "311"], ["312", "312"], ["oficio_3", "Ofício Housekeeping"], ["area_tecnica_gat2", "Área Técnica - Gat 2"]
+        ["309", "309"], ["310", "310"], ["311", "311"], ["312", "312"], ["oficio_3", "Ofício Housekeeping"], ["area_tecnica_gat2", "Área Técnica"]
     ],
     "4º Andar": [
         ["401", "401"], ["402", "402"], ["403", "403"], ["404", "404"], ["405", "405"], ["406", "406"], ["407", "407"], ["408", "408"],
@@ -63,14 +63,14 @@ function abrirModalInspecaoSensoresCentral() {
     const dataHoje = [hoje.getFullYear(), String(hoje.getMonth() + 1).padStart(2, "0"), String(hoje.getDate()).padStart(2, "0")].join("-");
     const modal = document.createElement("div");
     modal.id = "modalInspecaoSensoresCentral";
-    modal.className = "modal-gatman hvac-modal-gatman";
+    modal.className = "modal-hom hvac-modal-hom";
     modal.innerHTML = `
-        <section class="modal-gatman-conteudo hvac-modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalSensoresCentral">
-            <header class="modal-gatman-header">
+        <section class="modal-hom-conteudo hvac-modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalSensoresCentral">
+            <header class="modal-hom-header">
                 <h3 id="tituloModalSensoresCentral">Nova inspeção de sensores</h3>
-                <button type="button" class="modal-gatman-fechar" aria-label="Fechar modal" title="Fechar">×</button>
+                <button type="button" class="modal-hom-fechar" aria-label="Fechar modal" title="Fechar">×</button>
             </header>
-            <div class="modal-gatman-body">
+            <div class="modal-hom-body">
                 <p class="hvac-modal-instrucao">Selecione o resultado da inspeção de cada local.</p>
                 <div class="hvac-modal-campos">
                     <label>Data da inspeção<input id="dataSensoresCentral" type="date" value="${dataHoje}"></label>
@@ -100,7 +100,7 @@ function abrirModalInspecaoSensoresCentral() {
         removerModal();
     };
     document.addEventListener("keydown", fecharComEsc);
-    modal.querySelector(".modal-gatman-fechar").addEventListener("click", fechar);
+    modal.querySelector(".modal-hom-fechar").addEventListener("click", fechar);
     modal.querySelector('[data-acao="cancelar"]').addEventListener("click", fechar);
     modal.addEventListener("click", evento => { if (evento.target === modal) fechar(); });
     modal.querySelectorAll(".hvac-local-btn").forEach(botao => {
@@ -229,7 +229,7 @@ async function carregarHistoricoSensores() {
                     </div>
                     <div class="acoes-tabela" id="acoesHistoricoSensores"></div>
                 </div>
-                <div id="filtrosSensoresGatman" class="filtros-gatman"></div>
+                <div id="filtrosSensoresHOM" class="filtros-hom"></div>
                 <div id="barraColunaSensores" class="barra-contextual barra-contextual-coluna" aria-live="polite">
                     <div class="barra-contextual-info"><span id="contadorColunaSensores">Nenhuma coluna selecionada</span></div>
                     <div class="barra-contextual-acoes">
@@ -238,7 +238,7 @@ async function carregarHistoricoSensores() {
                     </div>
                 </div>
                 <div class="tabela-container">
-                    <table id="tabelaHistoricoSensoresCentral" class="tabela-gatman" data-titulo="Inspeções de sensores">
+                    <table id="tabelaHistoricoSensoresCentral" class="tabela-hom" data-titulo="Inspeções de sensores">
                         <thead><tr><th>Local</th>${colunas}</tr></thead>
                         <tbody>${linhas}</tbody>
                     </table>
@@ -254,7 +254,7 @@ async function carregarHistoricoSensores() {
                     text: `<span class="icone-botao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>`,
                     className: "btn-filtros-datatables",
                     attr: { title: "Filtrar por ano ou mês" },
-                    action: () => filtrosGatman.alternar()
+                    action: () => filtrosHOM.alternar()
                 },
                 {
                     extend: "print",
@@ -268,9 +268,9 @@ async function carregarHistoricoSensores() {
                         style.textContent = `
                             @page { size: A4 portrait; margin: 8mm 6mm; }
                             body { font-family: Arial, sans-serif; font-size: 7px; color: #222; margin: 0; }
-                            .cabecalho-gatman { width: 100%; margin-bottom: 12px; }
+                            .cabecalho-hom { width: 100%; margin-bottom: 12px; }
                             .cabecalho-topo { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
-                            .logo-gatman img { width: 48px; height: 48px; object-fit: contain; background: #000; border-radius: 50%; }
+                            .logo-hom img { width: 48px; height: 48px; object-fit: contain; background: #000; border-radius: 50%; }
                             .identificacao h1 { font-size: 18px; margin: 0 0 3px; text-align: left; }
                             .identificacao h2 { font-size: 12px; margin: 0 0 3px; }
                             .identificacao p { font-size: 9px; margin: 0; color: #555; }
@@ -285,14 +285,14 @@ async function carregarHistoricoSensores() {
                         if (tituloPadrao) tituloPadrao.remove();
 
                         const cabecalho = doc.createElement("div");
-                        cabecalho.className = "cabecalho-gatman";
+                        cabecalho.className = "cabecalho-hom";
                         cabecalho.innerHTML = `
                             <div class="cabecalho-topo">
-                                <div class="logo-gatman"><img src="${new URL("favicon.png", window.location.href).href}" alt="Logo do GatMan"></div>
+                                <div class="logo-hom"><img src="${new URL("favicon.png", window.location.href).href}" alt="Logo do HOM"></div>
                                 <div class="identificacao">
-                                    <h1>GatMan</h1>
+                                    <h1>HOM</h1>
                                     <h2>Inspeções de sensores</h2>
-                                    <p>GAT Rossio · Manutenção</p>
+                                    <p>HOM · Manutenção</p>
                                 </div>
                             </div>
                             <div class="cabecalho-info">
@@ -305,11 +305,11 @@ async function carregarHistoricoSensores() {
                 },
                 {
                     extend: "excel",
-                    title: tituloExcelGatman("Inspeções de sensores"),
+                    title: tituloExcelHOM("Inspeções de sensores"),
                     text: `<span class="icone-botao"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18M3 15h18M9 3v18" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>`,
                     attr: { title: "Exportar registros para Excel" },
                     exportOptions: { columns: ":visible", modifier: { search: "applied" } },
-                    customize: personalizarPlanilhaGatman
+                    customize: personalizarPlanilhaHOM
                 }
             ]
         });
@@ -319,8 +319,8 @@ async function carregarHistoricoSensores() {
             tabelaHistoricoSensoresCentral.search(evento.target.value).draw();
         };
 
-        filtrosGatman.iniciar({
-            container: "#filtrosSensoresGatman",
+        filtrosHOM.iniciar({
+            container: "#filtrosSensoresHOM",
             tabela: tabelaHistoricoSensoresCentral,
             modo: "colunas",
             filtros: [{ tipo: "ano" }, { tipo: "mes" }]
@@ -339,7 +339,7 @@ function inicializarSelecaoColunaSensores(meses) {
     if (!tabela || !barra) return;
     let mesAtivo = null;
     const limpar = () => {
-        tabela.querySelectorAll(".coluna-gatman-selecionada").forEach(el => el.classList.remove("coluna-gatman-selecionada"));
+        tabela.querySelectorAll(".coluna-hom-selecionada").forEach(el => el.classList.remove("coluna-hom-selecionada"));
         barra.classList.remove("visivel");
         mesAtivo = null;
     };
@@ -350,7 +350,7 @@ function inicializarSelecaoColunaSensores(meses) {
         const indice = [...th.parentElement.children].indexOf(th);
         if (mesAtivo === th.dataset.mes) { limpar(); return; }
         limpar(); mesAtivo = th.dataset.mes;
-        tabela.querySelectorAll("tr").forEach(linha => linha.children[indice]?.classList.add("coluna-gatman-selecionada"));
+        tabela.querySelectorAll("tr").forEach(linha => linha.children[indice]?.classList.add("coluna-hom-selecionada"));
         document.getElementById("contadorColunaSensores").textContent = `Mês ${th.textContent.trim()} selecionado`;
         barra.classList.add("visivel");
     });
@@ -387,11 +387,11 @@ function abrirModalInspecaoBotoeiras() {
     const dataHoje = [hoje.getFullYear(), String(hoje.getMonth() + 1).padStart(2, "0"), String(hoje.getDate()).padStart(2, "0")].join("-");
     const modal = document.createElement("div");
     modal.id = "modalInspecaoBotoeirasCentral";
-    modal.className = "modal-gatman hvac-modal-gatman";
+    modal.className = "modal-hom hvac-modal-hom";
     modal.innerHTML = `
-        <section class="modal-gatman-conteudo hvac-modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalBotoeirasCentral">
-            <header class="modal-gatman-header"><h3 id="tituloModalBotoeirasCentral">Nova inspeção de botoeiras</h3><button type="button" class="modal-gatman-fechar" aria-label="Fechar modal" title="Fechar">×</button></header>
-            <div class="modal-gatman-body">
+        <section class="modal-hom-conteudo hvac-modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalBotoeirasCentral">
+            <header class="modal-hom-header"><h3 id="tituloModalBotoeirasCentral">Nova inspeção de botoeiras</h3><button type="button" class="modal-hom-fechar" aria-label="Fechar modal" title="Fechar">×</button></header>
+            <div class="modal-hom-body">
                 <p class="hvac-modal-instrucao">Selecione as botoeiras verificadas.</p>
                 <div class="hvac-modal-campos">
                     <label>Data da inspeção<input id="dataBotoeirasCentral" type="date" value="${dataHoje}"></label>
@@ -401,8 +401,8 @@ function abrirModalInspecaoBotoeiras() {
                 <button type="button" id="btnSelecionarTodasBotoeiras" class="botoeiras-selecionar-todas">Selecionar todas</button>
                 <div class="hvac-locais-lista">
                     ${locaisBotoeirasCentral.map(grupo => `
-                        <section class="hvac-andar botoeiras-grupo"><h4>${escaparHTMLSensoresCentral(grupo.edificio)} · ${escaparHTMLSensoresCentral(grupo.andar)}</h4><div class="hvac-locais-grid">
-                            ${grupo.locais.map(local => `<button type="button" class="hvac-local-btn" data-edificio="${escaparHTMLSensoresCentral(grupo.edificio)}" data-andar="${escaparHTMLSensoresCentral(grupo.andar)}" data-local="${escaparHTMLSensoresCentral(local)}" data-status="" aria-pressed="false">${escaparHTMLSensoresCentral(local)}</button>`).join("")}
+                        <section class="hvac-andar botoeiras-grupo"><h4>${escaparHTMLSensoresCentral(grupo.edificio === "GAT 1" ? "Edifício 1" : "Edifício 2")} · ${escaparHTMLSensoresCentral(grupo.andar)}</h4><div class="hvac-locais-grid">
+                            ${grupo.locais.map(local => { const nomeVisivel = local === "Entrada Hotel" ? "Entrada" : local === "Malagata" ? "Área técnica" : local; return `<button type="button" class="hvac-local-btn" data-edificio="${escaparHTMLSensoresCentral(grupo.edificio)}" data-andar="${escaparHTMLSensoresCentral(grupo.andar)}" data-local="${escaparHTMLSensoresCentral(local)}" data-status="" aria-pressed="false">${escaparHTMLSensoresCentral(nomeVisivel)}</button>`; }).join("")}
                         </div></section>
                     `).join("")}
                 </div>
@@ -415,7 +415,7 @@ function abrirModalInspecaoBotoeiras() {
     const removerModal = modal.remove.bind(modal);
     modal.remove = () => { document.removeEventListener("keydown", fecharComEsc); removerModal(); };
     document.addEventListener("keydown", fecharComEsc);
-    modal.querySelector(".modal-gatman-fechar").addEventListener("click", fechar);
+    modal.querySelector(".modal-hom-fechar").addEventListener("click", fechar);
     modal.querySelector('[data-acao="cancelar"]').addEventListener("click", fechar);
     modal.addEventListener("click", evento => { if (evento.target === modal) fechar(); });
     const botoesLocais = [...modal.querySelectorAll(".hvac-local-btn[data-status]")];
@@ -493,12 +493,12 @@ async function carregarHistoricoBotoeirasCentral() {
         if (seletor) seletor.innerHTML = ``;
         container.innerHTML = `<div class="card-conteudo">
             <div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaHistoricoBotoeiras" placeholder="Pesquisar..." aria-label="Pesquisar inspeções de botoeiras"></div><div class="acoes-tabela" id="acoesHistoricoBotoeiras"></div></div>
-            <div id="filtrosHistoricoBotoeiras" class="filtros-gatman"></div>
+            <div id="filtrosHistoricoBotoeiras" class="filtros-hom"></div>
             <div id="barraColunaBotoeiras" class="barra-contextual barra-contextual-coluna" aria-live="polite"><div class="barra-contextual-info"><span id="contadorColunaBotoeiras">Nenhuma coluna selecionada</span></div><div class="barra-contextual-acoes">${nivelAcesso === "admin" ? '<button type="button" id="btnExcluirColunaBotoeiras" class="btn-contextual btn-contextual-excluir">🗑 Excluir mês</button>' : ""}<button type="button" id="btnFecharColunaBotoeiras" class="btn-contextual-fechar" aria-label="Cancelar seleção">×</button></div></div>
-            <div class="tabela-container"><table id="tabelaHistoricoBotoeirasCentral" class="tabela-gatman" data-titulo="Inspeções de botoeiras"><thead><tr><th>Edifício</th><th>Andar</th><th>Local</th>${colunasMes}</tr></thead><tbody>${linhas}</tbody></table></div>
+            <div class="tabela-container"><table id="tabelaHistoricoBotoeirasCentral" class="tabela-hom" data-titulo="Inspeções de botoeiras"><thead><tr><th>Edifício</th><th>Andar</th><th>Local</th>${colunasMes}</tr></thead><tbody>${linhas}</tbody></table></div>
         </div>`;
         inicializarSelecaoColunaBotoeiras(meses);
-        tabelaHistoricoBotoeirasCentral = tabelaGatman.iniciar({
+        tabelaHistoricoBotoeirasCentral = tabelaHOM.iniciar({
             tabela: "#tabelaHistoricoBotoeirasCentral", barraBotoes: "#acoesHistoricoBotoeiras", busca: "#buscaHistoricoBotoeiras",
             titulo: "Inspeções de botoeiras", orientacao: "landscape",
             filtros: { container: "#filtrosHistoricoBotoeiras", colunas: { edificio: 0, andar: 1, local: 2, mes: 3, ano: 3 } }
@@ -515,14 +515,14 @@ function inicializarSelecaoColunaBotoeiras() {
     const barra = document.getElementById("barraColunaBotoeiras");
     if (!tabela || !barra) return;
     let mesAtivo = null;
-    const limpar = () => { tabela.querySelectorAll(".coluna-gatman-selecionada").forEach(el => el.classList.remove("coluna-gatman-selecionada")); barra.classList.remove("visivel"); mesAtivo = null; };
+    const limpar = () => { tabela.querySelectorAll(".coluna-hom-selecionada").forEach(el => el.classList.remove("coluna-hom-selecionada")); barra.classList.remove("visivel"); mesAtivo = null; };
     tabela.querySelector("thead").addEventListener("click", evento => {
         const th = evento.target.closest("th[data-mes]"); if (!th) return;
         evento.preventDefault(); evento.stopPropagation();
         const indice = [...th.parentElement.children].indexOf(th);
         if (mesAtivo === th.dataset.mes) { limpar(); return; }
         limpar(); mesAtivo = th.dataset.mes;
-        tabela.querySelectorAll("tr").forEach(linha => linha.children[indice]?.classList.add("coluna-gatman-selecionada"));
+        tabela.querySelectorAll("tr").forEach(linha => linha.children[indice]?.classList.add("coluna-hom-selecionada"));
         document.getElementById("contadorColunaBotoeiras").textContent = `Mês ${th.textContent.trim()} selecionado`;
         barra.classList.add("visivel");
     });
@@ -568,14 +568,14 @@ const configModalManutencaoSegurancaCentral = {
         const resposta = await fetch("php/salvar_manutencao_central.php", { method: "POST", body: dados, credentials: "same-origin" });
         const resultado = await resposta.json();
         if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Erro ao salvar manutenção.");
-        modalGatman.fechar();
+        modalHOM.fechar();
         mostrarMensagem("Manutenção da Central salva!", "success");
         await carregarHistoricoManutencoesCentral();
     }
 };
 
 function abrirModalManutencaoSegurancaCentral() {
-    modalGatman.abrir(configModalManutencaoSegurancaCentral);
+    modalHOM.abrir(configModalManutencaoSegurancaCentral);
 }
 
 async function carregarHistoricoManutencoesCentral() {
@@ -612,11 +612,11 @@ async function carregarHistoricoManutencoesCentral() {
         }).join("");
         container.innerHTML = `<div class="card-conteudo">
             <div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaManutencoesSegurancaCentral" placeholder="Pesquisar..." aria-label="Pesquisar manutenções"></div><div class="acoes-tabela" id="acoesManutencoesSegurancaCentral"></div></div>
-            <div id="filtrosManutencoesSegurancaCentral" class="filtros-gatman"></div>
-            <div class="tabela-container"><table id="tabelaManutencoesSegurancaCentral" class="tabela-gatman" data-titulo="Manutenções da Central de incêndio">
+            <div id="filtrosManutencoesSegurancaCentral" class="filtros-hom"></div>
+            <div class="tabela-container"><table id="tabelaManutencoesSegurancaCentral" class="tabela-hom" data-titulo="Manutenções da Central de incêndio">
                 <thead><tr><th>Data</th><th>Local</th><th>Manutenção</th><th>Técnico</th><th>Usuário</th><th>Observações</th><th>Anexos</th></tr></thead><tbody>${linhas}</tbody>
             </table></div></div>`;
-        tabelaManutencoesSegurancaCentral = tabelaGatman.iniciar({
+        tabelaManutencoesSegurancaCentral = tabelaHOM.iniciar({
             tabela: "#tabelaManutencoesSegurancaCentral", barraBotoes: "#acoesManutencoesSegurancaCentral", busca: "#buscaManutencoesSegurancaCentral",
             titulo: "Manutenções da Central de incêndio", orientacao: "portrait",
             filtros: { container: "#filtrosManutencoesSegurancaCentral", colunas: { periodo: 0, intervalo: 0, mes: 0, ano: 0, local: 1, usuario: 4, anexo: 6 } }
@@ -634,14 +634,14 @@ async function carregarHistoricoManutencoesCentral() {
 }
 
 function substituirFotoManutencaoSegurancaCentral(id) {
-    criarAcoesGaleriaGatman({ admin: nivelAcesso === "admin", prefixo: "central-incendio", substituir: "php/substituir_foto_manutencao_central.php", excluir: "php/excluir_foto_manutencao_central.php", atualizar: carregarHistoricoManutencoesCentral })
+    criarAcoesGaleriaHOM({ admin: nivelAcesso === "admin", prefixo: "central-incendio", substituir: "php/substituir_foto_manutencao_central.php", excluir: "php/excluir_foto_manutencao_central.php", atualizar: carregarHistoricoManutencoesCentral })
         .onSubstituir({ id, imagem: null });
 }
 
 function abrirGaleriaManutencoesSegurancaCentral(indice) {
-    abrirGaleriaGatman(imagensManutencoesSegurancaCentral, indice, {
+    abrirGaleriaHOM(imagensManutencoesSegurancaCentral, indice, {
         admin: nivelAcesso === "admin",
-        ...criarAcoesGaleriaGatman({ admin: nivelAcesso === "admin", prefixo: "central-incendio", substituir: "php/substituir_foto_manutencao_central.php", excluir: "php/excluir_foto_manutencao_central.php", atualizar: carregarHistoricoManutencoesCentral })
+        ...criarAcoesGaleriaHOM({ admin: nivelAcesso === "admin", prefixo: "central-incendio", substituir: "php/substituir_foto_manutencao_central.php", excluir: "php/excluir_foto_manutencao_central.php", atualizar: carregarHistoricoManutencoesCentral })
     });
 }
 
@@ -651,12 +651,12 @@ function abrirGaleriaManutencoesSegurancaCentral(indice) {
 // =====================================================
 
 const opcoesLocaisAlarmeCentral = [...new Map([
-    ["gat1", "Gat 1 - Geral"], ["gat2", "Gat 2 - Geral"],
+    ["gat1", "Edifício 1 - Geral"], ["gat2", "Edifício 2 - Geral"],
     ["corredores", "Corredores"], ["elevador", "Elevador"], ["escada", "Escada principal"],
-    ["escada_emergencia", "Escada emergência"], ["elevador_gat2", "Elevador - Gat 2"],
-    ["garagem", "Garagem - Malagata/Gat 2"], ["1andar", "1º andar"],
-    ["terraco", "Terraço"], ["corredor_gat2", "Corredor - Gat 2"],
-    ["terraco_gat2", "Terraço - Gat 2"], ["escada_emergencia_gat2", "Escada emergência Gat 2"],
+    ["escada_emergencia", "Escada emergência"], ["elevador_gat2", "Elevador"],
+    ["garagem", "Garagem"], ["1andar", "1º andar"],
+    ["terraco", "Terraço"], ["corredor_gat2", "Corredor"],
+    ["terraco_gat2", "Terraço"], ["escada_emergencia_gat2", "Escada emergência"],
     ["2andar", "2º andar"], ["3andar", "3º andar"], ["armazem", "Armazém"],
     ["4andar", "4º andar"], ["5andar", "5º andar"], ["6andar", "6º andar"],
     ...Object.values(locaisSensoresCentral).flatMap(grupo => grupo.map(([id, nome]) => [id, nome]))
@@ -666,7 +666,7 @@ const configEdicaoAlarmesCentral = {
     tabela: "#tabelaAlarmesCentral",
     salvar: "php/editar_alarmes_inline.php",
     colunas: {
-        central: { tipo: "select", opcoes: ["Gat 1", "Gat 2"] },
+        central: { tipo: "select", opcoes: [{ value: "Edifício 1", label: "Edifício 1" }, { value: "Edifício 2", label: "Edifício 2" }] },
         tipo: { tipo: "select", opcoes: ["Fogo", "Avaria"] },
         data: { tipo: "date" },
         local: { tipo: "select", opcoes: [...new Set(opcoesLocaisAlarmeCentral.map(opcao => opcao.label))] },
@@ -677,7 +677,7 @@ const configEdicaoAlarmesCentral = {
 };
 
 const camposModalAlarmeCentral = [
-    { id: "central", nome: "central", label: "", tipo: "select", required: true, placeholder: "Central", opcoes: [{ value: "gat1", label: "Gat 1" }, { value: "gat2", label: "Gat 2" }] },
+    { id: "central", nome: "central", label: "", tipo: "select", required: true, placeholder: "Central", opcoes: [{ value: "gat1", label: "Edifício 1" }, { value: "gat2", label: "Edifício 2" }] },
     { id: "tipo", nome: "tipo", label: "", tipo: "select", required: true, placeholder: "Tipo de alarme", opcoes: [{ value: "avaria", label: "Avaria" }, { value: "fogo", label: "Fogo" }] },
     { id: "local", nome: "local", label: "", tipo: "select", required: true, placeholder: "Local", opcoes: opcoesLocaisAlarmeCentral },
     { id: "data", nome: "data", label: "", tipo: "date", required: true, value: new Date().toISOString().slice(0, 10), placeholder: "Data" },
@@ -691,7 +691,7 @@ function abrirModalAlarmeCentral(registro = null) {
         ...campo,
         value: registro ? (registro[campo.nome] ?? "") : (campo.id === "data" ? new Date().toISOString().slice(0, 10) : campo.id === "usuario" ? (nomeUsuario || "") : "")
     }));
-    modalGatman.abrir({
+    modalHOM.abrir({
         titulo: registro ? "Editar registro da Central" : "Novo registro da Central",
         campos,
         salvar: async dados => {
@@ -702,7 +702,7 @@ function abrirModalAlarmeCentral(registro = null) {
             });
             const resultado = await resposta.json();
             if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Não foi possível salvar o registro.");
-            modalGatman.fechar();
+            modalHOM.fechar();
             mostrarMensagem("Registro da Central salvo.", "success");
             await carregarHistoricoCentral();
         }
@@ -723,7 +723,7 @@ async function carregarHistoricoCentral() {
         const registros = await resposta.json();
         const traduzirLocal = valor => opcoesLocaisAlarmeCentral.find(opcao => opcao.value === valor)?.label || valor || "—";
         const linhas = registros.map(registro => `<tr data-id="${Number(registro.id)}">
-            <td class="editavel" data-coluna="central">${escaparHTMLSensoresCentral(registro.central === "gat2" ? "Gat 2" : registro.central === "gat1" ? "Gat 1" : "")}</td>
+            <td class="editavel" data-coluna="central">${escaparHTMLSensoresCentral(registro.central === "gat2" ? "Edifício 2" : registro.central === "gat1" ? "Edifício 1" : "")}</td>
             <td class="editavel" data-coluna="tipo">${escaparHTMLSensoresCentral(registro.tipo === "fogo" ? "Fogo" : registro.tipo === "avaria" ? "Avaria" : "")}</td>
             <td class="editavel" data-coluna="data">${escaparHTMLSensoresCentral(registro.data ? String(registro.data).split("-").reverse().join("/") : "")}</td>
             <td class="editavel" data-coluna="local">${escaparHTMLSensoresCentral(registro.local ? traduzirLocal(registro.local) : "")}</td>
@@ -733,11 +733,11 @@ async function carregarHistoricoCentral() {
         </tr>`).join("");
         container.innerHTML = `<div class="card-conteudo">
             <div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaAlarmesCentral" placeholder="Pesquisar..." aria-label="Pesquisar registros da Central"></div><div class="acoes-tabela" id="acoesAlarmesCentral"></div></div>
-            <div id="filtrosAlarmesCentral" class="filtros-gatman"></div>
-            <div class="tabela-container"><table id="tabelaAlarmesCentral" class="tabela-gatman" data-titulo="Registros da Central de incêndio">
+            <div id="filtrosAlarmesCentral" class="filtros-hom"></div>
+            <div class="tabela-container"><table id="tabelaAlarmesCentral" class="tabela-hom" data-titulo="Registros da Central de incêndio">
                 <thead><tr><th>Central</th><th>Tipo</th><th>Data</th><th>Local</th><th>Medida tomada</th><th>Observações</th><th>Feito por</th></tr></thead><tbody>${linhas}</tbody>
             </table></div></div>`;
-        tabelaAlarmesCentral = tabelaGatman.iniciar({
+        tabelaAlarmesCentral = tabelaHOM.iniciar({
             tabela: "#tabelaAlarmesCentral",
             barraBotoes: "#acoesAlarmesCentral",
             busca: "#buscaAlarmesCentral",
@@ -766,7 +766,7 @@ window.carregarHistoricoCentral = carregarHistoricoCentral;
 
 
 const configBreadcrumbSegurancaCentral = {
-    container: ".breadcrumb-gatman",
+    container: ".breadcrumb-hom",
     inicioUrl: "index.php",
     itens: [
         { nome: "Apontamentos" },
@@ -776,9 +776,9 @@ const configBreadcrumbSegurancaCentral = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-    breadcrumbGatman.iniciar(configBreadcrumbSegurancaCentral);
+    breadcrumbHOM.iniciar(configBreadcrumbSegurancaCentral);
 
-    seletorGatman.iniciar({
+    seletorHOM.iniciar({
         container: "#seletorCentral",
         selecionado: "sensores",
         opcoes: [

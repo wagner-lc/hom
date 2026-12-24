@@ -16,17 +16,17 @@ function rotuloLegivelRelatorio(valor, campo = '') {
     const dicionario = rotuloLegivelRelatorio.dicionario || (rotuloLegivelRelatorio.dicionario = {
         feito: 'Feito', dnd: 'DND', sim: 'Sim', nao: 'Não', preventiva: 'Preventiva', corretiva: 'Corretiva', pendente: 'Pendente', finalizada: 'Finalizada',
         recepcao: 'Recepção', back: 'Back Office', oficio_0: 'Ofício Housekeeping', oficio_1: 'Ofício Housekeeping', oficio_3: 'Ofício Housekeeping', oficio_4: 'Ofício Housekeeping', oficio_6: 'Ofício Housekeeping',
-        oficio_manutencao: 'Ofício Manutenção', oficio_chefia: 'Ofício Housekeeping chefia', servidores: 'Servidores', waiting_room: 'Waiting Room', bastidor_malagata: 'Bastidor da Malagata', malagata: 'Malagata',
-        pequeno_almoco: 'Área de Pequeno-almoço', room_room: 'Room Room', area_tecnica: 'Área Técnica', area_tecnica_gat2: 'Área Técnica - Gat 2', refeitorio: 'Refeitório - Gat 2', armazem: 'Armazém', lavanderia: 'Lavanderia',
-        casas_banho: 'Casas de banho de clientes', escritorio: 'Escritório gerência', corredores: 'Corredores', escada: 'Escada principal', escada_emergencia: 'Escada de emergência', escada_emergencia_gat2: 'Escada de emergência - Gat 2',
-        corredor_gat2: 'Corredor - Gat 2', terracogat1: 'Terraço', terracogat2: 'Terraço - Gat 2', garagem: 'Garagem - Malagata/Gat 2', elevador: 'Elevador', elevador_gat2: 'Elevador - Gat 2',
+        oficio_manutencao: 'Ofício Manutenção', oficio_chefia: 'Ofício Housekeeping chefia', servidores: 'Servidores', waiting_room: 'Waiting Room', bastidor_malagata: 'Bastidor', malagata: 'Área técnica',
+        pequeno_almoco: 'Área de Pequeno-almoço', room_room: 'Room Room', area_tecnica: 'Área Técnica', area_tecnica_gat2: 'Área Técnica', refeitorio: 'Refeitório', armazem: 'Armazém', lavanderia: 'Lavanderia',
+        casas_banho: 'Casas de banho de clientes', escritorio: 'Escritório gerência', corredores: 'Corredores', escada: 'Escada principal', escada_emergencia: 'Escada de emergência', escada_emergencia_gat2: 'Escada de emergência',
+        corredor_gat2: 'Corredor', terracogat1: 'Terraço', terracogat2: 'Terraço', garagem: 'Garagem - Garagem', elevador: 'Elevador', elevador_gat2: 'Elevador',
         '1andar': '1.º Andar', '2andar': '2.º Andar', '3andar': '3.º Andar', '4andar': '4.º Andar', '5andar': '5.º Andar', '6andar': '6.º Andar',
-        gat1: 'Gat 1', gat2: 'Gat 2', gat1elevador: 'GAT 1', gat2elevador: 'GAT 2', fogo: 'Fogo', avaria: 'Avaria', novo: 'Novo', bom: 'Bom', ruim: 'Ruim', atencao: 'Atenção',
+        gat1: 'Edifício 1', gat2: 'Edifício 2', gat1elevador: 'Edifício 1', gat2elevador: 'Edifício 2', fogo: 'Fogo', avaria: 'Avaria', novo: 'Novo', bom: 'Bom', ruim: 'Ruim', atencao: 'Atenção',
         inspecao: 'Inspeção', manutencao: 'Manutenção', vestiario_feminino: 'Vestiário Feminino', vestiario_masculino: 'Vestiário Masculino', frigorifico: 'Frigorífico', frigorifico2: 'Frigorífico da copa limpa', frigorifico1: 'Frigorífico da copa suja',
         maquina_de_lavar: 'Máquina de Lavar', louca: 'Máquina de lavar louça', fiambre: 'Máquina de cortar fiambre', sumo: 'Máquina de sumo', gelo: 'Máquina de gelo', cafe: 'Máquina de café', pista: 'Pista de gelo', rechaud: 'Rechaud', lavar: 'Máquina de lavar roupa', secar: 'Máquina de secar roupa'
     });
-    if (campo === 'local' && chave === 'gat1') return 'Gat 1 - Geral';
-    if (campo === 'local' && chave === 'gat2') return 'Gat 2 - Geral';
+    if (campo === 'local' && chave === 'gat1') return 'Edifício 1 - Geral';
+    if (campo === 'local' && chave === 'gat2') return 'Edifício 2 - Geral';
     if (dicionario[chave]) return dicionario[chave];
     if (!texto.includes('_')) return texto;
     return texto.replace(/_/g, ' ').replace(/\s+/g, ' ').trim()
@@ -68,9 +68,9 @@ function formatarValorColunaRelatorio(registo, coluna, formato) {
     }
     const valor = String(valorOriginal);
     const normalizado = valor.trim().toLocaleLowerCase('pt-BR');
-    const equivalencias = { gat1: 'Gat 1', gat2: 'Gat 2', fogo: 'Fogo', avaria: 'Avaria', dnd: 'DND', novo: 'Novo', bom: 'Bom', ruim: 'Ruim', atencao: 'Atenção', inspecao: 'Inspeção', manutencao: 'Manutenção', vestiario_feminino: 'Vestiário Feminino', vestiario_masculino: 'Vestiário Masculino', frigorifico: 'Frigorífico', frigorifico2: 'Frigorífico da copa limpa', frigorifico1: 'Frigorífico da copa suja', maquina_de_lavar: 'Máquina de Lavar', louca: 'Máquina de lavar louça', fiambre: 'Máquina de cortar fiambre', sumo: 'Máquina de sumo', gelo: 'Máquina de gelo', cafe: 'Máquina de café', pista: 'Pista de gelo', rechaud: 'Rechaud', lavar: 'Máquina de lavar roupa', secar: 'Máquina de secar roupa' };
-    const valorLegivel = (coluna.campo === 'local' && normalizado === 'gat1' ? 'Gat 1 - Geral' : null)
-        || (coluna.campo === 'local' && normalizado === 'gat2' ? 'Gat 2 - Geral' : null)
+    const equivalencias = { gat1: 'Edifício 1', gat2: 'Edifício 2', fogo: 'Fogo', avaria: 'Avaria', dnd: 'DND', novo: 'Novo', bom: 'Bom', ruim: 'Ruim', atencao: 'Atenção', inspecao: 'Inspeção', manutencao: 'Manutenção', vestiario_feminino: 'Vestiário Feminino', vestiario_masculino: 'Vestiário Masculino', frigorifico: 'Frigorífico', frigorifico2: 'Frigorífico da copa limpa', frigorifico1: 'Frigorífico da copa suja', maquina_de_lavar: 'Máquina de Lavar', louca: 'Máquina de lavar louça', fiambre: 'Máquina de cortar fiambre', sumo: 'Máquina de sumo', gelo: 'Máquina de gelo', cafe: 'Máquina de café', pista: 'Pista de gelo', rechaud: 'Rechaud', lavar: 'Máquina de lavar roupa', secar: 'Máquina de secar roupa' };
+    const valorLegivel = (coluna.campo === 'local' && normalizado === 'gat1' ? 'Edifício 1 - Geral' : null)
+        || (coluna.campo === 'local' && normalizado === 'gat2' ? 'Edifício 2 - Geral' : null)
         || equivalencias[normalizado]
         || (coluna.campo === 'maquina' ? rotuloMaquinaLegivelRelatorio(valor) : rotuloLegivelRelatorio(valor, coluna.campo));
     return escaparRelatorio(valorLegivel);
@@ -119,8 +119,8 @@ function renderizarRelatorio(relatorio) {
     document.getElementById('rotuloSecundario1Relatorio').textContent = generico ? 'Com local identificado' : (manutencoes ? 'Pendentes' : 'Preventivas');
     document.getElementById('rotuloSecundario2Relatorio').textContent = generico ? 'Com observações' : (manutencoes ? 'Finalizadas' : 'Corretivas');
     if (generico && relatorio.modulo === 'gas') {
-        document.getElementById('rotuloSecundario1Relatorio').textContent = 'Leituras GAT 1';
-        document.getElementById('rotuloSecundario2Relatorio').textContent = 'Leituras GAT 2';
+        document.getElementById('rotuloSecundario1Relatorio').textContent = 'Leituras Edifício 1';
+        document.getElementById('rotuloSecundario2Relatorio').textContent = 'Leituras Edifício 2';
     }
     document.getElementById('secundario1Relatorio').textContent = generico ? (relatorio.modulo === 'gas' ? relatorio.indicadores.gat1 : relatorio.indicadores.com_local) : (manutencoes ? relatorio.indicadores.pendentes : relatorio.indicadores.preventivas);
     document.getElementById('secundario2Relatorio').textContent = generico ? (relatorio.modulo === 'gas' ? relatorio.indicadores.gat2 : relatorio.indicadores.com_observacoes) : (manutencoes ? relatorio.indicadores.finalizadas : relatorio.indicadores.corretivas);
@@ -220,7 +220,7 @@ async function exportarRelatorioExcel() {
         : `${tituloBase} · ${tituloModulo}`;
     const periodo = `${dataBRRelatorio(relatorio.periodo.inicio)} a ${dataBRRelatorio(relatorio.periodo.fim)}`;
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'GatMan';
+    workbook.creator = 'HOM';
     workbook.created = new Date();
     const corVerde = 'FF173F35';
     const corVerdeClaro = 'FFE5F0EB';
@@ -239,7 +239,7 @@ async function exportarRelatorioExcel() {
         if (totalColunas > 1) folha.mergeCells(numeroLinha, 1, numeroLinha, totalColunas);
     };
     const adicionarCabecalho = (folha, totalColunas) => {
-        const linhaMarca = folha.addRow(['GatMan']);
+        const linhaMarca = folha.addRow(['HOM']);
         mesclarLinha(folha, linhaMarca.number, totalColunas);
         const marca = linhaMarca.getCell(1);
         marca.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: corVerde } };
@@ -254,7 +254,7 @@ async function exportarRelatorioExcel() {
         titulo.alignment = { vertical: 'middle', wrapText: true };
         linhaTitulo.height = 27;
         aplicarBordas(linhaTitulo, totalColunas);
-        const linhaUnidade = folha.addRow(['GAT Rossio · Manutenção']);
+        const linhaUnidade = folha.addRow(['HOM · Manutenção']);
         mesclarLinha(folha, linhaUnidade.number, totalColunas);
         linhaUnidade.getCell(1).font = { name: 'Aptos', size: 10, color: { argb: 'FF52645D' } };
         aplicarBordas(linhaUnidade, totalColunas);
@@ -311,8 +311,8 @@ async function exportarRelatorioExcel() {
     const linhaIndicadores = resumo.addRow(['Indicadores', 'Quantidade', 'Indicadores', 'Quantidade']);
     estilizarLinha(linhaIndicadores, 4, { cabecalho: true });
     const indicadores = relatorio.indicadores || {};
-    const indicador1 = generico ? (relatorio.modulo === 'gas' ? 'Leituras GAT 1' : 'Com local identificado') : manutencoes ? 'Pendentes' : 'Preventivas';
-    const indicador2 = generico ? (relatorio.modulo === 'gas' ? 'Leituras GAT 2' : 'Com observações') : manutencoes ? 'Finalizadas' : 'Corretivas';
+    const indicador1 = generico ? (relatorio.modulo === 'gas' ? 'Leituras Edifício 1' : 'Com local identificado') : manutencoes ? 'Pendentes' : 'Preventivas';
+    const indicador2 = generico ? (relatorio.modulo === 'gas' ? 'Leituras Edifício 2' : 'Com observações') : manutencoes ? 'Finalizadas' : 'Corretivas';
     const valor1 = generico ? (relatorio.modulo === 'gas' ? indicadores.gat1 : indicadores.com_local) : manutencoes ? indicadores.pendentes : indicadores.preventivas;
     const valor2 = generico ? (relatorio.modulo === 'gas' ? indicadores.gat2 : indicadores.com_observacoes) : manutencoes ? indicadores.finalizadas : indicadores.corretivas;
     [
@@ -360,7 +360,7 @@ async function exportarRelatorioExcel() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    breadcrumbGatman.iniciar({ container: '.breadcrumb-gatman', inicioUrl: 'index.php', itens: [{ nome: 'Configurações', url: 'config.php' }, { nome: 'Relatórios' }] });
+    breadcrumbHOM.iniciar({ container: '.breadcrumb-hom', inicioUrl: 'index.php', itens: [{ nome: 'Configurações', url: 'config.php' }, { nome: 'Relatórios' }] });
     document.getElementById('formRelatorio').addEventListener('submit', gerarRelatorio);
     document.getElementById('imprimirRelatorio').addEventListener('click', () => window.print());
     document.getElementById('exportarRelatorio').addEventListener('click', exportarRelatorioExcel);

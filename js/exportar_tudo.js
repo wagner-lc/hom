@@ -43,5 +43,5 @@ document.getElementById("btnExportarTudo").addEventListener("click", async () =>
         }
     }
 
-    await exportarDadosGatmanExcel({ arquivo: "GatMan_Exportacao_Completa.xlsx", folhas });
+    await exportarDadosHOMExcel({ arquivo: "HOM_Exportacao_Completa.xlsx", folhas });
 });

@@ -288,15 +288,15 @@
 
         "1º Andar": [
             ["101", "101"], ["102", "102"], ["103", "103"], ["104", "104"], ["105", "105"],
-            ["113", "113 - Gat 2"], ["114", "114 - Gat 2"], ["115", "115 - Gat 2"],
-            ["116", "116 - Gat 2"], ["117", "117 - Gat 2"]
+            ["113", "113"], ["114", "114"], ["115", "115"],
+            ["116", "116"], ["117", "117"]
         ],
         "2º Andar": [
             ["201", "201"], ["202", "202"], ["203", "203"], ["204", "204"],
             ["205", "205"], ["206", "206"], ["207", "207"], ["208", "208"],
             ["209", "209"], ["210", "210"], ["211", "211"], ["212", "212"],
-            ["213", "213 - Gat 2"], ["214", "214 - Gat 2"], ["215", "215 - Gat 2"],
-            ["216", "216 - Gat 2"], ["217", "217 - Gat 2"]
+            ["213", "213"], ["214", "214"], ["215", "215"],
+            ["216", "216"], ["217", "217"]
         ],
         "3º Andar": [
             ["301", "301"], ["302", "302"], ["303", "303"], ["304", "304"],
@@ -384,9 +384,9 @@
                 <div class="busca-tabela"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="buscaStatusQuartos" placeholder="Pesquisar locais..." aria-label="Pesquisar status dos locais"></div>
                         <div class="acoes-tabela" id="acoesStatusQuartos"></div>
                     </div>
-                    <div id="filtrosStatusQuartos" class="filtros-gatman"></div>
+                    <div id="filtrosStatusQuartos" class="filtros-hom"></div>
                     <div class="tabela-container">
-                        <table id="lsTabela" class="tabela-gatman" data-titulo="Status dos locais">
+                        <table id="lsTabela" class="tabela-hom" data-titulo="Status dos locais">
                             <thead><tr><th>Local</th><th>Item</th><th>Data da última manutenção</th><th>Status</th></tr></thead>
                             <tbody id="lsTbody"></tbody>
                         </table>
@@ -437,18 +437,18 @@
 
         function inicializarTabelaStatus(dados) {
             els.tbody.innerHTML = dados.map(d => `<tr><td><a class="quartos-status-link-local" href="quartos.php?quarto=${encodeURIComponent(d.quarto_id)}">${escapar(d.local_nome || d.quarto_id)}</a></td><td>${escapar(labelItem(d))}</td><td data-filtro-data="${escapar(d.data_manutencao || '')}">${dataBR(d.data_manutencao)}</td><td>${pill(d.status)}</td></tr>`).join('');
-            const tabela = tabelaGatman.iniciar({
+            const tabela = tabelaHOM.iniciar({
                 tabela: '#lsTabela', barraBotoes: '#acoesStatusQuartos', busca: '#buscaStatusQuartos',
                 titulo: 'Status dos locais', orientacao: 'landscape',
                 filtros: { container: '#filtrosStatusQuartos', colunas: { local: 0, intervalo: 2, status: 3 } }
             });
-            const selectLocal = document.getElementById('filtroLocalGatman');
+            const selectLocal = document.getElementById('filtroLocalHOM');
             const labelLocal = selectLocal?.previousElementSibling;
             if (labelLocal) labelLocal.textContent = 'Local';
-            const campos = document.querySelector('#filtrosStatusQuartos .filtros-gatman-campos');
+            const campos = document.querySelector('#filtrosStatusQuartos .filtros-hom-campos');
             if (campos) {
                 const campoItem = document.createElement('div');
-                campoItem.className = 'filtro-gatman';
+                campoItem.className = 'filtro-hom';
                 campoItem.innerHTML = '<label for="filtroItemStatusQuartos">Item</label><select id="filtroItemStatusQuartos"><option value="">Todos</option></select>';
                 const opcoes = new Map();
                 dados.forEach(d => opcoes.set(labelItem(d), labelItem(d)));
@@ -459,13 +459,13 @@
                     const regex = valor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                     tabela.column(1).search(valor ? `^${regex}$` : '', true, false).draw();
                 });
-                document.getElementById('limparFiltrosGatman')?.addEventListener('click', () => {
+                document.getElementById('limparFiltrosHOM')?.addEventListener('click', () => {
                     campoItem.querySelector('select').value = '';
                     tabela.column(1).search('');
                     tabela.draw();
                 });
             }
-            document.querySelectorAll('#filtrosStatusQuartos .filtro-intervalo-gatman input[type="date"]').forEach(input => {
+            document.querySelectorAll('#filtrosStatusQuartos .filtro-intervalo-hom input[type="date"]').forEach(input => {
                 input.lang = 'pt-BR';
                 input.classList.add('quartos-filtro-data');
             });
@@ -546,8 +546,8 @@
     // Inicialização
     // ----------------------
     document.addEventListener("DOMContentLoaded", () => {
-    const abrirModal = modal => { if (modal) { modal.hidden = false; modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('modal-gatman-aberto'); } };
-    const fecharModal = modal => { if (modal) { modal.hidden = true; modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('modal-gatman-aberto'); } };
+    const abrirModal = modal => { if (modal) { modal.hidden = false; modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('modal-hom-aberto'); } };
+    const fecharModal = modal => { if (modal) { modal.hidden = true; modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('modal-hom-aberto'); } };
 
     const modalEdicaoGrupo = document.getElementById('modalEdicaoGrupo');
     document.getElementById('btnAbrirEdicaoGrupo')?.addEventListener('click', () => abrirModal(modalEdicaoGrupo));
@@ -863,12 +863,12 @@
     function trocarQuarto(quartoId, pushState = true) {
         if (!quartoId) return;
 
-        if (typeof breadcrumbGatman !== 'undefined') {
-            const nomeLocalSelecionado = window.gatmanLocaisNaoQuartos?.[String(quartoId)]?.nome
+        if (typeof breadcrumbHOM !== 'undefined') {
+            const nomeLocalSelecionado = window.homLocaisNaoQuartos?.[String(quartoId)]?.nome
                 || [...(document.getElementById('quartoSelect')?.options || [])].find(option => option.value === String(quartoId))?.textContent?.trim()
                 || `Quarto ${quartoId}`;
-            breadcrumbGatman.iniciar({
-                container: '.breadcrumb-gatman',
+            breadcrumbHOM.iniciar({
+                container: '.breadcrumb-hom',
                 inicioUrl: 'index.php',
                 itens: [{ nome: 'Status', url: 'quartos.php' }, { nome: nomeLocalSelecionado }]
             });
@@ -963,7 +963,7 @@
     const fotosCapa = capa?.fotos || [];
     const capaHtml = fotosCapa.length
         ? `<button type="button" class="quartos-cabecalho-foto-abrir" data-abrir-foto-capa title="Abrir fotos do quarto"><img class="quartos-cabecalho-foto" src="${escaparHtml(fotosCapa[0].imagem)}" alt="Foto do quarto ${escaparHtml(localLabel)}"><span><i class="fa-solid fa-images" aria-hidden="true"></i> Fotos</span></button>`
-        : `<button type="button" class="quartos-cabecalho-foto-vazia" data-adicionar-foto-capa ${capa?.campoVazio && window.gatmanPodeEditarQuarto === true ? '' : 'disabled'} title="${capa?.campoVazio ? 'Adicionar foto do quarto' : 'Adicionar foto indisponível'}"><i class="fa-solid fa-camera" aria-hidden="true"></i><span>Adicionar foto</span></button>`;
+        : `<button type="button" class="quartos-cabecalho-foto-vazia" data-adicionar-foto-capa ${capa?.campoVazio && window.homPodeEditarQuarto === true ? '' : 'disabled'} title="${capa?.campoVazio ? 'Adicionar foto do quarto' : 'Adicionar foto indisponível'}"><i class="fa-solid fa-camera" aria-hidden="true"></i><span>Adicionar foto</span></button>`;
     container.innerHTML = `
         <div class="quartos-cabecalho-foto-area">${capaHtml}</div>
         <section class="quartos-cabecalho-info">
@@ -977,25 +977,25 @@
     container.style.setProperty('--quartos-cor-prioridade', corStatus);
     container.classList.toggle('quartos-status-bloqueado', estaBloqueado);
 
-    const montarAcoesFotoCapa = () => window.criarAcoesGaleriaGatman({
-        admin: window.gatmanPodeEditarQuarto === true,
+    const montarAcoesFotoCapa = () => window.criarAcoesGaleriaHOM({
+        admin: window.homPodeEditarQuarto === true,
         prefixo: 'quarto',
         substituir: 'php/substituir_foto_quarto.php',
         excluir: 'php/excluir_foto_quarto.php',
         atualizar: () => carregarDadosQuarto(document.getElementById('quartoSelect')?.value)
     });
     container.querySelector('[data-abrir-foto-capa]')?.addEventListener('click', () => {
-        if (typeof window.abrirGaleriaGatman !== 'function' || typeof window.criarAcoesGaleriaGatman !== 'function') return;
-        window.abrirGaleriaGatman(fotosCapa, 0, { admin: window.gatmanPodeEditarQuarto === true, ...montarAcoesFotoCapa() });
+        if (typeof window.abrirGaleriaHOM !== 'function' || typeof window.criarAcoesGaleriaHOM !== 'function') return;
+        window.abrirGaleriaHOM(fotosCapa, 0, { admin: window.homPodeEditarQuarto === true, ...montarAcoesFotoCapa() });
     });
     container.querySelector('[data-adicionar-foto-capa]')?.addEventListener('click', () => {
-        if (!capa?.campoVazio || typeof window.criarAcoesGaleriaGatman !== 'function') return;
+        if (!capa?.campoVazio || typeof window.criarAcoesGaleriaHOM !== 'function') return;
         if (capa.id) {
             montarAcoesFotoCapa().onSubstituir({ id: capa.id, campoFoto: capa.campoVazio, imagem: null });
             return;
         }
         const idLocal = String(document.getElementById('quartoSelect')?.value || '');
-        const dadosLocal = window.gatmanLocaisNaoQuartos?.[idLocal];
+        const dadosLocal = window.homLocaisNaoQuartos?.[idLocal];
         if (!dadosLocal) return;
         fetch('php/editar_subitem_quarto.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
@@ -1238,7 +1238,7 @@
                 console.log('Valor de troca_filtro:', dados?.cabecalho?.troca_filtro);*/
             preencherCabecalho(infoCabecalho);
 
-            const localGeral = window.gatmanLocaisNaoQuartos?.[String(quartoId)];
+            const localGeral = window.homLocaisNaoQuartos?.[String(quartoId)];
             if (localGeral) {
                 infoCabecalho.reforma = 'N/A';
                 const statusGeralLocal = dados.map(item => normalizarStatusQuarto(item.status)).filter(status => ['bom', 'ruim'].includes(status));
@@ -1264,7 +1264,7 @@
                     .filter((tipo, indice, lista) => lista.indexOf(tipo) === indice)
                     .map(tipo => [tipo, ...(catalogoGeral[tipo] || [tipo, 'fa-circle', false])]);
                 const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-                const atributoDisabled = window.gatmanPodeEditarQuarto === true ? '' : ' disabled';
+                const atributoDisabled = window.homPodeEditarQuarto === true ? '' : ' disabled';
                 const grade = document.createElement('section');
                 grade.className = 'quartos-local-geral';
                 grade.innerHTML = `<h3><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${escapar(localGeral.nome)}</h3><p class="quartos-local-geral-ajuda">Atualize o status dos itens deste local.</p>` + gruposGerais.map(([tipo, rotulo, icone, temPintura]) => {
@@ -1383,7 +1383,7 @@
                         textoHTML += `<div class="quarto-subitem-metadado"><span><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> <strong>Última inspeção:</strong> ${escaparTextoCard(item.ultima_inspecao_data)}</span><strong class="quarto-subitem-usuario"><i class="fa-solid fa-user" aria-hidden="true"></i> ${escaparTextoCard(item.ultima_inspecao_usuario)}</strong></div>`;
                         textoHTML += `<div class="quarto-subitem-metadado"><span><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> <strong>Última manutenção:</strong> ${escaparTextoCard(item.ultima_manutencao_data)}</span><strong class="quarto-subitem-usuario"><i class="fa-solid fa-user" aria-hidden="true"></i> ${escaparTextoCard(item.ultima_manutencao_usuario)}</strong></div>`;
 
-                        const podeEditarSubitem = window.gatmanPodeEditarQuarto === true;
+                        const podeEditarSubitem = window.homPodeEditarQuarto === true;
                         const statusAtual = normalizarStatusQuarto(item.status);
                         const usarSeletorStatusSimples = podeEditarSubitem && ['carpete', 'rejunte'].includes(normalizarIdentificadorQuarto(item?.subitem));
                         const statusHTML = usarSeletorStatusSimples
@@ -1486,7 +1486,7 @@
                             .map(i => ({ id: Number(item.id), campoFoto: `foto${i}`, imagem: item[`foto${i}`] || null }))
                             .filter(foto => foto.imagem);
                         const campoFotoVazio = [1, 2, 3].map(i => `foto${i}`).find(campo => !item[campo]);
-                        const podeGerirFotos = window.gatmanPodeEditarQuarto === true && !item._virtual;
+                        const podeGerirFotos = window.homPodeEditarQuarto === true && !item._virtual;
                         const fotosHTML = fotosSubitem.map((foto, indice) => `
                             <button type="button" class="quarto-foto-miniatura" data-quarto-foto="${indice}" aria-label="Abrir foto ${indice + 1} de ${nomeBonito}">
                                 <img src="${foto.imagem}" alt="Foto de ${nomeBonito}" loading="lazy">
@@ -1503,18 +1503,18 @@
 
                         divSubitem.querySelectorAll('[data-quarto-foto]').forEach(botaoFoto => {
                             botaoFoto.addEventListener('click', () => {
-                                if (typeof window.abrirGaleriaGatman !== 'function' || typeof window.criarAcoesGaleriaGatman !== 'function') {
+                                if (typeof window.abrirGaleriaHOM !== 'function' || typeof window.criarAcoesGaleriaHOM !== 'function') {
                                     mostrarMensagem('A galeria de fotos ainda não foi carregada.', 'erro');
                                     return;
                                 }
-                                const acoes = window.criarAcoesGaleriaGatman({
+                                const acoes = window.criarAcoesGaleriaHOM({
                                     admin: podeGerirFotos,
                                     prefixo: 'quarto',
                                     substituir: 'php/substituir_foto_quarto.php',
                                     excluir: 'php/excluir_foto_quarto.php',
                                     atualizar: () => carregarDadosQuarto(quartoId)
                                 });
-                                window.abrirGaleriaGatman(fotosSubitem, Number(botaoFoto.dataset.quartoFoto), {
+                                window.abrirGaleriaHOM(fotosSubitem, Number(botaoFoto.dataset.quartoFoto), {
                                     admin: podeGerirFotos,
                                     ...acoes
                                 });
@@ -1523,7 +1523,7 @@
 
                         divSubitem.querySelector('[data-quarto-adicionar-foto]')?.addEventListener('click', evento => {
                             evento.stopPropagation();
-                            const criarAcoes = () => window.criarAcoesGaleriaGatman({
+                            const criarAcoes = () => window.criarAcoesGaleriaHOM({
                                 admin: podeGerirFotos,
                                 prefixo: 'quarto',
                                 substituir: 'php/substituir_foto_quarto.php',
@@ -2356,9 +2356,9 @@
     }
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (typeof breadcrumbGatman !== 'undefined') {
-        breadcrumbGatman.iniciar({
-            container: '.breadcrumb-gatman',
+    if (typeof breadcrumbHOM !== 'undefined') {
+        breadcrumbHOM.iniciar({
+            container: '.breadcrumb-hom',
             inicioUrl: 'index.php',
             itens: quartoInicialPagina
                 ? [{ nome: 'Status', url: 'quartos.php' }, { nome: `Quarto ${quartoInicialPagina}` }]

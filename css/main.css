@@ -1,7 +1,7 @@
 
 
 /* ========================================
-   GATMAN 2.0 — SISTEMA VISUAL
+   HOM 2.0 — SISTEMA VISUAL
 ======================================== */
 
 :root {
@@ -47,7 +47,7 @@
 
 
 /* ========================================
-   GATMAN 2.0 — MODO ESCURO
+   HOM 2.0 — MODO ESCURO
 ======================================== */
 
 body.dark-mode {
@@ -87,7 +87,7 @@ body.dark-mode {
 
 
 /* ========================================
-   GATMAN 2.0 — PALETAS DE CORES
+   HOM 2.0 — PALETAS DE CORES
    Aplicadas conforme o tema ativo
 ======================================== */
 
@@ -166,7 +166,7 @@ body.dark-mode[data-palette="laranja"] {
 }
 
 /* ========================================
-   GATMAN 2.0 — IDENTIDADE CROMÁTICA DARK
+   HOM 2.0 — IDENTIDADE CROMÁTICA DARK
    Preserva os tons, muda a tonalidade
 ======================================== */
 
@@ -459,7 +459,7 @@ textarea:focus-visible {
 
 
 /* ========================================
-   HEADER GATMAN 2.0
+   HEADER HOM 2.0
 ======================================== */
 
 header {
@@ -467,7 +467,7 @@ header {
     z-index: 1000;
 }
 
-#headerGat {
+#headerHOM {
     position: fixed;
     top: 0;
     left: 0;
@@ -608,7 +608,7 @@ header {
 
 @media (max-width: 600px) {
 
-    #headerGat {
+    #headerHOM {
         padding: 0 12px;
         gap: 8px;
     }
@@ -719,7 +719,7 @@ body:has(.menuNav:focus-within) main {
 }
 
 /* ========================================
-   LOGIN GATMAN — ENTRADA E TRANSIÇÕES
+   LOGIN HOM — ENTRADA E TRANSIÇÕES
 ======================================== */
 .pagina-login { margin: 0; min-width: 320px; min-height: 100vh; background: #060908; }
 .pagina-login main { min-height: 100vh; min-height: 100svh; margin: 0; padding: 0; }
@@ -733,10 +733,10 @@ body:has(.menuNav:focus-within) main {
 .pagina-login #transicao.ativa { opacity: 1; visibility: visible; pointer-events: auto; }
 .pagina-login .conteudo-login { position: relative; z-index: 1; display: grid; width: min(1100px, 96%); grid-template-columns: minmax(0,1fr) minmax(350px,420px); align-items: center; justify-items: center; gap: clamp(1.5rem,6vw,4rem); }
 .pagina-login .coluna-gato { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 1rem; }
-.pagina-login .gatman-intro { display: flex; width: min(380px,100%); height: min(380px,50vh); align-items: center; justify-content: center; overflow: hidden; opacity: 0; transform: scale(.88); transition: opacity 1.2s ease, transform 1.4s ease; }
-.pagina-login .gatman-intro img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; }
-.pagina-login #transicao.mostrar-gato .gatman-intro { opacity: 1; transform: scale(1); }
-.pagina-login #transicao.saindo-gato .gatman-intro { opacity: 0; transform: scale(.75); transition: opacity .9s ease, transform 1s ease; }
+.pagina-login .hom-intro { display: flex; width: min(380px,100%); height: min(380px,50vh); align-items: center; justify-content: center; overflow: hidden; opacity: 0; transform: scale(.88); transition: opacity 1.2s ease, transform 1.4s ease; }
+.pagina-login .hom-intro img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; }
+.pagina-login #transicao.mostrar-gato .hom-intro { opacity: 1; transform: scale(1); }
+.pagina-login #transicao.saindo-gato .hom-intro { opacity: 0; transform: scale(.75); transition: opacity .9s ease, transform 1s ease; }
 .pagina-login .gato-texto { color: #9fb3a6; text-align: center; opacity: 0; transition: opacity 1.2s ease; }
 .pagina-login .gato-texto p { margin: 0 0 .75rem; font-size: .95rem; line-height: 1.6; }
 .pagina-login #transicao.mostrar-gato .gato-texto { opacity: 1; }
@@ -783,13 +783,13 @@ body:has(.menuNav:focus-within) main {
 @keyframes login-pulso { 70% { box-shadow: 0 0 0 8px rgba(46,204,113,0); } 100% { box-shadow: 0 0 0 0 rgba(46,204,113,0); } }
 @keyframes login-girar { to { transform: rotate(360deg); } }
 @keyframes login-tremer { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
-@keyframes gatman-site-entrando { from { opacity: 0; } to { opacity: 1; } }
-.gatman-site-entrando { animation: gatman-site-entrando .75s ease both; }
+@keyframes hom-site-entrando { from { opacity: 0; } to { opacity: 1; } }
+.hom-site-entrando { animation: hom-site-entrando .75s ease both; }
 @media (max-width: 760px) {
     .pagina-login #transicao { align-items: flex-start; padding: 1rem; }
     .pagina-login .conteudo-login { display: flex; width: min(440px,100%); min-height: calc(100svh - 2rem); flex-direction: column; justify-content: center; gap: .4rem; }
     .pagina-login .coluna-gato { gap: .25rem; }
-    .pagina-login .gatman-intro { width: min(190px,38vw); height: min(190px,25vh); flex: 0 0 auto; }
+    .pagina-login .hom-intro { width: min(190px,38vw); height: min(190px,25vh); flex: 0 0 auto; }
     .pagina-login .gato-texto p { display: none; }
     .pagina-login .login-container { max-width: 440px; padding: 1.5rem 1.4rem 1.25rem; }
     .pagina-login .login-logo { display: none; }
@@ -803,7 +803,7 @@ body:has(.menuNav:focus-within) main {
 /* ========================================
    RODAPÉ GLOBAL
 ======================================== */
-.rodape-gatman {
+.rodape-hom {
     display: flex;
     min-height: 48px;
     align-items: center;
@@ -818,7 +818,7 @@ body:has(.menuNav:focus-within) main {
     line-height: 1.3;
     transition: margin-left 250ms ease, background-color 200ms ease, border-color 200ms ease;
 }
-.rodape-gatman-versao {
+.rodape-hom-versao {
     display: inline-flex;
     min-height: 26px;
     align-items: center;
@@ -829,17 +829,17 @@ body:has(.menuNav:focus-within) main {
     color: var(--gm-green);
     font-weight: 700;
 }
-body.dark-mode .rodape-gatman {
+body.dark-mode .rodape-hom {
     border-top-color: var(--gm-border);
     background: var(--gm-surface);
     color: var(--gm-text-muted);
 }
-body:has(.menuNav:hover) .rodape-gatman,
-body:has(.menuNav:focus-within) .rodape-gatman {
+body:has(.menuNav:hover) .rodape-hom,
+body:has(.menuNav:focus-within) .rodape-hom {
     margin-left: var(--gm-menu-expanded, 240px);
 }
 @media (max-width: 700px) {
-    .rodape-gatman { display: none !important; }
+    .rodape-hom { display: none !important; }
 }
 
 /* ========================================
@@ -856,8 +856,8 @@ body.pagina-privacidade {
 }
 body.pagina-institucional main,
 body.pagina-privacidade main { width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0; }
-body.pagina-institucional .rodape-gatman,
-body.pagina-privacidade .rodape-gatman { display: flex !important; margin-left: 0; }
+body.pagina-institucional .rodape-hom,
+body.pagina-privacidade .rodape-hom { display: flex !important; margin-left: 0; }
 .institucional-container { width: min(1100px,92%); margin-inline: auto; }
 .institucional-header { background: #fff; border-bottom: 1px solid #dce5df; }
 .institucional-header-conteudo { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
@@ -1074,12 +1074,12 @@ body.pagina-privacidade .rodape-gatman { display: flex !important; margin-left: 
 /*------------------------------------------------------2.0---------------------------------------------------------------------------*/
 
 
-/* ------------------------------------------- Tabela GatMan -------------------------------------------- */
+/* ------------------------------------------- Tabela HOM -------------------------------------------- */
 
 
 
 /* ========================================
-   GATMAN 2.0 — MENU LATERAL
+   HOM 2.0 — MENU LATERAL
 ======================================== */
 
 .menuNav {
@@ -1646,10 +1646,10 @@ body:has(.menuNav:focus-within) main {
 /* Ao passar o mouse, o conteúdo desliza dentro da janela */
 .menuNav a:hover .menu-texto.texto-deslizante-ativo .menu-texto-movel,
 .menuNav a:focus-visible .menu-texto.texto-deslizante-ativo .menu-texto-movel {
-    animation: gatman-texto-deslizante 4s ease-in-out infinite alternate;
+    animation: hom-texto-deslizante 4s ease-in-out infinite alternate;
 }
 
-@keyframes gatman-texto-deslizante {
+@keyframes hom-texto-deslizante {
     from {
         transform: translateX(0);
     }
@@ -1685,7 +1685,7 @@ body:has(.menuNav:focus-within) main {
    BREADCRUMB
 ========================================================= */
 
-.breadcrumb-gatman {
+.breadcrumb-hom {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -1710,9 +1710,9 @@ body:has(.menuNav:focus-within) main {
 
 /* Links das páginas anteriores */
 
-.breadcrumb-gatman a,
+.breadcrumb-hom a,
 .breadcrumb a,
-.breadcrumb-gatman .breadcrumb-categoria {
+.breadcrumb-hom .breadcrumb-categoria {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -1733,16 +1733,16 @@ body:has(.menuNav:focus-within) main {
         border-color 180ms ease;
 }
 
-.breadcrumb-gatman .breadcrumb-categoria {
+.breadcrumb-hom .breadcrumb-categoria {
     color: var(--gm-text-muted);
     cursor: default;
 }
 
 /* Hover e foco */
 
-.breadcrumb-gatman a:hover,
+.breadcrumb-hom a:hover,
 .breadcrumb a:hover,
-.breadcrumb-gatman a:focus-visible,
+.breadcrumb-hom a:focus-visible,
 .breadcrumb a:focus-visible {
     color: var(--gm-green);
     background: var(--gm-surface-hover);
@@ -1752,7 +1752,7 @@ body:has(.menuNav:focus-within) main {
 
 /* Setas entre os elementos */
 
-.breadcrumb-gatman .separador,
+.breadcrumb-hom .separador,
 .breadcrumb .separador {
     flex-shrink: 0;
 
@@ -1763,7 +1763,7 @@ body:has(.menuNav:focus-within) main {
 
 /* Página atual */
 
-.breadcrumb-gatman .breadcrumb-atual,
+.breadcrumb-hom .breadcrumb-atual,
 .breadcrumb .breadcrumb-atual {
     display: inline-flex;
     align-items: center;
@@ -1903,7 +1903,7 @@ body:has(.menuNav:focus-within) main {
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
-    .breadcrumb-gatman a,
+    .breadcrumb-hom a,
     .breadcrumb a,
     .btn-novo {
         transition: none;
@@ -1911,10 +1911,10 @@ body:has(.menuNav:focus-within) main {
 }
 
 /* ==========================================
-   SELETOR GLOBAL GATMAN
+   SELETOR GLOBAL HOM
 ========================================== */
 
-.seletor-gatman {
+.seletor-hom {
     display: flex;
     gap: 10px;
     overflow-x: auto;
@@ -1922,7 +1922,7 @@ body:has(.menuNav:focus-within) main {
     margin-bottom: 12px;
 }
 
-.seletor-gatman-card {
+.seletor-hom-card {
     flex: 0 0 90px;
     min-height: 85px;
     display: flex;
@@ -1940,27 +1940,27 @@ body:has(.menuNav:focus-within) main {
     transition: .2s ease;
 }
 
-.seletor-gatman-card i {
+.seletor-hom-card i {
     font-size: 1.5rem;
 }
 
-.seletor-gatman-card span {
+.seletor-hom-card span {
     font-size: .75rem;
     text-align: center;
 }
 
-.seletor-gatman-card:hover {
+.seletor-hom-card:hover {
     border-color: var(--gm-green);
 }
 
-.seletor-gatman-card.ativo {
+.seletor-hom-card.ativo {
     background: var(--gm-green-soft);
     border-color: var(--gm-green);
     color: var(--gm-green);
 }
 
 /* =========================================================
-   GATMAN 2.0 — CARD DA TABELA
+   HOM 2.0 — CARD DA TABELA
 ========================================================= */
 
 .card-conteudo {
@@ -2204,10 +2204,10 @@ body:has(.menuNav:focus-within) main {
 
 
 /* =========================================================
-   FILTROS GATMAN
+   FILTROS HOM
 ========================================================= */
 
-.filtros-gatman {
+.filtros-hom {
     display: none;
 
     width: 100%;
@@ -2225,7 +2225,7 @@ body:has(.menuNav:focus-within) main {
     box-shadow: var(--gm-shadow);
 }
 
-.filtros-gatman.visivel {
+.filtros-hom.visivel {
     display: block;
 }
 
@@ -2234,7 +2234,7 @@ body:has(.menuNav:focus-within) main {
    CABEÇALHO DOS FILTROS
 ========================================================= */
 
-.filtros-gatman-cabecalho {
+.filtros-hom-cabecalho {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2244,14 +2244,14 @@ body:has(.menuNav:focus-within) main {
     margin-bottom: 16px;
 }
 
-.filtros-gatman-titulo {
+.filtros-hom-titulo {
     color: var(--gm-text);
 
     font-size: 14px;
     font-weight: 700;
 }
 
-.filtros-gatman-limpar {
+.filtros-hom-limpar {
     padding: 4px 0;
 
     color: var(--gm-green);
@@ -2268,7 +2268,7 @@ body:has(.menuNav:focus-within) main {
     transition: color 180ms ease;
 }
 
-.filtros-gatman-limpar:hover {
+.filtros-hom-limpar:hover {
     color: var(--gm-green-hover);
     text-decoration: underline;
 }
@@ -2278,13 +2278,13 @@ body:has(.menuNav:focus-within) main {
    CAMPOS DOS FILTROS
 ========================================================= */
 
-.filtros-gatman-campos {
+.filtros-hom-campos {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 14px;
 }
 
-.filtro-gatman {
+.filtro-hom {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -2292,15 +2292,15 @@ body:has(.menuNav:focus-within) main {
     min-width: 0;
 }
 
-.filtro-gatman label {
+.filtro-hom label {
     color: var(--gm-text-muted);
 
     font-size: 12px;
     font-weight: 600;
 }
 
-.filtro-gatman select,
-.filtro-gatman input {
+.filtro-hom select,
+.filtro-hom input {
     width: 100%;
     height: 40px;
     min-width: 0;
@@ -2325,19 +2325,19 @@ body:has(.menuNav:focus-within) main {
         box-shadow 180ms ease;
 }
 
-.filtro-gatman select:focus,
-.filtro-gatman input:focus {
+.filtro-hom select:focus,
+.filtro-hom input:focus {
     border-color: var(--gm-green);
     box-shadow: 0 0 0 3px var(--gm-green-soft);
 }
 
-.filtro-intervalo-gatman {
+.filtro-intervalo-hom {
     display: flex;
     gap: 10px;
     width: 100%;
 }
 
-.filtro-intervalo-gatman > div {
+.filtro-intervalo-hom > div {
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -2345,7 +2345,7 @@ body:has(.menuNav:focus-within) main {
     gap: 5px;
 }
 
-.filtro-intervalo-gatman input {
+.filtro-intervalo-hom input {
     width: 100%;
     min-width: 0;
 }
@@ -2353,7 +2353,7 @@ body:has(.menuNav:focus-within) main {
    AÇÕES DOS FILTROS
 ========================================================= */
 
-.filtros-gatman-acoes {
+.filtros-hom-acoes {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -2363,7 +2363,7 @@ body:has(.menuNav:focus-within) main {
     margin-top: 16px;
 }
 
-.btn-filtro-gatman {
+.btn-filtro-hom {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2391,38 +2391,38 @@ body:has(.menuNav:focus-within) main {
 
 /* Cancelar */
 
-.btn-filtro-gatman-cancelar {
+.btn-filtro-hom-cancelar {
     color: var(--gm-text);
     background: var(--gm-surface);
 
     border: 1px solid var(--gm-border);
 }
 
-.btn-filtro-gatman-cancelar:hover {
+.btn-filtro-hom-cancelar:hover {
     background: var(--gm-surface-hover);
     border-color: var(--gm-text-muted);
 }
 
 /* Aplicar */
 
-.btn-filtro-gatman-aplicar {
+.btn-filtro-hom-aplicar {
     color: #ffffff;
     background: var(--gm-green);
 
     border: 1px solid var(--gm-green);
 }
 
-.btn-filtro-gatman-aplicar:hover {
+.btn-filtro-hom-aplicar:hover {
     color: #ffffff;
     background: var(--gm-green-hover);
     border-color: var(--gm-green-hover);
 }
 
-.btn-filtro-gatman:active {
+.btn-filtro-hom:active {
     transform: translateY(0);
 }
 
-.btn-filtro-gatman:focus-visible {
+.btn-filtro-hom:focus-visible {
     outline: 2px solid var(--gm-green);
     outline-offset: 3px;
 }
@@ -2432,13 +2432,13 @@ body:has(.menuNav:focus-within) main {
    INDICADOR DE FILTRO ATIVO
 ========================================================= */
 
-.btn-filtro-gatman-ativo {
+.btn-filtro-hom-ativo {
     position: relative;
 }
 
 /* Ponto de indicação */
 
-.btn-filtro-gatman-ativo::after {
+.btn-filtro-hom-ativo::after {
     content: "";
 
     position: absolute;
@@ -2493,20 +2493,20 @@ body:has(.menuNav:focus-within) main {
         justify-content: flex-start;
     }
 
-    .filtros-gatman {
+    .filtros-hom {
         padding: 14px;
     }
 
-    .filtros-gatman-campos {
+    .filtros-hom-campos {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .filtros-gatman-acoes {
+    .filtros-hom-acoes {
         flex-direction: column-reverse;
         align-items: stretch;
     }
 
-    .btn-filtro-gatman {
+    .btn-filtro-hom {
         width: 100%;
     }
 }
@@ -2520,16 +2520,16 @@ body:has(.menuNav:focus-within) main {
     .card-conteudo,
     .busca-tabela,
     .acoes-tabela .dt-button,
-    .filtros-gatman-limpar,
-    .filtro-gatman select,
-    .filtro-gatman input,
-    .btn-filtro-gatman {
+    .filtros-hom-limpar,
+    .filtro-hom select,
+    .filtro-hom input,
+    .btn-filtro-hom {
         transition: none;
     }
 }
 
 /* =========================================================
-   GATMAN 2.0 — CONTAINER DA TABELA
+   HOM 2.0 — CONTAINER DA TABELA
 ========================================================= */
 
 /* CONTAINER DA TABELA */
@@ -2562,7 +2562,7 @@ body:has(.menuNav:focus-within) main {
    TABELA
 ========================================================= */
 
-.tabela-gatman, .tabela-generica {
+.tabela-hom, .tabela-generica {
     width: max-content !important;
     min-width: 100% !important;
     max-width: none !important;
@@ -2571,8 +2571,8 @@ body:has(.menuNav:focus-within) main {
 }
 
 /* Impede que o conteúdo seja comprimido */
-.tabela-gatman th,
-.tabela-gatman td,
+.tabela-hom th,
+.tabela-hom td,
 .tabela-generica th,
 .tabela-generica td {
     width: auto !important;
@@ -2588,7 +2588,7 @@ body:has(.menuNav:focus-within) main {
    CABEÇALHO FIXO
 ========================================================= */
 
-.tabela-gatman thead th, .tabela-generica thead th {
+.tabela-hom thead th, .tabela-generica thead th {
     position: sticky;
     top: 0;
     z-index: 10;
@@ -2612,8 +2612,8 @@ body:has(.menuNav:focus-within) main {
    CÉLULAS
 ========================================================= */
 
-.tabela-gatman thead th,
-.tabela-gatman tbody td,
+.tabela-hom thead th,
+.tabela-hom tbody td,
 .tabela-generica thead th,
 .tabela-generica tbody td {
     box-sizing: border-box;
@@ -2624,21 +2624,21 @@ body:has(.menuNav:focus-within) main {
 
 /* Cantos superiores */
 
-.tabela-gatman thead th:first-child, .tabela-generica thead th:first-child {
+.tabela-hom thead th:first-child, .tabela-generica thead th:first-child {
     border-top-left-radius: 8px;
 }
 
-.tabela-gatman thead th:last-child, .tabela-generica thead th:last-child {
+.tabela-hom thead th:last-child, .tabela-generica thead th:last-child {
     border-top-right-radius: 8px;
 }
 
 /* CABEÇALHOS: NÃO QUEBRAR NOMES CURTOS */
-.tabela-gatman thead th, .tabela-generica thead th {
+.tabela-hom thead th, .tabela-generica thead th {
     white-space: normal;
 }
 
 /* CONTEÚDO: QUEBRAR TEXTO LONGO */
-.tabela-gatman tbody td {
+.tabela-hom tbody td {
     white-space: normal;
 }
 
@@ -2657,7 +2657,7 @@ body:has(.menuNav:focus-within) main {
    CÉLULAS
 ========================================================= */
 
-.tabela-gatman tbody td, .tabela-generica tbody td {
+.tabela-hom tbody td, .tabela-generica tbody td {
     position: relative;
 
     padding: 11px 10px;
@@ -2672,8 +2672,8 @@ body:has(.menuNav:focus-within) main {
 
 /* Conteúdo acima das divisórias decorativas */
 
-.tabela-gatman thead th > *,
-.tabela-gatman tbody td > * {
+.tabela-hom thead th > *,
+.tabela-hom tbody td > * {
     position: relative;
 }
 
@@ -2683,8 +2683,8 @@ body:has(.menuNav:focus-within) main {
    DIVISÓRIAS VERTICAIS
 ========================================================= */
 
-.tabela-gatman thead th + th::before,
-.tabela-gatman tbody td + td::before,
+.tabela-hom thead th + th::before,
+.tabela-hom tbody td + td::before,
 .tabela-generica thead th + th::before,
 .tabela-generica tbody td + td::before {
     content: "";
@@ -2702,7 +2702,7 @@ body:has(.menuNav:focus-within) main {
 
 /* Evita que o cabeçalho perca o destaque */
 
-.tabela-gatman thead th + th::before,
+.tabela-hom thead th + th::before,
 .tabela-generica thead th + th::before {
     background: color-mix(
         in srgb,
@@ -2716,33 +2716,33 @@ body:has(.menuNav:focus-within) main {
    LINHAS ALTERNADAS
 ========================================================= */
 
-.tabela-gatman tbody tr:nth-child(odd),
+.tabela-hom tbody tr:nth-child(odd),
 .tabela-generica tbody tr:nth-child(odd) {
     background: var(--gm-surface-raised);
 }
 
-.tabela-gatman tbody tr:nth-child(even),
+.tabela-hom tbody tr:nth-child(even),
 .tabela-generica tbody tr:nth-child(even) {
     background: var(--gm-surface);
 }
 
 /* Transição suave */
 
-.tabela-gatman tbody tr,
+.tabela-hom tbody tr,
 .tabela-generica tbody tr {
     transition: background-color 150ms ease;
 }
 
 /* Hover por linha */
 
-.tabela-gatman tbody tr:hover,
+.tabela-hom tbody tr:hover,
 .tabela-generica tbody tr:hover {
     background: var(--gm-surface-hover);
 }
 
 /* Hover consistente nas células */
 
-.tabela-gatman tbody tr:hover td,
+.tabela-hom tbody tr:hover td,
 .tabela-generica tbody tr:hover td {
     color: var(--gm-text);
 }
@@ -2752,12 +2752,12 @@ body:has(.menuNav:focus-within) main {
    CANTOS INFERIORES
 ========================================================= */
 
-.tabela-gatman tbody tr:last-child td:first-child,
+.tabela-hom tbody tr:last-child td:first-child,
 .tabela-generica tbody tr:last-child td:first-child {
     border-bottom-left-radius: 8px;
 }
 
-.tabela-gatman tbody tr:last-child td:last-child,
+.tabela-hom tbody tr:last-child td:last-child,
 .tabela-generica tbody tr:last-child td:last-child {
     border-bottom-right-radius: 8px;
 }
@@ -2864,58 +2864,58 @@ body:has(.menuNav:focus-within) main {
 }
 
 /* ========================================
-   GATMAN — ALINHAMENTO E LARGURA
+   HOM — ALINHAMENTO E LARGURA
 ======================================== */
 
 /* Centralizar cabeçalhos e células */
-.tabela-gatman thead th,
-.tabela-gatman tbody td {
+.tabela-hom thead th,
+.tabela-hom tbody td {
     text-align: center !important;
     vertical-align: middle;
 }
 
 /* Controlar a distribuição das larguras */
-.tabela-gatman {
+.tabela-hom {
     width: 100%;
     table-layout: fixed;
 }
 
 /* Sobrescrever as larguras inline geradas pelo DataTables */
-.tabela-gatman colgroup col {
+.tabela-hom colgroup col {
     width: auto !important;
 }
 
 /* Permitir que textos longos quebrem a linha */
-.tabela-gatman th,
-.tabela-gatman td {
+.tabela-hom th,
+.tabela-hom td {
     overflow-wrap: anywhere;
     word-break: normal;
 }
 
 /* Centralizar também elementos textuais internos */
-.tabela-gatman td span,
-.tabela-gatman td p,
-.tabela-gatman th span {
+.tabela-hom td span,
+.tabela-hom td p,
+.tabela-hom th span {
     text-align: center;
 }
 
 /* ========================================
-   GATMAN — LINHA SELECIONADA
+   HOM — LINHA SELECIONADA
 ======================================== */
 
 
 
 /*Seleção de linha de tabela*/
-.tabela-gatman tbody tr.linha-selecionada td {
+.tabela-hom tbody tr.linha-selecionada td {
     background-color: var(--gm-green-soft);
     color: var(--gm-text);
 }
-.tabela-gatman tbody tr.linha-selecionada:hover td {
+.tabela-hom tbody tr.linha-selecionada:hover td {
     background-color: var(--gm-surface-hover);
 }
 
 /* INDICADOR DA LINHA SELECIONADA */
-.tabela-gatman tbody tr.linha-selecionada td:first-child {
+.tabela-hom tbody tr.linha-selecionada td:first-child {
     box-shadow: inset 4px 0 0 var(--gm-green) !important;
 }
 
@@ -2929,15 +2929,15 @@ body:has(.menuNav:focus-within) main {
         border-radius: var(--gm-radius-sm);
     }
 
-    .tabela-gatman {
+    .tabela-hom {
         min-width: 1100px;
     }
 
-    .tabela-gatman thead th {
+    .tabela-hom thead th {
         padding: 11px 9px;
     }
 
-    .tabela-gatman tbody td {
+    .tabela-hom tbody td {
         padding: 10px 9px;
     }
 }
@@ -2948,18 +2948,18 @@ body:has(.menuNav:focus-within) main {
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
-    .tabela-gatman tbody tr,
+    .tabela-hom tbody tr,
     .btn {
         transition: none;
     }
 }
 
 /* =====================================================
-   MODAL GATMAN 2.0
+   MODAL HOM 2.0
    ===================================================== */
 
 /* FUNDO */
-.modal-gatman {
+.modal-hom {
     position: fixed;
     inset: 0;
     z-index: 9999;
@@ -2974,16 +2974,16 @@ body:has(.menuNav:focus-within) main {
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
 
-    animation: fundoModalGatman .2s ease;
+    animation: fundoModalHOM .2s ease;
 }
 
 /* display:flex na camada do modal sobrepõe o display:none padrão de [hidden]. */
-.modal-gatman[hidden] {
+.modal-hom[hidden] {
     display: none !important;
 }
 
 /* CONTEÚDO */
-.modal-gatman-conteudo {
+.modal-hom-conteudo {
     display: flex;
     flex-direction: column;
 
@@ -3002,11 +3002,11 @@ body:has(.menuNav:focus-within) main {
 
     box-shadow: var(--gm-shadow-hover);
 
-    animation: abrirModalGatman .25s ease;
+    animation: abrirModalHOM .25s ease;
 }
 
 /* CABEÇALHO */
-.modal-gatman-header {
+.modal-hom-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3018,7 +3018,7 @@ body:has(.menuNav:focus-within) main {
     border-bottom: 1px solid var(--gm-divider);
 }
 
-.modal-gatman-header h3 {
+.modal-hom-header h3 {
     margin: 0;
 
     color: var(--gm-text);
@@ -3028,7 +3028,7 @@ body:has(.menuNav:focus-within) main {
 }
 
 /* BOTÃO FECHAR */
-.modal-gatman-fechar {
+.modal-hom-fechar {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3056,20 +3056,20 @@ body:has(.menuNav:focus-within) main {
         transform .2s ease;
 }
 
-.modal-gatman-fechar:hover {
+.modal-hom-fechar:hover {
     color: var(--gm-danger);
     background: var(--gm-surface-hover);
     border-color: var(--gm-danger);
     transform: rotate(90deg);
 }
 
-.modal-gatman-fechar:focus-visible {
+.modal-hom-fechar:focus-visible {
     outline: 2px solid var(--gm-green);
     outline-offset: 3px;
 }
 
 /* CORPO */
-.modal-gatman-body {
+.modal-hom-body {
     padding: 1.4rem;
 
     overflow-y: auto;
@@ -3078,17 +3078,17 @@ body:has(.menuNav:focus-within) main {
     scrollbar-width: thin;
 }
 
-.modal-gatman-body::-webkit-scrollbar {
+.modal-hom-body::-webkit-scrollbar {
     width: 6px;
 }
 
-.modal-gatman-body::-webkit-scrollbar-thumb {
+.modal-hom-body::-webkit-scrollbar-thumb {
     background: var(--gm-border);
     border-radius: 10px;
 }
 
 /* FORMULÁRIO */
-#formModalGatman {
+#formModalHOM {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
@@ -3098,7 +3098,7 @@ body:has(.menuNav:focus-within) main {
 }
 
 /* CAMPOS EMPILHADOS */
-#formModalGatman .linha-form {
+#formModalHOM .linha-form {
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -3108,13 +3108,13 @@ body:has(.menuNav:focus-within) main {
     min-width: 0;
 }
 
-#formModalGatman .linha-form > * {
+#formModalHOM .linha-form > * {
     min-width: 0;
     max-width: 100%;
 }
 
 /* RÓTULOS */
-#formModalGatman label {
+#formModalHOM label {
     display: block;
     margin-bottom: .4rem;
 
@@ -3124,9 +3124,9 @@ body:has(.menuNav:focus-within) main {
 }
 
 /* CAMPOS DE ENTRADA */
-#formModalGatman input:not([type="checkbox"]):not([type="radio"]),
-#formModalGatman select,
-#formModalGatman textarea {
+#formModalHOM input:not([type="checkbox"]):not([type="radio"]),
+#formModalHOM select,
+#formModalHOM textarea {
     display: block;
     box-sizing: border-box;
 
@@ -3150,56 +3150,56 @@ body:has(.menuNav:focus-within) main {
 }
 
 /* PLACEHOLDER */
-#formModalGatman input::placeholder,
-#formModalGatman textarea::placeholder {
+#formModalHOM input::placeholder,
+#formModalHOM textarea::placeholder {
     color: var(--gm-text-muted);
     opacity: .8;
 }
 
 /* FOCO */
-#formModalGatman input:not([type="checkbox"]):not([type="radio"]):focus,
-#formModalGatman select:focus,
-#formModalGatman textarea:focus {
+#formModalHOM input:not([type="checkbox"]):not([type="radio"]):focus,
+#formModalHOM select:focus,
+#formModalHOM textarea:focus {
     border-color: var(--gm-green);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--gm-green) 16%, transparent);
 }
 
-#formModalGatman select optgroup.modal-select-tom-a {
+#formModalHOM select optgroup.modal-select-tom-a {
     color: var(--gm-green-hover);
     background: color-mix(in srgb, var(--gm-green) 17%, var(--gm-surface));
     font-weight: 750;
 }
 
-#formModalGatman select optgroup.modal-select-tom-a option {
+#formModalHOM select optgroup.modal-select-tom-a option {
     color: var(--gm-text);
     background: color-mix(in srgb, var(--gm-green) 5%, var(--gm-surface));
 }
 
-#formModalGatman select optgroup.modal-select-tom-b {
+#formModalHOM select optgroup.modal-select-tom-b {
     color: var(--gm-text);
     background: color-mix(in srgb, var(--gm-text-muted) 17%, var(--gm-surface));
     font-weight: 750;
 }
 
-#formModalGatman select optgroup.modal-select-tom-b option {
+#formModalHOM select optgroup.modal-select-tom-b option {
     color: var(--gm-text);
     background: color-mix(in srgb, var(--gm-text-muted) 6%, var(--gm-surface));
 }
 
 /* ÁREA DE TEXTO */
-#formModalGatman textarea {
+#formModalHOM textarea {
     min-height: 100px;
     resize: vertical;
 }
 
 /* CHECKBOX E RADIO */
-#formModalGatman input[type="checkbox"],
-#formModalGatman input[type="radio"] {
+#formModalHOM input[type="checkbox"],
+#formModalHOM input[type="radio"] {
     accent-color: var(--gm-green);
 }
 
 /* BOTÕES DO FORMULÁRIO */
-#formModalGatman .botoes-form {
+#formModalHOM .botoes-form {
     display: flex;
     flex-direction: column;
     gap: .7rem;
@@ -3211,7 +3211,7 @@ body:has(.menuNav:focus-within) main {
 }
 
 /* BASE DOS BOTÕES */
-#formModalGatman .botoes-form .salvar-btn {
+#formModalHOM .botoes-form .salvar-btn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3237,39 +3237,39 @@ body:has(.menuNav:focus-within) main {
         transform .2s ease;
 }
 
-#formModalGatman .botoes-form .salvar-btn:hover {
+#formModalHOM .botoes-form .salvar-btn:hover {
     transform: translateY(-1px);
 }
 
-#formModalGatman .botoes-form .salvar-btn:active {
+#formModalHOM .botoes-form .salvar-btn:active {
     transform: scale(.99);
 }
 
 /* CANCELAR */
-#formModalGatman .botoes-form [data-acao="cancelar"] {
+#formModalHOM .botoes-form [data-acao="cancelar"] {
     color: var(--gm-text);
     background: var(--gm-surface-raised);
     border-color: var(--gm-border);
 }
 
-#formModalGatman .botoes-form [data-acao="cancelar"]:hover {
+#formModalHOM .botoes-form [data-acao="cancelar"]:hover {
     background: var(--gm-surface-hover);
 }
 
 /* SALVAR */
-#formModalGatman .botoes-form button[type="submit"] {
+#formModalHOM .botoes-form button[type="submit"] {
     color: #fff;
     background: var(--gm-green);
     border-color: var(--gm-green);
 }
 
-#formModalGatman .botoes-form button[type="submit"]:hover {
+#formModalHOM .botoes-form button[type="submit"]:hover {
     background: var(--gm-green-hover);
     border-color: var(--gm-green-hover);
 }
 
 /* Prévia de imagem nos modais */
-.modal-gatman-preview {
+.modal-hom-preview {
     display: block;
     width: 100%;
     max-width: 320px;
@@ -3281,17 +3281,17 @@ body:has(.menuNav:focus-within) main {
     background: var(--gm-surface, #f5f5f5);
 }
 
-.modal-gatman-preview[hidden] {
+.modal-hom-preview[hidden] {
     display: none;
 }
 
 /* ANIMAÇÕES */
-@keyframes fundoModalGatman {
+@keyframes fundoModalHOM {
     from { opacity: 0; }
     to   { opacity: 1; }
 }
 
-@keyframes abrirModalGatman {
+@keyframes abrirModalHOM {
     from {
         opacity: 0;
         transform: translateY(12px) scale(.98);
@@ -3305,13 +3305,13 @@ body:has(.menuNav:focus-within) main {
 
 /* ACESSIBILIDADE */
 @media (prefers-reduced-motion: reduce) {
-    .modal-gatman,
-    .modal-gatman-conteudo,
-    .modal-gatman-fechar,
-    #formModalGatman input,
-    #formModalGatman select,
-    #formModalGatman textarea,
-    #formModalGatman .botoes-form .salvar-btn {
+    .modal-hom,
+    .modal-hom-conteudo,
+    .modal-hom-fechar,
+    #formModalHOM input,
+    #formModalHOM select,
+    #formModalHOM textarea,
+    #formModalHOM .botoes-form .salvar-btn {
         animation: none;
         transition: none;
     }
@@ -3319,21 +3319,21 @@ body:has(.menuNav:focus-within) main {
 
 /* CELULARES */
 @media (max-width: 480px) {
-    .modal-gatman {
+    .modal-hom {
         padding: .65rem;
     }
 
-    .modal-gatman-conteudo {
+    .modal-hom-conteudo {
         max-height: 94vh;
         max-height: 94dvh;
         border-radius: var(--gm-radius);
     }
 
-    .modal-gatman-header {
+    .modal-hom-header {
         padding: 1rem;
     }
 
-    .modal-gatman-body {
+    .modal-hom-body {
         padding: 1rem;
     }
 }
@@ -3463,7 +3463,7 @@ body:has(.menuNav:focus-within) main {
     margin: 0 !important;
 }
 
-.card-conteudo .dt-layout-table .tabela-gatman {
+.card-conteudo .dt-layout-table .tabela-hom {
     width: 100% !important;
 }
 
@@ -3551,7 +3551,7 @@ body:has(.menuNav:focus-within) main {
     z-index: 901;
 }
 
-.coluna-gatman-selecionada {
+.coluna-hom-selecionada {
     background: var(--gm-green-soft) !important;
     outline: 1px solid color-mix(in srgb, var(--gm-green) 35%, transparent);
     outline-offset: -1px;
@@ -3724,7 +3724,7 @@ body:has(.menuNav:focus-within) main {
       font-size: 20px;
   }
 
-  .tabela-gatman {
+  .tabela-hom {
     min-width: 1000px;
   }
   
@@ -3762,7 +3762,7 @@ body:has(.menuNav:focus-within) main {
     }
 
     /* ===== HEADER: PARTE INFERIOR ===== */
-    #headerGat {
+    #headerHOM {
         position: fixed !important;
 
         left: 8px;
@@ -3790,49 +3790,49 @@ body:has(.menuNav:focus-within) main {
     }
 
     /* ===== IDENTIDADE COMPACTA ===== */
-    #headerGat .header-identidade {
+    #headerHOM .header-identidade {
         display: flex;
         align-items: center;
         gap: 7px;
         min-width: 0;
     }
 
-    #headerGat .header-identidade img {
+    #headerHOM .header-identidade img {
         width: 27px;
         height: 27px;
         object-fit: contain;
     }
 
-    #headerGat .header-titulos {
+    #headerHOM .header-titulos {
         display: flex;
         flex-direction: column;
         min-width: 0;
     }
 
-    #headerGat .headerName {
+    #headerHOM .headerName {
         font-size: 16px;
         line-height: 1.1;
     }
 
-    #headerGat .header-subtitulo {
+    #headerHOM .header-subtitulo {
         display: none;
     }
 
     /* ===== AÇÕES DO HEADER ===== */
-    #headerGat .header-acoes {
+    #headerHOM .header-acoes {
         display: flex;
         align-items: center;
         gap: 8px;
     }
 
-    #headerGat .header-clima {
+    #headerHOM .header-clima {
         display: flex;
         align-items: center;
         gap: 4px;
         font-size: 12px;
     }
 
-    #headerGat .header-botao {
+    #headerHOM .header-botao {
         width: 30px;
         height: 30px;
         padding: 0;
@@ -3865,7 +3865,7 @@ body:has(.menuNav:focus-within) main {
 
 
 
-    .breadcrumb-gatman, .acoes-tabela, .titulo-pagina p, #infoLinha {
+    .breadcrumb-hom, .acoes-tabela, .titulo-pagina p, #infoLinha {
         display: none;
     }
 
@@ -3900,7 +3900,7 @@ body:has(.menuNav:focus-within) main {
     }
 }
     
-/* ===== GATMAN 2.0 — MOBILE ===== */
+/* ===== HOM 2.0 — MOBILE ===== */
 
 @media (max-width: 768px) {
 
@@ -3964,7 +3964,7 @@ body:has(.menuNav:focus-within) main {
     }
 
         /* A tabela usa toda a largura disponível */
-    .tabela-gatman {
+    .tabela-hom {
         width: 100% !important;
         max-width: none;
         margin: 0;
@@ -4010,7 +4010,7 @@ body:has(.menuNav:focus-within) main {
 
 
 /* =====================================================
-   GATMAN 2.0 — TOAST GLOBAL
+   HOM 2.0 — TOAST GLOBAL
    ===================================================== */
 
 #mensagemStatus.toast {
@@ -4459,7 +4459,7 @@ body:has(.menuNav:focus-within) main {
   cursor: zoom-out;
 }
 /*Popup novidades*/
-#gatman-toast-container {
+#hom-toast-container {
     position: fixed;
     bottom: 20px;
     left: 20px;
@@ -4470,7 +4470,7 @@ body:has(.menuNav:focus-within) main {
 }
 
 /* Estilo base do toast */
-.gatman-toast, .lembrete-box{    
+.hom-toast, .lembrete-box{
     width: 320px;
     background: var(--cor-form2) !important;
     color: var(--cor-font)!important;
@@ -4482,7 +4482,7 @@ body:has(.menuNav:focus-within) main {
     padding: 0.2rem;
 }
 
-.gatman-toast-header, .lembrete-box h3 {
+.hom-toast-header, .lembrete-box h3 {
     display: flex;
     align-items: center;
     background: var(--cor-form);;
@@ -4493,19 +4493,19 @@ body:has(.menuNav:focus-within) main {
     border-bottom: solid 1px black;
 }
 
-.gatman-toast-gif {
+.hom-toast-gif {
     width: 32px;
     height: 32px;
     margin-right: 8px;
     border-radius: 50%;
 }
 
-.gatman-toast-title {
+.hom-toast-title {
     font-weight: 600;
     flex-grow: 1;
 }
 
-.gatman-toast-close {
+.hom-toast-close {
 	background: red;
     color: white;
     border: none;
@@ -4516,19 +4516,19 @@ body:has(.menuNav:focus-within) main {
     transition: background 0.3s;
 }
 
-.gatman-toast-body {
+.hom-toast-body {
     padding: 12px;
     font-size: 14px;
 }
 
-.gatman-toast-footer {
+.hom-toast-footer {
     display: flex;
     justify-content: center;
     padding: 8px 12px;
     background: var(--cor-form2);
 }
 
-.gatman-toast-ok {
+.hom-toast-ok {
     background: #0a4;
     color: #fff;
     border: none;
@@ -4538,7 +4538,7 @@ body:has(.menuNav:focus-within) main {
     cursor: pointer;
     transition: background 0.3s;
 }
-.gatman-toast-ok:hover {
+.hom-toast-ok:hover {
     background: #096;
 }
 @keyframes fadeInUp {
@@ -4557,7 +4557,7 @@ body:has(.menuNav:focus-within) main {
 /* ===== MOBILE NAV ===== */
 
 /* ========================================
-   GATMAN 2.0 — MOBILE NAV MODERNO
+   HOM 2.0 — MOBILE NAV MODERNO
 ======================================== */
 
 /* Links da barra */
@@ -4921,7 +4921,7 @@ body {
   }
   #btnTopo.btn-topo.visible:hover { color: #fff; background: var(--gm-green-hover); border-color: var(--gm-green); transform: translateY(-2px); }
 }
-#gatman-toast-container {
+#hom-toast-container {
     display:none;
     }
 /* ===== FADE GENÉRICO ===== */
@@ -4996,8 +4996,8 @@ body.menu-oculto main > section {
 }
 
 
-/* Galeria de imagens do GatMan */
-.galeria-gatman {
+/* Galeria de imagens do HOM */
+.galeria-hom {
     display: none;
     position: fixed;
     inset: 0;
@@ -5079,7 +5079,7 @@ body.menu-oculto main > section {
 }
 
 @media (max-width: 600px) {
-    .galeria-gatman {
+    .galeria-hom {
         padding: 12px;
     }
 
@@ -5097,7 +5097,7 @@ body.menu-oculto main > section {
     }
 }
 
-/* Faixa de miniaturas do PhotoSwipe — GatMan */
+/* Faixa de miniaturas do PhotoSwipe — HOM */
 .gm-photoswipe-thumbs {
     position: absolute;
     z-index: 1000;
@@ -5247,7 +5247,7 @@ body.menu-oculto main > section {
 }
 
 
-/* Editor global de imagens GatMan */
+/* Editor global de imagens HOM */
 .gm-editor-overlay {
     display: none;
     position: fixed;
@@ -5473,7 +5473,7 @@ body.gm-editor-aberto {
 
 /* TREMER */
 .icone-shake:hover {
-    animation: gatmanShake 400ms ease;
+    animation: homShake 400ms ease;
 }
 
 /* PULSAR */
@@ -5490,7 +5490,7 @@ body.gm-editor-aberto {
     transition: transform 250ms ease;
 }
 
-@keyframes gatmanShake {
+@keyframes homShake {
     0%, 100% { transform: rotate(0); }
     25% { transform: rotate(-15deg); }
     50% { transform: rotate(15deg); }
@@ -5591,7 +5591,7 @@ body.gm-editor-aberto {
     }
     .cabecalho-pagina,
     .mobile-nav,
-    #headerGat,
+    #headerHOM,
     .barra-acoes .btn-novo,
     #toggleTemaHeader { transition: transform 360ms ease, opacity 260ms ease; }
     .toggle-full-mobile:focus-visible { outline: 3px solid var(--gm-warning); outline-offset: 3px; }
@@ -5609,12 +5609,12 @@ body.gm-editor-aberto {
 @media (max-width: 768px) {
     body.mobile-table-fullscreen { overflow: hidden !important; padding: 0 !important; }
     body.mobile-table-fullscreen > header { transform: translateY(-110vh); opacity: 0; pointer-events: none; }
-    body.mobile-table-fullscreen #headerGat { transform: translateY(130%); opacity: 0; pointer-events: none; }
+    body.mobile-table-fullscreen #headerHOM { transform: translateY(130%); opacity: 0; pointer-events: none; }
     body.mobile-table-fullscreen #menuNav { display: none !important; }
     body.mobile-table-fullscreen .mobile-nav { transform: translateY(calc(100% + 2rem)); opacity: 0; pointer-events: none; }
     body.mobile-table-fullscreen .cabecalho-pagina { transform: translateY(-120vh); opacity: 0; pointer-events: none; }
-    body.mobile-table-fullscreen .breadcrumb-gatman,
-    body.mobile-table-fullscreen .seletor-gatman,
+    body.mobile-table-fullscreen .breadcrumb-hom,
+    body.mobile-table-fullscreen .seletor-hom,
     body.mobile-table-fullscreen #seletorProtecaoEmergencia { opacity: 0; pointer-events: none; }
     body.mobile-table-fullscreen .barra-contextual,
     body.mobile-table-fullscreen .barra-acoes .btn-novo,
@@ -5739,8 +5739,8 @@ body.gm-editor-aberto {
 .menu-notificacoes-painel.aberto { animation: notificacoes-subir .24s cubic-bezier(.2,.75,.25,1) both; }
 @keyframes notificacoes-subir { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 768px) {
-  #headerGat .header-notificacoes-slot { display: flex; flex: 0 0 32px; width: 32px; height: 32px; align-items: center; justify-content: center; }
-  #headerGat .header-avisos-botao:not([hidden]) { position: relative !important; inset: auto !important; display: grid !important; width: 30px; height: 30px; min-height: 30px; place-items: center; padding: 0; color: #e53935; background: transparent; border: 0; border-radius: 50%; box-shadow: none; overflow: visible; }
+  #headerHOM .header-notificacoes-slot { display: flex; flex: 0 0 32px; width: 32px; height: 32px; align-items: center; justify-content: center; }
+  #headerHOM .header-avisos-botao:not([hidden]) { position: relative !important; inset: auto !important; display: grid !important; width: 30px; height: 30px; min-height: 30px; place-items: center; padding: 0; color: #e53935; background: transparent; border: 0; border-radius: 50%; box-shadow: none; overflow: visible; }
   .header-avisos-botao > i { font-size: 22px; line-height: 1; }
   .header-avisos-botao.tem-avisos > i { animation: bell-header-swing 1s ease-in-out infinite; transform-origin: 50% 15%; }
   .header-avisos-botao > b { position: absolute; top: -3px; right: -5px; display: grid; min-width: 16px; height: 16px; place-items: center; padding: 0 3px; color: #fff; background: #e53935; border: 1px solid var(--gm-surface); border-radius: 999px; font: 700 9px/1 system-ui,sans-serif; }
@@ -5753,26 +5753,26 @@ body.gm-editor-aberto {
 
 /* Mobile: o aviso ocupa o espaço ao lado da campainha e empurra o clima. */
 @media (max-width: 768px) {
-  #headerGat .header-notificacoes-slot { display: none; }
-  #headerGat .header-notificacoes-slot.tem-avisos,
-  #headerGat .header-notificacoes-slot.tem-toast { display: flex; flex: 0 1 auto; width: auto; min-width: 23px; max-width: calc(100vw - 165px); gap: 3px; overflow: visible; }
-  #headerGat .header-avisos-botao:not([hidden]) { flex: 0 0 23px; width: 23px; height: 23px; min-height: 23px; }
-  #headerGat .header-avisos-botao > i { font-size: 17px; }
-  #headerGat .header-avisos-botao > b { top: -4px; right: -4px; min-width: 13px; height: 13px; font-size: 8px; }
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile { position: relative; inset: auto; z-index: auto; display: none; flex: 1 1 70px; width: auto; min-width: 0; max-width: 100%; height: 24px; max-height: 24px; box-sizing: border-box; margin: 0; padding: 2px 4px; overflow: hidden; gap: 3px; border-radius: 14px; transform: none; }
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile.show { display: flex; transform: none; }
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile .save-icon { order: 0; flex: 0 0 19px; width: 19px; height: 19px; }
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile .save-ring { inset: -2px; width: 23px; height: 23px; }
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile .save-symbol { font-size: 11px; }
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile .save-text,
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile.done .save-text { order: 1; flex: 1 1 auto; max-width: 24vw; margin: 0; overflow: hidden; font-size: .58rem; text-overflow: ellipsis; }
+  #headerHOM .header-notificacoes-slot { display: none; }
+  #headerHOM .header-notificacoes-slot.tem-avisos,
+  #headerHOM .header-notificacoes-slot.tem-toast { display: flex; flex: 0 1 auto; width: auto; min-width: 23px; max-width: calc(100vw - 165px); gap: 3px; overflow: visible; }
+  #headerHOM .header-avisos-botao:not([hidden]) { flex: 0 0 23px; width: 23px; height: 23px; min-height: 23px; }
+  #headerHOM .header-avisos-botao > i { font-size: 17px; }
+  #headerHOM .header-avisos-botao > b { top: -4px; right: -4px; min-width: 13px; height: 13px; font-size: 8px; }
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile { position: relative; inset: auto; z-index: auto; display: none; flex: 1 1 70px; width: auto; min-width: 0; max-width: 100%; height: 24px; max-height: 24px; box-sizing: border-box; margin: 0; padding: 2px 4px; overflow: hidden; gap: 3px; border-radius: 14px; transform: none; }
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile.show { display: flex; transform: none; }
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile .save-icon { order: 0; flex: 0 0 19px; width: 19px; height: 19px; }
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile .save-ring { inset: -2px; width: 23px; height: 23px; }
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile .save-symbol { font-size: 11px; }
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile .save-text,
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile.done .save-text { order: 1; flex: 1 1 auto; max-width: 24vw; margin: 0; overflow: hidden; font-size: .58rem; text-overflow: ellipsis; }
 }
 /* ========================================
-   GATMAN 2.0 — AJUSTES MOBILE: AVISOS E TOGGLE
+   HOM 2.0 — AJUSTES MOBILE: AVISOS E TOGGLE
    ======================================== */
 @media (max-width: 768px) {
-  #headerGat .header-notificacoes-slot.tem-avisos,
-  #headerGat .header-notificacoes-slot.tem-toast {
+  #headerHOM .header-notificacoes-slot.tem-avisos,
+  #headerHOM .header-notificacoes-slot.tem-toast {
     justify-content: flex-end;
     flex-direction: row;
     order: 99;
@@ -5782,7 +5782,7 @@ body.gm-editor-aberto {
     overflow: visible;
   }
 
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile {
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile {
     flex: 0 1 auto;
     width: max-content;
     max-width: calc(100vw - 190px);
@@ -5795,14 +5795,14 @@ body.gm-editor-aberto {
     animation: toast-expand-left 240ms cubic-bezier(.2,.75,.25,1) both;
   }
 
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile .save-text,
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile.done .save-text {
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile .save-text,
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile.done .save-text {
     max-width: min(42vw, 280px);
   }
 
-  #headerGat .header-avisos-botao > b { display: none !important; }
-  #headerGat .header-avisos-botao.tem-avisos::before,
-  #headerGat .header-avisos-botao.tem-avisos::after {
+  #headerHOM .header-avisos-botao > b { display: none !important; }
+  #headerHOM .header-avisos-botao.tem-avisos::before,
+  #headerHOM .header-avisos-botao.tem-avisos::after {
     position: absolute;
     top: 50%;
     color: #e53935;
@@ -5811,13 +5811,13 @@ body.gm-editor-aberto {
     pointer-events: none;
     white-space: nowrap;
   }
-  #headerGat .header-avisos-botao.tem-avisos::before {
+  #headerHOM .header-avisos-botao.tem-avisos::before {
     content: "(((";
     right: calc(100% + 1px);
     transform: translateY(-50%) translateX(3px) scale(.75);
     animation: bell-wave-left 1.4s ease-in-out infinite;
   }
-  #headerGat .header-avisos-botao.tem-avisos::after {
+  #headerHOM .header-avisos-botao.tem-avisos::after {
     content: ")))";
     left: calc(100% + 1px);
     transform: translateY(-50%) translateX(-3px) scale(.75);
@@ -5852,15 +5852,15 @@ body.gm-editor-aberto {
   36%, 72% { opacity: .2; transform: translateY(-50%) translateX(2px) scale(1.08); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #headerGat .header-avisos-botao.tem-avisos::before,
-  #headerGat .header-avisos-botao.tem-avisos::after { animation: none; opacity: .65; transform: translateY(-50%); }
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile { animation: none; }
+  #headerHOM .header-avisos-botao.tem-avisos::before,
+  #headerHOM .header-avisos-botao.tem-avisos::after { animation: none; opacity: .65; transform: translateY(-50%); }
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile { animation: none; }
 }
 /* ========================================
-   GATMAN 2.0 — CAMPANHA CENTRAL E TOAST EM DUAS ETAPAS
+   HOM 2.0 — CAMPANHA CENTRAL E TOAST EM DUAS ETAPAS
    ======================================== */
 @media (max-width: 768px) {
-  #headerGat .header-notificacoes-slot.tem-avisos:not(.tem-toast) {
+  #headerHOM .header-notificacoes-slot.tem-avisos:not(.tem-toast) {
     flex: 0 0 32px;
     width: 32px;
     min-width: 32px;
@@ -5868,12 +5868,12 @@ body.gm-editor-aberto {
     justify-content: center;
   }
 
-  #headerGat .header-notificacoes-slot.tem-toast {
+  #headerHOM .header-notificacoes-slot.tem-toast {
     justify-content: flex-end;
     gap: 4px;
   }
 
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile {
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile {
     width: max-content;
     min-width: 27px;
     max-width: calc(100vw - 190px);
@@ -5881,7 +5881,7 @@ body.gm-editor-aberto {
     transition: width .38s cubic-bezier(.2,.75,.25,1), max-width .38s cubic-bezier(.2,.75,.25,1), opacity .2s ease;
   }
 
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile .save-text {
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile .save-text {
     flex: 0 1 0;
     max-width: 0 !important;
     margin: 0;
@@ -5889,7 +5889,7 @@ body.gm-editor-aberto {
     transition: max-width .38s cubic-bezier(.2,.75,.25,1), margin-left .38s ease, opacity .2s ease;
   }
 
-  #headerGat .header-notificacoes-slot #mensagemStatus.header-toast-mobile.done .save-text {
+  #headerHOM .header-notificacoes-slot #mensagemStatus.header-toast-mobile.done .save-text {
     flex: 0 1 auto;
     max-width: min(42vw, 280px) !important;
     margin-left: 4px;
@@ -5899,7 +5899,7 @@ body.gm-editor-aberto {
 
 /* Mantém o sino de avisos ao centro do cabeçalho compacto. */
 @media (max-width: 768px) {
-  #headerGat .header-notificacoes-slot.tem-avisos:not(.tem-toast) {
+  #headerHOM .header-notificacoes-slot.tem-avisos:not(.tem-toast) {
     position: absolute !important;
     top: 50% !important;
     right: auto !important;
@@ -5908,7 +5908,7 @@ body.gm-editor-aberto {
     order: 0 !important;
     transform: translate(-50%, -50%) !important;
   }
-  #headerGat .header-notificacoes-slot.tem-toast {
+  #headerHOM .header-notificacoes-slot.tem-toast {
     position: static !important;
     top: auto !important;
     right: auto !important;
@@ -5919,4 +5919,23 @@ body.gm-editor-aberto {
   }
 }
 
-.modal-gatman .campo-form[hidden] { display: none !important; }
+.modal-hom .campo-form[hidden] { display: none !important; }
+.hom-instalar-app {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: .65rem .25rem 0;
+    padding: .55rem .85rem;
+    color: var(--gm-green, #007c4c);
+    background: var(--gm-surface, #fff);
+    border: 1px solid var(--gm-border, #dce5df);
+    border-radius: 8px;
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+.hom-instalar-app:hover { border-color: var(--gm-green, #007c4c); }
+.hom-ajuda-instalacao { display: block; margin-top: .5rem; color: var(--gm-text-muted, #64756b); font-size: .8rem; }
+.hom-instalar-app[hidden], .hom-ajuda-instalacao[hidden] { display: none !important; }
+

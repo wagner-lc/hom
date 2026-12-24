@@ -6,29 +6,35 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Histórico de atividades do GatMan.">
+    <meta name="description" content="Histórico de atividades do HOM.">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/diario.css">
     <link rel="icon" type="image/png" href="favicon.png">
-    <title>GatMan - Diário de bordo</title>
+    <title>HOM - Diário de bordo</title>
 </head>
 <body class="pagina-diario">
     <header>
         <div id="infoLinha"><span id="dataAtual">Carregando data...</span><span id="clima" style="display:none">Carregando clima...</span></div>
-        <div id="headerGat"></div>
+        <div id="headerHOM"></div>
     </header>
     <nav id="menuNav" class="menuNav"></nav>
     <main>
-        <section id="diarioGatman" aria-labelledby="tituloDiario">
-            <div class="breadcrumb-gatman"></div>
-            <div class="diario-cabecalho-impressao" aria-hidden="true"><div class="cabecalho-topo"><div class="logo-gatman"><img src="favicon.png" alt="Logo do GatMan"></div><div class="identificacao"><h1>GatMan</h1><h2>Diário de bordo</h2><p>GAT Rossio · Manutenção</p></div></div><div class="cabecalho-info"><span id="dataImpressaoDiario">Gerado em</span><span>Documento interno</span></div></div>
+        <section id="diarioHOM" aria-labelledby="tituloDiario">
+            <div class="breadcrumb-hom"></div>
+            <div class="diario-cabecalho-impressao" aria-hidden="true"><div class="cabecalho-topo"><div class="logo-hom"><img src="favicon.png" alt="Logo do HOM"></div><div class="identificacao"><h1>HOM</h1><h2>Diário de bordo</h2><p>HOM · Manutenção</p></div></div><div class="cabecalho-info"><span id="dataImpressaoDiario">Gerado em</span><span>Documento interno</span></div></div>
             <div class="cabecalho-pagina">
                 <div class="titulo-pagina">
                     <i class="fa-solid fa-book-open icone-slide" aria-hidden="true"></i>
-                    <div class="titulo-pagina-texto"><h2 id="tituloDiario">Diário de bordo</h2><p>Histórico das atividades registadas no GatMan.</p></div>
+                    <div class="titulo-pagina-texto"><h2 id="tituloDiario">Diário de bordo</h2><p>Histórico das atividades registadas no HOM.</p></div>
                 </div>
             </div>
             <div class="diario-resumo"><span class="diario-resumo-icone"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span><div><strong id="totalRegistrosDiario">—</strong><span>atividades registadas</span></div></div>
@@ -54,7 +60,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
         </section>
     </main>
     <?php require __DIR__ . '/includes/rodape.php'; ?>
-    <div id="mensagemStatus" class="toast"></div><div id="gatman-toast-container"></div>
+    <div id="mensagemStatus" class="toast"></div><div id="hom-toast-container"></div>
     <script>const nivelAcesso = <?= json_encode($nivel, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>; const nomeUsuario = <?= json_encode($nome, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;</script>
     <script src="js/common.js"></script>
     <script src="js/diario.js"></script>

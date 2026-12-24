@@ -1,10 +1,10 @@
 <?php
 header('Content-Type: application/json');
 
-$host = 'sql206.infinityfree.com';
-$db   = 'if0_38735832_gatman';
-$user = 'if0_38735832';
-$pass = 'Mclaren0000007';  // sua senha
+$host = 'localhost';
+$db   = 'gatman';
+$user = 'root';
+$pass = '';  // sua senha
 $charset = 'utf8mb4';
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";

@@ -17,6 +17,6 @@ function registrarLog($pdo, $usuario_id, $usuario_nome, $acao, $modulo, $descric
         ]);
     } catch (Throwable $erro) {
         // Uma falha no histórico não deve cancelar a operação principal do usuário.
-        error_log('GatMan: falha ao registrar atividade: ' . $erro->getMessage());
+        error_log('HOM: falha ao registrar atividade: ' . $erro->getMessage());
     }
 }

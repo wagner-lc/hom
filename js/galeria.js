@@ -122,10 +122,10 @@ function renderizarListaGaleria() {
 
     document.getElementById("acoesGaleria")?.replaceChildren();
 
-    tabelaGaleria = tabelaGatman.iniciar({
+    tabelaGaleria = tabelaHOM.iniciar({
         tabela: "#tabelaGaleria",
         barraBotoes: "#acoesGaleria",
-        titulo: "Galeria GatMan",
+        titulo: "Galeria HOM",
         orientacao: "landscape",
         filtros: { container: "#filtrosGaleria", colunas: { mes: 0, ano: 0 } }
     });
@@ -157,7 +157,7 @@ function renderizarListaGaleria() {
 }
 
 function personalizarModalGaleria() {
-    const modal = modalGatman.elemento;
+    const modal = modalHOM.elemento;
     if (!modal) return;
     const linha = modal.querySelector(".linha-form");
     if (!linha) return;
@@ -182,7 +182,7 @@ function abrirModalGaleria() {
         { id: "fotoDepois", nome: "fotoDepois", tipo: "file", label: "Foto Depois", accept: "image/jpeg,image/png,image/gif,image/webp", required: true }
     ];
 
-    modalGatman.abrir({
+    modalHOM.abrir({
         titulo: "Novo registro fotográfico",
         campos,
         salvar: async dados => {
@@ -192,7 +192,7 @@ function abrirModalGaleria() {
             const resposta = await fetch("php/editar_galeria.php", { method: "POST", body: dados, credentials: "same-origin" });
             const resultado = await resposta.json();
             if (!resposta.ok || resultado.status !== "sucesso") throw new Error(resultado.msg || "Não foi possível salvar o item.");
-            modalGatman.fechar();
+            modalHOM.fechar();
             mostrarMensagem(resultado.msg || "Registro salvo com sucesso.", "success");
             await carregarGaleria();
         }
@@ -230,7 +230,7 @@ async function abrirFotoGaleria(imagem) {
 }
 
 function acoesImagemGaleria() {
-    return criarAcoesGaleriaGatman({
+    return criarAcoesGaleriaHOM({
         admin: nivelAcesso === "admin",
         prefixo: "galeria",
         substituir: "php/substituir_foto_galeria.php",
@@ -313,7 +313,7 @@ function abrirComparadorGaleriaTelaCheia(id) {
 }
 
 function configurarSeletorGaleria() {
-    seletorGatman.iniciar({
+    seletorHOM.iniciar({
         container: "#seletorGaleria",
         selecionado: "galeria",
         opcoes: [
@@ -327,7 +327,7 @@ function configurarSeletorGaleria() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    breadcrumbGatman.iniciar({ container: ".breadcrumb-gatman", inicioUrl: "index.php", itens: [{ nome: "Galeria" }] });
+    breadcrumbHOM.iniciar({ container: ".breadcrumb-hom", inicioUrl: "index.php", itens: [{ nome: "Galeria" }] });
     configurarSeletorGaleria();
     document.getElementById("btnNovoGaleria")?.addEventListener("click", abrirModalGaleria);
     document.getElementById("cardsGaleria")?.addEventListener("click", evento => {

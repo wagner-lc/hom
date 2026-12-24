@@ -3,18 +3,18 @@ session_start();
 $_SESSION = [];
 
 require_once __DIR__ . '/lembrar_sessao.php';
-if (!empty($_COOKIE[GATMAN_COOKIE_SESSAO_LEMBRADA])) {
-    if (!defined('GATMAN_STATUS_CHECK')) define('GATMAN_STATUS_CHECK', true);
+if (!empty($_COOKIE[HOM_COOKIE_SESSAO_LEMBRADA])) {
+    if (!defined('HOM_STATUS_CHECK')) define('HOM_STATUS_CHECK', true);
     try {
         require_once __DIR__ . '/conexao.php';
-        gatmanRevogarSessaoLembrada($pdo);
+        homRevogarSessaoLembrada($pdo);
     } catch (Throwable $erro) {
-        error_log('GatMan: não foi possível revogar o token de sessão lembrada: ' . $erro->getMessage());
+        error_log('HOM: não foi possível revogar o token de sessão lembrada: ' . $erro->getMessage());
     }
     // Mesmo sem conexão com o banco, o navegador deve deixar de enviar o token.
-    gatmanLimparCookieLembrada();
+    homLimparCookieLembrada();
 } else {
-    gatmanLimparCookieLembrada();
+    homLimparCookieLembrada();
 }
 
 if (ini_get('session.use_cookies')) {

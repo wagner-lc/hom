@@ -233,7 +233,7 @@ try {
         ) {
             if (!@unlink($realAnterior)) {
                 error_log(
-                    'GatMan: não foi possível remover a foto anterior '
+                    'HOM: não foi possível remover a foto anterior '
                     . 'da inspeção ' . $id
                 );
             }

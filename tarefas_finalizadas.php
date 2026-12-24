@@ -7,10 +7,10 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 
 // Conecta ao banco de dados
 try {
-    $host = 'sql206.infinityfree.com';
-    $dbname = 'if0_38735832_gatman';
-    $username = 'if0_38735832';
-    $password = 'Mclaren0000007'; // Troque para uma variável de ambiente em produção
+    $host = 'localhost';
+    $dbname = 'gatman';
+    $username = 'root';
+    $password = ''; // Troque para uma variável de ambiente em produção
 
     $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -23,13 +23,19 @@ try {
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Descrição breve do site GatMan">
+    <meta name="description" content="Descrição breve do site HOM">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/historico.css">
-    <title>GatMan - Manutenções Finalizadas</title>
+    <title>HOM - Manutenções Finalizadas</title>
 </head>
 <body>
     <header>
@@ -37,7 +43,7 @@ try {
             <span id="dataAtual">Carregando data...</span>
             <span id="clima" style="display: none;">Carregando clima...</span>
         </div>
-        <div id="headerGat"><!--js --></div>
+        <div id="headerHOM"><!--js --></div>
         <div id="menuNav"></div>
     </header>
 

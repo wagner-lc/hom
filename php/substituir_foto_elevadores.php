@@ -93,7 +93,7 @@ if (@getimagesize($arquivo['tmp_name']) === false) {
 require_once __DIR__ . '/conexao.php';
 
 if (!isset($pdo) || !$pdo instanceof PDO) {
-    error_log('GatMan: conexão PDO $pdo não encontrada.');
+    error_log('HOM: conexão PDO $pdo não encontrada.');
 
     responder(500, [
         'sucesso' => false,
@@ -195,7 +195,7 @@ try {
         ) {
             if (!@unlink($realAnterior)) {
                 error_log(
-                    'GatMan: não foi possível remover a foto anterior '
+                    'HOM: não foi possível remover a foto anterior '
                     . 'do registro ' . $id
                 );
             }

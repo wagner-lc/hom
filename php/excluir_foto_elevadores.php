@@ -86,7 +86,7 @@ try {
         str_contains($imagem, '..') ||
         !str_starts_with($imagem, $prefixo)
     ) {
-        error_log('GatMan: caminho de imagem inválido no registro ' . $id);
+        error_log('HOM: caminho de imagem inválido no registro ' . $id);
 
         responder(400, [
             'sucesso' => false,
@@ -134,7 +134,7 @@ try {
     // 7. Excluir o arquivo depois de limpar o caminho no banco
     if (!@unlink($arquivoReal)) {
         error_log(
-            'GatMan: caminho da foto limpo, mas o arquivo não pôde '
+            'HOM: caminho da foto limpo, mas o arquivo não pôde '
             . 'ser excluído. Registro ' . $id
         );
 

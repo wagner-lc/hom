@@ -3,7 +3,7 @@
 function traduzirLocal($valor) {
     $locais = [
         "recepcao" => "Recepção",
-        "113" => "113 - 1º Andar - Gat 2",
+        "113" => "113 - 1º Andar",
         // Adicione mais locais conforme necessário
     ];
     return $locais[$valor] ?? $valor; // Se o valor não for encontrado, retorna o valor original

@@ -154,7 +154,7 @@ flex: 1;
 #tabelaTiposFiltrosHVAC td.editavel input { width: 100%; min-width: 7rem; padding: .35rem; color: var(--gm-text); background: var(--gm-surface); border: 1px solid var(--gm-green); border-radius: var(--gm-radius-sm); font: inherit; }
 #tabelaTiposFiltrosHVAC .hvac-marcacao-manual { min-width: 4rem; text-align: center; font-size: 1.35rem; }
 
-/* Complementos do modal-gatman para o formulário de locais HVAC */
+/* Complementos do modal-hom para o formulário de locais HVAC */
 .hvac-modal-conteudo { width: min(900px, 100%); }
 .hvac-modal-instrucao { margin: 0 0 .8rem; color: var(--gm-text-muted); }
 .hvac-status-dnd { color: #c83232; font-weight: 700; }
@@ -192,8 +192,8 @@ flex: 1;
 .hvac-modal-footer #btnSalvarInspecaoProtecao:hover { background: var(--gm-green-hover); border-color: var(--gm-green-hover); }
 .protecao-btn-cancelar { color: #fff !important; background: #dc3545 !important; border-color: #dc3545 !important; }
 .protecao-btn-cancelar:hover { background: #bb2d3b !important; border-color: #bb2d3b !important; }
-.modal-protecao-emergencia #formModalGatman .botoes-form [data-acao="cancelar"] { color: #fff; background: #dc3545; border-color: #dc3545; }
-.modal-protecao-emergencia #formModalGatman .botoes-form [data-acao="cancelar"]:hover { background: #bb2d3b; border-color: #bb2d3b; }
+.modal-protecao-emergencia #formModalHOM .botoes-form [data-acao="cancelar"] { color: #fff; background: #dc3545; border-color: #dc3545; }
+.modal-protecao-emergencia #formModalHOM .botoes-form [data-acao="cancelar"]:hover { background: #bb2d3b; border-color: #bb2d3b; }
 .anexo-protecao-link { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
 .protecao-equipment-field { width: 100%; }
 .protecao-equipment-picker { width: 100%; margin-bottom: .35rem; }
@@ -963,14 +963,14 @@ td.alterado{
 }
 
 
-.tabela-gatman tr.folga td {
+.tabela-hom tr.folga td {
     color: #888;
     font-style: italic;
 }
 
 
 /* =========================================================
-   GATMAN 2.0 — SEGURANÇA
+   HOM 2.0 — SEGURANÇA
 ========================================================= */
 
 #seguranca {
@@ -1155,9 +1155,9 @@ body.dark-mode .seguranca-card {
     --surface-secondary: var(--gm-surface-raised);
 }
 
-body.dark-mode .modal-protecao-emergencia #formModalGatman input,
-body.dark-mode .modal-protecao-emergencia #formModalGatman select,
-body.dark-mode .modal-protecao-emergencia #formModalGatman textarea,
+body.dark-mode .modal-protecao-emergencia #formModalHOM input,
+body.dark-mode .modal-protecao-emergencia #formModalHOM select,
+body.dark-mode .modal-protecao-emergencia #formModalHOM textarea,
 body.dark-mode #modalInspecaoProtecao .hvac-modal-campos input,
 body.dark-mode #modalInspecaoProtecao .hvac-modal-campos textarea {
     color: var(--gm-text) !important;

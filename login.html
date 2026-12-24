@@ -1,20 +1,27 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Acesso ao sistema GatMan de gestão e manutenção hoteleira.">
-  <title>Entrar | GatMan</title>
+  <meta name="description" content="Acesso ao sistema HOM de gestão e manutenção.">
+  <title>Entrar | HOM</title>
   <link rel="stylesheet" href="css/main.css">
   <link rel="icon" type="image/png" href="favicon.png">
+    <script defer src="js/pwa.js"></script>
 </head>
 <body class="pagina-login">
   <main>
     <div id="transicao" aria-live="polite">
       <div class="conteudo-login">
-        <section class="coluna-gato" aria-label="GatMan">
-          <div class="gatman-intro">
-            <img src="gat.jpeg" alt="GatMan">
+        <section class="coluna-gato" aria-label="HOM">
+          <div class="hom-intro">
+            <img src="gat.jpeg" alt="HOM">
           </div>
           <div class="gato-texto">
             <p>Manutenções, inspeções e histórico<br>num só lugar.</p>
@@ -27,7 +34,7 @@
 
         <section class="login-container" id="cartao-login" aria-labelledby="tituloLogin">
           <span class="saudacao" id="saudacao"></span>
-          <h1 id="tituloLogin">Bem-vindo ao GatMan</h1>
+          <h1 id="tituloLogin">Bem-vindo ao HOM</h1>
           <p>Entre com as suas credenciais de acesso.</p>
 
           <form id="login" action="php/login.php" method="post" accept-charset="UTF-8">
@@ -54,12 +61,14 @@
               <span>Manter sessão iniciada</span>
             </label>
 
-            <button type="submit" class="btn-login" id="btn-login">Entrar no GatMan</button>
+            <button type="submit" class="btn-login" id="btn-login">Entrar no HOM</button>
           </form>
 
           <div class="login-rodape">
             <span>Acesso restrito à equipe autorizada</span>
-            <span class="login-rodape-versao">© 2025 - 2026 GatMan · <span id="loginVersaoSistema">Versão —</span></span>
+            <span class="login-rodape-versao">© 2025 - 2026 HOM · <span id="loginVersaoSistema">Versão —</span></span>
+              <button type="button" class="hom-instalar-app" data-instalar-hom hidden>Instalar HOM</button>
+                <span class="hom-ajuda-instalacao" data-ajuda-instalacao-hom hidden>No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</span>
           </div>
         </section>
       </div>

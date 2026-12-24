@@ -31,15 +31,21 @@ if ($user_id) {
 <!DOCTYPE html>
 <html lang="pt-BR">
     <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="GatMan - Controle de extintores de incêndio">
+        <meta name="description" content="HOM - Controle de extintores de incêndio">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
         <!--<link rel="stylesheet" href="css/config.css"> -->
         <link rel="stylesheet" href="css/main.css">  
         <link rel="stylesheet" href="css/apontamentos.css">
         <link rel="icon" type="image/png" href="favicon.png">
-        <title>GatMan - Controle de extintores de incêndio</title>
+        <title>HOM - Controle de extintores de incêndio</title>
     </head>
     <body data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
           data-theme="<?php echo $userPref['theme'] ?? 'light'; ?>">
@@ -48,7 +54,7 @@ if ($user_id) {
                 <span id="dataAtual">Carregando data...</span>
                 <span id="clima" style="display: none;">Carregando clima...</span>
             </div>
-            <div id="headerGat"><!--js --></div>
+            <div id="headerHOM"><!--js --></div>
         </header>
         <div id="google_translate_element" style="display: none;"></div>
 
@@ -84,7 +90,7 @@ if ($user_id) {
                                         <label for="feitoPor">Feito por:</label>
                                         <select name="feitoPor" id="feitoPor" onchange="mostrarCamposExtras()">
                                             <option value="">Selecione</option>
-                                            <option value="manutencao">Manutenção Gat</option>
+                                            <option value="manutencao">Manutenção</option>
                                             <option value="100Fogo">100 Fogo</option>
                                             <option value="outra">📝 Outra</option>
                                         </select>
@@ -129,7 +135,7 @@ if ($user_id) {
                                         <label for="feitoPor">Feito por:</label>
                                         <select name="feitoPor" id="editFeitoPor" onchange="mostrarCamposExtras()">
                                             <option value="">Selecione</option>
-                                            <option value="manutencao">Manutenção Gat</option>
+                                            <option value="manutencao">Manutenção</option>
                                             <option value="100Fogo">100 Fogo</option>
                                             <option value="outra">📝 Outra</option>
                                         </select>
@@ -238,7 +244,7 @@ if ($user_id) {
           </div>
         </div>
 
-        <div id="gatman-toast-container"><!-- Popup de Novidades GatMan -->
+        <div id="hom-toast-container"><!-- Popup de Novidades HOM -->
         </div>
 
         <!-- Scripts 

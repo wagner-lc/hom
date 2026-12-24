@@ -1,21 +1,28 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GatMan | Gestão de Manutenção Hoteleira</title>
-  <meta name="description" content="GatMan é uma plataforma de apoio à gestão de manutenção, inspeções e segurança hoteleira, utilizada no Gat Rossio.">
+  <title>HOM | Gestão de Manutenção</title>
+  <meta name="description" content="HOM é uma plataforma para organizar atividades de manutenção, inspeção e segurança de instalações.">
   <meta name="theme-color" content="#007c4c">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="css/main.css">
 
+    <script defer src="js/pwa.js"></script>
 </head>
 <body class="pagina-institucional">
   <header class="institucional-header">
     <div class="institucional-container institucional-header-conteudo">
-      <a class="institucional-logo" href="index.html" aria-label="GatMan, página inicial">
+      <a class="institucional-logo" href="index.html" aria-label="HOM, página inicial">
         <img src="favicon.png" alt="">
-        <span>Gat</span>Man
+        HOM
       </a>
       <nav class="institucional-nav" aria-label="Navegação principal">
         <a href="#sobre">Sobre</a><a href="#administracao">Administração</a><a href="privacidade.html">Privacidade</a>
@@ -25,10 +32,10 @@
   <main>
     <section class="institucional-hero">
       <div class="institucional-container">
-        <span class="institucional-etiqueta">PLATAFORMA DE GESTÃO HOTELEIRA</span>
-        <h1>Gestão e Manutenção Hoteleira</h1>
-        <p>Uma plataforma desenvolvida para organizar, acompanhar e gerir atividades de manutenção, inspeção e segurança em instalações hoteleiras.</p>
-        <a href="login.html" class="institucional-botao">Entrar no GatMan</a>
+        <span class="institucional-etiqueta">PLATAFORMA DE GESTÃO OPERACIONAL</span>
+        <h1>Gestão e Manutenção</h1>
+        <p>Uma plataforma desenvolvida para organizar, acompanhar e gerir atividades de manutenção, inspeção e segurança em instalações.</p>
+        <a href="login.html" class="institucional-botao">Entrar no HOM</a>
       </div>
     </section>
     <section class="institucional-secao institucional-secao-clara">
@@ -44,27 +51,28 @@
     </section>
     <section class="institucional-secao" id="sobre">
       <div class="institucional-container institucional-sobre">
-        <div class="institucional-titulo"><h2>Sobre o GatMan</h2></div>
-        <p>O GatMan é uma plataforma de gestão interna desenvolvida para apoiar atividades relacionadas à manutenção, inspeção e segurança de instalações e equipamentos hoteleiros.</p>
+        <div class="institucional-titulo"><h2>Sobre o HOM</h2></div>
+        <p>O HOM é uma plataforma para apoiar atividades relacionadas à manutenção, inspeção e segurança de instalações e equipamentos.</p>
         <p>A ferramenta centraliza informações, acompanha intervenções, consulta históricos e organiza rotinas de controle operacional.</p>
-        <p>A plataforma é utilizada como apoio às atividades operacionais do Gat Rossio e possui acesso restrito a usuários autorizados.</p>
+        <p>A plataforma é utilizada como apoio a atividades de manutenção e operação, com acesso restrito a usuários autorizados.</p>
       </div>
     </section>
     <section class="institucional-acesso">
-      <div class="institucional-container"><h2>Acesso ao sistema</h2><p>Ambiente de acesso restrito a usuários previamente autorizados.</p><a href="login.html" class="institucional-botao">Acessar plataforma</a></div>
+      <div class="institucional-container"><h2>Acesso ao sistema</h2><p>Ambiente de acesso restrito a usuários previamente autorizados.</p><a href="login.html" class="institucional-botao">Acessar plataforma</a> <button type="button" class="hom-instalar-app" data-instalar-hom hidden>Instalar HOM</button>
+                <span class="hom-ajuda-instalacao" data-ajuda-instalacao-hom hidden>No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</span></div>
     </section>
     <section class="institucional-secao institucional-secao-clara" id="administracao">
       <div class="institucional-container institucional-admin">
         <div class="institucional-titulo"><h2>Administração e desenvolvimento</h2></div>
-        <h3>Desenvolvimento da plataforma</h3><p>O GatMan foi desenvolvido por iniciativa própria por um colaborador do Gatrooms, que também é responsável por sua administração técnica e manutenção.</p>
-        <h3>Utilização no Gat Rossio</h3><p>A ferramenta é utilizada como apoio às atividades operacionais do Gat Rossio, com conhecimento e autorização da gerência e da diretoria da empresa.</p>
-        <h3>Responsabilidade técnica</h3><p>O desenvolvimento e a administração técnica da plataforma são de responsabilidade de seu criador. O GatMan não constitui um produto ou serviço oficial da área de Tecnologia da Informação da empresa.</p>
+        <h3>Desenvolvimento da plataforma</h3><p>O HOM é desenvolvido e mantido de forma independente.</p>
+        <h3>Utilização</h3><p>A ferramenta apoia rotinas de manutenção, inspeção e segurança.</p>
+        <h3>Responsabilidade técnica</h3><p>A administração técnica da plataforma é realizada de forma independente.</p>
         <h3>Privacidade e proteção de dados</h3><p>O sistema possui acesso restrito e utiliza informações de usuários e registros operacionais para autenticação, controle de acesso e acompanhamento das atividades realizadas. Consulte a <a href="privacidade.html">Política de Privacidade</a>.</p>
-        <div class="institucional-nota">O GatMan é uma ferramenta de apoio operacional desenvolvida e administrada individualmente. Sua utilização no Gat Rossio não significa que a plataforma seja um sistema corporativo oficial.</div>
+        <div class="institucional-nota">O HOM é uma ferramenta independente de apoio operacional.</div>
       </div>
     </section>
   </main>
-  <footer class="rodape-gatman" role="contentinfo"><span class="rodape-gatman-copyright">© 2025 - 2026 GatMan</span><span class="rodape-gatman-versao">Versão 2.0</span></footer>
+  <footer class="rodape-hom" role="contentinfo"><span class="rodape-hom-copyright">© 2025 - 2026 HOM</span><span class="rodape-hom-versao">Versão 2.0</span></footer>
   <script src="js/common.js"></script>
 </body>
 </html>

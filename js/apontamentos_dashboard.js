@@ -108,7 +108,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-        breadcrumbGatman.iniciar({ container: ".breadcrumb-gatman", inicioUrl: "index.php", itens: [{ nome: "Apontamentos" }] });
+        breadcrumbHOM.iniciar({ container: ".breadcrumb-hom", inicioUrl: "index.php", itens: [{ nome: "Apontamentos" }] });
         carregar();
     });
 })();

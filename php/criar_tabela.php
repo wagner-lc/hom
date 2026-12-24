@@ -1,5 +1,5 @@
 <?php
-$dbPath = __DIR__ . '/../db/gatman.db';
+$dbPath = __DIR__ . '/../db/hom.db';
 
 try {
     $pdo = new PDO("sqlite:$dbPath");

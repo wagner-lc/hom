@@ -9,11 +9,11 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 $spreadsheet = new Spreadsheet();
 $sheet = $spreadsheet->getActiveSheet();
 
-// Cabeçalho padrão GatMan e rótulos das colunas.
+// Cabeçalho padrão HOM e rótulos das colunas.
 $sheet->mergeCells('A1:G1');
-$sheet->setCellValue('A1', 'GatMan');
+$sheet->setCellValue('A1', 'HOM');
 $sheet->mergeCells('A2:G2');
-$sheet->setCellValue('A2', 'Manutenções · GAT Rossio · Documento interno');
+$sheet->setCellValue('A2', 'Manutenções · HOM · Documento interno');
 $sheet->mergeCells('A3:G3');
 $sheet->setCellValue('A3', 'Gerado em: ' . date('d/m/Y H:i'));
 foreach (['A4' => 'ID', 'B4' => 'Data', 'C4' => 'Local', 'D4' => 'Tipo', 'E4' => 'Observações', 'F4' => 'Status', 'G4' => 'Imagem'] as $celula => $rotulo) {

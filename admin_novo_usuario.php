@@ -79,24 +79,30 @@ function escaparUsuarioAdmin(string $valor): string
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Cadastro de usuários do GatMan.">
+    <meta name="description" content="Cadastro de usuários do HOM.">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/admin_novo_usuario.css">
     <link rel="icon" type="image/png" href="favicon.png">
-    <title>GatMan - Novo usuário</title>
+    <title>HOM - Novo usuário</title>
 </head>
 <body class="pagina-admin-usuario">
     <header>
         <div id="infoLinha"><span id="dataAtual">Carregando data...</span><span id="clima" style="display:none">Carregando clima...</span></div>
-        <div id="headerGat"></div>
+        <div id="headerHOM"></div>
     </header>
     <nav id="menuNav" class="menuNav"></nav>
     <main>
         <section id="adminNovoUsuario">
-            <div class="breadcrumb-gatman"></div>
+            <div class="breadcrumb-hom"></div>
             <div class="cabecalho-pagina">
                 <div class="titulo-pagina">
                     <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
@@ -110,7 +116,7 @@ function escaparUsuarioAdmin(string $valor): string
             <div class="usuario-form-card">
                 <div class="usuario-form-intro">
                     <span class="usuario-form-icone"><i class="fa-solid fa-users-gear" aria-hidden="true"></i></span>
-                    <div><h3>Dados do usuário</h3><p>Preencha as informações para criar uma nova conta no GatMan.</p></div>
+                    <div><h3>Dados do usuário</h3><p>Preencha as informações para criar uma nova conta no HOM.</p></div>
                 </div>
 
                 <?php if ($sucesso !== ''): ?>
@@ -151,14 +157,14 @@ function escaparUsuarioAdmin(string $valor): string
     </main>
     <?php require __DIR__ . '/includes/rodape.php'; ?>
     <div id="mensagemStatus" class="toast"></div>
-    <div id="gatman-toast-container"></div>
+    <div id="hom-toast-container"></div>
     <script>const nivelAcesso = "<?= escaparUsuarioAdmin($nivelLogado) ?>"; const nomeUsuario = "<?= escaparUsuarioAdmin($nomeLogado) ?>";</script>
     <script src="js/common.js"></script>
     <script src="js/config.js" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            if (typeof breadcrumbGatman !== 'undefined') {
-                breadcrumbGatman.iniciar({ container: '.breadcrumb-gatman', inicioUrl: 'index.php', itens: [{ nome: 'Configurações', url: 'config.php' }, { nome: 'Novo usuário' }] });
+            if (typeof breadcrumbHOM !== 'undefined') {
+                breadcrumbHOM.iniciar({ container: '.breadcrumb-hom', inicioUrl: 'index.php', itens: [{ nome: 'Configurações', url: 'config.php' }, { nome: 'Novo usuário' }] });
             }
         });
     </script>

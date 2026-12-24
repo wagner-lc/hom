@@ -9,15 +9,21 @@ require_once "php/conexao.php";
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <meta name="description" content="Leitura de gás - Gatman"/>
+    <meta name="description" content="Leitura de gás - HOM"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">  
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
-    <title>GatMan - Leitura de gás</title>
+    <title>HOM - Leitura de gás</title>
 </head>
 <body>
     <header>
@@ -25,7 +31,7 @@ require_once "php/conexao.php";
             <span id="dataAtual">Carregando data...</span>
             <span id="clima" style="display: none;">Carregando clima...</span>
         </div>
-        <div id="headerGat"></div>
+        <div id="headerHOM"></div>
     </header>
     <nav id="menuNav" class="menuNav"></nav>
     <main>
@@ -36,7 +42,7 @@ require_once "php/conexao.php";
                 BREADCRUMB
             ====================================================== -->
 
-            <div class="breadcrumb-gatman"></div>
+            <div class="breadcrumb-hom"></div>
 
 
 
@@ -54,7 +60,7 @@ require_once "php/conexao.php";
 
                     <div class="titulo-pagina-texto">
                         <h2>Leitura de Gás</h2>
-                        <p>Histórico das leituras de gás registradas no GatMan.</p>
+                        <p>Histórico das leituras de gás registradas no HOM.</p>
                     </div>
                 </div>
 
@@ -145,7 +151,7 @@ require_once "php/conexao.php";
     <script src="js/gas.js" defer></script>
     <script src="js/config.js" defer></script>
     <div id="mensagemStatus" class="toast"></div>
-    <div id="gatman-toast-container"><!-- Popup de Novidades GatMan -->
+    <div id="hom-toast-container"><!-- Popup de Novidades HOM -->
 
     <script src="https://cdn.datatables.net/3.1.3/js/dataTables.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>

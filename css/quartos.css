@@ -1,17 +1,17 @@
 
-/* Estrutura GatMan 2.0 da página; os estilos legados abaixo seguem limitados
+/* Estrutura HOM 2.0 da página; os estilos legados abaixo seguem limitados
    aos componentes internos de Quartos durante esta etapa de transição. */
 .pagina-quartos {
   width: 100%;
   min-width: 0;
 }
 
-.pagina-quartos > .breadcrumb-gatman {
+.pagina-quartos > .breadcrumb-hom {
   margin: 0 0 1rem;
 }
 
 .pagina-quartos-page main { padding-top: calc(var(--gm-header-height, 64px) + 24px); }
-.pagina-quartos-page .breadcrumb-gatman { display: flex; position: relative; z-index: 1; }
+.pagina-quartos-page .breadcrumb-hom { display: flex; position: relative; z-index: 1; }
 
 .pagina-quartos > .cabecalho-pagina {
   margin-bottom: 1rem;
@@ -413,7 +413,7 @@
 }
 
 @media (max-width: 768px) {
-  .pagina-quartos-page .breadcrumb-gatman { display: none !important; }
+  .pagina-quartos-page .breadcrumb-hom { display: none !important; }
   .quartos-locais-icone-desktop { display: none; }
   .quartos-locais-icone-mobile { display: inline-block; font-size: 1.2rem; }
   .pagina-quartos-page main { padding-top: calc(var(--gm-header-height, 64px) + 8px); }
@@ -742,7 +742,7 @@
 
 }
 
-/* Home GatMan de Status: sobrescreve os estilos legados da antiga aba de gráficos. */
+/* Home HOM de Status: sobrescreve os estilos legados da antiga aba de gráficos. */
 #listaStatus.secao-consulta { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 #listaStatus .quartos-status-grafico canvas { width: 100% !important; height: 250px !important; max-height: 250px; padding: 0; border: 0; border-radius: 0; background: transparent; }
 #lsResumo .quartos-status-legenda-cor { width: .8rem; height: .8rem; padding: 0; border-radius: 50%; }
@@ -754,9 +754,9 @@
 /* Navegação de locais e edição em grupo */
 .quartos-acoes-cabecalho { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
 .quartos-locais-icone-mobile { display: none; }
-.quartos-modal-locais .modal-gatman-conteudo { width: min(850px, 96vw); }
-.quartos-modal-edicao-grupo .modal-gatman-conteudo { width: min(1100px, 96vw); }
-.quartos-modal-edicao-grupo .modal-gatman-header p { margin: .25rem 0 0; color: var(--gm-text-muted, #64748b); font-size: .88rem; }
+.quartos-modal-locais .modal-hom-conteudo { width: min(850px, 96vw); }
+.quartos-modal-edicao-grupo .modal-hom-conteudo { width: min(1100px, 96vw); }
+.quartos-modal-edicao-grupo .modal-hom-header p { margin: .25rem 0 0; color: var(--gm-text-muted, #64748b); font-size: .88rem; }
 .quartos-lista-locais { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .quartos-locais-andar { min-width: 0; padding: .75rem; border: 1px solid var(--gm-border, #dfe5df); border-radius: 10px; background: var(--gm-surface-raised, #f7f8f7); }
 .quartos-locais-andar h4 { margin: 0 0 .6rem; color: var(--gm-text, #222); }

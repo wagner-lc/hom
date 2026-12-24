@@ -10,7 +10,7 @@ try {
         throw new Exception('Nome do local não fornecido');
     }
 
-    // Consulta que busca exatamente o local, incluindo " - Gat 2" se necessário
+    // Consulta que busca exatamente o local, incluindo "" se necessário
     $stmt = $pdo->prepare("SELECT data, status FROM inspecao_filtros WHERE local = ? ORDER BY data DESC LIMIT 1");
     $stmt->execute([$local]);
     $resultado = $stmt->fetch(PDO::FETCH_ASSOC);

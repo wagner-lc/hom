@@ -7,35 +7,35 @@ const locais = {
         ["waiting_room", "Waiting Room"],
     //    ["escritorio", "Escritório gerência"],
     //    ["casas_banho", "C/B clientes"],
-        ["bastidor_malagata", "Bastidor da Malagata"],
-        ["malagata", "Malagata"]
+        ["bastidor_malagata", "Bastidor"],
+        ["malagata", "Área técnica"]
     ],
     "1º Andar": [
         ["101", "101"], ["102", "102"], ["103", "103"], ["104", "104"], ["105", "105"],
-        ["113", "113 - Gat 2"], ["114", "114 - Gat 2"], ["115", "115 - Gat 2"],
-        ["116", "116 - Gat 2"], ["117", "117 - Gat 2"],
+        ["113", "113"], ["114", "114"], ["115", "115"],
+        ["116", "116"], ["117", "117"],
         ["pequeno_almoco", "Área de Pequeno Almoço"],
     //    ["oficio_1", "Ofício Housekeeping"],
         ["room_room", "Room Room"],
     //    ["terracogat1", "Terraço"],
-    //    ["terracogat2", "Terraço - Gat 2"]
+    //    ["terracogat2", "Terraço"]
     ],
     "2º Andar": [
         ["201", "201"], ["202", "202"], ["203", "203"], ["204", "204"],
         ["205", "205"], ["206", "206"], ["207", "207"], ["208", "208"],
         ["209", "209"], ["210", "210"], ["211", "211"], ["212", "212"],
-        ["213", "213 - Gat 2"], ["214", "214 - Gat 2"], ["215", "215 - Gat 2"],
-        ["216", "216 - Gat 2"], ["217", "217 - Gat 2"],
+        ["213", "213"], ["214", "214"], ["215", "215"],
+        ["216", "216"], ["217", "217"],
     //    ["vestiario_feminino", "Vestiário feminino"],
     //    ["vestiario_masculino", "Vestiário masculino"],
-    //    ["refeitorio", "Refeitório - Gat 2"]
+    //    ["refeitorio", "Refeitório"]
     ],
     "3º Andar": [
         ["301", "301"], ["302", "302"], ["303", "303"], ["304", "304"],
         ["305", "305"], ["306", "306"], ["307", "307"], ["308", "308"],
         ["309", "309"], ["310", "310"], ["311", "311"], ["312", "312"],
     //    ["oficio_3", "Ofício Housekeeping"],
-    //    ["area_tecnica_gat2", "Área Técnica - Gat 2"]
+    //    ["area_tecnica_gat2", "Área Técnica"]
     ],
     "4º Andar": [
         ["401", "401"], ["402", "402"], ["403", "403"], ["404", "404"],
@@ -88,14 +88,14 @@ function abrirModalInspecaoFiltros() {
     const dataHoje = [hoje.getFullYear(), String(hoje.getMonth() + 1).padStart(2, "0"), String(hoje.getDate()).padStart(2, "0")].join("-");
     const modal = document.createElement("div");
     modal.id = "modalInspecaoFiltros";
-    modal.className = "modal-gatman hvac-modal-gatman";
+    modal.className = "modal-hom hvac-modal-hom";
     modal.innerHTML = `
-        <section class="modal-gatman-conteudo hvac-modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalInspecaoFiltros">
-            <header class="modal-gatman-header">
+        <section class="modal-hom-conteudo hvac-modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloModalInspecaoFiltros">
+            <header class="modal-hom-header">
                 <h3 id="tituloModalInspecaoFiltros">Nova inspeção de filtros</h3>
-                <button type="button" class="modal-gatman-fechar" aria-label="Fechar modal" title="Fechar">×</button>
+                <button type="button" class="modal-hom-fechar" aria-label="Fechar modal" title="Fechar">×</button>
             </header>
-            <div class="modal-gatman-body">
+            <div class="modal-hom-body">
                 <p class="hvac-modal-instrucao">Selecione o estado de cada local inspecionado.</p>
                 <div class="hvac-modal-campos">
                     <label>Data da inspeção<input id="dataInspecaoFiltros" type="date" value="${dataHoje}"></label>
@@ -118,7 +118,7 @@ function abrirModalInspecaoFiltros() {
 
     document.body.appendChild(modal);
     const fechar = () => modal.remove();
-    modal.querySelector(".modal-gatman-fechar").addEventListener("click", fechar);
+    modal.querySelector(".modal-hom-fechar").addEventListener("click", fechar);
     modal.querySelector('[data-acao="cancelar"]').addEventListener("click", fechar);
     modal.addEventListener("click", evento => { if (evento.target === modal) fechar(); });
     const fecharComEsc = evento => {
@@ -302,7 +302,7 @@ function renderizarHistoricoFiltros() {
 
             </div>
 
-            <div id="filtrosGatman" class="filtros-gatman"></div>
+            <div id="filtrosHOM" class="filtros-hom"></div>
             <div id="barraColunaFiltros" class="barra-contextual barra-contextual-coluna" aria-live="polite">
                 <div class="barra-contextual-info"><span id="contadorColunaFiltros">Nenhuma coluna selecionada</span></div>
                 <div class="barra-contextual-acoes">
@@ -313,7 +313,7 @@ function renderizarHistoricoFiltros() {
 
             <div class="tabela-container">
 
-                <table id="tabelaInspecoesHVAC" class="tabela-gatman"
+                <table id="tabelaInspecoesHVAC" class="tabela-hom"
                     data-titulo="Troca de filtros HVAC">
 
                     <thead>
@@ -420,7 +420,7 @@ function inicializarSelecaoColunaFiltros() {
     if (!tabela || !barra) return;
     let colunaAtiva = null;
     const limpar = () => {
-        tabela.querySelectorAll(".coluna-gatman-selecionada").forEach(el => el.classList.remove("coluna-gatman-selecionada"));
+        tabela.querySelectorAll(".coluna-hom-selecionada").forEach(el => el.classList.remove("coluna-hom-selecionada"));
         barra.classList.remove("visivel");
         colunaAtiva = null;
     };
@@ -431,7 +431,7 @@ function inicializarSelecaoColunaFiltros() {
         const indice = [...th.parentElement.children].indexOf(th);
         if (colunaAtiva === th.dataset.cicloId) { limpar(); return; }
         limpar(); colunaAtiva = th.dataset.cicloId;
-        tabela.querySelectorAll("tr").forEach(linha => linha.children[indice]?.classList.add("coluna-gatman-selecionada"));
+        tabela.querySelectorAll("tr").forEach(linha => linha.children[indice]?.classList.add("coluna-hom-selecionada"));
         document.getElementById("contadorColunaFiltros").textContent = `Ciclo ${th.textContent.trim()} selecionado`;
         barra.classList.add("visivel");
     });
@@ -456,7 +456,7 @@ function inicializarSelecaoColunaFiltros() {
 
 function adicionarFotoFiltros(id) {
 
-    const acoes = criarAcoesGaleriaGatman({
+    const acoes = criarAcoesGaleriaHOM({
 
         admin: nivelAcesso === "admin",
 
@@ -608,7 +608,7 @@ const configModalManutencoesHVAC = {
             );
         }
 
-        modalGatman.fechar();
+        modalHOM.fechar();
 
         mostrarMensagem("Manutenção HVAC salva!");
 
@@ -625,7 +625,7 @@ const configModalManutencoesHVAC = {
 
 function abrirModalManutencoesHVAC() {
 
-    modalGatman.abrir(configModalManutencoesHVAC);
+    modalHOM.abrir(configModalManutencoesHVAC);
 
 }
 
@@ -778,14 +778,14 @@ async function carregarHistoricoManutencoes() {
 
                 <div
                     id="filtrosManutencoesHVAC"
-                    class="filtros-gatman">
+                    class="filtros-hom">
                 </div>
 
                 <div class="tabela-container">
 
                     <table
                         id="tabelaManutencoesHVAC"
-                        class="tabela-gatman"
+                        class="tabela-hom"
                         data-titulo="Manutenções HVAC">
 
                         <thead>
@@ -819,7 +819,7 @@ async function carregarHistoricoManutencoes() {
         // DATATABLES
         // =================================================
 
-        tabelaManutencoesHVAC = tabelaGatman.iniciar({
+        tabelaManutencoesHVAC = tabelaHOM.iniciar({
 
             tabela: "#tabelaManutencoesHVAC",
 
@@ -1006,9 +1006,9 @@ async function inicializarTabelaTiposFiltrosHVAC() {
                     estilo.textContent = `
                         @page { size: portrait; margin: 8mm; }
                         body { font-family: Arial, sans-serif; font-size: 8pt; padding: 0 !important; color: #202a24; }
-                        .cabecalho-gatman { width: 100%; margin: 0 0 7px; font-family: Arial, sans-serif; }
+                        .cabecalho-hom { width: 100%; margin: 0 0 7px; font-family: Arial, sans-serif; }
                         .cabecalho-topo { display: flex; align-items: center; gap: 9px; padding-bottom: 5px; }
-                        .logo-gatman img { width: 34px; height: 34px; object-fit: contain; background: #000; border-radius: 50%; }
+                        .logo-hom img { width: 34px; height: 34px; object-fit: contain; background: #000; border-radius: 50%; }
                         .identificacao h1 { margin: 0 0 2px; font-size: 14pt; text-align: left; }
                         .identificacao h2 { margin: 0 0 2px; font-size: 9pt; }
                         .identificacao p { margin: 0; color: #555; font-size: 7pt; }
@@ -1026,18 +1026,18 @@ async function inicializarTabelaTiposFiltrosHVAC() {
                     `;
                     janela.document.head.appendChild(estilo);
 
-                    // O título padrão do botão de impressão é substituído pelo cabeçalho GatMan abaixo.
+                    // O título padrão do botão de impressão é substituído pelo cabeçalho HOM abaixo.
                     janela.document.body.querySelector(":scope > h1")?.remove();
 
                     const cabecalho = janela.document.createElement("header");
-                    cabecalho.className = "cabecalho-gatman";
+                    cabecalho.className = "cabecalho-hom";
                     cabecalho.innerHTML = `
                         <div class="cabecalho-topo">
-                            <div class="logo-gatman"><img src="${new URL("favicon.png", window.location.href).href}" alt="Logo do GatMan"></div>
+                            <div class="logo-hom"><img src="${new URL("favicon.png", window.location.href).href}" alt="Logo do HOM"></div>
                             <div class="identificacao">
-                                <h1>GatMan</h1>
+                                <h1>HOM</h1>
                                 <h2>Tipos de filtro HVAC</h2>
-                                <p>GAT Rossio · Manutenção</p>
+                                <p>HOM · Manutenção</p>
                             </div>
                         </div>
                         <div class="cabecalho-info">
@@ -1050,7 +1050,7 @@ async function inicializarTabelaTiposFiltrosHVAC() {
             },
             {
                 extend: "excel",
-                title: tituloExcelGatman("Tipos de filtro HVAC"),
+                title: tituloExcelHOM("Tipos de filtro HVAC"),
                 text: `
                     <span class="icone-botao">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1067,7 +1067,7 @@ async function inicializarTabelaTiposFiltrosHVAC() {
                 `,
                 attr: { title: "Exportar para Excel" },
                 exportOptions: { columns: ":visible" },
-                customize: personalizarPlanilhaGatman
+                customize: personalizarPlanilhaHOM
             }
         ]
     });
@@ -1156,7 +1156,7 @@ function iniciarEdicaoTipoFiltroHVAC(evento) {
 
 function configurarSeletorHVAC() {
 
-    seletorGatman.iniciar({
+    seletorHOM.iniciar({
 
         container: "#seletorHVAC",
 
@@ -1214,7 +1214,7 @@ function configurarSeletorHVAC() {
                 inspecoes: () => abrirModalInspecaoFiltros(),
 
                 manutencoes: () => {
-                    modalGatman.abrir(configModalManutencoesHVAC);
+                    modalHOM.abrir(configModalManutencoesHVAC);
                 },
 
                 filtros: null
@@ -1247,7 +1247,7 @@ function selecionarPaginaHVAC(pagina) {
 
     paginaHVACSelecionada = pagina;
 
-    seletorGatman.selecionar(
+    seletorHOM.selecionar(
         "#seletorHVAC",
         pagina,
         true
@@ -1324,7 +1324,7 @@ function inicializarTabelaFiltros(tituloTabela = "Troca de filtros HVAC") {
                     title: "Filtrar registros"
                 },
                 action: function () {
-                    filtrosGatman.alternar();
+                    filtrosHOM.alternar();
                 }
             },
 
@@ -1393,7 +1393,7 @@ function inicializarTabelaFiltros(tituloTabela = "Troca de filtros HVAC") {
                                     font-size:22px;
                                     font-weight:700;
                                     color:#222;
-                                ">GatMan</div>
+                                ">HOM</div>
 
                                 <div style="
                                     margin-top:3px;
@@ -1430,7 +1430,7 @@ function inicializarTabelaFiltros(tituloTabela = "Troca de filtros HVAC") {
                     </span>
                 `,
 
-                title: tituloExcelGatman(tituloTabela),
+                title: tituloExcelHOM(tituloTabela),
 
                 attr: {
                     title: "Registros em Excel"
@@ -1442,7 +1442,7 @@ function inicializarTabelaFiltros(tituloTabela = "Troca de filtros HVAC") {
                         search: "applied"
                     }
                 },
-                customize: personalizarPlanilhaGatman
+                customize: personalizarPlanilhaHOM
 
             }
 
@@ -1470,9 +1470,9 @@ function inicializarTabelaFiltros(tituloTabela = "Troca de filtros HVAC") {
     }
 
     
-    filtrosGatman.iniciar({
+    filtrosHOM.iniciar({
 
-        container: "#filtrosGatman",
+        container: "#filtrosHOM",
         tabela: tabelaFiltros,
 
         modo: "colunas",
@@ -1527,7 +1527,7 @@ function inicializarTabelaFiltros(tituloTabela = "Troca de filtros HVAC") {
 
 const configBreadcrumbFiltros = {
 
-    container: ".breadcrumb-gatman",
+    container: ".breadcrumb-hom",
 
     inicioUrl: "index.php",
 
@@ -1553,11 +1553,11 @@ const configBreadcrumbFiltros = {
 
 function abrirPhotoSwipe(indice) {
 
-    abrirGaleriaGatman(imagens, indice, {
+    abrirGaleriaHOM(imagens, indice, {
 
         admin: nivelAcesso === "admin",
 
-        ...criarAcoesGaleriaGatman({
+        ...criarAcoesGaleriaHOM({
 
             admin: nivelAcesso === "admin",
 
@@ -1578,7 +1578,7 @@ function abrirPhotoSwipe(indice) {
 // Conecta o botão Novo
 document.addEventListener("DOMContentLoaded", () => {
 
-    breadcrumbGatman.iniciar(configBreadcrumbFiltros);
+    breadcrumbHOM.iniciar(configBreadcrumbFiltros);
     carregarHistoricoFiltros();
     configurarSeletorHVAC();
 

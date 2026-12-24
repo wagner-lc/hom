@@ -5,9 +5,15 @@ $nivel = $_SESSION['nivel_acesso'] ?? '';
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Manutenções GatMan">
+    <meta name="description" content="Manutenções HOM">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/config.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
@@ -15,7 +21,7 @@ $nivel = $_SESSION['nivel_acesso'] ?? '';
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/manutencoes.css">
     <link rel="icon" type="image/png" href="favicon.png">
-    <title>GatMan - Manutenções</title>
+    <title>HOM - Manutenções</title>
 </head>
 <body>
     <header>
@@ -23,12 +29,12 @@ $nivel = $_SESSION['nivel_acesso'] ?? '';
             <span id="dataAtual">Carregando data...</span>
             <span id="clima" style="display: none;">Carregando clima...</span>
         </div>
-        <div id="headerGat"></div>
+        <div id="headerHOM"></div>
     </header>
     <nav id="menuNav" class="menuNav"></nav>
     <main>
         <section id="manutencoes">
-            <div class="breadcrumb-gatman"></div>
+            <div class="breadcrumb-hom"></div>
             <div class="cabecalho-pagina">
                 <div class="titulo-pagina">
                     <i class="fa-solid fa-screwdriver-wrench icone-slide" aria-hidden="true"></i>
@@ -62,7 +68,7 @@ $nivel = $_SESSION['nivel_acesso'] ?? '';
         </div>
     </div>
     <div id="mensagemStatus" class="toast"></div>
-    <div id="gatman-toast-container"></div>
+    <div id="hom-toast-container"></div>
     <script>
         const nivelAcesso = "<?php echo htmlspecialchars($nivel, ENT_QUOTES); ?>";
         const nomeUsuario = "<?php echo htmlspecialchars($_SESSION['usuario_nome'] ?? '', ENT_QUOTES); ?>";

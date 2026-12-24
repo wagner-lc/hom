@@ -31,6 +31,12 @@ if ($user_id) {
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="GatMan - Inspeção de máquinas">
@@ -39,7 +45,7 @@ if ($user_id) {
     <link rel="stylesheet" href="css/main.css">  
     <link rel="stylesheet" href="css/apontamentos.css">
     <link rel="stylesheet" href="css/teste.css">
-    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="icon" type="image/gif" href="favicon.gif">
     <title>GatMan - Inspeção de máquinas</title>
 </head>
 <body data-lang="<?php echo $userPref['language'] ?? 'pt'; ?>"
@@ -290,7 +296,6 @@ if ($user_id) {
 			</div>       			
     	</section>
     </main>
-    <?php require __DIR__ . '/includes/rodape.php'; ?>
 
     <div id="mensagemStatus" class="toast">
       <div class="save-toast">
@@ -317,5 +322,8 @@ if ($user_id) {
     <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>-->
     <!--<script src="js/config.js"></script>-->
     <script>ativarOtimizacaoDeImagens({maxDim: 800, quality: 0.7, forceJpeg: true, onlyIfBiggerThanKB: 150});</script>    
+
+
+            
 </body>
 </html>

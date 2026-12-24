@@ -19,26 +19,32 @@ function dataExtintor($valor): string {
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Gestão dos extintores de incêndio - GatMan">
+    <meta name="description" content="Gestão dos extintores de incêndio - HOM">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/apontamentos.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <title>GatMan - Extintores</title>
+    <title>HOM - Extintores</title>
 </head>
 <body>
 <header>
     <div id="infoLinha"><span id="dataAtual">Carregando data...</span><span id="clima" style="display:none;"></span></div>
-    <div id="headerGat"></div>
+    <div id="headerHOM"></div>
 </header>
 <nav id="menuNav" class="menuNav"></nav>
 <main>
     <section id="segurancaExtintores">
-        <div class="breadcrumb-gatman"></div>
+        <div class="breadcrumb-hom"></div>
         <div class="cabecalho-pagina">
             <div class="titulo-pagina">
                 <i class="fa-solid fa-fire-extinguisher icone-slide"></i>
@@ -63,9 +69,9 @@ function dataExtintor($valor): string {
                         <div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaTabelaExtintores" placeholder="Pesquisar..." aria-label="Pesquisar extintores"></div>
                         <div class="acoes-tabela" id="acoesTabelaExtintores"></div>
                     </div>
-                    <div id="filtrosTabelaExtintores" class="filtros-gatman"></div>
+                    <div id="filtrosTabelaExtintores" class="filtros-hom"></div>
                     <div class="tabela-container">
-                        <table id="tabelaSegurancaExtintores" class="tabela-gatman tabela-extintores" data-titulo="Extintores">
+                        <table id="tabelaSegurancaExtintores" class="tabela-hom tabela-extintores" data-titulo="Extintores">
                             <thead><tr><th>Local</th><th>Identificação</th><th>Tipo</th><th>Cor do selo</th><th>Pressão</th><th>Recarga</th><th>Manutenção</th><th>Próxima manutenção</th></tr></thead>
                             <tbody>
                             <?php foreach ($extintores as $item): ?>
@@ -109,7 +115,7 @@ function dataExtintor($valor): string {
 </div>
 
 <div id="mensagemStatus" class="toast"></div>
-<div id="gatman-toast-container"></div>
+<div id="hom-toast-container"></div>
 <script>
     const nivelAcesso = <?= json_encode($nivel) ?>;
     const nomeUsuario = <?= json_encode($nome) ?>;

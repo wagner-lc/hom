@@ -1,29 +1,29 @@
 // ========================================
-// GATMAN 2.0 — CABEÇALHO GLOBAL
+// HOM 2.0 — CABEÇALHO GLOBAL
 // ========================================
 // chama ao carregar o DOM
 document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('login')) {
-        iniciarLoginGatman();
+        iniciarLoginHOM();
         return;
     }
     if (document.body.matches('.pagina-institucional, .pagina-privacidade')) {
-        iniciarInstitucionalGatman();
+        iniciarInstitucionalHOM();
         return;
     }
-    if (sessionStorage.getItem('gatman-transicao-entrada') === '1') {
-        sessionStorage.removeItem('gatman-transicao-entrada');
-        document.body.classList.add('gatman-site-entrando');
-        window.setTimeout(() => document.body.classList.remove('gatman-site-entrando'), 900);
+    if (sessionStorage.getItem('hom-transicao-entrada') === '1') {
+        sessionStorage.removeItem('hom-transicao-entrada');
+        document.body.classList.add('hom-site-entrando');
+        window.setTimeout(() => document.body.classList.remove('hom-site-entrando'), 900);
     }
-    headerGat();
+    headerHOM();
     iniciarTemaHeader();
     mostrarClimaComFrase();
 });
 
-function iniciarInstitucionalGatman() {
-    if (document.documentElement.dataset.gatmanInstitucionalInicializado === 'true') return;
-    document.documentElement.dataset.gatmanInstitucionalInicializado = 'true';
+function iniciarInstitucionalHOM() {
+    if (document.documentElement.dataset.homInstitucionalInicializado === 'true') return;
+    document.documentElement.dataset.homInstitucionalInicializado = 'true';
 
     document.querySelectorAll('a[href^="#"]').forEach(link => {
         link.addEventListener('click', evento => {
@@ -40,7 +40,7 @@ function iniciarInstitucionalGatman() {
     });
 }
 
-function iniciarLoginGatman() {
+function iniciarLoginHOM() {
     const formulario = document.getElementById('login');
     if (!formulario) return;
 
@@ -119,7 +119,7 @@ function iniciarLoginGatman() {
             }
             const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduzirMovimento || !transicao) {
-                sessionStorage.setItem('gatman-transicao-entrada', '1');
+                sessionStorage.setItem('hom-transicao-entrada', '1');
                 window.location.assign('index.php');
                 return;
             }
@@ -127,7 +127,7 @@ function iniciarLoginGatman() {
             window.setTimeout(() => transicao.classList.add('saindo-gato'), 700);
             window.setTimeout(() => transicao.classList.add('saindo-final'), 1500);
             window.setTimeout(() => {
-                sessionStorage.setItem('gatman-transicao-entrada', '1');
+                sessionStorage.setItem('hom-transicao-entrada', '1');
                 window.location.assign('index.php');
             }, 2000);
         } catch (erro) {
@@ -138,7 +138,7 @@ function iniciarLoginGatman() {
             formulario.dataset.processando = 'false';
             formulario.classList.remove('login-enviando');
             botao.disabled = false;
-            botao.textContent = 'Entrar no GatMan';
+            botao.textContent = 'Entrar no HOM';
             if (cartao) {
                 cartao.classList.remove('tremer');
                 void cartao.offsetWidth;
@@ -177,23 +177,23 @@ function iniciarLoginGatman() {
     window.setInterval(atualizarEstadoSistema, 30000);
 }
 
-// HEADER GATMAN 2.0
-function headerGat() {
-    const container = document.getElementById("headerGat");
+// HEADER HOM 2.0
+function headerHOM() {
+    const container = document.getElementById("headerHOM");
 
     if (!container) return;
 
     container.innerHTML = `
         <div class="header-identidade">
-            <img src="favicon.png" alt="Logo do GatMan">
+            <img src="favicon.png" alt="Logo do HOM">
 
             <div class="header-titulos">
                 <div class="headerName">
-                    <span class="gat">Gat</span><span class="man">Man</span>
+                    HOM
                 </div>
 
                 <span class="header-subtitulo">
-                    Gestão de manutenção hoteleira
+                    Gestão de manutenção
                 </span>
             </div>
         </div>
@@ -287,10 +287,10 @@ if (!document.getElementById('login')) iniciarTemaHeader();
 
 
 // ========================================
-// GATMAN 2.0 — CARREGAR PALETA GLOBAL
+// HOM 2.0 — CARREGAR PALETA GLOBAL
 // ========================================
 
-async function carregarPaletaGatman() {
+async function carregarPaletaHOM() {
     try {
         const resposta = await fetch("php/carregar_config.php");
         const dados = await resposta.json();
@@ -323,7 +323,7 @@ async function carregarPaletaGatman() {
     }
 }
 
-if (!document.getElementById('login')) carregarPaletaGatman();
+if (!document.getElementById('login')) carregarPaletaHOM();
 
 document.addEventListener("DOMContentLoaded", () => {
   const toggleBtn = document.getElementById("btnToggleMenus");
@@ -490,7 +490,7 @@ function mostrarClimaComFrase() {
     let mostrandoData = true;
 
 // ========================================
-// GATMAN 2.0 — MENU LATERAL E AVISOS
+// HOM 2.0 — MENU LATERAL E AVISOS
 // ========================================
 function menuNav() {
     const container = document.getElementById('menuNav');
@@ -527,15 +527,15 @@ function menuNav() {
                             <li><a href="quartos.php?quarto=103"><i class="fa-solid fa-door-closed"></i>103</a></li>
                             <li><a href="quartos.php?quarto=104"><i class="fa-solid fa-door-closed"></i>104</a></li>
                             <li><a href="quartos.php?quarto=105"><i class="fa-solid fa-door-closed"></i>105</a></li>
-                            <li><a href="quartos.php?quarto=113"><i class="fa-solid fa-door-open"></i>113 - Gat 2</a></li>
-                            <li><a href="quartos.php?quarto=114"><i class="fa-solid fa-door-open"></i>114 - Gat 2</a></li>
-                            <li><a href="quartos.php?quarto=115"><i class="fa-solid fa-door-open"></i>115 - Gat 2</a></li>
-                            <li><a href="quartos.php?quarto=116"><i class="fa-solid fa-door-open"></i>116 - Gat 2</a></li>
-                            <li><a href="quartos.php?quarto=117"><i class="fa-solid fa-door-open"></i>117 - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=113"><i class="fa-solid fa-door-open"></i>113</a></li>
+                            <li><a href="quartos.php?quarto=114"><i class="fa-solid fa-door-open"></i>114</a></li>
+                            <li><a href="quartos.php?quarto=115"><i class="fa-solid fa-door-open"></i>115</a></li>
+                            <li><a href="quartos.php?quarto=116"><i class="fa-solid fa-door-open"></i>116</a></li>
+                            <li><a href="quartos.php?quarto=117"><i class="fa-solid fa-door-open"></i>117</a></li>
                             <li><a href="quartos.php?quarto=11"><i class="fa-solid fa-utensils"></i>Copa suja</a></li>
                             <li><a href="quartos.php?quarto=12"><i class="fa-solid fa-utensils"></i>Copa limpa</a></li>
-                            <li><a href="quartos.php?quarto=13"><i class="fa-solid fa-server"></i>Bastidor da Malagata</a></li>
-                            <li><a href="quartos.php?quarto=14"><i class="fa-solid fa-people-roof"></i>Malagata</a></li>
+                            <li><a href="quartos.php?quarto=13"><i class="fa-solid fa-server"></i>Bastidor</a></li>
+                            <li><a href="quartos.php?quarto=14"><i class="fa-solid fa-people-roof"></i>Área técnica</a></li>
                             <li><a href="quartos.php?quarto=15"><i class="fa-solid fa-utensils"></i>Área de Pequeno almoço</a></li>
                             <li><a href="quartos.php?quarto=16"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
                             <li><a href="quartos.php?quarto=17"><i class="fa-solid fa-couch"></i>Room Room</a></li>
@@ -556,14 +556,14 @@ function menuNav() {
                             <li><a href="quartos.php?quarto=210"><i class="fa-solid fa-door-closed"></i>210</a></li>
                             <li><a href="quartos.php?quarto=211"><i class="fa-solid fa-door-closed"></i>211</a></li>
                             <li><a href="quartos.php?quarto=212"><i class="fa-solid fa-door-closed"></i>212</a></li>
-                            <li><a href="quartos.php?quarto=213"><i class="fa-solid fa-door-open"></i>213 - Gat 2</a></li>
-                            <li><a href="quartos.php?quarto=214"><i class="fa-solid fa-door-open"></i>214 - Gat 2</a></li>
-                            <li><a href="quartos.php?quarto=215"><i class="fa-solid fa-door-open"></i>215 - Gat 2</a></li>
-                            <li><a href="quartos.php?quarto=216"><i class="fa-solid fa-door-open"></i>216 - Gat 2</a></li>
-                            <li><a href="quartos.php?quarto=217"><i class="fa-solid fa-door-open"></i>217 - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=213"><i class="fa-solid fa-door-open"></i>213</a></li>
+                            <li><a href="quartos.php?quarto=214"><i class="fa-solid fa-door-open"></i>214</a></li>
+                            <li><a href="quartos.php?quarto=215"><i class="fa-solid fa-door-open"></i>215</a></li>
+                            <li><a href="quartos.php?quarto=216"><i class="fa-solid fa-door-open"></i>216</a></li>
+                            <li><a href="quartos.php?quarto=217"><i class="fa-solid fa-door-open"></i>217</a></li>
                             <li><a href="quartos.php?quarto=21"><i class="fa-solid fa-restroom"></i>Vestiário feminino</a></li>
                             <li><a href="quartos.php?quarto=22"><i class="fa-solid fa-restroom"></i>Vestiário masculino</a></li>
-                            <li><a href="quartos.php?quarto=23"><i class="fa-solid fa-utensils"></i>Refeitório - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=23"><i class="fa-solid fa-utensils"></i>Refeitório</a></li>
                         </ul>
                     </li>
 
@@ -583,7 +583,7 @@ function menuNav() {
                             <li><a href="quartos.php?quarto=312"><i class="fa-solid fa-door-closed"></i>312</a></li>
                             <li><a href="quartos.php?quarto=31"><i class="fa-solid fa-broom"></i>Ofício Housekeeping</a></li>
                             <li><a href="quartos.php?quarto=32"><i class="fa-solid fa-boxes-stacked"></i>Armazém</a></li>
-                            <li><a href="quartos.php?quarto=33"><i class="fa-solid fa-screwdriver-wrench"></i>Área Técnica - Gat 2</a></li>
+                            <li><a href="quartos.php?quarto=33"><i class="fa-solid fa-screwdriver-wrench"></i>Área Técnica</a></li>
                         </ul>
                     </li>
 
@@ -697,7 +697,7 @@ function menuNav() {
     identificacaoUsuario.append(avatarUsuario, nomeUsuarioMenu);
     container.appendChild(identificacaoUsuario);
     document.body.appendChild(document.getElementById("menuNotificacoesPainel"));
-    gatmanAtualizarNovidadesMenu();
+    homAtualizarNovidadesMenu();
 
     /* ========================================
     TEXTO DESLIZANTE — PREPARAÇÃO E MEDIÇÃO
@@ -798,33 +798,33 @@ function menuNav() {
 }
 
 // ========================================
-// GATMAN 2.0 — LEMBRETES E RECADOS
+// HOM 2.0 — LEMBRETES E RECADOS
 // ========================================
 
-const gatmanLembretesMenu = new Map();
-const gatmanTimersMenu = new Map();
-const gatmanAudioMenu = new Audio("sons/lembrete.wav");
-gatmanAudioMenu.preload = "none";
-gatmanAudioMenu.volume = 0.72;
-let gatmanSonsLembreteHabilitados = false;
-let gatmanPreferenciaSomCarregada = false;
-const gatmanPreferenciaSomPromise = fetch("php/carregar_config.php", { headers: { Accept: "application/json" } })
+const homLembretesMenu = new Map();
+const homTimersMenu = new Map();
+const homAudioMenu = new Audio("sons/lembrete.wav");
+homAudioMenu.preload = "none";
+homAudioMenu.volume = 0.72;
+let homSonsLembreteHabilitados = false;
+let homPreferenciaSomCarregada = false;
+const homPreferenciaSomPromise = fetch("php/carregar_config.php", { headers: { Accept: "application/json" } })
     .then(resposta => resposta.json())
     .then(dados => {
         if (dados?.status === "ok") {
-            gatmanDefinirSomLembrete(dados.sounds_enabled !== false && dados.sounds_enabled !== 0 && dados.sounds_enabled !== "0");
+            homDefinirSomLembrete(dados.sounds_enabled !== false && dados.sounds_enabled !== 0 && dados.sounds_enabled !== "0");
         }
-        return gatmanSonsLembreteHabilitados;
+        return homSonsLembreteHabilitados;
     })
     .catch(() => false)
-    .finally(() => { gatmanPreferenciaSomCarregada = true; });
-let gatmanContextoAudioMenu = null;
-let gatmanTituloOriginal = document.title;
-let gatmanTituloPisca = null;
-let gatmanTituloVisivel = false;
-let gatmanLembretesContagemAtual = 0;
+    .finally(() => { homPreferenciaSomCarregada = true; });
+let homContextoAudioMenu = null;
+let homTituloOriginal = document.title;
+let homTituloPisca = null;
+let homTituloVisivel = false;
+let homLembretesContagemAtual = 0;
 
-function gatmanDataLembrete(valor) {
+function homDataLembrete(valor) {
     if (!valor) return null;
     const partes = String(valor).trim().replace("T", " ").match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?/);
     if (!partes) return null;
@@ -832,123 +832,123 @@ function gatmanDataLembrete(valor) {
     return Number.isNaN(data.getTime()) ? null : data;
 }
 
-function gatmanEscaparLembrete(valor) {
+function homEscaparLembrete(valor) {
     return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
     })[caractere]);
 }
 
-function gatmanDataHoraLembrete(valor) {
-    const data = gatmanDataLembrete(valor);
+function homDataHoraLembrete(valor) {
+    const data = homDataLembrete(valor);
     if (!data) return "Horário indisponível";
     return `${String(data.getDate()).padStart(2, "0")}-${String(data.getMonth() + 1).padStart(2, "0")}-${data.getFullYear()} ${String(data.getHours()).padStart(2, "0")}:${String(data.getMinutes()).padStart(2, "0")}`;
 }
 
-function gatmanRenderizarNotificacao(tipo) {
+function homRenderizarNotificacao(tipo) {
     const painel=document.getElementById("menuNotificacoesPainel"), conteudo=document.getElementById("menuNotificacoesConteudo"), titulo=document.getElementById("menuNotificacoesTitulo");
     if(!painel||!conteudo||!titulo)return;
     const nomes={lembretes:"Lembretes",recados:"Recados",novidades:"Novidades"}; titulo.textContent=nomes[tipo]||"Avisos";
-    const itens=tipo==="novidades" ? (gatmanNovidadeEstaPendente() ? [GATMAN_NOVIDADES] : []) : [...gatmanLembretesMenu.values()].filter(i=>i.tocando&&(tipo==="recados"?i.tipo==="recado":i.tipo!=="recado"));
-    if(tipo==="novidades") conteudo.innerHTML=itens.length?itens.map(n=>`<article class="menu-lembrete-card menu-novidade-card"><div class="menu-lembrete-topo"><span><i class="fa-solid fa-sparkles" aria-hidden="true"></i> Versão ${gatmanEscaparLembrete(n.versao)}</span><button type="button" data-marcar-novidade="${gatmanEscaparLembrete(n.versao)}" aria-label="Marcar novidades como lidas">×</button></div><strong class="menu-lembrete-local">${gatmanEscaparLembrete(n.titulo)}</strong><div class="menu-novidades-itens">${(Array.isArray(n.itens)?n.itens:[]).map(atualizacao=>`<div class="menu-novidade-item"><p class="menu-lembrete-problema">${gatmanEscaparLembrete(atualizacao.mensagem||"")}</p>${atualizacao.link?`<a class="menu-novidade-link" href="${gatmanEscaparLembrete(atualizacao.link)}">${gatmanEscaparLembrete(atualizacao.textoLink||"Abrir")} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>`:""}</div>`).join("")}</div></article>`).join(""):'<div class="menu-lembretes-vazio">Não há novidades por ler.</div>';
-    else conteudo.innerHTML=itens.length?itens.map(item=>{const r=item.manutencao, recado=tipo==="recados";return `<article class="menu-lembrete-card" data-menu-lembrete="${gatmanEscaparLembrete(item.chave)}"><div class="menu-lembrete-topo"><span><i class="fa-solid ${recado?"fa-message":"fa-bell"}"></i> ${recado?"Recado":"Lembrete de manutenção"}</span><time>${gatmanEscaparLembrete(gatmanDataHoraLembrete(r.lembrete_proximo||r.lembrete))}</time></div><strong class="menu-lembrete-local">${gatmanEscaparLembrete(r.local||"")}</strong><p class="menu-lembrete-problema">${gatmanEscaparLembrete(recado?r.recado:r.problema)}</p><div class="menu-lembrete-acoes"><button type="button" data-acao-lembrete="resolvido" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}"><i class="fa-solid fa-check"></i> ${recado?"Lido":"Resolvido"}</button><button type="button" data-acao-lembrete="adiar5" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}">5 min</button><button type="button" data-acao-lembrete="amanha" data-chave-lembrete="${gatmanEscaparLembrete(item.chave)}">Amanhã</button></div></article>`}).join(""):`<div class="menu-lembretes-vazio">Não há ${tipo==="recados"?"recados":"lembretes"} a apresentar.</div>`;
+    const itens=tipo==="novidades" ? (homNovidadeEstaPendente() ? [HOM_NOVIDADES] : []) : [...homLembretesMenu.values()].filter(i=>i.tocando&&(tipo==="recados"?i.tipo==="recado":i.tipo!=="recado"));
+    if(tipo==="novidades") conteudo.innerHTML=itens.length?itens.map(n=>`<article class="menu-lembrete-card menu-novidade-card"><div class="menu-lembrete-topo"><span><i class="fa-solid fa-sparkles" aria-hidden="true"></i> Versão ${homEscaparLembrete(n.versao)}</span><button type="button" data-marcar-novidade="${homEscaparLembrete(n.versao)}" aria-label="Marcar novidades como lidas">×</button></div><strong class="menu-lembrete-local">${homEscaparLembrete(n.titulo)}</strong><div class="menu-novidades-itens">${(Array.isArray(n.itens)?n.itens:[]).map(atualizacao=>`<div class="menu-novidade-item"><p class="menu-lembrete-problema">${homEscaparLembrete(atualizacao.mensagem||"")}</p>${atualizacao.link?`<a class="menu-novidade-link" href="${homEscaparLembrete(atualizacao.link)}">${homEscaparLembrete(atualizacao.textoLink||"Abrir")} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>`:""}</div>`).join("")}</div></article>`).join(""):'<div class="menu-lembretes-vazio">Não há novidades por ler.</div>';
+    else conteudo.innerHTML=itens.length?itens.map(item=>{const r=item.manutencao, recado=tipo==="recados";return `<article class="menu-lembrete-card" data-menu-lembrete="${homEscaparLembrete(item.chave)}"><div class="menu-lembrete-topo"><span><i class="fa-solid ${recado?"fa-message":"fa-bell"}"></i> ${recado?"Recado":"Lembrete de manutenção"}</span><time>${homEscaparLembrete(homDataHoraLembrete(r.lembrete_proximo||r.lembrete))}</time></div><strong class="menu-lembrete-local">${homEscaparLembrete(r.local||"")}</strong><p class="menu-lembrete-problema">${homEscaparLembrete(recado?r.recado:r.problema)}</p><div class="menu-lembrete-acoes"><button type="button" data-acao-lembrete="resolvido" data-chave-lembrete="${homEscaparLembrete(item.chave)}"><i class="fa-solid fa-check"></i> ${recado?"Lido":"Resolvido"}</button><button type="button" data-acao-lembrete="adiar5" data-chave-lembrete="${homEscaparLembrete(item.chave)}">5 min</button><button type="button" data-acao-lembrete="amanha" data-chave-lembrete="${homEscaparLembrete(item.chave)}">Amanhã</button></div></article>`}).join(""):`<div class="menu-lembretes-vazio">Não há ${tipo==="recados"?"recados":"lembretes"} a apresentar.</div>`;
     if(window.innerWidth<=768){conteudo.insertAdjacentHTML("afterbegin",`<nav class="notificacoes-abas">${["lembretes","recados","novidades"].map(t=>`<button type="button" class="${t===tipo?"ativo":""}" data-notificacao="${t}">${nomes[t]}</button>`).join("")}</nav>`)}
     painel.hidden=false; painel.classList.add("aberto");
     document.querySelectorAll("[data-notificacao]").forEach(b=>b.setAttribute("aria-expanded",String(b.dataset.notificacao===tipo)));
     document.getElementById("mobileNotificacoesBotao")?.setAttribute("aria-expanded","true");
-    window.gatmanCategoriaNotificacaoAberta=tipo;
+    window.homCategoriaNotificacaoAberta=tipo;
 }
 
-function gatmanAtualizarContadorLembretes() {
+function homAtualizarContadorLembretes() {
     const botao=document.getElementById("menuLembretesBotao"), contador=document.getElementById("menuLembretesContagem"), itemMenu=botao?.closest(".menu-lembretes-item");
     if(!botao||!contador||!itemMenu)return;
-    const quantidade=[...gatmanLembretesMenu.values()].filter(i=>i.tocando&&i.tipo!=="recado").length;
+    const quantidade=[...homLembretesMenu.values()].filter(i=>i.tocando&&i.tipo!=="recado").length;
     contador.textContent=quantidade>99?"99+":String(quantidade); contador.hidden=!quantidade; itemMenu.hidden=!quantidade; itemMenu.classList.toggle("tem-lembretes",!!quantidade); botao.classList.toggle("tem-lembrete",!!quantidade);
-    gatmanAtualizarContadorRecados(); gatmanAtualizarTituloLembretes(quantidade+[...gatmanLembretesMenu.values()].filter(i=>i.tocando&&i.tipo==="recado").length); gatmanAtualizarBotaoMobileNotificacoes();
-    if(window.gatmanCategoriaNotificacaoAberta==="lembretes")gatmanRenderizarNotificacao("lembretes");
+    homAtualizarContadorRecados(); homAtualizarTituloLembretes(quantidade+[...homLembretesMenu.values()].filter(i=>i.tocando&&i.tipo==="recado").length); homAtualizarBotaoMobileNotificacoes();
+    if(window.homCategoriaNotificacaoAberta==="lembretes")homRenderizarNotificacao("lembretes");
 }
 
-function gatmanAtualizarContadorRecados() {
+function homAtualizarContadorRecados() {
     const item=document.getElementById("menuRecadosItem"), botao=document.getElementById("menuRecadosBotao"), contador=document.getElementById("menuRecadosContagem"); if(!item||!botao||!contador)return;
-    const quantidade=[...gatmanLembretesMenu.values()].filter(i=>i.tipo==="recado"&&i.tocando).length;
+    const quantidade=[...homLembretesMenu.values()].filter(i=>i.tipo==="recado"&&i.tocando).length;
     item.hidden=!quantidade; contador.textContent=quantidade>99?"99+":String(quantidade); contador.hidden=!quantidade; item.classList.toggle("tem-lembretes",!!quantidade); botao.classList.toggle("tem-lembrete",!!quantidade);
-    if(window.gatmanCategoriaNotificacaoAberta==="recados")gatmanRenderizarNotificacao("recados");
+    if(window.homCategoriaNotificacaoAberta==="recados")homRenderizarNotificacao("recados");
 }
 
-function gatmanAtualizarBotaoMobileNotificacoes() {
+function homAtualizarBotaoMobileNotificacoes() {
     const botao=document.getElementById("mobileNotificacoesBotao"); if(!botao)return;
-    const total=[...gatmanLembretesMenu.values()].filter(i=>i.tocando).length+(gatmanNovidadeEstaPendente()?1:0);
+    const total=[...homLembretesMenu.values()].filter(i=>i.tocando).length+(homNovidadeEstaPendente()?1:0);
     botao.hidden=!total; botao.classList.toggle("tem-avisos",!!total);
     document.getElementById("headerNotificacoesSlot")?.classList.toggle("tem-avisos",!!total);
 }
-function gatmanFecharPainelNotificacoes() {
-    const painel=document.getElementById("menuNotificacoesPainel"); if(painel){painel.hidden=true; painel.classList.remove("aberto");} window.gatmanCategoriaNotificacaoAberta=null; document.querySelectorAll("[data-notificacao]").forEach(b=>b.setAttribute("aria-expanded","false"));
+function homFecharPainelNotificacoes() {
+    const painel=document.getElementById("menuNotificacoesPainel"); if(painel){painel.hidden=true; painel.classList.remove("aberto");} window.homCategoriaNotificacaoAberta=null; document.querySelectorAll("[data-notificacao]").forEach(b=>b.setAttribute("aria-expanded","false"));
 }
-function gatmanAtualizarTituloLembretes(quantidade) {
-    gatmanLembretesContagemAtual = quantidade;
-    if (gatmanTituloOriginal !== document.title && !document.title.startsWith("🔔")) gatmanTituloOriginal = document.title;
+function homAtualizarTituloLembretes(quantidade) {
+    homLembretesContagemAtual = quantidade;
+    if (homTituloOriginal !== document.title && !document.title.startsWith("🔔")) homTituloOriginal = document.title;
     if (quantidade > 0 && !document.hasFocus()) {
-        if (!gatmanTituloPisca) {
-            gatmanTituloVisivel = false;
-            gatmanTituloPisca = setInterval(() => {
-                gatmanTituloVisivel = !gatmanTituloVisivel;
-                const atual = gatmanLembretesContagemAtual;
-                document.title = gatmanTituloVisivel ? `🔔 ${atual} lembrete${atual === 1 ? "" : "s"} | ${gatmanTituloOriginal}` : gatmanTituloOriginal;
+        if (!homTituloPisca) {
+            homTituloVisivel = false;
+            homTituloPisca = setInterval(() => {
+                homTituloVisivel = !homTituloVisivel;
+                const atual = homLembretesContagemAtual;
+                document.title = homTituloVisivel ? `🔔 ${atual} lembrete${atual === 1 ? "" : "s"} | ${homTituloOriginal}` : homTituloOriginal;
             }, 900);
         }
         return;
     }
-    if (gatmanTituloPisca) clearInterval(gatmanTituloPisca);
-    gatmanTituloPisca = null;
-    document.title = gatmanTituloOriginal;
+    if (homTituloPisca) clearInterval(homTituloPisca);
+    homTituloPisca = null;
+    document.title = homTituloOriginal;
 }
 
-function gatmanTocarSomLembrete() {
+function homTocarSomLembrete() {
     const reproduzir = () => {
-        if (!gatmanPreferenciaSomCarregada || !gatmanSonsLembreteHabilitados) return;
+        if (!homPreferenciaSomCarregada || !homSonsLembreteHabilitados) return;
         try {
-            gatmanAudioMenu.currentTime = 0;
-            const reproducao = gatmanAudioMenu.play();
-            if (reproducao?.catch) reproducao.catch(gatmanTocarSomSintetizado);
+            homAudioMenu.currentTime = 0;
+            const reproducao = homAudioMenu.play();
+            if (reproducao?.catch) reproducao.catch(homTocarSomSintetizado);
         } catch (erro) {
-            gatmanTocarSomSintetizado();
+            homTocarSomSintetizado();
         }
     };
 
-    if (!gatmanPreferenciaSomCarregada) {
-        gatmanPreferenciaSomPromise.then(reproduzir);
+    if (!homPreferenciaSomCarregada) {
+        homPreferenciaSomPromise.then(reproduzir);
         return;
     }
     reproduzir();
 }
 
-function gatmanDefinirSomLembrete(habilitado) {
-    gatmanSonsLembreteHabilitados = Boolean(habilitado);
-    if (!gatmanSonsLembreteHabilitados) {
-        gatmanAudioMenu.pause();
-        gatmanAudioMenu.currentTime = 0;
+function homDefinirSomLembrete(habilitado) {
+    homSonsLembreteHabilitados = Boolean(habilitado);
+    if (!homSonsLembreteHabilitados) {
+        homAudioMenu.pause();
+        homAudioMenu.currentTime = 0;
     }
 }
 
-window.gatmanDefinirSomLembrete = gatmanDefinirSomLembrete;
+window.homDefinirSomLembrete = homDefinirSomLembrete;
 
-function gatmanTocarSomSintetizado() {
-    if (!gatmanSonsLembreteHabilitados) return;
+function homTocarSomSintetizado() {
+    if (!homSonsLembreteHabilitados) return;
     const AudioContextClasse = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClasse) return;
     try {
-        gatmanContextoAudioMenu ||= new AudioContextClasse();
-        gatmanContextoAudioMenu.resume().then(() => {
+        homContextoAudioMenu ||= new AudioContextClasse();
+        homContextoAudioMenu.resume().then(() => {
             [0, 0.22, 0.44].forEach((atraso, indice) => {
-                const inicio = gatmanContextoAudioMenu.currentTime + atraso;
-                const oscilador = gatmanContextoAudioMenu.createOscillator();
-                const volume = gatmanContextoAudioMenu.createGain();
+                const inicio = homContextoAudioMenu.currentTime + atraso;
+                const oscilador = homContextoAudioMenu.createOscillator();
+                const volume = homContextoAudioMenu.createGain();
                 oscilador.type = "sine";
                 oscilador.frequency.value = indice === 1 ? 740 : 880;
                 volume.gain.setValueAtTime(0.0001, inicio);
                 volume.gain.exponentialRampToValueAtTime(0.14, inicio + 0.025);
                 volume.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.18);
                 oscilador.connect(volume);
-                volume.connect(gatmanContextoAudioMenu.destination);
+                volume.connect(homContextoAudioMenu.destination);
                 oscilador.start(inicio);
                 oscilador.stop(inicio + 0.19);
             });
@@ -958,49 +958,49 @@ function gatmanTocarSomSintetizado() {
     }
 }
 
-function gatmanLimparTimerLembrete(id) {
-    const timers = gatmanTimersMenu.get(String(id));
+function homLimparTimerLembrete(id) {
+    const timers = homTimersMenu.get(String(id));
     if (timers) {
         clearTimeout(timers.alerta);
         clearTimeout(timers.expiracao);
     }
-    gatmanTimersMenu.delete(String(id));
+    homTimersMenu.delete(String(id));
 }
 
-function gatmanMarcarLembreteTocando(id) {
-    const estado = gatmanLembretesMenu.get(String(id));
+function homMarcarLembreteTocando(id) {
+    const estado = homLembretesMenu.get(String(id));
     if (!estado || estado.tocando) return;
     estado.tocando = true;
     const expiraEm = estado.alvo + 24 * 60 * 60 * 1000;
-    estado.expiracao = setTimeout(() => gatmanAcionarLembrete(id, "ignorado"), Math.max(0, expiraEm - Date.now()));
-    gatmanTimersMenu.set(String(id), { expiracao: estado.expiracao });
-    gatmanAtualizarContadorLembretes();
-    gatmanTocarSomLembrete();
+    estado.expiracao = setTimeout(() => homAcionarLembrete(id, "ignorado"), Math.max(0, expiraEm - Date.now()));
+    homTimersMenu.set(String(id), { expiracao: estado.expiracao });
+    homAtualizarContadorLembretes();
+    homTocarSomLembrete();
 }
 
-function gatmanAgendarLembreteMenu(manutencao) {
+function homAgendarLembreteMenu(manutencao) {
     const tipo = manutencao.tipo_lembrete || "manutencao";
     const id = String(manutencao.id);
     const chave = `${tipo}:${id}`;
     const valorAlvo = manutencao.lembrete_proximo || manutencao.lembrete;
-    const alvo = gatmanDataLembrete(valorAlvo);
+    const alvo = homDataLembrete(valorAlvo);
     if (!alvo) return;
     const timestamp = alvo.getTime();
-    const existente = gatmanLembretesMenu.get(chave);
+    const existente = homLembretesMenu.get(chave);
     if (existente && existente.alvo === timestamp) {
         existente.manutencao = manutencao;
         return;
     }
 
-    gatmanLimparTimerLembrete(chave);
+    homLimparTimerLembrete(chave);
     const estado = { manutencao, id, tipo, chave, alvo: timestamp, tocando: false, alerta: null, expiracao: null };
-    gatmanLembretesMenu.set(chave, estado);
+    homLembretesMenu.set(chave, estado);
     if (timestamp + 24 * 60 * 60 * 1000 <= Date.now()) {
-        gatmanAcionarLembrete(chave, "ignorado");
+        homAcionarLembrete(chave, "ignorado");
         return;
     }
     if (timestamp <= Date.now()) {
-        gatmanMarcarLembreteTocando(chave);
+        homMarcarLembreteTocando(chave);
         return;
     }
 
@@ -1008,10 +1008,10 @@ function gatmanAgendarLembreteMenu(manutencao) {
         const restante = timestamp - Date.now();
         if (restante > 0) {
             estado.alerta = setTimeout(aguardar, Math.min(restante, 2147480000));
-            gatmanTimersMenu.set(chave, { alerta: estado.alerta });
+            homTimersMenu.set(chave, { alerta: estado.alerta });
             return;
         }
-        gatmanMarcarLembreteTocando(chave);
+        homMarcarLembreteTocando(chave);
     };
     aguardar();
 }
@@ -1019,24 +1019,24 @@ function gatmanAgendarLembreteMenu(manutencao) {
 function atualizarLembretesMenu(lista, tipoFonte = null) {
     const lembretes = Array.isArray(lista) ? lista : [];
     const idsAtivos = new Set(lembretes.filter(item => item.lembrete && Number(item.lembrete_silenciado) !== 1).map(item => `${item.tipo_lembrete || "manutencao"}:${item.id}`));
-    for (const id of gatmanLembretesMenu.keys()) {
-        const existente = gatmanLembretesMenu.get(id);
+    for (const id of homLembretesMenu.keys()) {
+        const existente = homLembretesMenu.get(id);
         if ((!tipoFonte || existente?.tipo === tipoFonte) && !idsAtivos.has(id)) {
-            gatmanLimparTimerLembrete(id);
-            gatmanLembretesMenu.delete(id);
+            homLimparTimerLembrete(id);
+            homLembretesMenu.delete(id);
         }
     }
     lembretes.forEach(item => {
         if (!item.lembrete || Number(item.lembrete_silenciado) === 1) return;
-        gatmanAgendarLembreteMenu(item);
+        homAgendarLembreteMenu(item);
     });
-    gatmanAtualizarContadorLembretes();
+    homAtualizarContadorLembretes();
 }
 window.atualizarLembretesMenu = atualizarLembretesMenu;
 
-async function gatmanAcionarLembrete(id, acao) {
+async function homAcionarLembrete(id, acao) {
     const chave = String(id);
-    const estado = gatmanLembretesMenu.get(chave);
+    const estado = homLembretesMenu.get(chave);
     const cartao = estado ? document.querySelector(`[data-menu-lembrete="${CSS.escape(chave)}"]`) : null;
     const botoes = cartao?.querySelectorAll("button") || [];
     botoes.forEach(botao => { botao.disabled = true; });
@@ -1048,26 +1048,26 @@ async function gatmanAcionarLembrete(id, acao) {
         });
         const resultado = await resposta.json();
         if (!resposta.ok || !resultado.sucesso) throw new Error(resultado.erro || "Não foi possível atualizar o lembrete.");
-        gatmanLimparTimerLembrete(chave);
-        gatmanLembretesMenu.delete(chave);
+        homLimparTimerLembrete(chave);
+        homLembretesMenu.delete(chave);
 
         if (acao === "adiar5" || acao === "amanha") {
             const atualizado = { ...(estado?.manutencao || {}), ...(resultado.manutencao || {}) };
             atualizado.tipo_lembrete = estado?.tipo || "manutencao";
-            gatmanAgendarLembreteMenu(atualizado);
+            homAgendarLembreteMenu(atualizado);
         }
-        gatmanAtualizarContadorLembretes();
+        homAtualizarContadorLembretes();
         if (typeof window.exibirManutencoes === "function") window.exibirManutencoes();
         if (estado?.tipo === "recado" && typeof window.carregarRecadosHome === "function") window.carregarRecadosHome();
     } catch (erro) {
         console.error("Erro ao atualizar lembrete:", erro);
         botoes.forEach(botao => { botao.disabled = false; });
-        if (acao === "ignorado") setTimeout(() => gatmanAcionarLembrete(chave, acao), 30000);
+        if (acao === "ignorado") setTimeout(() => homAcionarLembrete(chave, acao), 30000);
         if (typeof mostrarMensagem === "function") mostrarMensagem(erro.message || "Falha ao atualizar lembrete.", "error");
     }
 }
 
-async function gatmanBuscarLembretesMenu() {
+async function homBuscarLembretesMenu() {
     try {
         const resposta = await fetch("php/lembretes_ativos.php", { headers: { "Accept": "application/json" } });
         const dados = await resposta.json();
@@ -1086,32 +1086,32 @@ function iniciarLembretesMenu() {
 
     document.addEventListener("click", evento => {
         const acao=evento.target.closest("[data-acao-lembrete]");
-        if(acao){evento.preventDefault();evento.stopPropagation();gatmanAcionarLembrete(acao.dataset.chaveLembrete,acao.dataset.acaoLembrete);return;}
+        if(acao){evento.preventDefault();evento.stopPropagation();homAcionarLembrete(acao.dataset.chaveLembrete,acao.dataset.acaoLembrete);return;}
         const novidade=evento.target.closest("[data-marcar-novidade]");
-        if(novidade){localStorage.setItem(`gatman-novidade-${novidade.dataset.marcarNovidade}`,"visto");gatmanAtualizarNovidadesMenu();return;}
+        if(novidade){localStorage.setItem(`hom-novidade-${novidade.dataset.marcarNovidade}`,"visto");homAtualizarNovidadesMenu();return;}
         const aba=evento.target.closest("[data-notificacao]");
-        if(aba){evento.preventDefault();const tipo=aba.dataset.notificacao;if(aba.id==="mobileNotificacoesBotao"){if(window.gatmanCategoriaNotificacaoAberta)gatmanFecharPainelNotificacoes();else gatmanRenderizarNotificacao("lembretes");}else if(window.gatmanCategoriaNotificacaoAberta===tipo&&!evento.target.closest(".notificacoes-abas"))gatmanFecharPainelNotificacoes();else gatmanRenderizarNotificacao(tipo);return;}
-        if(evento.target.closest("#fecharMenuNotificacoes")){gatmanFecharPainelNotificacoes();return;}
-        if(!evento.target.closest("#menuNotificacoesPainel")&&!evento.target.closest(".menu-lembretes-item")&&!evento.target.closest("#mobileNotificacoesBotao"))gatmanFecharPainelNotificacoes();
+        if(aba){evento.preventDefault();const tipo=aba.dataset.notificacao;if(aba.id==="mobileNotificacoesBotao"){if(window.homCategoriaNotificacaoAberta)homFecharPainelNotificacoes();else homRenderizarNotificacao("lembretes");}else if(window.homCategoriaNotificacaoAberta===tipo&&!evento.target.closest(".notificacoes-abas"))homFecharPainelNotificacoes();else homRenderizarNotificacao(tipo);return;}
+        if(evento.target.closest("#fecharMenuNotificacoes")){homFecharPainelNotificacoes();return;}
+        if(!evento.target.closest("#menuNotificacoesPainel")&&!evento.target.closest(".menu-lembretes-item")&&!evento.target.closest("#mobileNotificacoesBotao"))homFecharPainelNotificacoes();
     });
 
     const liberarAudio = () => {
-        if (!gatmanPreferenciaSomCarregada || !gatmanSonsLembreteHabilitados) return;
-        gatmanAudioMenu.muted = true;
-        gatmanAudioMenu.play().then(() => {
-            gatmanAudioMenu.pause();
-            gatmanAudioMenu.currentTime = 0;
-            gatmanAudioMenu.muted = false;
-        }).catch(() => { gatmanAudioMenu.muted = false; });
-        if (gatmanContextoAudioMenu?.state === "suspended") gatmanContextoAudioMenu.resume().catch(() => {});
+        if (!homPreferenciaSomCarregada || !homSonsLembreteHabilitados) return;
+        homAudioMenu.muted = true;
+        homAudioMenu.play().then(() => {
+            homAudioMenu.pause();
+            homAudioMenu.currentTime = 0;
+            homAudioMenu.muted = false;
+        }).catch(() => { homAudioMenu.muted = false; });
+        if (homContextoAudioMenu?.state === "suspended") homContextoAudioMenu.resume().catch(() => {});
     };
     document.addEventListener("pointerdown", liberarAudio, { once: true, passive: true });
     document.addEventListener("keydown", liberarAudio, { once: true });
-    window.addEventListener("focus", () => gatmanAtualizarTituloLembretes([...gatmanLembretesMenu.values()].filter(item => item.tocando).length));
-    window.addEventListener("blur", () => gatmanAtualizarTituloLembretes([...gatmanLembretesMenu.values()].filter(item => item.tocando).length));
+    window.addEventListener("focus", () => homAtualizarTituloLembretes([...homLembretesMenu.values()].filter(item => item.tocando).length));
+    window.addEventListener("blur", () => homAtualizarTituloLembretes([...homLembretesMenu.values()].filter(item => item.tocando).length));
 
-    gatmanBuscarLembretesMenu();
-    setInterval(gatmanBuscarLembretesMenu, 60000);
+    homBuscarLembretesMenu();
+    setInterval(homBuscarLembretesMenu, 60000);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1163,7 +1163,7 @@ function padronizarIconesAcoesTabela(raiz = document) {
         if (botao.classList.contains('btn-filtros-datatables') || botao.id === 'alternarFiltrosDiario') tipo = 'filtro';
         else if (botao.classList.contains('buttons-print') || botao.id === 'imprimirDiario') tipo = 'impressao';
         else if (botao.classList.contains('buttons-excel') || botao.id === 'exportarDiario') tipo = 'excel';
-        if (!tipo || botao.dataset.iconeGatman === tipo) return;
+        if (!tipo || botao.dataset.iconeHOM === tipo) return;
 
         if (tipo === 'impressao') {
             botao.innerHTML = '<svg class="icone-acao-tabela" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -1171,23 +1171,23 @@ function padronizarIconesAcoesTabela(raiz = document) {
             const icone = tipo === 'filtro' ? 'fa-filter' : 'fa-file-excel';
             botao.innerHTML = `<i class="fa-solid ${icone} icone-acao-tabela" aria-hidden="true"></i>`;
         }
-        botao.dataset.iconeGatman = tipo;
+        botao.dataset.iconeHOM = tipo;
     });
 }
 
 function iniciarPadronizacaoIconesTabelas() {
     padronizarIconesAcoesTabela();
-    if (window.observadorIconesAcoesGatman) return;
-    window.observadorIconesAcoesGatman = new MutationObserver(mudancas => {
+    if (window.observadorIconesAcoesHOM) return;
+    window.observadorIconesAcoesHOM = new MutationObserver(mudancas => {
         mudancas.forEach(mudanca => mudanca.addedNodes.forEach(no => {
             if (no.nodeType === Node.ELEMENT_NODE) padronizarIconesAcoesTabela(no);
         }));
     });
-    window.observadorIconesAcoesGatman.observe(document.body, { childList: true, subtree: true });
+    window.observadorIconesAcoesHOM.observe(document.body, { childList: true, subtree: true });
 }
 
 // ========================================
-// GATMAN 2.0 — NAVEGAÇÃO MOBILE
+// HOM 2.0 — NAVEGAÇÃO MOBILE
 // ========================================
 
 // --- MENU INFERIOR (apenas no mobile) ---
@@ -1249,7 +1249,7 @@ function mobileNav() {
 
     const avisosMobile=document.createElement("button");
     avisosMobile.type="button"; avisosMobile.id="mobileNotificacoesBotao"; avisosMobile.className="mobile-notificacoes-botao header-avisos-botao"; avisosMobile.dataset.notificacao="lembretes"; avisosMobile.setAttribute("aria-label","Abrir avisos"); avisosMobile.setAttribute("aria-controls","menuNotificacoesPainel");
-    avisosMobile.innerHTML='<i class="fa-solid fa-bell" aria-hidden="true"></i>'; avisosMobile.hidden=true; (document.getElementById("headerNotificacoesSlot") || document.body).appendChild(avisosMobile); gatmanAtualizarBotaoMobileNotificacoes();
+    avisosMobile.innerHTML='<i class="fa-solid fa-bell" aria-hidden="true"></i>'; avisosMobile.hidden=true; (document.getElementById("headerNotificacoesSlot") || document.body).appendChild(avisosMobile); homAtualizarBotaoMobileNotificacoes();
 
     const toggleFull = document.createElement("button");
     toggleFull.type = "button";
@@ -1472,8 +1472,8 @@ const mapaTipos = {
 };
 
 const mapaLocais = {
-    gat1: "Gat 1 - Geral",
-    gat2: "Gat 2 - Geral",
+    gat1: "Edifício 1 - Geral",
+    gat2: "Edifício 2 - Geral",
     corredores: "Corredores",
     recepcao: "Recepção",
     back: "Back Office",
@@ -1485,10 +1485,10 @@ const mapaLocais = {
     escada: "Escada Principal",
     escada_emergencia: "Escada Emergência",
     casas_banho: "C/B Clientes",
-    bastidor_malagata: "Bastidor da Malagata",
-    malagata: "Malagata",
-    elevador_gat2: "Elevador - Gat 2",
-    garagem: "Garagem - Malagata/Gat 2",
+    bastidor_malagata: "Bastidor",
+    malagata: "Área técnica",
+    elevador_gat2: "Elevador",
+    garagem: "Garagem - Garagem",
 
     // 1º andar
     "1andar": "1º Andar",
@@ -1497,20 +1497,20 @@ const mapaLocais = {
     103: "103",
     104: "104",
     105: "105",
-    113: "113 - Gat 2",
-    114: "114 - Gat 2",
-    115: "115 - Gat 2",
-    116: "116 - Gat 2",
-    117: "117 - Gat 2",
+    113: "113",
+    114: "114",
+    115: "115",
+    116: "116",
+    117: "117",
     pequeno_almoco: "Área de Pequeno Almoço",
     oficio_1: "Ofício Housekeeping",
     room_room: "Room Room",
     terracogat1: "Terraço",
-    corredor_gat2: "Corredor - Gat 2",
-    terracogat2: "Terraço - Gat 2",
-    escada_emergencia_Gat2: "Escada Emergência Gat 2",
-    gat1Elevador: "Elevador Gat 1",
-    gat2Elevador: "Elevador Gat 2",
+    corredor_gat2: "Corredor",
+    terracogat2: "Terraço",
+    escada_emergencia_Gat2: "Escada Emergência Edifício 2",
+    gat1Elevador: "Elevador 1",
+    gat2Elevador: "Elevador 2",
 
     // 2º andar
     "2andar": "2º Andar",
@@ -1526,14 +1526,14 @@ const mapaLocais = {
     210: "210",
     211: "211",
     212: "212",
-    213: "213 - Gat 2",
-    214: "214 - Gat 2",
-    215: "215 - Gat 2",
-    216: "216 - Gat 2",
-    217: "217 - Gat 2",
+    213: "213",
+    214: "214",
+    215: "215",
+    216: "216",
+    217: "217",
     vestiario_feminino: "Vestiário Feminino",
     vestiario_masculino: "Vestiário Masculino",
-    refeitorio: "Refeitório - Gat 2",
+    refeitorio: "Refeitório",
 
     // 3º andar
     "3andar": "3º Andar",
@@ -1551,7 +1551,7 @@ const mapaLocais = {
     312: "312",
     oficio_3: "Ofício Housekeeping",
     armazem: "Armazém",
-    area_tecnica_gat2: "Área Técnica - Gat 2",
+    area_tecnica_gat2: "Área Técnica",
 
     // 4º andar
     "4andar": "4º Andar",
@@ -1836,17 +1836,17 @@ function mostrarMensagem(texto, tipo = "success") {
     })();
 
 // ========================================
-// GATMAN 2.0 — NOVIDADES EDITÁVEIS
+// HOM 2.0 — NOVIDADES EDITÁVEIS
 // ========================================
 
 // Array para ediçao
-const GATMAN_NOVIDADES = {
+const HOM_NOVIDADES = {
     versao: "2.0.3",
     titulo: "Atualização 2.0.3",
 
     itens: [
         {
-            mensagem: "A impressão de Tipos de filtro HVAC agora inclui o cabeçalho GatMan e uma tabela compacta para acompanhamento manual.",
+            mensagem: "A impressão de Tipos de filtro HVAC agora inclui o cabeçalho HOM e uma tabela compacta para acompanhamento manual.",
             link: "filtros_hvac.php",
             textoLink: "Abrir Filtros HVAC"
         },
@@ -1863,19 +1863,19 @@ const GATMAN_NOVIDADES = {
     ]
 };
 
-function gatmanNovidadeEstaPendente() {
-    const versao = String(GATMAN_NOVIDADES?.versao || "").trim();
-    return Boolean(versao && !localStorage.getItem(`gatman-novidade-${versao}`));
+function homNovidadeEstaPendente() {
+    const versao = String(HOM_NOVIDADES?.versao || "").trim();
+    return Boolean(versao && !localStorage.getItem(`hom-novidade-${versao}`));
 }
 
-function gatmanAtualizarNovidadesMenu() {
+function homAtualizarNovidadesMenu() {
     const item = document.getElementById("menuNovidadesItem");
     const contador = document.getElementById("menuNovidadesContagem");
     const botao = document.getElementById("menuNovidadesBotao");
 
     if (!item || !contador || !botao) return;
 
-    const idNovidade = `gatman-novidade-${GATMAN_NOVIDADES.versao}`;
+    const idNovidade = `hom-novidade-${HOM_NOVIDADES.versao}`;
 
     const temNovidade = !localStorage.getItem(idNovidade);
 
@@ -1886,14 +1886,14 @@ function gatmanAtualizarNovidadesMenu() {
     item.classList.toggle("tem-lembretes", temNovidade);
     botao.classList.toggle("tem-lembrete", temNovidade);
 
-    gatmanAtualizarBotaoMobileNotificacoes();
+    homAtualizarBotaoMobileNotificacoes();
 
-    if (window.gatmanCategoriaNotificacaoAberta === "novidades") {
-        gatmanRenderizarNotificacao("novidades");
+    if (window.homCategoriaNotificacaoAberta === "novidades") {
+        homRenderizarNotificacao("novidades");
     }
 }
 
-document.addEventListener("DOMContentLoaded", gatmanAtualizarNovidadesMenu);
+document.addEventListener("DOMContentLoaded", homAtualizarNovidadesMenu);
 
 // =====================================================
 // ---------------------2.0-----------------------------
@@ -2621,7 +2621,7 @@ const dataGrid = {
 // DATA TABLE - MOTOR DE TABELAS
 // =====================================================
 
-function personalizarPlanilhaGatman(xlsx) {
+function personalizarPlanilhaHOM(xlsx) {
     const ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     const folha = xlsx?.xl?.worksheets?.["sheet1.xml"];
     const estilos = xlsx?.xl?.["styles.xml"];
@@ -2700,14 +2700,14 @@ function personalizarPlanilhaGatman(xlsx) {
     if (dimensao && ultimaColuna !== "A") dimensao.setAttribute("ref", `A1:${ultimaColuna}${linhas.length}`);
 }
 
-function tituloExcelGatman(titulo) {
-    return `GatMan · ${titulo || "Histórico GatMan"} · GAT Rossio · Manutenção · ${new Date().toLocaleString("pt-BR")}`;
+function tituloExcelHOM(titulo) {
+    return `HOM · ${titulo || "Histórico HOM"} · HOM · Manutenção · ${new Date().toLocaleString("pt-BR")}`;
 }
 
-async function exportarDadosGatmanExcel({ arquivo, folhas }) {
+async function exportarDadosHOMExcel({ arquivo, folhas }) {
     if (!window.ExcelJS) {
-        if (!window._gatmanCarregandoExcelJS) {
-            window._gatmanCarregandoExcelJS = new Promise((resolve, reject) => {
+        if (!window._homCarregandoExcelJS) {
+            window._homCarregandoExcelJS = new Promise((resolve, reject) => {
                 const script = document.createElement("script");
                 script.src = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";
                 script.onload = resolve;
@@ -2715,10 +2715,10 @@ async function exportarDadosGatmanExcel({ arquivo, folhas }) {
                 document.head.appendChild(script);
             });
         }
-        await window._gatmanCarregandoExcelJS;
+        await window._homCarregandoExcelJS;
     }
     const livro = new ExcelJS.Workbook();
-    livro.creator = "GatMan";
+    livro.creator = "HOM";
     livro.created = new Date();
     const borda = { style: "thin", color: { argb: "FFCAD5D0" } };
     for (const definicao of folhas) {
@@ -2736,9 +2736,9 @@ async function exportarDadosGatmanExcel({ arquivo, folhas }) {
             linha.height = altura;
             for (let i = 1; i <= totalColunas; i++) linha.getCell(i).border = { top: borda, right: borda, bottom: borda, left: borda };
         };
-        adicionarFaixa("GatMan", "FF173F35", { name: "Aptos", size: 16, bold: true, color: { argb: "FFFFFFFF" } }, 30);
+        adicionarFaixa("HOM", "FF173F35", { name: "Aptos", size: 16, bold: true, color: { argb: "FFFFFFFF" } }, 30);
         adicionarFaixa(String(definicao.titulo || definicao.nome || "Registros"), "FFE5F0EB", { name: "Aptos", size: 13, bold: true, color: { argb: "FF173F35" } }, 26);
-        adicionarFaixa(`GAT Rossio · Manutenção · Gerado em ${new Date().toLocaleString("pt-BR")} · Documento interno`, "FFFFFFFF", { name: "Aptos", size: 9, color: { argb: "FF52645D" } }, 22);
+        adicionarFaixa(`HOM · Manutenção · Gerado em ${new Date().toLocaleString("pt-BR")} · Documento interno`, "FFFFFFFF", { name: "Aptos", size: 9, color: { argb: "FF52645D" } }, 22);
         planilha.addRow([]);
         if (colunas.length) {
             const cabecalho = planilha.addRow(colunas);
@@ -2773,7 +2773,7 @@ async function exportarDadosGatmanExcel({ arquivo, folhas }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const tabelaGatman = {
+const tabelaHOM = {
 
     iniciar(config) {
 
@@ -2808,7 +2808,7 @@ const tabelaGatman = {
                         title: "Filtrar registros"
                     },
                     action: function () {
-                        filtrosGatman.alternar();
+                        filtrosHOM.alternar();
                     }
                 },
 
@@ -2828,7 +2828,7 @@ const tabelaGatman = {
                         </span>
                     `,
 
-                    title: config.titulo || "Histórico GatMan",
+                    title: config.titulo || "Histórico HOM",
 
                     attr: {
                         title: "Imprimir registros"
@@ -2863,7 +2863,7 @@ const tabelaGatman = {
                             }
 
                             /* Cabeçalho */
-                            .cabecalho-gatman {
+                            .cabecalho-hom {
                                 width: 100%;
                                 margin-bottom: 12px;
                                 font-family: Arial, sans-serif;
@@ -2876,7 +2876,7 @@ const tabelaGatman = {
                                 padding-bottom: 8px;
                             }
 
-                            .logo-gatman img {
+                            .logo-hom img {
                                 width: 48px;
                                 height: 48px;
                                 object-fit: contain;
@@ -2913,7 +2913,7 @@ const tabelaGatman = {
                             }
 
                             /* Tabela */
-                            /* Identidade visual GatMan */
+                            /* Identidade visual HOM */
 
                             table {
                                 width: 100% !important;
@@ -2984,19 +2984,19 @@ const tabelaGatman = {
                         const tituloPadrao = doc.querySelector("h1");
                         if (tituloPadrao) tituloPadrao.remove();
 
-                        // Cria o cabeçalho GatMan
+                        // Cria o cabeçalho HOM
                         const cabecalho = doc.createElement("div");
-                        cabecalho.className = "cabecalho-gatman";
+                        cabecalho.className = "cabecalho-hom";
 
                         const topo = doc.createElement("div");
                         topo.className = "cabecalho-topo";
 
                         const logo = doc.createElement("div");
-                        logo.className = "logo-gatman";
+                        logo.className = "logo-hom";
 
                         const imagem = doc.createElement("img");
                         imagem.src = new URL("favicon.png", window.location.href).href;
-                        imagem.alt = "Logo do GatMan";
+                        imagem.alt = "Logo do HOM";
 
                         logo.appendChild(imagem);
 
@@ -3004,13 +3004,13 @@ const tabelaGatman = {
                         identificacao.className = "identificacao";
 
                         const nome = doc.createElement("h1");
-                        nome.textContent = "GatMan";
+                        nome.textContent = "HOM";
 
                         const titulo = doc.createElement("h2");
-                        titulo.textContent = config.titulo || "Histórico GatMan";
+                        titulo.textContent = config.titulo || "Histórico HOM";
 
                         const subtitulo = doc.createElement("p");
-                        subtitulo.textContent = "GAT Rossio · Manutenção";
+                        subtitulo.textContent = "HOM · Manutenção";
 
                         identificacao.append(nome, titulo, subtitulo);
                         topo.append(logo, identificacao);
@@ -3058,7 +3058,7 @@ const tabelaGatman = {
                         </span>
                     `,
 
-                    title: tituloExcelGatman(config.titulo),
+                    title: tituloExcelHOM(config.titulo),
 
                     attr: {
                         title: "Registros em Excel"
@@ -3070,7 +3070,7 @@ const tabelaGatman = {
                             search: "applied"
                         }
                     },
-                    customize: personalizarPlanilhaGatman
+                    customize: personalizarPlanilhaHOM
                 }
 
             ]
@@ -3107,7 +3107,7 @@ const tabelaGatman = {
 
             const colunas = config.filtros.colunas;
 
-            filtrosGatman.iniciar({
+            filtrosHOM.iniciar({
 
                 container: config.filtros.container,
                 tabela: tabela,
@@ -3174,16 +3174,16 @@ function formatarDataBR(data) {
 // BREADCRUMB - NAVEGAÇÃO GLOBAL
 // =====================================================
 
-const breadcrumbGatman = {
+const breadcrumbHOM = {
 
     iniciar(config) {
 
         const container = document.querySelector(
-            config.container || ".breadcrumb-gatman"
+            config.container || ".breadcrumb-hom"
         );
 
         if (!container) {
-            console.warn("Breadcrumb GatMan: container não encontrado.");
+            console.warn("Breadcrumb HOM: container não encontrado.");
             return;
         }
 
@@ -3257,7 +3257,7 @@ function escaparHTML(valor) {
 // =====================================================
 // MODAL - MOTOR GENÉRICO
 // =====================================================
-const modalGatman = {
+const modalHOM = {
 
 elemento: null,
 
@@ -3269,25 +3269,25 @@ abrir(config) {
     }
 
     const modal = document.createElement("div");
-    modal.className = "modal-gatman";
+    modal.className = "modal-hom";
 
     modal.innerHTML = `
-        <div class="modal-gatman-conteudo">
+        <div class="modal-hom-conteudo">
 
-            <div class="modal-gatman-header">
+            <div class="modal-hom-header">
                 <h3>${this.escaparHTML(config.titulo || "Novo registro")}</h3>
 
                 <button
                     type="button"
-                    class="modal-gatman-fechar"
+                    class="modal-hom-fechar"
                     title="Fechar"
                     aria-label="Fechar modal"
                 >×</button>
             </div>
 
-            <div class="modal-gatman-body">
+            <div class="modal-hom-body">
 
-                <form id="formModalGatman">
+                <form id="formModalHOM">
 
                     <div class="linha-form">
                         ${this.criarCampos(config.campos || [])}
@@ -3363,7 +3363,7 @@ abrir(config) {
         });
     });
 
-    const form = modal.querySelector("#formModalGatman");
+    const form = modal.querySelector("#formModalHOM");
     const botaoSalvar = form.querySelector('[data-acao="salvar"]');
     this.configurarCampoOutro(form);
 
@@ -3518,7 +3518,7 @@ abrir(config) {
 
     // Botão X
     modal
-        .querySelector(".modal-gatman-fechar")
+        .querySelector(".modal-hom-fechar")
         .addEventListener("click", () => this.fechar());
 
     // Botão Cancelar
@@ -3716,7 +3716,7 @@ criarCampos(campos) {
                     >
 
                     <img
-                        class="modal-gatman-preview"
+                        class="modal-hom-preview"
                         data-preview-for="${id}"
                         alt="Prévia da imagem selecionada"
                         hidden
@@ -3836,7 +3836,7 @@ fechar() {
 fecharComEsc(e) {
 
     if (e.key === "Escape") {
-        modalGatman.fechar();
+        modalHOM.fechar();
     }
 
 }
@@ -4170,7 +4170,7 @@ async function excluirRegistros(config) {
 // =====================================================
 
 
-const filtrosGatman = {
+const filtrosHOM = {
 
     container: null,
     tabela: null,
@@ -4180,29 +4180,29 @@ const filtrosGatman = {
 
     // IDs dos campos
     ids: {
-        intervalo: "filtroIntervaloGatman",
-        periodo: "filtroPeriodoGatman",
-        mes: "filtroMesGatman",
-        ano: "filtroAnoGatman",
-        tipo: "filtroTipoGatman",
-        pressao: "filtroPressaoGatman",
-        feito_por: "filtroFeitoPorGatman",
-        edificio: "filtroEdificioGatman",
-        andar: "filtroAndarGatman",
-        central: "filtroCentralGatman",
-        local: "filtroLocalGatman",
-        manutencao: "filtroManutencaoGatman",
-        usuario: "filtroUsuarioGatman",
-        modulo: "filtroModuloGatman",
-        status: "filtroStatusGatman",
-        setor: "filtroSetorGatman",
-        anexo: "filtroAnexoGatman"
+        intervalo: "filtroIntervaloHOM",
+        periodo: "filtroPeriodoHOM",
+        mes: "filtroMesHOM",
+        ano: "filtroAnoHOM",
+        tipo: "filtroTipoHOM",
+        pressao: "filtroPressaoHOM",
+        feito_por: "filtroFeitoPorHOM",
+        edificio: "filtroEdificioHOM",
+        andar: "filtroAndarHOM",
+        central: "filtroCentralHOM",
+        local: "filtroLocalHOM",
+        manutencao: "filtroManutencaoHOM",
+        usuario: "filtroUsuarioHOM",
+        modulo: "filtroModuloHOM",
+        status: "filtroStatusHOM",
+        setor: "filtroSetorHOM",
+        anexo: "filtroAnexoHOM"
     },
 
     iniciar(config) {
 
         this.container = document.querySelector(
-            config.container || "#filtrosGatman"
+            config.container || "#filtrosHOM"
         );
 
         this.tabela = config.tabela;
@@ -4210,12 +4210,12 @@ const filtrosGatman = {
         this.modo = config.modo || "linhas";
 
         if (!this.container) {
-            console.warn("Filtros GatMan: container não encontrado.");
+            console.warn("Filtros HOM: container não encontrado.");
             return;
         }
 
         if (!this.tabela) {
-            console.warn("Filtros GatMan: tabela não informada.");
+            console.warn("Filtros HOM: tabela não informada.");
             return;
         }
 
@@ -4238,22 +4238,22 @@ const filtrosGatman = {
 
         const cabecalho = document.createElement("div");
 
-        cabecalho.className = "filtros-gatman-cabecalho";
+        cabecalho.className = "filtros-hom-cabecalho";
 
         cabecalho.innerHTML = `
-            <span class="filtros-gatman-titulo">Filtros</span>
+            <span class="filtros-hom-titulo">Filtros</span>
 
             <button
                 type="button"
-                class="filtros-gatman-limpar"
-                id="limparFiltrosGatman"
+                class="filtros-hom-limpar"
+                id="limparFiltrosHOM"
             >
                 Limpar filtros
             </button>
         `;
 
         const campos = document.createElement("div");
-        campos.className = "filtros-gatman-campos";
+        campos.className = "filtros-hom-campos";
 
         this.configuracao.forEach(filtro => {
 
@@ -4265,21 +4265,21 @@ const filtrosGatman = {
 
         const acoes = document.createElement("div");
 
-        acoes.className = "filtros-gatman-acoes";
+        acoes.className = "filtros-hom-acoes";
 
         acoes.innerHTML = `
             <button
                 type="button"
-                class="btn-filtro-gatman btn-filtro-gatman-cancelar"
-                id="cancelarFiltrosGatman"
+                class="btn-filtro-hom btn-filtro-hom-cancelar"
+                id="cancelarFiltrosHOM"
             >
                 Cancelar
             </button>
 
             <button
                 type="button"
-                class="btn-filtro-gatman btn-filtro-gatman-aplicar"
-                id="aplicarFiltrosGatman"
+                class="btn-filtro-hom btn-filtro-hom-aplicar"
+                id="aplicarFiltrosHOM"
             >
                 Aplicar
             </button>
@@ -4308,12 +4308,12 @@ const filtrosGatman = {
         const id = this.ids[tipo];
 
         if (!id) {
-            console.warn("Filtro GatMan desconhecido:", tipo);
+            console.warn("Filtro HOM desconhecido:", tipo);
             return null;
         }
 
         const campo = document.createElement("div");
-        campo.className = "filtro-gatman";
+        campo.className = "filtro-hom";
 
         // Intervalo de datas personalizado
         if (tipo === "intervalo") {
@@ -4321,21 +4321,21 @@ const filtrosGatman = {
             campo.innerHTML = `
                 <label>Período personalizado</label>
 
-                <div class="filtro-intervalo-gatman">
+                <div class="filtro-intervalo-hom">
 
                     <div>
-                        <label for="filtroDataInicioGatman">De</label>
+                        <label for="filtroDataInicioHOM">De</label>
                         <input
                             type="date"
-                            id="filtroDataInicioGatman"
+                            id="filtroDataInicioHOM"
                         >
                     </div>
 
                     <div>
-                        <label for="filtroDataFimGatman">Até</label>
+                        <label for="filtroDataFimHOM">Até</label>
                         <input
                             type="date"
-                            id="filtroDataFimGatman"
+                            id="filtroDataFimHOM"
                         >
                     </div>
 
@@ -4776,15 +4776,15 @@ const filtrosGatman = {
     adicionarEventos() {
 
         this.container
-            .querySelector("#limparFiltrosGatman")
+            .querySelector("#limparFiltrosHOM")
             ?.addEventListener("click", () => this.limpar());
 
         this.container
-            .querySelector("#cancelarFiltrosGatman")
+            .querySelector("#cancelarFiltrosHOM")
             ?.addEventListener("click", () => this.fechar());
 
         this.container
-            .querySelector("#aplicarFiltrosGatman")
+            .querySelector("#aplicarFiltrosHOM")
             ?.addEventListener("click", () => this.aplicar());
 
     },
@@ -4832,10 +4832,10 @@ const filtrosGatman = {
             if (tipo === "intervalo") {
 
                 valores.dataInicio =
-                    this.container.querySelector("#filtroDataInicioGatman")?.value || "";
+                    this.container.querySelector("#filtroDataInicioHOM")?.value || "";
 
                 valores.dataFim =
-                    this.container.querySelector("#filtroDataFimGatman")?.value || "";
+                    this.container.querySelector("#filtroDataFimHOM")?.value || "";
 
                 return;
             }
@@ -4868,7 +4868,7 @@ const filtrosGatman = {
         const instancia = this;
 
         this.tabela.search.fixed(
-            "filtrosGatman",
+            "filtrosHOM",
             function (searchString, linha) {
 
                 for (const filtro of configuracao) {
@@ -5077,7 +5077,7 @@ const filtrosGatman = {
             }
         );
 
-        console.log("Filtros GatMan:", valores);
+        console.log("Filtros HOM:", valores);
 
         this.tabela.draw();
 
@@ -5107,17 +5107,17 @@ const filtrosGatman = {
 
 
 /* ==========================================================
-   GALERIA GLOBAL GATMAN — PhotoSwipe
+   GALERIA GLOBAL HOM — PhotoSwipe
    ========================================================== */
 
-let lightboxGatman = null;
+let lightboxHOM = null;
 
-let estadoGaleriaGatman = {
+let estadoGaleriaHOM = {
     registros: [],
     itens: []
 };
 
-function normalizarOpcoesGaleriaGatman(opcoes = {}) {
+function normalizarOpcoesGaleriaHOM(opcoes = {}) {
 
     return {
         admin: opcoes.admin === true,
@@ -5137,7 +5137,7 @@ function normalizarOpcoesGaleriaGatman(opcoes = {}) {
 
 }
 
-function criarAcoesGaleriaGatman(config) {
+function criarAcoesGaleriaHOM(config) {
 
     async function salvarFoto(blob, registro) {
 
@@ -5274,7 +5274,7 @@ function criarAcoesGaleriaGatman(config) {
 
         onEditar: (registro) => {
 
-            abrirEditorImagemGatman(
+            abrirEditorImagemHOM(
                 registro,
                 salvarFoto
             );
@@ -5283,7 +5283,7 @@ function criarAcoesGaleriaGatman(config) {
 
         onSubstituir: (registro) => {
 
-            selecionarImagemGatman(
+            selecionarImagemHOM(
                 registro,
                 salvarFoto
             );
@@ -5296,20 +5296,20 @@ function criarAcoesGaleriaGatman(config) {
 
 }
 
-window.criarAcoesGaleriaGatman = criarAcoesGaleriaGatman;
+window.criarAcoesGaleriaHOM = criarAcoesGaleriaHOM;
 
-async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
+async function abrirGaleriaHOM(registros, indice, opcoes = {}) {
     if (!Array.isArray(registros) || !registros[indice]?.imagem) {
-        console.error("Galeria GatMan: imagem ou índice inválido.", indice);
+        console.error("Galeria HOM: imagem ou índice inválido.", indice);
         return;
     }
 
     try {
         // Garante o CSS do PhotoSwipe em qualquer página
-        if (!document.querySelector("#photoswipe-css-gatman")) {
+        if (!document.querySelector("#photoswipe-css-hom")) {
             const css = document.createElement("link");
 
-            css.id = "photoswipe-css-gatman";
+            css.id = "photoswipe-css-hom";
             css.rel = "stylesheet";
             css.href =
                 "https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css";
@@ -5353,7 +5353,7 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
                         }
                     };
                 } catch (erro) {
-                    console.warn(`Galeria GatMan: foto ausente no registro ${registro.id}.`, erro);
+                    console.warn(`Galeria HOM: foto ausente no registro ${registro.id}.`, erro);
                     return null;
                 }
             })
@@ -5373,15 +5373,15 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
         const itens = fotosValidas.map(foto => foto.item);
 
         // Atualiza os dados da galeria global
-        estadoGaleriaGatman = {
+        estadoGaleriaHOM = {
             registros,
             itens,
-            ...normalizarOpcoesGaleriaGatman(opcoes)
+            ...normalizarOpcoesGaleriaHOM(opcoes)
         };
 
         // Cria a instância somente uma vez
-        if (!lightboxGatman) {
-            lightboxGatman = new PhotoSwipeLightbox({
+        if (!lightboxHOM) {
+            lightboxHOM = new PhotoSwipeLightbox({
                 dataSource: [],
                 pswpModule: PhotoSwipe,
                 showHideAnimationType: "zoom",
@@ -5391,17 +5391,17 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
             });
 
             // Faixa global de miniaturas
-            lightboxGatman.on("uiRegister", () => {
+            lightboxHOM.on("uiRegister", () => {
 
-                lightboxGatman.pswp.ui.registerElement({
-                    name: "miniaturasGatman",
+                lightboxHOM.pswp.ui.registerElement({
+                    name: "miniaturasHOM",
                     className: "gm-photoswipe-thumbs",
                     appendTo: "root",
 
                     onInit: (element, galeria) => {
                         const miniaturas = [];
 
-                        estadoGaleriaGatman.itens.forEach((item, i) => {
+                        estadoGaleriaHOM.itens.forEach((item, i) => {
                             const botao = document.createElement("button");
 
                             botao.type = "button";
@@ -5455,8 +5455,8 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
                     }
                 });
                 // Botões de ação da galeria
-                lightboxGatman.pswp.ui.registerElement({
-                    name: "acoesGatman",
+                lightboxHOM.pswp.ui.registerElement({
+                    name: "acoesHOM",
                     className: "gm-photoswipe-acoes",
                     appendTo: "bar",
                     onInit: (element) => {
@@ -5477,17 +5477,17 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
 
                         btnSubstituir.addEventListener("click", () => {
 
-                            const indice = lightboxGatman.pswp.currIndex;
+                            const indice = lightboxHOM.pswp.currIndex;
 
                             const registro =
-                                estadoGaleriaGatman.registros[indice];
+                                estadoGaleriaHOM.registros[indice];
 
                             const callback =
-                                estadoGaleriaGatman.onSubstituir;
+                                estadoGaleriaHOM.onSubstituir;
 
                             if (!registro || typeof callback !== "function") return;
 
-                            lightboxGatman.pswp.close();
+                            lightboxHOM.pswp.close();
 
                             callback(registro, indice);
 
@@ -5500,29 +5500,29 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
                         btnExcluir.setAttribute("aria-label", "Excluir foto");
 
                         btnEditar.addEventListener("click", () => {
-                            const indice = lightboxGatman.pswp.currIndex;
+                            const indice = lightboxHOM.pswp.currIndex;
 
-                            const registro = estadoGaleriaGatman.registros[indice];
-                            const callback = estadoGaleriaGatman.onEditar;
+                            const registro = estadoGaleriaHOM.registros[indice];
+                            const callback = estadoGaleriaHOM.onEditar;
 
                             if (!registro || typeof callback !== "function") return;
 
                             // Fecha a galeria antes de abrir o editor
-                            lightboxGatman.pswp.close();
+                            lightboxHOM.pswp.close();
 
                             callback(registro, indice);
                         });
 
                         btnExcluir.addEventListener("click", () => {
                             const registro =
-                                estadoGaleriaGatman.registros[
-                                    lightboxGatman.pswp.currIndex
+                                estadoGaleriaHOM.registros[
+                                    lightboxHOM.pswp.currIndex
                                 ];
 
-                            if (typeof estadoGaleriaGatman.onExcluir === "function") {
-                                estadoGaleriaGatman.onExcluir(
+                            if (typeof estadoGaleriaHOM.onExcluir === "function") {
+                                estadoGaleriaHOM.onExcluir(
                                     registro,
-                                    lightboxGatman.pswp.currIndex
+                                    lightboxHOM.pswp.currIndex
                                 );
                             }
                         });
@@ -5534,28 +5534,28 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
                         );
 
                         // Guarda os botões para controlar a visibilidade
-                        estadoGaleriaGatman.atualizarBotoes = (admin) => {
+                        estadoGaleriaHOM.atualizarBotoes = (admin) => {
                             element.style.display = admin ? "flex" : "none";
-                            btnEditar.hidden = typeof estadoGaleriaGatman.onEditar !== "function";
-                            btnSubstituir.hidden = typeof estadoGaleriaGatman.onSubstituir !== "function";
-                            btnExcluir.hidden = typeof estadoGaleriaGatman.onExcluir !== "function";
+                            btnEditar.hidden = typeof estadoGaleriaHOM.onEditar !== "function";
+                            btnSubstituir.hidden = typeof estadoGaleriaHOM.onSubstituir !== "function";
+                            btnExcluir.hidden = typeof estadoGaleriaHOM.onExcluir !== "function";
                         };
 
-                        estadoGaleriaGatman.atualizarBotoes(
-                            estadoGaleriaGatman.admin === true
+                        estadoGaleriaHOM.atualizarBotoes(
+                            estadoGaleriaHOM.admin === true
                         );
                     }
                 });
             });
 
-            lightboxGatman.init();
+            lightboxHOM.init();
         }
 
         // Abre a imagem solicitada
-        lightboxGatman.loadAndOpen(indiceGaleria, itens);
+        lightboxHOM.loadAndOpen(indiceGaleria, itens);
 
     } catch (erro) {
-        console.error("Erro na galeria global GatMan:", erro);
+        console.error("Erro na galeria global HOM:", erro);
 
         if (typeof mostrarMensagem === "function") {
             mostrarMensagem(
@@ -5567,23 +5567,23 @@ async function abrirGaleriaGatman(registros, indice, opcoes = {}) {
 }
 
 // Disponibiliza a função para todos os módulos
-window.abrirGaleriaGatman = abrirGaleriaGatman;
+window.abrirGaleriaHOM = abrirGaleriaHOM;
 
 
 /* ==========================================================
-   EDITOR GLOBAL DE IMAGENS — GATMAN
+   EDITOR GLOBAL DE IMAGENS — HOM
    ========================================================== */
 
-let cropperGatman = null;
-let registroEditorGatman = null;
-let callbackSalvarEditorGatman = null;
+let cropperHOM = null;
+let registroEditorHOM = null;
+let callbackSalvarEditorHOM = null;
 
-async function carregarCropperGatman() {
+async function carregarCropperHOM() {
     if (window.Cropper) return;
 
-    if (!document.querySelector("#cropper-css-gatman")) {
+    if (!document.querySelector("#cropper-css-hom")) {
         const css = document.createElement("link");
-        css.id = "cropper-css-gatman";
+        css.id = "cropper-css-hom";
         css.rel = "stylesheet";
         css.href =
             "https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css";
@@ -5592,7 +5592,7 @@ async function carregarCropperGatman() {
     }
 
     await new Promise((resolve, reject) => {
-        const existente = document.querySelector("#cropper-js-gatman");
+        const existente = document.querySelector("#cropper-js-hom");
 
         if (existente) {
             existente.addEventListener("load", resolve, { once: true });
@@ -5603,7 +5603,7 @@ async function carregarCropperGatman() {
         }
 
         const script = document.createElement("script");
-        script.id = "cropper-js-gatman";
+        script.id = "cropper-js-hom";
         script.src =
             "https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js";
         script.onload = resolve;
@@ -5615,7 +5615,7 @@ async function carregarCropperGatman() {
     });
 }
 
-function criarModalEditorGatman() {
+function criarModalEditorHOM() {
     if (document.getElementById("gmEditorImagem")) return;
 
     const modal = document.createElement("div");
@@ -5701,66 +5701,66 @@ function criarModalEditorGatman() {
     document.body.appendChild(modal);
 
     modal.querySelector("#gmEditorFechar")
-        .addEventListener("click", fecharEditorImagemGatman);
+        .addEventListener("click", fecharEditorImagemHOM);
 
     modal.querySelector("#gmEditorCancelar")
-        .addEventListener("click", fecharEditorImagemGatman);
+        .addEventListener("click", fecharEditorImagemHOM);
 
     modal.querySelector("#gmEditorRecortar")
-        .addEventListener("click", recortarImagemEditorGatman);
+        .addEventListener("click", recortarImagemEditorHOM);
 
     modal.addEventListener("click", event => {
-        if (event.target === modal) fecharEditorImagemGatman();
+        if (event.target === modal) fecharEditorImagemHOM();
     });
 
     modal.querySelectorAll("[data-editor-acao]").forEach(botao => {
         botao.addEventListener("click", () => {
-            if (!cropperGatman) return;
+            if (!cropperHOM) return;
 
             switch (botao.dataset.editorAcao) {
                 case "girar-esquerda":
-                    cropperGatman.rotate(-90);
+                    cropperHOM.rotate(-90);
                     break;
 
                 case "girar-direita":
-                    cropperGatman.rotate(90);
+                    cropperHOM.rotate(90);
                     break;
 
                 case "zoom-menos":
-                    cropperGatman.zoom(-0.1);
+                    cropperHOM.zoom(-0.1);
                     break;
 
                 case "zoom-mais":
-                    cropperGatman.zoom(0.1);
+                    cropperHOM.zoom(0.1);
                     break;
 
                 case "espelhar":
-                    cropperGatman.scaleX(
-                        cropperGatman.getData().scaleX === -1 ? 1 : -1
+                    cropperHOM.scaleX(
+                        cropperHOM.getData().scaleX === -1 ? 1 : -1
                     );
                     break;
 
                 case "resetar":
-                    cropperGatman.reset();
+                    cropperHOM.reset();
                     modal.querySelector("#gmEditorBrilho").value = 100;
                     modal.querySelector("#gmEditorContraste").value = 100;
-                    atualizarAjustesEditorGatman();
+                    atualizarAjustesEditorHOM();
                     break;
             }
         });
     });
 
     modal.querySelector("#gmEditorBrilho")
-        .addEventListener("input", atualizarAjustesEditorGatman);
+        .addEventListener("input", atualizarAjustesEditorHOM);
 
     modal.querySelector("#gmEditorContraste")
-        .addEventListener("input", atualizarAjustesEditorGatman);
+        .addEventListener("input", atualizarAjustesEditorHOM);
 
     modal.querySelector("#gmEditorSalvar")
-        .addEventListener("click", prepararImagemEditorGatman);
+        .addEventListener("click", prepararImagemEditorHOM);
 }
 
-function atualizarAjustesEditorGatman() {
+function atualizarAjustesEditorHOM() {
     const modal = document.getElementById("gmEditorImagem");
     if (!modal) return;
 
@@ -5778,7 +5778,7 @@ function atualizarAjustesEditorGatman() {
     });
 }
 
-async function abrirEditorImagemGatman(registro, aoSalvar, imagemNova = null) {
+async function abrirEditorImagemHOM(registro, aoSalvar, imagemNova = null) {
 
     // Permite foto existente ou uma nova imagem temporária
     const origemImagem = imagemNova || registro?.imagem;
@@ -5789,20 +5789,20 @@ async function abrirEditorImagemGatman(registro, aoSalvar, imagemNova = null) {
     }
 
     try {
-        await carregarCropperGatman();
-        criarModalEditorGatman();
+        await carregarCropperHOM();
+        criarModalEditorHOM();
 
-        registroEditorGatman = registro;
+        registroEditorHOM = registro;
 
-        callbackSalvarEditorGatman =
+        callbackSalvarEditorHOM =
             typeof aoSalvar === "function" ? aoSalvar : null;
 
         const modal = document.getElementById("gmEditorImagem");
         const imagem = modal.querySelector("#gmEditorImagemOriginal");
 
-        if (cropperGatman) {
-            cropperGatman.destroy();
-            cropperGatman = null;
+        if (cropperHOM) {
+            cropperHOM.destroy();
+            cropperHOM = null;
         }
 
         modal.style.display = "flex";
@@ -5810,7 +5810,7 @@ async function abrirEditorImagemGatman(registro, aoSalvar, imagemNova = null) {
 
         imagem.onload = () => {
 
-            cropperGatman = new Cropper(imagem, {
+            cropperHOM = new Cropper(imagem, {
                 viewMode: 1,
                 dragMode: "move",
                 autoCropArea: 0.9,
@@ -5832,7 +5832,7 @@ async function abrirEditorImagemGatman(registro, aoSalvar, imagemNova = null) {
 
         imagem.onerror = () => {
             mostrarMensagem?.("Não foi possível carregar a foto.", "erro");
-            fecharEditorImagemGatman();
+            fecharEditorImagemHOM();
         };
 
         imagem.src = origemImagem;
@@ -5850,10 +5850,10 @@ async function abrirEditorImagemGatman(registro, aoSalvar, imagemNova = null) {
 }
 
 /* ==========================================================
-   SELETOR GLOBAL DE IMAGENS — GATMAN
+   SELETOR GLOBAL DE IMAGENS — HOM
    ========================================================== */
 
-function selecionarImagemGatman(registro, aoSalvar) {
+function selecionarImagemHOM(registro, aoSalvar) {
 
     if (!registro?.id) {
         mostrarMensagem?.("Registro inválido.", "erro");
@@ -5897,7 +5897,7 @@ function selecionarImagemGatman(registro, aoSalvar) {
 
         leitor.onload = () => {
 
-            abrirEditorImagemGatman(
+            abrirEditorImagemHOM(
                 registro,
                 aoSalvar,
                 leitor.result
@@ -5916,14 +5916,14 @@ function selecionarImagemGatman(registro, aoSalvar) {
 
     });
 
-    gatmanSolicitarArquivoImagem(input);
+    homSolicitarArquivoImagem(input);
 }
 
 /* ==========================================================
    ORIGEM DE IMAGEM NO MOBILE — CÂMERA OU GALERIA
    ========================================================== */
 
-function gatmanSolicitarArquivoImagem(input) {
+function homSolicitarArquivoImagem(input) {
     if (!input) return;
 
     const mobile = window.matchMedia?.("(max-width: 768px)").matches;
@@ -5986,30 +5986,30 @@ document.addEventListener("click", event => {
 
     event.preventDefault();
     event.stopImmediatePropagation();
-    gatmanSolicitarArquivoImagem(input);
+    homSolicitarArquivoImagem(input);
 }, true);
 
-window.selecionarImagemGatman = selecionarImagemGatman;
+window.selecionarImagemHOM = selecionarImagemHOM;
 
 
-function fecharEditorImagemGatman() {
+function fecharEditorImagemHOM() {
     const modal = document.getElementById("gmEditorImagem");
 
-    if (cropperGatman) {
-        cropperGatman.destroy();
-        cropperGatman = null;
+    if (cropperHOM) {
+        cropperHOM.destroy();
+        cropperHOM = null;
     }
 
     if (modal) modal.style.display = "none";
 
     document.body.classList.remove("gm-editor-aberto");
 
-    registroEditorGatman = null;
-    callbackSalvarEditorGatman = null;
+    registroEditorHOM = null;
+    callbackSalvarEditorHOM = null;
 }
 
-async function prepararImagemEditorGatman() {
-    if (!cropperGatman || !registroEditorGatman) return;
+async function prepararImagemEditorHOM() {
+    if (!cropperHOM || !registroEditorHOM) return;
 
     const modal = document.getElementById("gmEditorImagem");
     const botao = modal.querySelector("#gmEditorSalvar");
@@ -6021,7 +6021,7 @@ async function prepararImagemEditorGatman() {
     botao.textContent = "Preparando...";
 
     try {
-        const recorte = cropperGatman.getCroppedCanvas({
+        const recorte = cropperHOM.getCroppedCanvas({
             maxWidth: 2400,
             maxHeight: 2400,
             imageSmoothingEnabled: true,
@@ -6048,9 +6048,9 @@ async function prepararImagemEditorGatman() {
             );
         });
 
-        if (!callbackSalvarEditorGatman) {
+        if (!callbackSalvarEditorHOM) {
             console.info("Imagem preparada para salvar:", {
-                registro: registroEditorGatman.id,
+                registro: registroEditorHOM.id,
                 tamanho: blob.size,
                 tipo: blob.type
             });
@@ -6063,9 +6063,9 @@ async function prepararImagemEditorGatman() {
             return;
         }
 
-        await callbackSalvarEditorGatman(blob, registroEditorGatman);
+        await callbackSalvarEditorHOM(blob, registroEditorHOM);
 
-        fecharEditorImagemGatman();
+        fecharEditorImagemHOM();
 
     } catch (erro) {
         console.error("Erro ao preparar imagem:", erro);
@@ -6076,18 +6076,18 @@ async function prepararImagemEditorGatman() {
     }
 }
 
-window.abrirEditorImagemGatman = abrirEditorImagemGatman;
-window.fecharEditorImagemGatman = fecharEditorImagemGatman;
+window.abrirEditorImagemHOM = abrirEditorImagemHOM;
+window.fecharEditorImagemHOM = fecharEditorImagemHOM;
 
-function recortarImagemEditorGatman() {
-    if (!cropperGatman) return;
+function recortarImagemEditorHOM() {
+    if (!cropperHOM) return;
 
     const modal = document.getElementById("gmEditorImagem");
     const imagem = modal.querySelector("#gmEditorImagemOriginal");
     const botao = modal.querySelector("#gmEditorRecortar");
 
     try {
-        const canvas = cropperGatman.getCroppedCanvas({
+        const canvas = cropperHOM.getCroppedCanvas({
             maxWidth: 2400,
             maxHeight: 2400,
             imageSmoothingEnabled: true,
@@ -6101,11 +6101,11 @@ function recortarImagemEditorGatman() {
         // Preserva o recorte atual para continuar editando
         const imagemRecortada = canvas.toDataURL("image/png");
 
-        cropperGatman.destroy();
-        cropperGatman = null;
+        cropperHOM.destroy();
+        cropperHOM = null;
 
         imagem.onload = () => {
-            cropperGatman = new Cropper(imagem, {
+            cropperHOM = new Cropper(imagem, {
                 viewMode: 1,
                 dragMode: "move",
                 autoCropArea: 0.9,
@@ -6143,10 +6143,10 @@ function recortarImagemEditorGatman() {
 }
 
 /* ==========================================================
-   SELETOR GLOBAL DE ABAS — GATMAN
+   SELETOR GLOBAL DE ABAS — HOM
    ========================================================== */
 
-const seletorGatman = {
+const seletorHOM = {
 
     iniciar(config) {
 
@@ -6156,12 +6156,12 @@ const seletorGatman = {
 
         if (!container) return;
 
-        container.classList.add("seletor-gatman");
+        container.classList.add("seletor-hom");
 
         container.innerHTML = config.opcoes.map(opcao => `
             <button
                 type="button"
-                class="seletor-gatman-card"
+                class="seletor-hom-card"
                 data-opcao="${opcao.id}"
                 aria-pressed="false"
             >
@@ -6171,15 +6171,15 @@ const seletorGatman = {
         `).join("");
 
         // Guarda a configuração neste seletor
-        container.__seletorGatmanConfig = config;
+        container.__seletorHOMConfig = config;
 
         // Configura o evento apenas uma vez
-        if (!container.__seletorGatmanHandler) {
+        if (!container.__seletorHOMHandler) {
 
-            container.__seletorGatmanHandler = event => {
+            container.__seletorHOMHandler = event => {
 
                 const card = event.target.closest(
-                    ".seletor-gatman-card"
+                    ".seletor-hom-card"
                 );
 
                 if (!card || !container.contains(card)) return;
@@ -6194,7 +6194,7 @@ const seletorGatman = {
 
             container.addEventListener(
                 "click",
-                container.__seletorGatmanHandler
+                container.__seletorHOMHandler
             );
 
         }
@@ -6217,7 +6217,7 @@ const seletorGatman = {
 
         if (!container) return;
 
-        const config = container.__seletorGatmanConfig;
+        const config = container.__seletorHOMConfig;
 
         if (!config) return;
 
@@ -6231,7 +6231,7 @@ const seletorGatman = {
 
         // Atualiza o card ativo
         container.querySelectorAll(
-            ".seletor-gatman-card"
+            ".seletor-hom-card"
         ).forEach(card => {
 
             const ativo = card.dataset.opcao === id;

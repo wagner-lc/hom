@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function locaisBotoeirasGatman(): array
+function locaisBotoeirasHOM(): array
 {
     return [
         ['edificio' => 'GAT 1', 'andar' => 'Térreo', 'local' => 'Saída Back Office'],
@@ -15,9 +15,9 @@ function locaisBotoeirasGatman(): array
     ];
 }
 
-function todosLocaisBotoeirasGatman(): array
+function todosLocaisBotoeirasHOM(): array
 {
-    $locais = locaisBotoeirasGatman();
+    $locais = locaisBotoeirasHOM();
     foreach (range(2, 6) as $andar) {
         foreach (['Lado esquerdo', 'Elevador', 'Escada Emergência'] as $local) {
             $locais[] = ['edificio' => 'GAT 1', 'andar' => $andar . 'º Andar', 'local' => $local];
@@ -32,7 +32,7 @@ function todosLocaisBotoeirasGatman(): array
     return $locais;
 }
 
-function garantirTabelaBotoeirasGatman(PDO $pdo): void
+function garantirTabelaBotoeirasHOM(PDO $pdo): void
 {
     $pdo->exec("CREATE TABLE IF NOT EXISTS inspecoes_botoeiras (
         id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

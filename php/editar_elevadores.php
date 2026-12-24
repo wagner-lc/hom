@@ -64,6 +64,10 @@ if (isset($entradaJson['alteracoes']) && is_array($entradaJson['alteracoes'])) {
                 $locais = [
                     'gat 1' => 'gat1Elevador',
                     'gat 2' => 'gat2Elevador',
+                    'elevador 1' => 'gat1Elevador',
+                    'elevador 2' => 'gat2Elevador',
+                    'elevador 1' => 'gat1Elevador',
+                    'elevador 2' => 'gat2Elevador',
                     'gat1elevador' => 'gat1Elevador',
                     'gat2elevador' => 'gat2Elevador'
                 ];

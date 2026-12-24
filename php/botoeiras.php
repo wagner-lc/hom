@@ -7,7 +7,7 @@ require_once __DIR__ . '/includes/botoeiras_helpers.php';
 header('Content-Type: application/json; charset=utf-8');
 
 try {
-    garantirTabelaBotoeirasGatman($pdo);
+    garantirTabelaBotoeirasHOM($pdo);
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $stmt = $pdo->query('SELECT id, data, edificio, andar, local, status, obs, usuario_nome FROM inspecoes_botoeiras ORDER BY data ASC, edificio ASC, andar ASC, local ASC');
@@ -49,7 +49,7 @@ try {
     if (!is_array($registos) || !$registos) throw new InvalidArgumentException('Selecione pelo menos uma botoeira.');
 
     $permitidos = [];
-    foreach (todosLocaisBotoeirasGatman() as $local) {
+    foreach (todosLocaisBotoeirasHOM() as $local) {
         $permitidos[implode('|', [$local['edificio'], $local['andar'], $local['local']])] = true;
     }
     $selecionados = [];
@@ -83,6 +83,6 @@ try {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) $pdo->rollBack();
     $codigo = $erro instanceof InvalidArgumentException ? 422 : 500;
     http_response_code($codigo);
-    error_log('GatMan botoeiras: ' . $erro->getMessage());
+    error_log('HOM botoeiras: ' . $erro->getMessage());
     echo json_encode(['success' => false, 'message' => $erro instanceof InvalidArgumentException ? $erro->getMessage() : 'Não foi possível processar as inspeções de botoeiras.'], JSON_UNESCAPED_UNICODE);
 }

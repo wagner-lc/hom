@@ -66,14 +66,14 @@ async function carregarRecadosHome() {
                 <div class="busca-tabela"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="buscaRecadosHome" placeholder="Pesquisar recados..." aria-label="Pesquisar recados"></div>
                 <div class="acoes-tabela" id="acoesRecadosHome"></div>
             </div>
-            <div id="filtrosRecadosHome" class="filtros-gatman"></div>
-            <div class="tabela-container"><table id="tabelaRecadosHome" class="tabela-gatman" data-titulo="Recados rápidos">
+            <div id="filtrosRecadosHome" class="filtros-hom"></div>
+            <div class="tabela-container"><table id="tabelaRecadosHome" class="tabela-hom" data-titulo="Recados rápidos">
                 <thead><tr><th>Data</th><th>Local</th><th>Recado</th><th>Checkout</th><th>Lembrete</th></tr></thead>
                 <tbody>${linhas}</tbody>
             </table></div>
         </div>`;
 
-        tabelaRecadosHome = tabelaGatman.iniciar({
+        tabelaRecadosHome = tabelaHOM.iniciar({
             tabela: "#tabelaRecadosHome",
             barraBotoes: "#acoesRecadosHome",
             busca: "#buscaRecadosHome",
@@ -128,7 +128,7 @@ window.carregarRecadosHome = carregarRecadosHome;
 function abrirModalNovoRecadoHome() {
     const hoje = new Date();
     const dataHoje = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
-    modalGatman.abrir({
+    modalHOM.abrir({
         titulo: "Novo recado rápido",
         campos: [
             { id: "data", nome: "data", label: "Data", tipo: "date", value: dataHoje, required: true },
@@ -145,7 +145,7 @@ function abrirModalNovoRecadoHome() {
             });
             const resultado = await resposta.json();
             if (!resposta.ok || !resultado.sucesso) throw new Error(resultado.erro || "Não foi possível salvar o recado.");
-            modalGatman.fechar();
+            modalHOM.fechar();
             mostrarMensagem("Recado salvo.", "success");
             await carregarRecadosHome();
         }
@@ -178,7 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (evento.target === overlay) fechar();
     });
     document.addEventListener("keydown", evento => {
-        if (evento.key === "Escape" && !overlay.hidden && !modalGatman.elemento) fechar();
+        if (evento.key === "Escape" && !overlay.hidden && !modalHOM.elemento) fechar();
     });
 
     carregarRecadosHome();

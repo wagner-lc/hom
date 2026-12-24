@@ -14,8 +14,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         const controleSons = document.getElementById("somLembretesAtivo");
         const textoSons = document.getElementById("somLembretesTexto");
         const sonsAtivos = dados.sounds_enabled !== false && dados.sounds_enabled !== 0 && dados.sounds_enabled !== "0";
-        if (typeof window.gatmanDefinirSomLembrete === "function") {
-            window.gatmanDefinirSomLembrete(sonsAtivos);
+        if (typeof window.homDefinirSomLembrete === "function") {
+            window.homDefinirSomLembrete(sonsAtivos);
         }
         if (controleSons) {
             controleSons.checked = sonsAtivos;
@@ -26,8 +26,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const novoValor = controleSons.checked;
                 controleSons.disabled = true;
                 if (textoSons) textoSons.textContent = "Salvando preferência…";
-                if (typeof window.gatmanDefinirSomLembrete === "function") {
-                    window.gatmanDefinirSomLembrete(novoValor);
+                if (typeof window.homDefinirSomLembrete === "function") {
+                    window.homDefinirSomLembrete(novoValor);
                 }
                 try {
                     const resposta = await fetch("php/salvar_config.php", {
@@ -42,8 +42,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                     if (textoSons) textoSons.textContent = novoValor ? "Som ativado" : "Som desativado";
                 } catch (erro) {
                     controleSons.checked = valorAnterior;
-                    if (typeof window.gatmanDefinirSomLembrete === "function") {
-                        window.gatmanDefinirSomLembrete(valorAnterior);
+                    if (typeof window.homDefinirSomLembrete === "function") {
+                        window.homDefinirSomLembrete(valorAnterior);
                     }
                     if (textoSons) textoSons.textContent = "Não foi possível salvar. Tente novamente.";
                     console.error("Erro ao salvar preferência de som:", erro);
@@ -80,12 +80,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 // ========================================
-// GATMAN 2.0 — SELETOR DE PALETA
+// HOM 2.0 — SELETOR DE PALETA
 // ========================================
 
 
 /* ========================================
-   GATMAN 2.0 — SELETOR VISUAL DE PALETAS
+   HOM 2.0 — SELETOR VISUAL DE PALETAS
 ======================================== */
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -203,7 +203,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 const configBreadcrumbConfig = {
 
-    container: ".breadcrumb-gatman",
+    container: ".breadcrumb-hom",
 
     inicioUrl: "index.php",
 

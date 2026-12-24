@@ -14,7 +14,7 @@ try {
     $stmt = $pdo->query($sql);
     echo json_encode(['sucesso' => true, 'dados' => $stmt->fetchAll(PDO::FETCH_ASSOC)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 } catch (Throwable $erro) {
-    error_log('GatMan: erro ao carregar Diário de bordo: ' . $erro->getMessage());
+    error_log('HOM: erro ao carregar Diário de bordo: ' . $erro->getMessage());
     http_response_code(500);
     echo json_encode(['sucesso' => false, 'erro' => 'Não foi possível carregar o Diário de bordo.'], JSON_UNESCAPED_UNICODE);
 }

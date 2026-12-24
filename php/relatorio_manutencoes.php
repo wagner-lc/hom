@@ -88,7 +88,7 @@ try {
         if ($outrosEstados > 0) $situacao[] = $outrosEstados . ' com outro estado ou sem estado indicado';
 
         $narrativa = [
-            ['titulo' => '1. Objetivo e âmbito', 'linhas' => ['Este relatório apresenta a síntese dos registos de manutenção inseridos no GatMan entre ' . date('d/m/Y', strtotime($inicio)) . ' e ' . date('d/m/Y', strtotime($fim)) . ', incluindo o estado, os locais, as descrições e as informações complementares disponíveis.']],
+            ['titulo' => '1. Objetivo e âmbito', 'linhas' => ['Este relatório apresenta a síntese dos registos de manutenção inseridos no HOM entre ' . date('d/m/Y', strtotime($inicio)) . ' e ' . date('d/m/Y', strtotime($fim)) . ', incluindo o estado, os locais, as descrições e as informações complementares disponíveis.']],
             ['titulo' => '2. Resumo das manutenções', 'linhas' => ['No período de referência foram registados ' . $total . ' pedidos de manutenção. A distribuição por estado é: ' . implode(', ', $situacao) . '.', $prioritarias . ' registos estão assinalados como prioritários.']],
             ['titulo' => '3. Registos ao longo do período', 'linhas' => ['Os registos abrangem o intervalo entre ' . $primeiraData . ' e ' . $ultimaData . '.', $locais !== '' ? 'Os locais com mais registos foram ' . $locais . '.' : 'Não foram indicados locais nos registos do período.', $problemas !== '' ? 'Entre os problemas mais frequentes encontram-se ' . $problemas . '.' : 'Não foram indicadas descrições de problemas nos registos.']],
             ['titulo' => '4. Situação das manutenções', 'linhas' => ['A distribuição apresentada permite acompanhar os pedidos pendentes e as manutenções finalizadas no período. Os restantes estados, quando existentes, são discriminados na tabela de registos detalhados.']],
@@ -120,6 +120,6 @@ try {
         'dados' => $registros,
     ]);
 } catch (Throwable $erro) {
-    error_log('GatMan: erro ao gerar relatório de manutenções: ' . $erro->getMessage());
+    error_log('HOM: erro ao gerar relatório de manutenções: ' . $erro->getMessage());
     responderJsonRelatorio(500, ['success' => false, 'erro' => 'Não foi possível gerar o relatório. Tente novamente.']);
 }

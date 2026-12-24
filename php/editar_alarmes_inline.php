@@ -16,28 +16,28 @@ try {
         'medida' => 'medida', 'observacoes' => 'observacoes', 'usuario' => 'usuario'
     ];
     $locais = [
-        'Gat 1 - Geral' => 'gat1', 'Gat 2 - Geral' => 'gat2',
+        'Edifício 1 - Geral' => 'gat1', 'Edifício 2 - Geral' => 'gat2',
         'Corredores' => 'corredores', 'Elevador' => 'elevador', 'Escada principal' => 'escada',
-        'Escada emergência' => 'escada_emergencia', 'Elevador - Gat 2' => 'elevador_gat2',
-        'Garagem - Malagata/Gat 2' => 'garagem', '1º andar' => '1andar', 'Terraço' => 'terraco',
-        'Corredor - Gat 2' => 'corredor_gat2', 'Terraço - Gat 2' => 'terraco_gat2',
-        'Escada emergência Gat 2' => 'escada_emergencia_gat2', '2º andar' => '2andar',
+        'Escada emergência' => 'escada_emergencia', 'Elevador' => 'elevador_gat2',
+        'Garagem' => 'garagem', '1º andar' => '1andar', 'Terraço' => 'terraco',
+        'Corredor' => 'corredor_gat2', 'Terraço' => 'terraco_gat2',
+        'Escada emergência' => 'escada_emergencia_gat2', '2º andar' => '2andar',
         '3º andar' => '3andar', 'Armazém' => 'armazem', '4º andar' => '4andar',
         '5º andar' => '5andar', '6º andar' => '6andar',
         'Recepção' => 'recepcao', 'Back Office' => 'back', 'Ofício Housekeeping' => 'oficio_0',
         'Servidores' => 'servidores', 'Waiting Room' => 'waiting_room', 'Escritório gerência' => 'escritorio',
-        'C/B clientes' => 'casas_banho', 'Bastidor da Malagata' => 'bastidor_malagata', 'Malagata' => 'malagata',
+        'C/B clientes' => 'casas_banho', 'Bastidor' => 'bastidor_malagata', 'Área técnica' => 'malagata',
         '101' => '101', '102' => '102', '103' => '103', '104' => '104', '105' => '105',
-        '113 - Gat 2' => '113', '114 - Gat 2' => '114', '115 - Gat 2' => '115', '116 - Gat 2' => '116', '117 - Gat 2' => '117',
+        '113' => '113', '114' => '114', '115' => '115', '116' => '116', '117' => '117',
         'Área de Pequeno Almoço' => 'pequeno_almoco', 'Room Room' => 'room_room',
-        'Terraço - Gat 2' => 'terracogat2',
+        'Terraço' => 'terracogat2',
         'Corredor Esq. 2º andar' => 'ce2', 'Elevador 2º andar' => 'cc2', 'Corredor Dir. 2º andar' => 'cd2',
         '201' => '201', '202' => '202', '203' => '203', '204' => '204', '205' => '205', '206' => '206', '207' => '207', '208' => '208',
-        '209' => '209', '210' => '210', '211' => '211', '212' => '212', '213 - Gat 2' => '213', '214 - Gat 2' => '214', '215 - Gat 2' => '215', '216 - Gat 2' => '216', '217 - Gat 2' => '217',
-        'Vestiário feminino' => 'vestiario_feminino', 'Vestiário masculino' => 'vestiario_masculino', 'Refeitório - Gat 2' => 'refeitorio',
+        '209' => '209', '210' => '210', '211' => '211', '212' => '212', '213' => '213', '214' => '214', '215' => '215', '216' => '216', '217' => '217',
+        'Vestiário feminino' => 'vestiario_feminino', 'Vestiário masculino' => 'vestiario_masculino', 'Refeitório' => 'refeitorio',
         'Corredor Esq. 3º andar' => 'ce3', 'Elevador 3º andar' => 'cc3', 'Corredor Dir. 3º andar' => 'cd3',
         '301' => '301', '302' => '302', '303' => '303', '304' => '304', '305' => '305', '306' => '306', '307' => '307', '308' => '308', '309' => '309', '310' => '310', '311' => '311', '312' => '312',
-        'Área Técnica - Gat 2' => 'area_tecnica_gat2',
+        'Área Técnica' => 'area_tecnica_gat2',
         'Corredor Esq. 4º andar' => 'ce4', 'Elevador 4º andar' => 'cc4', 'Corredor Dir. 4º andar' => 'cd4',
         '401' => '401', '402' => '402', '403' => '403', '404' => '404', '405' => '405', '406' => '406', '407' => '407', '408' => '408', '409' => '409', '410' => '410', '411' => '411', '412' => '412',
         'Ofício Manutenção' => 'oficio_manutencao',
@@ -61,7 +61,7 @@ try {
             throw new RuntimeException('Alteração inválida.');
         }
         $valor = trim((string)$valor);
-        if ($coluna === 'central') $valor = ['Gat 1' => 'gat1', 'Gat 2' => 'gat2'][$valor] ?? $valor;
+        if ($coluna === 'central') $valor = ['Gat 1' => 'gat1', 'Gat 2' => 'gat2', 'Edifício 1' => 'gat1', 'Edifício 2' => 'gat2'][$valor] ?? $valor;
         if ($coluna === 'tipo') $valor = ['Fogo' => 'fogo', 'Avaria' => 'avaria'][$valor] ?? $valor;
         if ($coluna === 'local') $valor = $locais[$valor] ?? $valor;
         if ($coluna === 'data' && preg_match('/^(\d{2})\/(\d{2})\/(\d{4})$/', $valor, $partes)) {

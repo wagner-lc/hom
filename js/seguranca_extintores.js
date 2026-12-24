@@ -58,7 +58,7 @@ const camposModalInspecaoExtintores = [
         id: "feitoPor", nome: "feitoPor", tipo: "select", label: "", required: true,
         placeholder: "Feito por",
         opcoes: [
-            { value: "manutencao", label: "Manutenção Gat" },
+            { value: "manutencao", label: "Manutenção" },
             { value: "100Fogo", label: "100 Fogo" },
             { value: "outra", label: "Outra empresa" }
         ]
@@ -91,7 +91,7 @@ function escaparHTMLSegurancaExtintores(valor) {
 }
 
 function inicializarTabelaSegurancaExtintores() {
-    tabelaSegurancaExtintores = tabelaGatman.iniciar({
+    tabelaSegurancaExtintores = tabelaHOM.iniciar({
         tabela: "#tabelaSegurancaExtintores",
         barraBotoes: "#acoesTabelaExtintores",
         busca: "#buscaTabelaExtintores",
@@ -110,7 +110,7 @@ function ativarTabelaSegurancaExtintores() {
         inicializarTabelaSegurancaExtintores();
         return;
     }
-    filtrosGatman.iniciar({
+    filtrosHOM.iniciar({
         container: "#filtrosTabelaExtintores",
         tabela: tabelaSegurancaExtintores,
         filtros: [{ tipo: "local", coluna: 0 }, { tipo: "tipo", coluna: 2 }, { tipo: "pressao", coluna: 4 }]
@@ -125,7 +125,7 @@ function ativarDataGridExtintores(config) {
 }
 
 function abrirModalInspecaoExtintores() {
-    modalGatman.abrir({
+    modalHOM.abrir({
         titulo: "Nova inspeção de extintores",
         campos: camposModalInspecaoExtintores,
         salvar: async dados => {
@@ -141,7 +141,7 @@ function abrirModalInspecaoExtintores() {
             });
             const resultado = await resposta.json();
             if (!resposta.ok || resultado.status !== "ok") throw new Error(resultado.mensagem || "Erro ao salvar a inspeção.");
-            modalGatman.fechar();
+            modalHOM.fechar();
             mostrarMensagem("Inspeção de extintores salva.", "success");
             await carregarInspecoesSegurancaExtintores(true);
         }
@@ -149,7 +149,7 @@ function abrirModalInspecaoExtintores() {
 }
 
 function abrirModalManutencaoExtintores() {
-    modalGatman.abrir({
+    modalHOM.abrir({
         titulo: "Nova manutenção de extintores",
         campos: camposModalManutencaoExtintores,
         salvar: async dados => {
@@ -158,7 +158,7 @@ function abrirModalManutencaoExtintores() {
             });
             const resultado = await resposta.json();
             if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Erro ao salvar manutenção.");
-            modalGatman.fechar();
+            modalHOM.fechar();
             mostrarMensagem("Manutenção de extintores salva.", "success");
             await carregarManutencoesSegurancaExtintores(true);
         }
@@ -169,7 +169,7 @@ async function carregarInspecoesSegurancaExtintores(recarregar = false) {
     const container = document.getElementById("conteudoInspecoesExtintores");
     if (!container) return;
     if (tabelaInspecoesSegurancaExtintores && !recarregar) {
-        filtrosGatman.iniciar({
+        filtrosHOM.iniciar({
             container: "#filtrosInspecoesExtintores",
             tabela: tabelaInspecoesSegurancaExtintores,
             filtros: [{ tipo: "mes", coluna: 0 }, { tipo: "ano", coluna: 0 }, { tipo: "feito_por", coluna: 1 }]
@@ -193,11 +193,11 @@ async function carregarInspecoesSegurancaExtintores(recarregar = false) {
         </tr>`).join("");
         container.innerHTML = `<div class="card-conteudo">
             <div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaInspecoesExtintores" placeholder="Pesquisar..." aria-label="Pesquisar inspeções"></div><div class="acoes-tabela" id="acoesInspecoesExtintores"></div></div>
-            <div id="filtrosInspecoesExtintores" class="filtros-gatman"></div>
-            <div class="tabela-container"><table id="tabelaInspecoesSegurancaExtintores" class="tabela-gatman" data-titulo="Inspeções de extintores">
+            <div id="filtrosInspecoesExtintores" class="filtros-hom"></div>
+            <div class="tabela-container"><table id="tabelaInspecoesSegurancaExtintores" class="tabela-hom" data-titulo="Inspeções de extintores">
                 <thead><tr><th>Data</th><th>Feito por</th><th>Observações</th></tr></thead><tbody>${linhas}</tbody>
             </table></div></div>`;
-        tabelaInspecoesSegurancaExtintores = tabelaGatman.iniciar({
+        tabelaInspecoesSegurancaExtintores = tabelaHOM.iniciar({
             tabela: "#tabelaInspecoesSegurancaExtintores", barraBotoes: "#acoesInspecoesExtintores", busca: "#buscaInspecoesExtintores",
             titulo: "Inspeções de extintores", orientacao: "portrait",
             filtros: { container: "#filtrosInspecoesExtintores", colunas: { mes: 0, ano: 0, feito_por: 1 } }
@@ -218,7 +218,7 @@ async function carregarManutencoesSegurancaExtintores(recarregar = false) {
     const container = document.getElementById("conteudoManutencoesExtintores");
     if (!container) return;
     if (tabelaManutencoesSegurancaExtintores && !recarregar) {
-        filtrosGatman.iniciar({
+        filtrosHOM.iniciar({
             container: "#filtrosManutencoesExtintores",
             tabela: tabelaManutencoesSegurancaExtintores,
             filtros: [{ tipo: "periodo", coluna: 0 }, { tipo: "intervalo", coluna: 0 }, { tipo: "mes", coluna: 0 }, { tipo: "ano", coluna: 0 }, { tipo: "local", coluna: 1 }, { tipo: "usuario", coluna: 4 }, { tipo: "anexo", coluna: 6 }]
@@ -256,11 +256,11 @@ async function carregarManutencoesSegurancaExtintores(recarregar = false) {
         }).join("");
         container.innerHTML = `<div class="card-conteudo">
             <div class="barra-tabela"><div class="busca-tabela"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="buscaManutencoesExtintores" placeholder="Pesquisar..." aria-label="Pesquisar manutenções"></div><div class="acoes-tabela" id="acoesManutencoesExtintores"></div></div>
-            <div id="filtrosManutencoesExtintores" class="filtros-gatman"></div>
-            <div class="tabela-container"><table id="tabelaManutencoesSegurancaExtintores" class="tabela-gatman" data-titulo="Manutenções de extintores">
+            <div id="filtrosManutencoesExtintores" class="filtros-hom"></div>
+            <div class="tabela-container"><table id="tabelaManutencoesSegurancaExtintores" class="tabela-hom" data-titulo="Manutenções de extintores">
                 <thead><tr><th>Data</th><th>Local</th><th>Manutenção</th><th>Técnico</th><th>Usuário</th><th>Observações</th><th>Anexos</th></tr></thead><tbody>${linhas}</tbody>
             </table></div></div>`;
-        tabelaManutencoesSegurancaExtintores = tabelaGatman.iniciar({
+        tabelaManutencoesSegurancaExtintores = tabelaHOM.iniciar({
             tabela: "#tabelaManutencoesSegurancaExtintores", barraBotoes: "#acoesManutencoesExtintores", busca: "#buscaManutencoesExtintores",
             titulo: "Manutenções de extintores", orientacao: "portrait",
             filtros: { container: "#filtrosManutencoesExtintores", colunas: { periodo: 0, intervalo: 0, mes: 0, ano: 0, local: 1, usuario: 4, anexo: 6 } }
@@ -278,27 +278,27 @@ async function carregarManutencoesSegurancaExtintores(recarregar = false) {
 }
 
 function substituirFotoManutencaoSegurancaExtintores(id) {
-    criarAcoesGaleriaGatman({ admin: nivelAcesso === "admin", prefixo: "extintores", substituir: "php/substituir_foto_manutencao_extintores.php", excluir: "php/excluir_foto_manutencao_extintores.php", atualizar: () => carregarManutencoesSegurancaExtintores(true) })
+    criarAcoesGaleriaHOM({ admin: nivelAcesso === "admin", prefixo: "extintores", substituir: "php/substituir_foto_manutencao_extintores.php", excluir: "php/excluir_foto_manutencao_extintores.php", atualizar: () => carregarManutencoesSegurancaExtintores(true) })
         .onSubstituir({ id, imagem: null });
 }
 
 function abrirGaleriaManutencoesSegurancaExtintores(indice) {
-    abrirGaleriaGatman(imagensManutencoesSegurancaExtintores, indice, {
+    abrirGaleriaHOM(imagensManutencoesSegurancaExtintores, indice, {
         admin: nivelAcesso === "admin",
-        ...criarAcoesGaleriaGatman({ admin: nivelAcesso === "admin", prefixo: "extintores", substituir: "php/substituir_foto_manutencao_extintores.php", excluir: "php/excluir_foto_manutencao_extintores.php", atualizar: () => carregarManutencoesSegurancaExtintores(true) })
+        ...criarAcoesGaleriaHOM({ admin: nivelAcesso === "admin", prefixo: "extintores", substituir: "php/substituir_foto_manutencao_extintores.php", excluir: "php/excluir_foto_manutencao_extintores.php", atualizar: () => carregarManutencoesSegurancaExtintores(true) })
     });
 }
 
 const configBreadcrumbSegurancaExtintores = {
-    container: ".breadcrumb-gatman",
+    container: ".breadcrumb-hom",
     inicioUrl: "index.php",
     itens: [{ nome: "Apontamentos" }, { nome: "Segurança", url: "seguranca.php" }, { nome: "Extintores" }]
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-    breadcrumbGatman.iniciar(configBreadcrumbSegurancaExtintores);
+    breadcrumbHOM.iniciar(configBreadcrumbSegurancaExtintores);
     inicializarTabelaSegurancaExtintores();
-    seletorGatman.iniciar({
+    seletorHOM.iniciar({
         container: "#seletorSegurancaExtintores",
         selecionado: "extintores",
         opcoes: [

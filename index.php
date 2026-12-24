@@ -7,30 +7,39 @@ $nome = $_SESSION['usuario_nome'] ?? '';
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script src="js/manifesto-pwa.js"></script>
+    <noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+    <link rel="apple-touch-icon" sizes="180x180" href="imagens/pwa/hom-apple-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HOM">
+    <meta name="theme-color" content="#007c4c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Página inicial do GatMan: visão geral da gestão e manutenção hoteleira.">
+    <meta name="description" content="Página inicial do HOM: visão geral da gestão e manutenção.">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/4.1.2/css/buttons.dataTables.min.css">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/home.css">
     <link rel="icon" type="image/png" href="favicon.png">
-    <title>GatMan - Início</title>
+    <title>HOM - Início</title>
+    <script defer src="js/pwa.js"></script>
 </head>
 <body class="pagina-home">
     <header>
-        <div id="headerGat"></div>
+        <div id="headerHOM"></div>
     </header>
     <nav id="menuNav" class="menuNav"></nav>
 
     <main>
-        <section id="homeGatman" aria-label="Painel inicial do GatMan">
+        <section id="homeHOM" aria-label="Painel inicial do HOM">
             <div id="infoLinha" class="home-boas-vindas">
                 <h1 id="saudacaoHome">Bom dia! 👋</h1>
                 <p id="dataAtual" class="home-data">Carregando data...</p>
-                <p class="home-mensagem-dia">Bem-vindo ao GatMan. Confira as informações e atividades do dia.</p>
+                <p class="home-mensagem-dia">Bem-vindo ao HOM. Confira as informações e atividades do dia.</p>
                 <div class="home-tempo"><i id="iconeTempoHome" class="fa-solid fa-cloud-sun" aria-hidden="true"></i><span id="fraseTempoHome">A preparar a mensagem do tempo...</span></div>
+                <button type="button" class="hom-instalar-app" data-instalar-hom hidden>Instalar HOM</button>
+                <span class="hom-ajuda-instalacao" data-ajuda-instalacao-hom hidden>No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</span>
             </div>
             <div class="home-cards">
                 <button type="button" id="cardRecadosHome" class="home-card home-card-recados" aria-haspopup="dialog" aria-controls="homeRecadosOverlay">
@@ -66,7 +75,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
                     <span class="home-card-conteudo">
                         <span class="home-card-etiqueta">SISTEMA</span>
                         <span class="home-card-titulo">Diário de bordo</span>
-                        <span class="home-card-descricao">Consulte as atividades registradas no GatMan.</span>
+                        <span class="home-card-descricao">Consulte as atividades registradas no HOM.</span>
                         <span id="previewDiarioHome" class="home-diario-preview"><span class="home-diario-carregando">Carregando últimas atividades...</span></span>
                         <span class="home-card-abrir">Abrir diário <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                     </span>
@@ -101,7 +110,7 @@ $nome = $_SESSION['usuario_nome'] ?? '';
     </div>
 
     <div id="mensagemStatus" class="toast"></div>
-    <div id="gatman-toast-container"></div>
+    <div id="hom-toast-container"></div>
     <script>
         const nivelAcesso = <?= json_encode($nivel, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
         const nomeUsuario = <?= json_encode($nome, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
